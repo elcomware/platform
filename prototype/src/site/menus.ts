@@ -53,7 +53,7 @@ export function menuHref(href: string, lang: Lang): string {
     const route = href.replace(/^\/(en|fr)\//, '/' + lang + '/')
     return route.replace(
       /^(\/(?:en|fr)\/)#(work|pricing|process)$/,
-      (_, base, key) => base + (key === 'process' ? '#services' : key + '/'),
+      (_, base, key) => base + (key === 'process' ? 'about/#method' : key + '/'),
     )
   } catch {
     return '#'
@@ -103,7 +103,7 @@ const discover = '/en/services/identity/'
 const develop = '/en/services/technology/'
 const deploy = '/en/services/environment/'
 const services = group('services', 'Our services', 'Nos services', 'layers', '/en/services/', [
-  column('discover', 'Discover', 'Découvrir', 'compass', discover, [
+  column('discover', 'Brand & identity', 'Marque et identité', 'compass', discover, [
     link(
       'purpose',
       'Purpose & positioning',
@@ -132,7 +132,7 @@ const services = group('services', 'Our services', 'Nos services', 'layers', '/e
       'Logo, couleurs, typographie et charte graphique.',
     ),
   ]),
-  column('develop', 'Develop', 'Développer', 'layers', develop, [
+  column('develop', 'Websites, software & spaces', 'Sites, logiciels et espaces', 'layers', develop, [
     link(
       'websites',
       'Websites',
@@ -157,19 +157,19 @@ const services = group('services', 'Our services', 'Nos services', 'layers', '/e
       'Espaces ergonomiques',
       'armchair',
       develop + '#offer-spaces',
-      'Equipment, furniture and room layouts.',
-      'Équipements, mobilier et plans d’aménagement.',
+      'A measured layout and equipment list.',
+      'Un plan coté et une liste d’équipements.',
     ),
   ]),
-  column('deploy', 'Deploy', 'Déployer', 'rocket', deploy, [
+  column('deploy', 'Installation & training', 'Installation et formation', 'rocket', deploy, [
     link(
       'launch',
       'Launch & migration',
       'Mise en ligne et migration',
       'cloud',
       deploy + '#offer-launch',
-      'Move your data, test and go live.',
-      'Migrez vos données, testez et lancez votre site.',
+      'Test a migration and plan the switch.',
+      'Testez la migration et planifiez la bascule.',
     ),
     link(
       'installation',
@@ -186,8 +186,8 @@ const services = group('services', 'Our services', 'Nos services', 'layers', '/e
       'Formation et assistance',
       'graduation',
       deploy + '#offer-training',
-      'Practical sessions and ongoing help.',
-      'Ateliers pratiques et suivi.',
+      'A practical session and two weeks of support.',
+      'Un atelier pratique et deux semaines de suivi.',
     ),
   ]),
   column('products', 'Our products', 'Nos produits', 'grid', '/en/products/', [
@@ -273,9 +273,9 @@ const about = group('about', 'About us', 'À propos', 'people', '/en/about/', [
       'How we work',
       'Notre méthode',
       'compass',
-      '/en/#services',
-      'Discover, Develop and Deploy.',
-      'Découvrir, Développer et Déployer.',
+      '/en/about/#method',
+      'Start with the work you need today.',
+      'Partir de vos besoins actuels.',
     ),
   ]),
   column('contact', 'Work with us', 'Travailler ensemble', 'briefcase', '/en/contact/', [
@@ -371,7 +371,7 @@ const journal = group('journal', 'Resources', 'Ressources', 'book', '/en/resourc
     ),
   ]),
 ])
-const planner = link('estimate', 'Offers & pricing', 'Offres et tarifs', 'finance', '/en/pricing/')
+const planner = link('estimate', 'Compare options', 'Comparer les offres', 'plans', '/en/pricing/')
 services.columns[3].links.push(planner)
 const workspace = group('workspace', 'Workspace', 'Espaces', 'grid', '/office/', [
   column('access', 'Access', 'Accès', 'grid', '/office/', [
@@ -403,9 +403,15 @@ export const defaultMenus: MenuConfig = {
   header: [services, work, about, journal, workspace],
   footer: [
     directory('foot-services', 'Services', 'Services', 'layers', '/en/services/', [
-      link('foot-discover', 'Discover', 'Découvrir', 'compass', discover),
-      link('foot-develop', 'Develop', 'Développer', 'layers', develop),
-      link('foot-deploy', 'Deploy', 'Déployer', 'rocket', deploy),
+      link('foot-discover', 'Brand & identity', 'Marque et identité', 'compass', discover),
+      link(
+        'foot-develop',
+        'Websites, software & spaces',
+        'Sites, logiciels et espaces',
+        'layers',
+        develop,
+      ),
+      link('foot-deploy', 'Installation & training', 'Installation et formation', 'rocket', deploy),
       { ...planner, id: 'foot-planner' },
       link('foot-products', 'Our products', 'Nos produits', 'grid', '/en/products/'),
     ]),
@@ -413,7 +419,7 @@ export const defaultMenus: MenuConfig = {
       link('foot-about', 'About us', 'À propos', 'people', '/en/about/'),
       link('foot-work', 'Explore our work', 'Nos projets', 'folder', '/en/work/'),
       link('foot-journal', 'Studio journal', 'Journal du studio', 'pen', '/en/insights/'),
-      link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/#services'),
+      link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/about/#method'),
     ]),
     directory('foot-resources', 'Resources', 'Ressources', 'book', '/en/resources/', [
       link('foot-tools', 'Free tools', 'Outils gratuits', 'tool', '/en/resources/#tools'),

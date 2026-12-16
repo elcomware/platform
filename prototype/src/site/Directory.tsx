@@ -33,6 +33,10 @@ function Panel({
   const columns = group.columns.filter((c) => !c.hidden)
   const fr = lang === 'fr',
     personal = group.id === 'workspace'
+  const comparison =
+    group.id === 'services'
+      ? columns.flatMap((c) => c.links).find((link) => link.id === 'estimate' && !link.hidden)
+      : undefined
   const leading = personal || slot === 'mobile'
   const label = (
     <>
@@ -83,7 +87,7 @@ function Panel({
                   </a>
                 )}
                 {c.links
-                  .filter((l) => !l.hidden)
+                  .filter((l) => !l.hidden && l !== comparison)
                   .map((l) => (
                     <a key={l.id} className="nav-destination" data-nav-id={l.id} href={href(l.href)}>
                       <Glyph name={l.icon} size={18} />
@@ -107,6 +111,12 @@ function Panel({
                 <Glyph name={group.icon} size={17} />
                 {all[group.id] || group[lang]}
               </a>
+              {comparison && (
+                <a className="nav-compare" data-nav-id={comparison.id} href={href(comparison.href)}>
+                  <Glyph name={comparison.icon} size={18} />
+                  {comparison[lang]}
+                </a>
+              )}
               {group.id !== 'about' && !cta.hidden && (
                 <a href={href(cta.href)}>
                   <Glyph name={cta.icon} size={17} />
@@ -147,8 +157,8 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
   }
   if (slot === 'rail') {
     const quick = [
-      ['discover', 'compass', 'Discover', 'Identité'],
-      ['pricing', 'finance', 'Estimate', 'Devis'],
+      ['services', 'layers', 'Services', 'Services'],
+      ['pricing', 'plans', 'Compare', 'Choisir'],
       ['resources', 'tool', 'Tools', 'Outils'],
       ['contact', 'messages', 'Contact', 'Contact'],
     ]
@@ -158,7 +168,13 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
           <a
             key={url}
             href={home + url + '/' + (url === 'resources' ? '#tools' : '')}
-            aria-current={path === url ? 'page' : undefined}
+            aria-current={
+              path === url ||
+              (url === 'services' && path.startsWith('services/')) ||
+              (url === 'resources' && ['discover', 'develop', 'deploy', 'letterhead'].includes(path))
+                ? 'page'
+                : undefined
+            }
           >
             <Glyph name={icon} size={21} />
             {fr ? label : en}

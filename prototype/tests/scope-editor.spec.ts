@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test'
+import { signIn } from './demo'
+import type { State } from '../src/office/model'
+
+test('offer details are bilingual, previewable and private until published', async ({
+  page,
+  request,
+}) => {
+  await signIn(page)
+  const headers = { 'X-Demo-Member': 'm1' }
+  const read = async () => {
+    const result = await request.get('/api/state', { headers })
+    expect(result.ok()).toBeTruthy()
+    return (await result.json()) as { rev: number; state: State }
+  }
+  const id = 'offer-identity'
+  const original = (await read()).state.entries.find((entry) => entry.id === id)!
+  const en = {
+    before: 'We review your current materials.',
+    deliverables: 'An editable identity guide and SVG files.',
+    after: 'A follow-up call with your design lead.',
+  }
+  const fr = {
+    before: 'Nous examinons vos supports actuels.',
+    deliverables: 'Un guide modifiable et des fichiers SVG.',
+    after: 'Un appel de suivi avec votre graphiste.',
+  }
+  const save = async (name: string) => {
+    const response = page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && r.url().endsWith('/api/state'),
+    )
+    await page.getByRole('button', { name, exact: true }).click()
+    expect((await response).ok()).toBeTruthy()
+  }
+  try {
+    await page.goto('/office/#offers/' + id)
+    const editor = page.getByRole('group', { name: 'Client experience' })
+    const preview = page.getByLabel('Content preview', { exact: true })
+    const languages = page.getByRole('group', { name: 'Editing language' })
+    for (const [language, copy] of [
+      ['English', en],
+      ['French', fr],
+    ] as const) {
+      await languages.getByRole('button', { name: language }).click()
+      for (const [field, value] of Object.entries(copy)) {
+        await editor.locator('textarea[name="' + field + '"]').fill(value)
+        await expect(preview).toContainText(value)
+      }
+      const inclusions = preview.getByText(
+        language === 'English' ? 'Full list of inclusions' : 'Détail des éléments inclus',
+      )
+      await inclusions.click()
+      const lang = language === 'English' ? 'en' : 'fr'
+      await expect(preview.getByRole('listitem').first()).toHaveText(
+        original.draft[lang].body.split('\n')[0],
+      )
+      await inclusions.click()
+      await preview.getByRole('button', { name: 'Live', exact: true }).click()
+      await expect(preview).not.toContainText(copy.before)
+      await preview.getByRole('button', { name: 'Draft', exact: true }).click()
+      await expect(preview).toContainText(copy.after)
+    }
+    await expect(page.getByRole('link', { name: 'View live' })).toHaveAttribute(
+      'href',
+      '/fr/services/identity/#offer-identity',
+    )
+    await save('Save draft')
+    const pending = await (await request.get('/api/public')).text()
+    expect(pending).not.toContain(en.deliverables)
+    expect(pending).not.toContain(fr.after)
+    await page.reload()
+    await expect(editor.getByLabel('What you receive')).toHaveValue(en.deliverables)
+    await save('Publish')
+    for (const [lang, copy] of [
+      ['en', en],
+      ['fr', fr],
+    ] as const) {
+      await page.goto('/' + lang + '/services/identity/#offer-identity')
+      const offer = page.locator('#offer-identity')
+      for (const value of Object.values(copy))
+        await expect(offer.getByText(value, { exact: true })).toBeVisible()
+    }
+  } finally {
+    const data = await read()
+    data.state.entries = data.state.entries.map((entry) => (entry.id === id ? original : entry))
+    expect((await request.put('/api/state', { headers, data })).ok()).toBeTruthy()
+  }
+})
+
+test('empty scope fields stay out of mobile previews and non-offer editors', async ({ page }) => {
+  await signIn(page)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/office/#offers/new-offer')
+  const scope = page.getByRole('group', { name: 'Client experience' })
+  await expect(scope.getByRole('textbox')).toHaveCount(3)
+  const preview = page.getByLabel('Content preview', { exact: true })
+  await expect(preview.locator('dt')).toHaveCount(0)
+  await scope.getByLabel('After handover').fill('A check-in after the first week.')
+  await page.getByRole('button', { name: 'Preview', exact: true }).click()
+  await expect(preview.locator('dt')).toHaveText('After handover')
+  await expect(preview).toBeInViewport()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1)
+  await page.goto('/office/#cms/home')
+  await expect(page.getByRole('group', { name: 'Editing language' })).toBeVisible()
+  await expect(scope).toHaveCount(0)
+})

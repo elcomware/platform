@@ -14,7 +14,13 @@ test('workflow edits, optional offers, editable download and private handoff', a
   await page.locator('#st-add').click()
   await expect(steps).toHaveCount(4)
   await steps.last().locator('[data-delete]').click()
+  await expect(page.locator('.st-result [data-money]')).toHaveCount(0)
+  await page.locator('#st-services summary').click()
   await page.locator('#st-catalog [value=offer-technology]').uncheck()
+  await expect(page.locator('[data-together]')).toBeVisible()
+  await expect(
+    page.locator('#st-catalog a[href="/en/services/technology/#offer-software"]'),
+  ).toHaveAttribute('target', '_blank')
   await expect(page.locator('#st-total')).toHaveAttribute('data-money', '1250000')
   await expect(page.locator('#st-quote')).toHaveAttribute('href', /offers=offer-software$/)
   const pending = page.waitForEvent('download')
@@ -50,6 +56,8 @@ test('launch checks follow the selected environment on mobile with translated pr
     await page.locator('[name=target][value=space]').check()
     const boxes = page.locator('.st-checks:not([hidden]) input')
     await expect(boxes).toHaveCount(9)
+    await expect(page.locator('.st-result [data-money]')).toHaveCount(0)
+    await page.locator('#st-services summary').click()
     await expect(page.locator('#st-quote')).toHaveAttribute('href', /offer-environment/)
     await boxes.first().check()
     await expect(page.locator('#st-items li')).toHaveCount(8)
@@ -68,4 +76,19 @@ test('launch checks follow the selected environment on mobile with translated pr
     )
     await page.emulateMedia({ media: 'screen' })
   }
+})
+
+test('a visitor can compare options, then start a brief with just the workflow', async ({ page }) => {
+  await page.goto('/en/develop/')
+  await page.locator('#st-sample').click()
+  const disclosure = page.locator('#st-services summary')
+  await disclosure.press('Enter')
+  await expect(page.locator('#st-catalog input')).toHaveCount(2)
+  await disclosure.press('Enter')
+  await expect(page.locator('.st-result [data-money]')).toHaveCount(0)
+  await expect(page.locator('#st-brief')).toHaveAccessibleName('Use this plan in my brief')
+  await page.locator('#st-brief').click()
+  await expect(page.locator('#objective')).toHaveValue(/Receive an application/)
+  await expect(page.locator('#brief-items > div')).toHaveCount(0)
+  expect(page.url()).not.toContain('offers=')
 })

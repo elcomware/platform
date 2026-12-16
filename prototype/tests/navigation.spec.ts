@@ -15,9 +15,9 @@ test('services menu groups offers and products without prices and preserves keyb
   await expect(nav.locator('[data-group=services] a[href*="#offer-"]')).toHaveCount(9)
   await expect(page.locator('header.mast')).not.toContainText(/FCFA|XOF|₣/)
   await expect(nav.locator('[data-group=services] .nav-heading')).toContainText([
-    'Discover',
-    'Develop',
-    'Deploy',
+    'Brand & identity',
+    'Websites, software & spaces',
+    'Installation & training',
     'products',
   ])
   await expect(nav.getByText('Sectors', { exact: true })).toHaveCount(0)
@@ -40,6 +40,7 @@ test('mobile French submenus lead to a service with its price and matching brief
   await expect(offer).toBeVisible()
   await offer.click()
   await expect(page).toHaveURL('/fr/services/technology/#offer-technology')
+  await expect(page.locator('#offer-technology [data-money]')).toBeVisible()
   await expect(page.locator('#offer-technology')).toContainText(/FCFA|XOF|F\s*CFA/)
   await page.locator('#offer-technology a[href*="offers="]').click()
   await expect(page.locator('#service')).toHaveValue('technology')

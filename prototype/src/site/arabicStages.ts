@@ -2,8 +2,8 @@
 export const stageCopy = {
   develop: ['Workflow planner', 'Planificateur de processus', 'مخطط سير العمل'],
   deploy: ['Launch readiness check', 'Vérification avant lancement', 'فحص الجاهزية للإطلاق'],
-  devLabel: ['Develop · Free tool', 'Développer · Outil gratuit', 'التطوير · أداة مجانية'],
-  depLabel: ['Deploy · Free tool', 'Déployer · Outil gratuit', 'الإطلاق · أداة مجانية'],
+  devLabel: ['Free planning tool', 'Outil de planification gratuit', 'أداة تخطيط مجانية'],
+  depLabel: ['Free checklist', 'Liste de contrôle gratuite', 'قائمة تحقّق مجانية'],
   devIntro: [
     'Map a routine task, see where work slows down and take away a plan to simplify it.',
     'Décrivez une tâche courante, repérez les retards et repartez avec un plan pour la simplifier.',
@@ -14,7 +14,7 @@ export const stageCopy = {
     'Vérifiez la livraison d’un site, d’un système ou d’un espace. Préparez la liste des points à résoudre avant le lancement.',
     'راجعوا تسليم موقع أو نظام أو مساحة عمل واحصلوا على قائمة بالنقاط العالقة لاجتماع الإطلاق.',
   ],
-  flow: ['Map your workflow', 'Décrivez votre processus', 'ارسموا مسار العمل'],
+  flow: ['Tasks and responsibilities', 'Tâches et responsabilités', 'المهام والمسؤوليات'],
   hint: [
     'Use a role for each owner. Add up to eight steps and flag what gets in the way.',
     'Indiquez la fonction de chaque responsable. Ajoutez jusqu’à huit étapes et signalez les obstacles.',
@@ -176,11 +176,36 @@ export const stageCopy = {
   ],
   save: ['Download plan (.txt)', 'Télécharger le plan (.txt)', 'تنزيل الخطة (.txt)'],
   print: ['Print or save PDF', 'Imprimer ou enregistrer en PDF', 'طباعة أو حفظ بصيغة PDF'],
-  optional: ['Optional support', 'Accompagnement facultatif', 'دعم اختياري'],
+  optional: [
+    'See services and an estimate',
+    'Voir les prestations et l’estimation',
+    'عرض الخدمات والتكلفة التقديرية',
+  ],
+  details: [
+    'What’s included (new tab)',
+    'Voir le détail (nouvel onglet)',
+    'تفاصيل الخدمة (علامة تبويب جديدة)',
+  ],
+  pending: ['Loading services…', 'Chargement des prestations…', 'جارٍ تحميل الخدمات…'],
+  unavailable: [
+    'Services are unavailable right now. You can still use your plan.',
+    'Les prestations sont indisponibles pour le moment. Votre plan reste utilisable.',
+    'الخدمات غير متاحة الآن. لا يزال بإمكانكم استخدام خطتكم.',
+  ],
+  together: [
+    'Add plan and services to my brief',
+    'Joindre le plan et les prestations choisies',
+    'إضافة الخطة والخدمات المختارة',
+  ],
+  reviewBrief: [
+    'Review your brief before submitting it.',
+    'Relisez votre demande avant de l’envoyer.',
+    'راجعوا طلبكم قبل إرساله.',
+  ],
   customise: [
-    'Select the services to include in your estimate. Prices are examples.',
-    'Choisissez les prestations à inclure dans votre estimation. Les tarifs sont indicatifs.',
-    'اختاروا الخدمات التي تريدون إدراجها في التقدير. الأسعار توضيحية.',
+    'Choose services to add to your brief. Close this panel to use the plan alone. Prices are examples.',
+    'Choisissez les prestations à joindre à votre demande. Fermez ce volet pour joindre le plan seul. Tarifs indicatifs.',
+    'اختاروا الخدمات لإضافتها إلى الطلب. أغلقوا هذه اللوحة لاستخدام الخطة وحدها. الأسعار توضيحية.',
   ],
   quote: ['Compare offers', 'Comparer les offres', 'مقارنة العروض'],
   brief: ['Use this plan in my brief', 'Joindre ce plan à ma demande', 'إضافة الخطة إلى طلبي'],

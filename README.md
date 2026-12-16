@@ -10,11 +10,11 @@ This repository contains a working prototype of the public website and the team 
 
 ## Explore the connected system
 
-The public menu groups nine offers under **Discover**, **Develop** and **Deploy** alongside two products in development. Starting prices appear with the scope on service pages and in the project planner. Selected offers carry through to the brief, CRM and draft proposal. Use **Workspace** for the client portal or team sign-in screen. Choose a demonstration role to enter the team workspace. Sign out to try another role. This is a prototype permission exercise and provides no real account security.
+The public menu groups nine offers by the work a visitor needs. An organisation can request training on its existing equipment, commission software from its own brief or start by clarifying its identity. Open an offer for preparation, handover, follow-up and indicative pricing. The service planner lets visitors compare options and request an estimate. Selected offers carry through to the brief, CRM and draft proposal. Use **Workspace** for the client portal or team sign-in screen. Choose a demonstration role to enter the team workspace. Sign out to try another role. This is a prototype permission exercise and provides no real account security.
 
 ## Explore the updated prototype
 
-- [Home](http://127.0.0.1:4328/en/) keeps the opening actions, story, combined service and delivery method, free tools, recent journal articles and a project invitation before the footer. The [portfolio](http://127.0.0.1:4328/en/work/) and [planner](http://127.0.0.1:4328/en/pricing/) have their own pages. Older bookmarks still work.
+- [Home](http://127.0.0.1:4328/en/) keeps the opening actions, story, service choices, free tools, recent journal articles and a project invitation before the footer. The [portfolio](http://127.0.0.1:4328/en/work/) and [planner](http://127.0.0.1:4328/en/pricing/) have their own pages. Older bookmarks still work.
 - [Studio journal](http://127.0.0.1:4328/en/insights/) is the dated article feed. [Resources](http://127.0.0.1:4328/en/resources/) holds a two-page PDF guide, two fillable PDF worksheets and two editable Word files with English, French and Arabic editions. Add another publication through the Page builder using an included file or a public HTTPS link.
 - Use the [letterhead designer](http://127.0.0.1:4328/en/letterhead/) to preview a layout locally and print to PDF. Try [identity discovery](http://127.0.0.1:4328/en/discover/) for a proposed plan. Use the [workflow planner](http://127.0.0.1:4328/en/develop/) to find a bottleneck or [check launch readiness](http://127.0.0.1:4328/en/deploy/). Download the result, print it or take the plan and selected offers into the project form. Only a submitted enquiry is sent to the demonstration CRM. There is no outgoing mail service.
 - Choose **Executive Director** in [Team workspace](http://127.0.0.1:4328/office/). [Settings](http://127.0.0.1:4328/office/#settings) and [Menu builder](http://127.0.0.1:4328/office/#menus) share the same public contact details. Replace bracketed placeholders and the sample phone and email, or clear fields to hide them. Check draft changes and publish to update the site. Business documents use the published details.
@@ -50,7 +50,7 @@ After building, you can also start the same server with `Start-Preview.cmd` at t
 
 ## What to try first
 
-1. In [Offers](http://127.0.0.1:4328/office/#offers), publish a revised sample price. Check the [project planner](http://127.0.0.1:4328/en/pricing/) and use the offer to prepare a brief.
+1. In [Offers](http://127.0.0.1:4328/office/#offers), publish a revised sample price. Select the same offer in the [service planner](http://127.0.0.1:4328/en/pricing/), click **Show estimate** and use the offer to prepare a brief.
 2. Find the enquiry in [CRM](http://127.0.0.1:4328/office/#crm). Assign the next action and reply from the [inbox](http://127.0.0.1:4328/office/#inbox).
 3. Create a proposal, share it and accept it in the client preview. Open the resulting [project](http://127.0.0.1:4328/office/#projects).
 4. Plan a sprint, assign a task and share a deliverable. Switch to the client preview to request changes or approve a version.

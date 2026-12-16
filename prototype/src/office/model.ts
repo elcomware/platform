@@ -95,7 +95,14 @@ export type Task = {
   blocked: string
 }
 export type EntryKind = 'home' | 'story' | 'service' | 'offer' | 'work' | 'article'
-export type Copy = { title: string; summary: string; body: string }
+export type Copy = {
+  title: string
+  summary: string
+  body: string
+  before?: string
+  deliverables?: string
+  after?: string
+}
 export type Content = {
   icon?: string
   category?: 'identity' | 'website' | 'technology' | 'environment'
@@ -182,8 +189,8 @@ export const today = () => new Date().toISOString().slice(0, 10)
 export const now = () => new Date().toISOString()
 export const money = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'
 export const serviceNames: Record<Service, string> = {
-  identity: 'Discover',
-  technology: 'Develop',
-  environment: 'Deploy',
+  identity: 'Brand & identity',
+  technology: 'Websites, software & spaces',
+  environment: 'Installation & training',
   unsure: 'Combined brief',
 }

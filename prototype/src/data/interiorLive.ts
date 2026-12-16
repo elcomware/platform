@@ -146,6 +146,38 @@ function renderSections(story: HTMLElement, body: string) {
   story.dataset.rendered = body
 }
 
+// A direct link is a request for that offer. Ordinary visits leave all details closed.
+// Clear a manually closed fragment so that the same menu link can open it again.
+function bindOffers(list: HTMLElement) {
+  const target = () =>
+    [...list.querySelectorAll<HTMLDetailsElement>('details[data-package]')].find(
+      (card) => '#' + encodeURIComponent(card.id) === location.hash,
+    )
+  function navigate() {
+    const offer = target()
+    for (const card of list.querySelectorAll<HTMLDetailsElement>('details[data-package]')) {
+      card.open = card === offer
+    }
+    if (!offer) return
+    offer.querySelector('summary')?.focus({ preventScroll: true })
+    offer.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+  list.addEventListener(
+    'toggle',
+    (e) => {
+      if (!(e.target instanceof HTMLDetailsElement) || e.target.open || e.target !== target()) return
+      history.replaceState(history.state, '', location.pathname + location.search)
+    },
+    true,
+  )
+  window.addEventListener('hashchange', navigate)
+  if (location.hash) navigate()
+  // The URL can also point at an offer added in the CMS after the static build.
+  return (created: boolean) => {
+    if (created && target()) navigate()
+  }
+}
+
 export function initInterior(root: HTMLElement) {
   const path = root.dataset.interior!
   if (['products', 'privacy'].includes(path)) return
@@ -160,10 +192,9 @@ export function initInterior(root: HTMLElement) {
   const intro = article?.querySelector<HTMLElement>('header.paired')
   const list = root.querySelector<HTMLElement>('[data-list]')
   const packList = article?.querySelector<HTMLElement>('[data-packages]')
-  const jumps = article?.querySelector<HTMLElement>('.jump-offers')
-  const jumpTemplate = jumps?.querySelector('a')?.cloneNode(true)
   const sample = packList?.querySelector<HTMLElement>('[data-package]')?.cloneNode(true) as
     HTMLElement | undefined
+  const showNewOffer = packList ? bindOffers(packList) : undefined
   const template = list?.querySelector<HTMLAnchorElement>('[data-entry]')?.cloneNode(true) as
     HTMLAnchorElement | undefined
   const originals = new Map(
@@ -202,16 +233,6 @@ export function initInterior(root: HTMLElement) {
       card.querySelector('h2 + p')!.textContent = copy.summary
       applyIcon(card, published.icon)
       const label = card.querySelector('[data-label-topic]')
-      const price = card.querySelector<HTMLElement>('[data-index-price]')
-      if (kind === 'service' && price) {
-        const offers = items.filter((x) => x.kind === 'offer' && x.published.service === id)
-        price.hidden = !offers.length
-        if (offers.length)
-          setMoney(
-            price.querySelector<HTMLElement>('[data-money]')!,
-            Math.min(...offers.map((x) => x.published.price)),
-          )
-      }
       if (kind === 'work') {
         card.dataset.project = id
         card.dataset.service = published.category ?? (id === 'library' ? 'website' : published.service)
@@ -236,7 +257,11 @@ export function initInterior(root: HTMLElement) {
     unavailable.hidden = !!current
     article.hidden = !current
     const copy = current?.published[lang]
-    document.title = (copy?.title ?? unavailable.querySelector('h2')!.textContent) + ' · Elcomware'
+    // Read the rendered heading so live copy and locale translations reach the tab title.
+    const heading = current ? intro.querySelector('h1')! : unavailable.querySelector('h2')!
+    requestAnimationFrame(() => {
+      document.title = heading.textContent + ' · Elcomware'
+    })
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (description) description.content = copy?.summary ?? ''
     if (!current || !copy) return
@@ -286,19 +311,6 @@ export function initInterior(root: HTMLElement) {
       example.hidden = !offers.length
       const quick = article.querySelector<HTMLElement>('[data-options]')
       if (quick) quick.hidden = !offers.length
-      // A deep link in the short mobile index must always point to a published offer.
-      if (jumps && jumpTemplate) {
-        jumps.hidden = offers.length < 2
-        const links = [...jumps.querySelectorAll('a')]
-        for (const link of links.slice(offers.length)) link.remove()
-        offers.forEach((offer, i) => {
-          const link = links[i] ?? (jumpTemplate.cloneNode(true) as HTMLAnchorElement)
-          link.setAttribute('href', '#' + encodeURIComponent(offer.id))
-          link.querySelector('.sequence')!.textContent = String(i + 1).padStart(2, '0')
-          link.querySelector('[data-jump-title]')!.textContent = offer.published[lang].title
-          if (!links[i]) jumps.append(link)
-        })
-      }
       const cards = new Map(
         [...packList.querySelectorAll<HTMLElement>('[data-package]')].map((el) => [el.id, el]),
       )
@@ -306,15 +318,31 @@ export function initInterior(root: HTMLElement) {
       cards.forEach((card, id) => {
         if (!present.has(id)) card.remove()
       })
+      let linkedOfferAdded = false
       offers.forEach((offer, i) => {
+        if (!cards.has(offer.id) && location.hash === '#' + encodeURIComponent(offer.id))
+          linkedOfferAdded = true
         const card = cards.get(offer.id) ?? (sample.cloneNode(true) as HTMLElement)
         card.id = offer.id
         const copy = offer.published[lang]
         applyIcon(card, offer.published.icon)
-        card.querySelector('[data-ordinal]')!.textContent = String(i + 1).padStart(2, '0')
         card.querySelector('h3')!.textContent = copy.title
         setMoney(card.querySelector<HTMLElement>('[data-money]')!, offer.published.price)
         card.querySelector('[data-offer-summary]')!.textContent = copy.summary
+        const scope = card.querySelector<HTMLElement>('.offer-scope')!
+        const inclusions = card.querySelector<HTMLDetailsElement>('.inclusions')!
+        const hadScope = !scope.hidden
+        let hasScope = false
+        for (const field of scope.querySelectorAll<HTMLElement>('[data-scope-field]')) {
+          const key = field.dataset.scopeField as 'before' | 'deliverables' | 'after'
+          const value = copy[key]?.trim() ?? ''
+          field.hidden = !value
+          field.querySelector('dd')!.textContent = value
+          if (value) hasScope = true
+        }
+        scope.hidden = !hasScope
+        inclusions.hidden = !copy.body.trim()
+        if (!cards.has(offer.id) || hasScope !== hadScope) inclusions.open = !hasScope
         setRows(
           card.querySelector<HTMLElement>('[data-inclusions]')!,
           copy.body
@@ -330,6 +358,7 @@ export function initInterior(root: HTMLElement) {
           )
         if (packList.children[i] !== card) packList.insertBefore(card, packList.children[i] ?? null)
       })
+      showNewOffer?.(linkedOfferAdded)
     }
     article.querySelectorAll<HTMLAnchorElement>('[data-related]').forEach((a) => {
       const matches = items.filter(

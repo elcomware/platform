@@ -70,14 +70,14 @@ function initStage(root: HTMLElement) {
     missing.forEach((input) => item(input.nextElementSibling!.textContent!))
   }
 
+  const panel = get<HTMLDetailsElement>('#st-services')
   const catalogue = get('#st-catalog')
+  const chosen = () =>
+    panel.open ? Array.from(catalogue.querySelectorAll<HTMLInputElement>('input:checked')) : []
   const service = develop ? 'technology' : 'environment'
   function route(path: string) {
     const url = new URL('/' + lang + '/' + path + '/', location.origin)
-    const selected = Array.from(
-      catalogue.querySelectorAll<HTMLInputElement>('input:checked'),
-      (input) => input.value,
-    )
+    const selected = chosen().map((input) => input.value)
     url.searchParams.set('service', service)
     if (selected.length) url.searchParams.set('offers', selected.join(','))
     const locale = new URLSearchParams(location.search).get('locale')
@@ -85,20 +85,28 @@ function initStage(root: HTMLElement) {
     return url
   }
   function updateQuote() {
-    const total = Array.from(catalogue.querySelectorAll<HTMLInputElement>('input:checked')).reduce(
-      (sum, box) => sum + Number(box.dataset.price),
-      0,
-    )
+    const selected = chosen()
+    const total = selected.reduce((sum, box) => sum + Number(box.dataset.price), 0)
     const amount = get('#st-total')
-    amount.dataset.money = String(total)
-    amount.textContent = total.toLocaleString('fr-FR') + ' FCFA'
+    const include = selected.length > 0
+    get('.st-total').hidden = !include
+    get('[data-plan-alone]').hidden = include
+    get('[data-together]').hidden = !include
+    if (include) {
+      amount.dataset.money = String(total)
+      amount.textContent = total.toLocaleString('fr-FR') + ' FCFA'
+    } else {
+      delete amount.dataset.money
+      amount.textContent = ''
+    }
     const url = route('pricing')
     get('#st-quote').setAttribute('href', url.pathname + url.search)
   }
   // Retain explicitly declined options across target changes and recalculations.
   const declined = new Set<string>()
-  let offers: PublicEntry[] = []
+  let offers: PublicEntry[] | undefined
   function recommendations() {
+    if (!panel.open || !offers) return
     const ids = develop
       ? ['offer-software']
       : [target() === 'web' ? 'offer-launch' : 'offer-environment']
@@ -125,13 +133,23 @@ function initStage(root: HTMLElement) {
       })
       const title = document.createElement('span')
       title.textContent = content[lang].title
+      title.id = 'st-title-' + id
       const price = document.createElement('bdi')
       price.textContent = content.price.toLocaleString('fr-FR') + ' FCFA'
       price.dataset.money = String(content.price)
       row.append(checkbox, title, price)
-      catalogue.append(row)
+      const details = document.createElement('a')
+      details.textContent = t('details')
+      details.href = '/' + lang + '/services/' + service + '/#' + id
+      details.target = '_blank'
+      details.rel = 'noopener'
+      details.setAttribute('aria-describedby', title.id)
+      const item = document.createElement('div')
+      item.append(row, details)
+      catalogue.append(item)
     }
     get('#st-offers').hidden = !catalogue.childElementCount
+    get('#st-unavailable').hidden = !!catalogue.childElementCount
     updateQuote()
   }
 
@@ -260,15 +278,34 @@ function initStage(root: HTMLElement) {
   form.addEventListener('input', refresh)
   refresh()
   for (const key of ['download', 'print', 'brief']) buttons(key).disabled = false
-  void fetch('/api/public')
-    .then((r) => r.json())
-    .then(({ entries }: { entries: PublicEntry[] }) => {
-      offers = entries
+  // The plan works without the catalogue. A closed panel also means the visitor
+  // is transferring just the plan, even if they looked at services earlier.
+  let sequence = 0
+  panel.addEventListener('toggle', async () => {
+    const current = ++sequence
+    catalogue.replaceChildren()
+    get('#st-offers').hidden = true
+    get('#st-unavailable').hidden = true
+    get('#st-pending').hidden = !panel.open
+    updateQuote()
+    offers = undefined
+    if (!panel.open) return
+    try {
+      const response = await fetch('/api/public', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      })
+      if (!response.ok) throw Error()
+      const result = await response.json()
+      if (current !== sequence || !panel.open) return
+      offers = Array.isArray(result.entries) ? result.entries : []
       recommendations()
-    })
-    .catch(() => {
-      /* The local tools remain available while the catalogue is offline. */
-    })
+    } catch {
+      if (current === sequence) get('#st-unavailable').hidden = false
+    } finally {
+      if (current === sequence) get('#st-pending').hidden = true
+    }
+  })
 }
 
 document.querySelectorAll<HTMLElement>('.stage-tool').forEach(initStage)

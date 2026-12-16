@@ -1,3 +1,4 @@
+import { arabicOfferScope } from './offerScope'
 import { arabicStages } from './arabicStages'
 import { arabicInterior } from './arabicInterior'
 import { arabicShowcase } from './arabicShowcase'
@@ -152,6 +153,32 @@ export const arabic: Record<string, string> = {
   ...arabicInterior,
   ...arabicShowcase,
   ...arabicMenus,
+  ...arabicOfferScope,
+  'Brand & identity': 'العلامة والهوية',
+  'Give your team the words, logo and everyday documents to explain what you do and who you serve.':
+    'زوّدوا فريقكم بالكلمات والشعار والمستندات التي توضّح عملكم والفئات التي تخدمونها.',
+  'Websites, software & spaces': 'المواقع والبرمجيات ومساحات العمل',
+  'Make a website easier to use, replace a manual task with software or redesign a shared workspace.':
+    'سهّلوا استخدام موقعكم، أو حوّلوا مهمة يدوية إلى إجراء رقمي، أو أعيدوا تصميم مساحة عمل مشتركة.',
+  'Installation & training': 'التركيب والتدريب',
+  'Already have a system or equipment? We can handle the launch, set it up on site or train your staff.':
+    'هل لديكم بالفعل نظام أو معدّات؟ يمكننا تولّي الإطلاق أو التركيب في الموقع أو تدريب فريقكم.',
+  Services: 'الخدمات',
+  Compare: 'المقارنة',
+  'Compare options': 'مقارنة الخيارات',
+  'Service planner': 'اختيار الخدمات',
+  'Start with the work you need today.': 'ابدؤوا بما تحتاجونه اليوم.',
+  'What do you need help with?': 'في أي مجال تحتاجون إلى المساعدة؟',
+  'Choose one service or combine several. Open an offer for details, then take your selection into a project brief.':
+    'اختاروا خدمة واحدة أو اجمعوا بين عدة خدمات. افتحوا العرض للاطّلاع على التفاصيل ثم أرفقوا اختياركم بطلب المشروع.',
+  'Tell us what you already have and where you’d like help. One task or a whole project is welcome.':
+    'أخبرونا بما لديكم وما تحتاجون فيه إلى المساعدة. يمكنكم تكليفنا بمهمة واحدة أو بمشروع كامل.',
+  'A measured layout and equipment list.': 'مخطّط بالأبعاد وقائمة بالمعدّات.',
+  'A practical session and two weeks of support.': 'ورشة تطبيقية وأسبوعان من الدعم.',
+  'Test a migration and plan the switch.': 'اختبروا نقل البيانات وخطّطوا للانتقال.',
+  'Bring us the part you need help with.': 'كلّفونا بالجزء الذي تحتاجون فيه إلى مساعدة.',
+  'You can bring us a first idea, a finished design or equipment that needs installing. We’ll agree on what to keep and where to step in.':
+    'يمكنكم البدء بفكرة أو تصميم جاهز أو معدّات تحتاج إلى تركيب. نتّفق معكم على ما نحتفظ به وأين نساعدكم.',
 }
 // The full story can be a single text node on an interior page.
 const story = Object.keys(arabicFront).filter(

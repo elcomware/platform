@@ -182,7 +182,7 @@
   font-size: 0.97rem;
 }
 .st-checks label + label,
-#st-catalog label + label {
+#st-catalog > div + div {
   border-top: 1px solid var(--line);
 }
 .st-checks label:has(input:checked) {
@@ -290,11 +290,74 @@
 }
 .st-support {
   background: var(--paper);
+  padding-block: 0.65rem 1rem;
 }
+#st-services summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  justify-content: space-between;
+  padding-block: 0.45rem;
+  color: var(--ink);
+  font-weight: 565;
+}
+#st-services summary::-webkit-details-marker {
+  display: none;
+}
+#st-services summary:hover,
+#st-services svg {
+  color: var(--accent);
+}
+#st-services[open] svg {
+  transform: rotate(180deg);
+}
+#st-services {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.6rem;
+}
+#st-services[open] {
+  padding-bottom: 1.1rem;
+}
+#st-services .st-small {
+  margin: 0 0 0.5rem;
+}
+#st-quote {
+  margin-top: 0.8rem;
+  min-height: 44px;
+}
+#st-brief {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.38;
+}
+.st-support > p:not([role]) {
+  text-align: center;
+}
+
 #st-catalog label {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.15rem 0.7rem;
+}
+#st-catalog label {
+  padding-bottom: 0;
+}
+#st-catalog a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0.3rem;
+  margin-inline-start: calc(19px + 0.7rem);
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--accent);
+}
+#st-catalog a:hover {
+  color: var(--accent);
 }
 #st-catalog input {
   grid-row: span 2;

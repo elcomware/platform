@@ -6,15 +6,15 @@ Use the [local setup](../README.md) and open the website and office in two tabs.
 
 ## 1. Understand the public offer
 
-Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Our services**. Choose a starting point by task. **Discover** covers purpose, messaging and identity. **Develop** covers websites, software and ergonomic spaces. **Deploy** covers migration, installation and training. Studiora and BookSmith are listed separately as products in development.
+Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Our services**. Choose a starting point by task. A client can commission brand work, a website, software or a workspace. A team with an existing solution can go directly to installation, migration or training. Studiora and BookSmith are listed separately as products in development.
 
-Under **Develop**, select **Websites** to open the offer, read the scope and sample price, then choose **Include in my brief**. To compare several packages, use [the planner](http://127.0.0.1:4328/en/pricing/) instead. Try one offer in each group. Remove one from the brief and check the recalculated total. The server takes a snapshot of each selected offer’s published name and price when you submit. The draft proposal uses those selections. All values are examples in XOF.
+Under **Websites, software & spaces**, select **Websites** to open the offer, read the scope and sample price, then choose **Include in my brief**. To compare several packages, use [the planner](http://127.0.0.1:4328/en/pricing/) instead. Try one offer in each group and click **Show estimate**. Remove one from the brief and check the recalculated total. The server takes a snapshot of each selected offer’s published name and price when you submit. The draft proposal uses those selections. All values are examples in XOF.
 
 Switch between [English](http://127.0.0.1:4328/en/), [French](http://127.0.0.1:4328/fr/) and [Arabic](http://127.0.0.1:4328/en/?locale=ar). Compare the side of the page on which the menu starts, the form labels, digits and money. Explore projects by brand identity, website, software or space. The examples use fictional organisations.
 
 On the homepage, switch between the studio and each service. Follow the school example from a printed letter to a screen and a shared counter.
 
-Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and comfort of visitors, what staff do every day and what the school can maintain. Try each step in [the delivery process](http://127.0.0.1:4328/en/#services).
+Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and comfort of visitors, what staff do every day and what the school can maintain. Read about [the working method](http://127.0.0.1:4328/en/about/#method). Each service is available independently.
 
 | Step | Ask the school | Expected handover |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article]
 
 1. Open [the journal](http://127.0.0.1:4328/en/insights/), read **Can your team use the brand guide?**, then download the letterhead guide or Word template. Find the same files and the identity worksheet in [Resources](http://127.0.0.1:4328/en/resources/). Switch to Arabic to try the right-to-left editions.
 2. In [Letterhead designer](http://127.0.0.1:4328/en/letterhead/), enter a fictional organisation, choose a layout and add a local PNG, JPEG or WebP. Use your browser’s print dialog to save an A4 PDF. The logo and letter stay on the device.
-3. In [Identity discovery](http://127.0.0.1:4328/en/discover/), select a new organisation and the people it serves. Choose different explanations of its purpose, then select letterheads and a website. Review the suggested steps. Remove an offer and check the estimate. Choose **Download plan** or **Use this plan in my brief**. The latter passes the summary once into the form. Only submitting the form creates a CRM record.
+3. In [Identity discovery](http://127.0.0.1:4328/en/discover/), select a new organisation and the people it serves. Choose different explanations of its purpose, then select letterheads and a website. Review the suggested steps. Choose **See services and an estimate**, then remove an offer and check the estimate. Choose **Download plan** or **Use this plan in my brief**. The latter passes the summary once into the form. Only submitting the form creates a CRM record.
 
-4. Choose **Tools** in the navigation rail. Open the [workflow planner](http://127.0.0.1:4328/en/develop/). Load the example, reorder two steps and change the reviewer. Uncheck an offer and compare the total with the pricing page. The chosen offer IDs travel in the link. The answers stay in the tab until you transfer them to a brief.
+4. Choose **Tools** in the navigation rail. Open the [workflow planner](http://127.0.0.1:4328/en/develop/). Load the example, reorder two steps and change the reviewer. Ask for an estimate, uncheck an offer and compare the total with the service planner. The chosen offer IDs travel in the link. The answers stay in the tab until you transfer them to a brief.
 5. Open the [launch readiness check](http://127.0.0.1:4328/en/deploy/). Switch from a website to a space and tick the completed checks. Read the remaining tasks. Download the plan as text or print the result. Use the blank fillable PDF for an offline review with colleagues.
 6. Return to the homepage. The free tools appear between services and the journal. The project invitation immediately above the footer opens the project form. Contact details and social links appear in the footer.
 
@@ -40,15 +40,15 @@ Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article]
 2. Choose **Save draft**. Return to the visitor tab. The earlier public copy should remain. Preview your changes in the editor.
 3. Choose **Publish**. Return to both language versions of the homepage and check the new text. Allow a few seconds for the public view to refresh. If needed, reload the page.
 4. Open **Previous versions** in the editor. Restoring an earlier publication loads it into the editor. Publish again to make the restored copy visible.
-5. In [Offers](http://127.0.0.1:4328/office/#offers), change a sample amount, check the scope in each language and publish it. Verify the new amount under [pricing](http://127.0.0.1:4328/en/pricing/).
+5. In [Offers](http://127.0.0.1:4328/office/#offers), change a sample amount, check the scope in each language and publish it. Open the offer from the menu, then verify the rate with **Show estimate** in the [service planner](http://127.0.0.1:4328/en/pricing/).
 6. In **Page builder**, open the journal article or Resources page. Choose **Add publication or template**. Choose a bundled document or a public HTTPS link, supply the titles and descriptions, and preview in both languages. The library accepts links to additional files. It does not store uploads.
 7. Open [Settings](http://127.0.0.1:4328/office/#settings). In **Organisation & contact details**, replace a placeholder with fictional information. Choose **Save contact draft**. Confirm the change is available in **Menu builder** and has yet to appear on the public pages. Choose **Publish contact details** in Settings to update the footer and business documents. Verify that unrelated menu edits remain in draft. Clearing a field removes it from the site after publication.
 
-The sample amounts are illustrative FCFA prices. A sales proposal can adjust quantities and scope after discovery.
+The sample amounts are illustrative FCFA prices. A sales proposal can adjust quantities and scope after reviewing the brief.
 
 ## 3. Submit a school brief
 
-Under pricing, select Visual identity under Discover and Websites under Develop. Confirm the planning total changes as you select and remove offers. Choose **Prepare my brief**. You can also open [the project form](http://127.0.0.1:4328/en/contact/) directly.
+In the service planner, select Visual identity and Websites, then click **Show estimate**. Confirm the planning total changes as you select and remove offers. Choose **Prepare my brief**. You can also open [the project form](http://127.0.0.1:4328/en/contact/) directly.
 
 | Field | Fictional example |
 | --- | --- |
@@ -69,6 +69,8 @@ Submit the brief once. In [CRM](http://127.0.0.1:4328/office/#crm), look for Exa
 3. From the enquiry, choose **Create proposal**. Check the selected offers, review quantities and prices, and set a future expiry date. Include a note about training staff.
 4. Save a draft. Reopen it from [Proposals](http://127.0.0.1:4328/office/#proposals), choose **Share for review** and switch to **Client preview**.
 5. Choose **Accept and create project**. Confirm the enquiry is **Won** and open the project. You should see the accepted proposal, the enquiry and three starter tasks. A later return to that proposal should open the existing project.
+
+Try a training-only proposal. Acceptance should start the project at Deploy, with no required identity or development work. A mixed proposal lets the client choose which agreed work to begin first.
 
 To explore negotiation, use a second fictional enquiry. Decline its proposal with a reason, revise it and share it again.
 
@@ -102,7 +104,7 @@ Open [Ecosystem](http://127.0.0.1:4328/office/#ecosystem) for the proposed archi
 | Business | Create a draft invoice against the project, then issue it | The portal only displays issued or paid invoices. No money moves |
 | Business | Link a marketing campaign to a journal article | Advance its status inside the planner. No external message is sent |
 | Business | Inspect assignments in Team and download a report | Check the task totals and project status against the board |
-| Publishing | Revise and publish a price | Verify that prices stay out of the header and that the published amount appears on the service page and estimate |
+| Publishing | Revise and publish a price | Verify that prices stay out of the header and that the published amount appears inside the expanded offer and requested estimate |
 
 ## 8. Inspect integrations and saved state
 

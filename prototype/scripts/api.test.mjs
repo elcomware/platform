@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { api } from './api.mjs'
+import { upgrade } from './site.mjs'
+import { entries } from '../src/office/content.ts'
+import { defaultMenus } from '../src/site/menus.ts'
 
 const copy = { title: 'Our work', summary: 'Hello', body: 'Read more' }
 const live = { en: copy, fr: copy, image: 'studio', price: 0, service: 'identity' }
@@ -236,4 +239,50 @@ test('saving a later draft does not move a published journal article to the top'
   const next = await (await request()).json()
   next.state.entries[0].publishedAt = 'unknown'
   assert.equal((await request('state', 'PUT', next)).status, 400)
+})
+
+test('upgrade refreshes default services without changing editorial decisions and prices', () => {
+  const fresh = {
+    entries: entries.map((e) => ({ ...e, draft: structuredClone(e.published), history: [] })),
+  }
+  const prior = structuredClone(fresh)
+  const identity = prior.entries.find((e) => e.id === 'identity')
+  identity.published.en.title = 'Discover'
+  identity.draft.en.title = 'Community branding'
+  identity.draft.fr.title = 'Découvrir'
+  const offer = prior.entries.find((e) => e.id === 'offer-identity')
+  for (const key of ['before', 'deliverables', 'after']) {
+    delete offer.draft.en[key]
+    delete offer.published.en[key]
+  }
+  offer.published.price = 45678
+  offer.draft.en.body = 'Custom handover'
+  prior.menus = { draft: structuredClone(defaultMenus), published: structuredClone(defaultMenus) }
+  prior.menus.published.header[0].columns[0].en = 'Discover'
+  prior.menus.draft.header[0].columns[0].en = 'Our story'
+  upgrade(prior, fresh)
+  assert.equal(identity.published.en.title, 'Brand & identity')
+  assert.equal(identity.draft.en.title, 'Community branding')
+  assert.equal(identity.draft.fr.title, 'Marque et identité')
+  assert.equal(prior.menus.published.header[0].columns[0].en, 'Brand & identity')
+  assert.equal(prior.menus.draft.header[0].columns[0].en, 'Our story')
+  assert.equal(offer.published.price, 45678)
+  assert.ok(offer.published.en.before && offer.published.en.after && offer.published.en.deliverables)
+  assert.equal(offer.draft.en.before, undefined)
+  const once = structuredClone(prior)
+  assert.deepEqual(upgrade(prior, fresh), once)
+})
+
+test('rejects malformed scope fields on a workspace write', async () => {
+  const request = example()
+  const { rev, state } = await (await request()).json()
+  for (const [field, value] of [
+    ['before', 'x'.repeat(501)],
+    ['after', {}],
+    ['deliverables', 42],
+  ]) {
+    state.entries[0].draft.en[field] = value
+    assert.equal((await request('state', 'PUT', { rev, state })).status, 400)
+    delete state.entries[0].draft.en[field]
+  }
 })

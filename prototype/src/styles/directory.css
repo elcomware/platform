@@ -21,12 +21,12 @@
   --nav-hover: #ffffff0c;
 }
 :root[data-theme='light'] {
-  --nav-panel: #fff;
-  --nav-text: #171a20;
-  --nav-muted: #545d67;
-  --nav-gold: #89590c;
-  --nav-line: #dee1e6;
-  --nav-hover: #111a2409;
+  --nav-panel: #e8e3d9;
+  --nav-text: var(--ink);
+  --nav-muted: #555650;
+  --nav-gold: #744b11;
+  --nav-line: var(--line);
+  --nav-hover: #47371b0c;
 }
 .mast {
   position: sticky;
@@ -46,6 +46,25 @@
   color: #fff;
   border-color: #ffffff2e;
   --accent: #ebc47f;
+}
+[data-theme='light'] .mast.passed,
+[data-theme='light'] .mast:not(.overlay) {
+  box-shadow: 0 6px 16px #3a2b1209;
+}
+[data-theme='light'] .mast .primary .fly,
+[data-theme='light'] .mast .access-panel,
+[data-theme='light'] .mast .ew-language > div,
+[data-theme='light'] #mobile-nav {
+  box-shadow: 0 23px 40px -18px #2b241d40;
+}
+[data-theme='light'] .mast:not(.overlay) .access .nav-title,
+[data-theme='light'] .mast:is(.passed, :has(details[open])) .access .nav-title {
+  background: #242623;
+  color: #f5eddf;
+}
+[data-theme='light'] .mast:not(.overlay) .access .nav-title svg,
+[data-theme='light'] .mast:is(.passed, :has(details[open])) .access .nav-title svg {
+  color: #e9bf73;
 }
 .mast.passed {
   box-shadow: 0 5px 24px #0001;
@@ -212,6 +231,15 @@ details[open] > .nav-title .nav-chevron {
   padding-inline: clamp(16px, 2.1vw, 36px);
   border-inline-start: 1px solid var(--nav-line);
 }
+.primary [data-group='services'] .nav-heading {
+  align-items: flex-start;
+  min-height: 2.5em;
+  margin-block-end: 0.65rem;
+  text-wrap: balance;
+}
+.primary [data-group='services'] .nav-heading svg {
+  margin-top: 0.06em;
+}
 .primary .nav-col:first-child {
   padding-inline-start: 0;
   border: 0;
@@ -244,6 +272,7 @@ details[open] > .nav-title .nav-chevron {
   border-radius: 4px;
   overflow-wrap: anywhere;
 }
+.mast .nav-destination:focus-visible,
 .mast .nav-destination:hover {
   background: var(--nav-hover);
 }
@@ -393,7 +422,7 @@ details[open] > .nav-title .nav-chevron {
   margin-top: 8px;
   gap: 6px;
 }
-#mobile-nav .panel-end a + a {
+#mobile-nav .panel-end a + a:not(.nav-compare) {
   display: none;
 }
 #mobile-nav .panel-end a {
@@ -739,6 +768,13 @@ html[dir='rtl'] .close-story:after {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
+.foot .footer-nav .foot-link {
+  align-items: baseline;
+}
+.foot .footer-nav .foot-link svg {
+  align-self: flex-start;
+  margin-top: 0.16em;
+}
 .foot .footer-nav section {
   min-width: 0;
 }
@@ -783,6 +819,14 @@ html[dir='rtl'] .close-story:after {
 }
 .ew-rail a svg {
   color: var(--gold);
+}
+[data-theme='light'] .ew-rail {
+  background: #232623;
+  border-color: #4a4941;
+  box-shadow: 0 8px 20px #4637182b;
+}
+[data-theme='light'] .ew-rail a:is(:hover, [aria-current]):not(.ew-top) {
+  background: #414039;
 }
 .ew-rail a:is(:hover, [aria-current]) {
   background: #30343b;

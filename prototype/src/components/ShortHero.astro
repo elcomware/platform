@@ -119,6 +119,14 @@ const { eyebrow, title, description, titleId, icon = 'compass' } = Astro.props
     place-items: center;
     opacity: 0.8;
   }
+  :global(html[data-theme='light']) .sh-seal img {
+    filter: contrast(1.15) brightness(0.77);
+    opacity: 0.79;
+    mix-blend-mode: multiply;
+  }
+  :global(html[data-theme='light']) .short-hero:before {
+    mask-image: linear-gradient(90deg, transparent 54%, #0008 99%);
+  }
   .sh-seal img {
     width: 61%;
     height: auto;

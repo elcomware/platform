@@ -32,11 +32,12 @@
 
 /* Light Mode */
 [data-theme='light'] {
-  --elcomware-bg-canvas: #f8fafc;
-  --elcomware-bg-surface: #ffffff;
-  --elcomware-bg-elevated: #eceff4;
-  --elcomware-border: #e2e8f0;
-  --elcomware-text-primary: #12161f;
-  --elcomware-text-secondary: #475569;
-  --elcomware-text-muted: #647080;
+  /* Warm paper and brass pair with the graphite brand surfaces. */
+  --elcomware-bg-canvas: #ede9e0;
+  --elcomware-bg-surface: #e3ddd1;
+  --elcomware-bg-elevated: #f2eee5;
+  --elcomware-border: #c5bdaf;
+  --elcomware-text-primary: #242623;
+  --elcomware-text-secondary: #545550;
+  --elcomware-text-muted: #606058;
 }

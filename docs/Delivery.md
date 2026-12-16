@@ -6,8 +6,8 @@ The current build connects the multilingual website to a working demo office. Re
 
 | Area | Demonstration | Production decision or work still needed |
 | --- | --- | --- |
-| Public site | Discover, Develop and Deploy, nine offers, a portfolio by type of work, four free tools, five downloadable resources per language and the Studio journal | Confirm the founding account, approved examples, image rights and final copy |
-| Offers and pricing | Review prices on service pages and combine offers into a brief using illustrative FCFA rates | Approve rates, inclusions, tax presentation and quote terms |
+| Public site | Three independent service groups, nine offers, a portfolio by type of work, four free tools, five downloadable resources per language and the Studio journal | Confirm the founding account, approved examples, image rights and final copy |
+| Offers and pricing | Open specific offers to review deliverables and indicative rates, or select services and request an estimate | Approve rates, inclusions, tax presentation and quote terms |
 | Publishing | Edit content, menus, page sections and locale profiles. Save drafts and publish. Restore previous editorial entries | Map records to the production CMS, define editorial review and approve each translation |
 | Staff permissions | Switch between seven roles, assign a team role and test restricted records and actions | Bind identities to authenticated sessions and enforce organisation and project boundaries |
 | Enquiry handling | Submit a brief into the demo CRM, create a conversation and record activity | Add production privacy controls, abuse prevention, monitored delivery and recovery |
@@ -23,7 +23,7 @@ Documents currently hold version links. Finance supports a demo invoice register
 
 ## Website publishing
 
-Start on [the website](http://127.0.0.1:4328/en/). Open **Our services** and choose an outcome under Discover, Develop or Deploy. The menu introduces the work. Each service page provides scope and example prices. **Explore our work** groups illustrative projects by brand identity, websites, software and workspaces. Studiora and BookSmith appear under products in development.
+Start on [the website](http://127.0.0.1:4328/en/). Open **Our services** and choose a service by task. Check that browsing the categories shows no amounts. Open a specific offer and review what happens before work, what arrives at handover and what support follows. **Explore our work** groups illustrative projects by brand identity, websites, software and workspaces. Studiora and BookSmith appear under products in development.
 
 Open [the office](http://127.0.0.1:4328/office/). The director can try every step. To review the separation between publishing and pricing, choose **Marketing Officer** for steps 1–4 and **Revenue Officer** for step 5.
 
@@ -31,7 +31,7 @@ Open [the office](http://127.0.0.1:4328/office/). The director can try every ste
 2. In [Page builder](http://127.0.0.1:4328/office/#pages), select a page or create a draft. Reorder sections, hide a section or add one. Choose its content, background and icon. Preview the desktop and mobile layouts. Publish a new page before linking it from a menu.
 3. In [Menu builder](http://127.0.0.1:4328/office/#menus), select Header or Footer. Edit a label, choose an icon, reorder a link or add a column. Preview and publish. Reload the website to check the destination and both menu layouts.
 4. In [Locale builder](http://127.0.0.1:4328/office/#locales), inspect English, French and Arabic. Check text direction, digit grouping, decimal and percentage precision, currency display, calendar, week start and time zone. For another locale, select English or French as its fallback, supply translated text, preview the examples and publish. Review Arabic on a phone with right-to-left text. Currency estimates use a manually supplied conversion rate. Base prices remain in XOF.
-5. Open [Offers & pricing](http://127.0.0.1:4328/office/#offers), edit an offer, save it and publish. Confirm the updated value on the service page and in the brief. The header should still contain no prices.
+5. Open [Offers & pricing](http://127.0.0.1:4328/office/#offers), edit an offer, save it and publish. Open the corresponding offer to confirm the updated value. Check the selected brief as well. The header should still contain no prices.
 
 The homepage and resource library each have a Free tools section. Staff can reorder or hide it in Page builder. The contact details are in the footer. The invitation just above it uses the shared call to action in Menu builder.
 

@@ -49,6 +49,31 @@ export const arabicFront: Record<string, string> = {
   'one.': 'الأول.',
   'Showing the saved preview. Live updates will resume when connected.':
     'نعرض الآن المعاينة المحفوظة. ستعود التحديثات المباشرة عند استعادة الاتصال.',
+  'Clarify our identity': 'تحديد هويتنا',
+  'Name, messages and visual style': 'الاسم والرسائل والأسلوب البصري',
+  'One introduction for a whole team': 'نبذة موحّدة للفريق بأكمله',
+  'An association describes its work differently in every grant application. We help its members write a shared introduction they can adapt for each funder.':
+    'تقدّم جمعيةٌ وصفًا مختلفًا لعملها في كل طلب منحة. نساعد أعضاءها على كتابة نبذة موحّدة يمكنهم تكييفها لكل جهة مانحة.',
+  'Build a tool or space': 'تصميم أداة أو مساحة عمل',
+  'Website, software or room design': 'موقع إلكتروني أو برنامج أو تصميم غرفة',
+  'One place to track repairs': 'مكان واحد لمتابعة الإصلاحات',
+  'Maintenance requests arrive by phone, email and paper. We build a shared register so staff can see who owns each repair and when it’s due.':
+    'تَرِد طلبات الصيانة عبر الهاتف والبريد الإلكتروني والنماذج الورقية. ننشئ سجلًا مشتركًا يبيّن للموظفين المسؤول عن كل إصلاح والموعد المحدّد له.',
+  'Set up existing tools': 'تجهيز أدواتنا الحالية',
+  'Launch, installation or training': 'الإطلاق أو التركيب أو التدريب',
+  'A reception desk ready for visitors': 'مكتب استقبال جاهز للزوّار',
+  'A school has already bought its equipment. We fit the workstation, adjust it with the reception team and practise a busy morning together.':
+    'اشترت إحدى المدارس معدّاتها مسبقًا. نركّب محطّة العمل ونضبطها مع فريق الاستقبال، ثم نحاكي معًا فترة الازدحام الصباحي.',
+  'A single task or a full project': 'مهمة واحدة أو مشروع متكامل',
+  'Compare options': 'مقارنة الخيارات',
+  'Each service stands on its own. Already have the software or equipment? Ask us to set it up or train your team.':
+    'يمكنكم طلب أيّ خدمة بمفردها. هل لديكم البرنامج أو المعدّات بالفعل؟ يمكننا تجهيزها أو تدريب فريقكم على استخدامها.',
+  'Explore this service': 'تعرّفوا على هذه الخدمة',
+  'View details': 'عرض التفاصيل',
+  Selected: 'تم الاختيار',
+  'Add to brief': 'إضافة إلى الطلب',
+  'Show estimate': 'عرض التكلفة التقديرية',
+  'Hide estimate': 'إخفاء التكلفة التقديرية',
   'Our studio': 'الاستوديو',
   'Start a project': 'ابدأ مشروعًا',
   'Explore service': 'تعرّف على الخدمة',

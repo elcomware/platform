@@ -1,4 +1,5 @@
 import { DocumentContact } from './ContactFields'
+import { projectEntryStages } from '../../scripts/roles.mjs'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -197,7 +198,7 @@ function EnquiryForm({
             source: get('source') || 'Team',
             created: now(),
             stage: 'New',
-            nextAction: 'Confirm the brief and schedule discovery',
+            nextAction: 'Confirm the requested work with the client',
             followUp: offset(1),
             activities: [],
           }
@@ -900,7 +901,7 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
                     maxLength={220}
                     name="nextAction"
                     defaultValue={l.nextAction}
-                    placeholder="Book a discovery call"
+                    placeholder="Discuss the brief with the client"
                   />
                 </label>
                 <label>
@@ -1053,7 +1054,26 @@ function proposalSeed(s: State, l: Lead): Quote {
   }
 }
 
-function startProject(s: State, l: Lead, q: Quote, owner: string, projectId: string) {
+type EntryStage = Exclude<Project['stage'], 'Complete'>
+const entryPlans = {
+  Discover: {
+    label: serviceNames.identity,
+    first: 'Confirm the audience and purpose',
+    goal: 'Agree who the organisation serves and how the identity should communicate its purpose.',
+  },
+  Develop: {
+    label: serviceNames.technology,
+    first: 'Review the existing brief and design files',
+    goal: 'Agree what to build, what to reuse and how the team will test the result.',
+  },
+  Deploy: {
+    label: serviceNames.environment,
+    first: 'Check site readiness and access',
+    goal: 'Confirm what is ready to install, who needs training and how to hand over the work.',
+  },
+}
+
+function startProject(s: State, l: Lead, q: Quote, owner: string, projectId: string, stage: EntryStage) {
   const project: Project = {
     id: projectId,
     leadId: l.id,
@@ -1064,15 +1084,15 @@ function startProject(s: State, l: Lead, q: Quote, owner: string, projectId: str
     description: [l.objective, 'Agreed scope', ...q.items.map((i) => i.qty + ' × ' + i.label), q.notes]
       .filter(Boolean)
       .join('\n'),
-    stage: 'Discover',
+    stage,
     sprint: 'Sprint 1',
-    sprintGoal: 'Agree the scope, responsibilities and delivery criteria with the client.',
+    sprintGoal: entryPlans[stage].goal,
     clientAccess: false,
     versions: [],
   }
   s.projects.unshift(project)
   const starters = [
-    ['Confirm the discovery brief', l.objective, 2],
+    [entryPlans[stage].first, l.objective, 2],
     [
       'Document delivery constraints',
       'Review available budget, working environment, accessibility and users with ' + l.name + '.',
@@ -1106,8 +1126,11 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
   const [reason, setReason] = useState('')
   const [preview, setPreview] = useState(false)
   const [editing, setEditing] = useState(!quote || quote.status === 'Draft')
+  const [choice, setChoice] = useState<EntryStage | ''>('')
   const project = state.projects.find((pr) => pr.leadId === l.id)
   const q = editing ? form : quote || form
+  const stages: EntryStage[] = projectEntryStages(l, q, state.entries)
+  const start = stages.length === 1 ? stages[0] : choice && stages.includes(choice) ? choice : ''
   const expired = !!q.validUntil && q.validUntil < today()
   function line(index: number, values: Partial<Quote['items'][number]>) {
     setForm({
@@ -1141,6 +1164,7 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
     if (expired && status !== 'Declined')
       return setError('The quote has expired. Update its validity date and share it again.')
     if (deciding && quote?.status !== 'Shared') return
+    if (status === 'Accepted' && !start) return
     const projectId = uid()
     const event =
       status === 'Draft'
@@ -1175,8 +1199,8 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
       else s.quotes[index] = next
       log(item, deciding ? l.name : person(s, member), body)
       if (status !== 'Draft') thread(s, l.id, body, deciding ? 'client' : 'team')
-      if (status === 'Accepted') {
-        startProject(s, item, q, member, projectId)
+      if (status === 'Accepted' && start) {
+        startProject(s, item, q, member, projectId, start)
         Object.assign(item, { stage: 'Won', followUp: '', nextAction: '', owner: item.owner || member })
       } else if (status === 'Declined') {
         Object.assign(item, {
@@ -1453,8 +1477,21 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
               <p className="sales-help">
                 {expired
                   ? 'This proposal has expired. Return to the team view to revise it.'
-                  : 'This demo decision is recorded in the inbox. Acceptance starts a project and assigns three discovery tasks.'}
+                  : 'Accepting this proposal opens a project for the agreed work and records your decision in the demo inbox.'}
               </p>
+              {!decline && !expired && stages.length > 1 && (
+                <label>
+                  Which work should we start with?
+                  <select value={start} onChange={(e) => setChoice(e.target.value as EntryStage | '')}>
+                    <option value="">Choose the first priority</option>
+                    {stages.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {entryPlans[stage].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {decline ? (
                 <>
                   <label>
@@ -1487,7 +1524,7 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
                   </button>
                   <button
                     className="sales-btn sales-primary"
-                    disabled={busy || expired}
+                    disabled={busy || expired || !start}
                     onClick={() => save('Accepted')}
                   >
                     <Check />

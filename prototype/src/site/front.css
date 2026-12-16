@@ -57,7 +57,7 @@
 .fr-inner {
   position: relative;
   padding-top: var(--bar);
-  min-height: clamp(650px, 82svh, 880px);
+  min-height: clamp(600px, 76svh, 830px);
   display: grid;
   grid-template-rows: 1fr auto;
 }
@@ -384,8 +384,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
   gap: 6vw;
-  margin-top: clamp(2.4rem, 4vw, 4rem);
-  align-items: center;
+  margin-top: clamp(1.8rem, 2.8vw, 3rem);
+  align-items: start;
 }
 .fr-disciplines img {
   width: 100%;
@@ -428,7 +428,7 @@
 }
 .fr-explanation {
   padding: 0 0 1.6rem;
-  padding-inline-start: calc(27px + 4rem);
+  padding-inline-start: calc(27px + 1.2rem);
 }
 .fr-catalog {
   margin-block: 0.9rem;
@@ -440,7 +440,8 @@
   align-items: center;
   gap: 0.75rem;
   padding-block: 0.5rem;
-  font-size: 0.96rem;
+  min-height: 46px;
+  font-size: 1rem;
   font-weight: 500;
 }
 .fr-catalog li + li {
@@ -451,22 +452,23 @@
 }
 .js .fr-disciplines article:not(.chosen) .fr-explanation,
 .js .fr-offers:not(.is-current),
-html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
+html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   display: none;
 }
-.fr-stage {
-  display: inline-flex;
-  min-width: 1.6rem;
-  align-self: center;
+.fr-choice {
   color: var(--muted);
-  font:
-    520 0.82rem/1.4 Inter,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  max-width: 61ch;
+  margin-top: 1.05rem;
+  line-height: 1.6;
 }
-.fr-disciplines .chosen .fr-stage {
-  color: var(--accent);
+.fr-disciplines article.chosen {
+  border-color: var(--accent);
+}
+.fr-disciplines article.chosen:last-child {
+  border-bottom-color: var(--line);
+}
+.fr-disciplines h3 button svg:last-child {
+  width: 20px;
 }
 .fr-more {
   display: flex;
@@ -526,13 +528,12 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   gap: clamp(0.9rem, 1.4vw, 1.55rem);
   margin-block-end: 1.55rem;
 }
-.fr-offers button {
+.fr-option {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: 100%;
+  min-width: 0;
   padding: clamp(1.2rem, 2.1vw, 2.4rem);
-  text-align: start;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -540,23 +541,62 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     border-color 0.2s,
     background-color 0.2s;
 }
-.fr-offers button:hover,
-.fr-offers button[aria-pressed='true'] {
+.fr-option[data-selected='true'] {
   border-color: var(--accent);
-}
-.fr-offers button[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 5%, var(--paper));
   box-shadow: inset 0 2px var(--accent);
 }
-.fr-pick {
+.fr-option > svg,
+.fr-option h3 a svg {
+  color: var(--accent);
+}
+.fr-option h3 {
+  width: 100%;
+  font:
+    590 clamp(1.23rem, 1.57vw, 1.58rem)/1.29 Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin-top: 1rem;
+}
+.fr-option h3 a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  text-wrap: pretty;
+}
+.fr-option h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.fr-option > p {
+  margin-top: 0.4rem;
+  font-size: 1rem;
+}
+.fr-option button {
+  margin-top: auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  color: var(--accent);
+  justify-content: center;
+  gap: 0.6rem;
+  line-height: 1.35;
+  padding: 0.68rem 0.85rem;
+  min-height: 48px;
   width: 100%;
-  margin-bottom: 1.4rem;
+  font-size: 0.91rem;
+  font-weight: 580;
+  border: 1px solid var(--line);
+  border-radius: 3px;
 }
-.fr-pick span,
+.fr-option button:hover {
+  border-color: var(--accent);
+}
+.fr-option button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
 .fr-dialog > button {
   display: grid;
   place-items: center;
@@ -564,21 +604,6 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   width: 36px;
   height: 36px;
   border: 1px solid var(--line);
-}
-.fr-offers [aria-pressed='true'] .fr-pick span {
-  background: var(--gold);
-  color: #111;
-  border-color: var(--gold);
-}
-.fr-offers button strong {
-  font:
-    590 clamp(1.22rem, 1.56vw, 1.58rem)/1.22 Manrope,
-    sans-serif;
-  letter-spacing: -0.025em;
-}
-.fr-offers button p {
-  margin-top: 0.65rem;
-  font-size: 0.95rem;
 }
 .fr-offers ul {
   display: grid;
@@ -595,24 +620,29 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   margin-top: 0.16rem;
   color: var(--accent);
 }
-.fr-cost {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.32rem 0.65rem;
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  padding-top: 1.3rem;
+.fr-show-estimate {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff59;
+  border-radius: 3px;
+  color: #f8e6c5;
+  min-height: 48px;
+  padding: 0.75rem 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  font-weight: 560;
 }
-.fr-cost small {
-  color: var(--muted);
+.fr-show-estimate:hover,
+.fr-show-estimate[aria-expanded='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
 }
-.fr-cost b {
-  font-weight: 580;
-  font-size: clamp(1.17rem, 1.4vw, 1.5rem);
-  line-height: 1.3;
-  letter-spacing: -0.024em;
+.fr-selection bdi {
+  color: var(--gold);
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
 }
 .fr-summary {
   background: #11151a;
@@ -859,7 +889,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     min-height: 74px;
   }
   .fr-inner {
-    min-height: clamp(634px, 78svh, 760px);
+    min-height: clamp(580px, 75svh, 740px);
   }
 }
 
@@ -873,7 +903,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   .fr-offers {
     gap: 0.85rem;
   }
-  .fr-offers button {
+  .fr-option {
     padding: 1.3rem;
   }
   .fr-explanation {
@@ -889,8 +919,11 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   .fr-story img {
     aspect-ratio: 1.43;
   }
+  .fr-disciplines figure {
+    order: 1;
+  }
   .fr-disciplines img {
-    height: 54vw;
+    height: min(54vw, 330px);
   }
   .fr-disciplines img[src$='kit.webp'],
   .fr-disciplines img[src$='console.webp'] {
@@ -932,36 +965,30 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   .fr-offers {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fr-offers button {
-    position: relative;
+  .fr-option {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.75rem 1.6rem;
-    padding: 1.55rem;
+    gap: 0.65rem 2rem;
+    align-items: start;
+    padding: 1.45rem;
   }
-  .fr-pick {
-    grid-column: 1/-1;
-    margin-bottom: 0;
-  }
-  .fr-offers button strong {
-    grid-column: 1;
-  }
-  .fr-offers button p {
+  .fr-option h3,
+  .fr-option > p,
+  .fr-option button {
     grid-column: 1;
     margin: 0;
   }
-  .fr-offers button ul {
-    grid-column: 2;
-    grid-row: 2/5;
-    margin-block: 0;
+  .fr-option button {
+    margin-top: 0.5rem;
   }
-  .fr-cost {
-    grid-column: 1;
-    grid-row: 4;
-    padding-top: 0.85rem;
+  .fr-option ul {
+    grid-column: 2;
+    grid-row: 1/5;
+    margin-block: 0;
+    align-self: center;
   }
   .fr-total [role='status'] {
-    flex: 1 1 16rem;
+    flex: 1 1 9rem;
   }
   .fr-journal {
     grid-template-columns: minmax(0, 1fr);
@@ -982,13 +1009,13 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
 }
 @media (max-width: 630px) {
   .fr-inner {
-    min-height: clamp(660px, 85svh, 825px);
+    min-height: clamp(520px, 71svh, 718px);
     grid-template-rows: auto 1fr;
     gap: 0;
   }
   .fr-lead {
     max-width: none;
-    padding: 45px 0 clamp(177px, 29svh, 290px);
+    padding: clamp(32px, 5svh, 45px) 0 clamp(145px, 22svh, 220px);
   }
   .fr-lead .eyebrow {
     font-size: 0.68rem;
@@ -1048,19 +1075,31 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     background: linear-gradient(#090b0e 43%, #090b0ee0 49%, transparent 73%, #070c11b8);
   }
 
+  .fr-band > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .fr-band a {
-    flex-direction: column;
-    padding-inline: 0.45rem;
-    gap: 0.45rem;
-    margin-block: 1.1rem;
-    text-align: center;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    margin: 0;
+    min-height: 58px;
   }
-  .fr-band a strong {
-    font-size: clamp(0.78rem, 3.4vw, 0.94rem);
+  .fr-band a + a {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
-  .fr-band a svg {
-    width: 25px;
-    height: 25px;
+  .fr-band .fr-action {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  .fr-band small {
+    display: block;
+    margin-top: 0.14rem;
+    font-size: 0.875rem;
+  }
+  .fr-band a > span {
+    min-width: 0;
   }
   .fr-story figure:after,
   .fr-disciplines figure:after {
@@ -1077,38 +1116,43 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     gap: 0.4rem;
   }
   .fr-pricing-nav {
-    gap: 0.1rem;
+    flex-direction: column;
+    gap: 0;
     margin-block: 0 1.4rem;
   }
   .fr-pricing-nav button {
-    flex: 1;
-    flex-direction: column;
-    padding: 0.8rem 0.22rem;
-    gap: 0.44rem;
-    font-size: clamp(0.78rem, 3.4vw, 0.94rem);
-    position: relative;
+    justify-content: flex-start;
+    text-align: start;
+    min-height: 48px;
+    padding: 0.74rem 0.9rem;
+    gap: 0.75rem;
+    font-size: 0.94rem;
+    line-height: 1.4;
+    border: 0;
+    border-inline-start: 2px solid transparent;
+    margin-bottom: 0;
+  }
+  .fr-pricing-nav button[aria-pressed='true'] {
+    background: var(--paper);
+    border-inline-start-color: var(--accent);
   }
   .fr-pricing-nav button b {
-    position: absolute;
-    inset-block-start: 0.22rem;
-    inset-inline-end: 0.4rem;
-    font-size: 0.68rem;
-    min-width: 1.1rem;
-    height: 1.1rem;
+    margin-inline-start: auto;
   }
-  .fr-offers button {
+  .fr-option {
     display: flex;
     gap: 0;
-    padding: 1.26rem;
+    padding: 1.25rem;
   }
-  .fr-pick {
-    margin-bottom: 0.9rem;
+  .fr-option h3 {
+    margin-top: 0.42rem;
   }
-  .fr-offers button p {
-    margin-block: 0.6rem 0.9rem;
+  .fr-option > p {
+    margin-top: 0.18rem;
   }
-  .fr-offers button ul {
-    margin-bottom: 1.3rem;
+  .fr-option ul {
+    margin-block: 1rem;
+    align-self: start;
   }
   .fr-summary {
     padding: 1.2rem;
@@ -1116,8 +1160,30 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
   .fr-total .btn {
     width: 100%;
   }
-  .fr-total [role='status'] div {
-    gap: 0.1rem;
+  .fr-summary.has-selection .fr-total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .fr-summary.has-selection .fr-total [role='status'] {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .fr-show-estimate[aria-expanded='false'] + [role='status'] {
+    position: absolute;
+  }
+  .fr-summary.has-selection .fr-total [role='status'] div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .fr-summary.has-selection .fr-total .btn,
+  .fr-show-estimate {
+    min-height: 46px;
+    height: 100%;
+    font-size: 0.88rem;
+    padding: 0.62rem 0.38rem;
+  }
+  .fr-summary.has-selection .fr-total svg {
+    display: none;
   }
   .fr-selection {
     gap: 0.35rem;
@@ -1154,8 +1220,10 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     font-size: 0.82rem;
   }
 
-  .fr-pricing-nav button b {
-    inset-inline-end: 0.1rem;
+  .fr-summary.has-selection .fr-total .btn,
+  .fr-show-estimate {
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 }
 [dir='rtl']
@@ -1198,7 +1266,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     bottom: calc(64px + env(safe-area-inset-bottom) + 0.65rem);
     z-index: 1;
     box-shadow: 0 5px 24px #06070a22;
-    max-height: min(38dvh, 18rem);
+    max-height: min(42dvh, 18rem);
     overflow: auto;
   }
   .fr-summary.has-selection .fr-selection {
@@ -1238,7 +1306,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
     padding-block: 0.66rem;
   }
   .fr-summary.has-selection .fr-selection button {
-    font-size: 0.78rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -1248,6 +1316,6 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-pick span) {
 .fr-cards {
   display: flow-root;
 }
-.fr-cards .fr-offers button {
+.fr-cards .fr-offers :is(a, button) {
   scroll-margin-bottom: calc(13rem + 64px + env(safe-area-inset-bottom));
 }

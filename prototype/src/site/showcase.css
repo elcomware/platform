@@ -44,7 +44,7 @@
 .sc-identity .eyebrow {
   gap: 0.6rem;
   margin-bottom: auto;
-  padding-bottom: 3.25rem;
+  padding-bottom: 2.2rem;
   text-shadow: 0 1px 5px #07090a;
 }
 .showcase .sc-identity .eyebrow::before {
@@ -84,6 +84,7 @@
   align-items: center;
   gap: clamp(0.7rem, 1.45vw, 1.6rem);
   padding-block: 1.15rem;
+  min-block-size: 6.2rem;
   border-block-end: 1px solid var(--line);
 }
 .sc-row:last-child {
@@ -100,13 +101,6 @@
     radial-gradient(#ffffff16 0.75px, transparent 1px) 0 0 / 8px 8px,
     linear-gradient(145deg, #343941, #181c21);
   border: 1px solid #ffffff12;
-}
-.sc-phase {
-  display: block;
-  font: 620 0.68rem/1.45 var(--elcomware-font-ui);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 .sc-row h3 {
   font-size: clamp(1.15rem, 1.65vw, 1.65rem);
@@ -146,9 +140,6 @@
 [dir='rtl'] .showcase .sc-arrow,
 [dir='rtl'] .showcase .sc-row:first-child .sc-sample {
   transform: scaleX(-1);
-}
-[dir='rtl'] .showcase .sc-phase {
-  letter-spacing: normal;
 }
 @media (min-width: 38rem) {
   .sc-shelf .sc-formats {

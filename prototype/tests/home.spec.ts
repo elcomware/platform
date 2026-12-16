@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { PublicEntry } from '../src/office/content'
 
-test('the homepage keeps the method inside services and opens dedicated work and pricing pages', async ({
+test('the homepage offers independent services, examples and free tools without listing prices', async ({
   page,
 }) => {
   for (const lang of ['en', 'fr']) {
@@ -11,11 +11,20 @@ test('the homepage keeps the method inside services and opens dedicated work and
     await expect(page.locator('#front #process,#front #work,#front #pricing')).toHaveCount(0)
     await expect(page.locator('.fr-cover .btn')).toHaveAttribute('href', home + 'contact/')
     await expect(page.locator('.fr-cover .fr-explore')).toHaveAttribute('href', home + 'work/')
+    await expect(page.locator('.fr-band a')).toHaveCount(3)
+    await expect(page.locator('.fr-band a').last()).toHaveAttribute(
+      'href',
+      home + 'services/environment/',
+    )
+    await expect(page.locator('#front [data-money], #services .fr-stage')).toHaveCount(0)
+    await expect(page.locator('#front')).not.toContainText(/FCFA|XOF|tarifs|pricing|prices/i)
     const example = page.locator('#services figcaption p')
     const before = await example.textContent()
     await page.locator('#services article button').nth(1).click()
     await expect(example).not.toHaveText(before!)
     await expect(page.locator('#fr-service-technology a')).toHaveCount(4)
+    await page.locator('#services article button').last().click()
+    await expect(page.locator('#fr-service-environment a[href$="#offer-training"]')).toBeVisible()
     const tools = page.locator('#front #tools')
     await expect(tools.locator('a').first()).toHaveAttribute('href', home + 'discover/')
     for (const slug of ['discover', 'develop', 'deploy', 'letterhead', 'resources']) {
@@ -71,4 +80,49 @@ test('older homepage bookmarks retain their destinations and catalogue selection
   await expect(page.locator('#fr-pricing-technology button[aria-pressed="true"]')).toHaveCount(1)
   await page.goto('/en/#process')
   await expect(page).toHaveURL('/en/#services')
+})
+
+test('a standalone training plan keeps all amounts private until explicitly requested', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  for (const lang of ['en', 'fr', 'ar']) {
+    const root = lang === 'fr' ? '/fr/' : '/en/'
+    const query = '?service=environment' + (lang === 'ar' ? '&locale=ar' : '')
+    await page.goto(root + 'pricing/' + query)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    const planner = page.locator('#pricing')
+    const training = planner
+      .locator('article')
+      .filter({ has: page.locator('a[href$="#offer-training"]') })
+    await expect(training).toBeVisible()
+    const amounts = planner.locator('[data-money]')
+    await expect(amounts).toHaveCount(0)
+    await training.getByRole('button').click()
+    await expect(amounts).toHaveCount(0)
+    await expect(planner.locator('.fr-total .btn')).toHaveAttribute(
+      'href',
+      /service=environment&offers=offer-training/,
+    )
+    const toggle = planner.locator('.fr-show-estimate')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(amounts).toHaveCount(2)
+    const total = planner.locator('#fr-estimate [data-money]')
+    await expect(total).toBeVisible()
+    expect(await total.getAttribute('data-money')).toEqual(
+      await amounts.first().getAttribute('data-money'),
+    )
+    if (lang === 'ar') await expect(total).toHaveText(/[٠-٩]/)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1)
+    await toggle.click()
+    await expect(amounts).toHaveCount(0)
+    await toggle.click()
+    await planner.locator('.fr-selection button').click()
+    await expect(toggle).toHaveCount(0)
+    await training.getByRole('button').click()
+    await expect(amounts).toHaveCount(0)
+  }
 })

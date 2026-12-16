@@ -108,7 +108,7 @@ type PageProps = { lang: Lang; content: PublicEntry[] }
 function Home({ lang, content }: PageProps) {
   const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
   const root = '/' + lang + '/'
-  const [slide, setSlide] = useState(0)
+  const [scene, setScene] = useState('home')
   const [focus, setFocus] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const get = (id: string) =>
@@ -122,35 +122,67 @@ function Home({ lang, content }: PageProps) {
     .slice(0, 4)
   const opened = content.find((e) => e.id === focus && e.published)
   const brief = (service = 'unsure') => root + 'contact/?service=' + service
-  const areas = [
-    t('Purpose, language & identity', 'Mission, langage et identité'),
-    t('Websites, software & spaces', 'Sites, logiciels et espaces'),
-    t('Launch, installation & training', 'Lancement, installation et formation'),
-  ]
-  const map = [
-    [
-      t('Design & engineering studio', 'Design et ingénierie'),
-      home[lang].summary,
-      home.image,
-      t('The studio', 'Le studio'),
-    ],
-    ...services.map(({ published: p }, i) => [areas[i], p![lang].summary, p!.image, p![lang].title]),
-  ]
-
-  const examples: Record<string, string> = {
-    identity: t(
-      'We sit with the admissions team and follow one family’s application. Which questions are hard to answer? Where does someone copy information by hand?',
-      'Avec l’équipe des admissions, nous suivons le dossier d’une famille. Quelles questions posent problème ? Où faut-il recopier les données ?',
-    ),
-    technology: t(
-      'A parent tries the form on a phone. A receptionist finds the same record at a mock counter. We adjust the words, the screen and the reach to the scanner.',
-      'Un parent remplit le formulaire sur son téléphone. À un comptoir d’essai, une réceptionniste retrouve le dossier. Nous ajustons les mots, l’écran et la position du scanner.',
-    ),
-    environment: t(
-      'We set up the desk, launch the form and run through a busy morning with the team. Staff practise correcting a record and updating next term’s dates.',
-      'Nous installons le comptoir, activons le formulaire et simulons une matinée chargée avec l’équipe. Le personnel apprend à corriger un dossier et à modifier les dates.',
-    ),
+  const paths: Record<
+    string,
+    { action: string; description: string; headline: string; example: string; caption: string }
+  > = {
+    identity: {
+      action: t('Clarify our identity', 'Définir notre identité'),
+      description: t('Name, messages and visual style', 'Nom, messages et style visuel'),
+      headline: t('Put purpose into words.', 'Exprimer votre raison d’être.'),
+      example: t('One introduction for a whole team', 'Une présentation commune'),
+      caption: t(
+        'An association describes its work differently in every grant application. We help its members write a shared introduction they can adapt for each funder.',
+        'Une association présente son travail différemment dans chaque demande de subvention. Nous aidons ses membres à rédiger une présentation à adapter à chaque bailleur.',
+      ),
+    },
+    technology: {
+      action: t('Build a tool or space', 'Créer un outil ou un espace'),
+      description: t('Website, software or room design', 'Site, logiciel ou plan d’aménagement'),
+      headline: t('Tools built to fit.', 'Des outils sur mesure.'),
+      example: t('One place to track repairs', 'Un seul outil pour suivre les réparations'),
+      caption: t(
+        'Maintenance requests arrive by phone, email and paper. We build a shared register so staff can see who owns each repair and when it’s due.',
+        'Les demandes arrivent par téléphone, par courriel et sur papier. Nous créons un registre partagé qui indique le responsable et le délai de chaque réparation.',
+      ),
+    },
+    environment: {
+      action: t('Set up existing tools', 'Mettre nos outils en service'),
+      description: t('Launch, installation or training', 'Mise en service, installation ou formation'),
+      headline: t('Ready for day one.', 'Prêts dès le départ.'),
+      example: t('A reception desk ready for visitors', 'Un accueil prêt pour les visiteurs'),
+      caption: t(
+        'A school has already bought its equipment. We fit the workstation, adjust it with the reception team and practise a busy morning together.',
+        'Une école a déjà acheté son matériel. Nous installons le poste, le réglons avec le personnel d’accueil et simulons ensemble une matinée chargée.',
+      ),
+    },
   }
+  // A service can be unpublished or reordered while the carousel is open.
+  const scenes = [
+    {
+      id: 'home',
+      eyebrow: t('Design & engineering studio', 'Design et ingénierie'),
+      headline: home[lang].title,
+      summary: home[lang].summary,
+      image: home.image,
+      label: t('The studio', 'Le studio'),
+      icon: home.icon || 'home',
+    },
+    ...services.map(({ id, published: p }, i) => ({
+      id,
+      eyebrow: p![lang].title,
+      headline: paths[id].headline,
+      summary: p![lang].summary,
+      image: p!.image,
+      label: paths[id].action,
+      icon: p!.icon || serviceIcons[i],
+    })),
+  ]
+  const slide = Math.max(
+    0,
+    scenes.findIndex((item) => item.id === scene),
+  )
+  const current = scenes[slide]
   useEffect(() => {
     function hash() {
       // Keep shared links and existing CMS menus working after the homepage was shortened.
@@ -183,39 +215,35 @@ function Home({ lang, content }: PageProps) {
       history.replaceState(null, '', location.pathname + location.search)
     setFocus('')
   }
-  const [discipline, setDiscipline] = useState(0)
-  const selectedService = services[discipline]
+  const [discipline, setDiscipline] = useState<string | null>(null)
+  const selectedService =
+    services.find((service) => service.id === discipline) ??
+    (discipline === '' ? undefined : services[0])
   const illustratedService = selectedService ?? services[0]
-  const headlines = [
-    home[lang].title,
-    t('Put purpose into words.', 'Exprimer votre raison d’être.'),
-    t('Tools built to fit.', 'Des outils sur mesure.'),
-    t('Ready for day one.', 'Prêts dès le départ.'),
-  ]
-  const headline = headlines[slide]
+  const headline = current.headline
   const heroText = headline.trim().split(/\s+/),
     finalWord = heroText.pop()
 
   return (
     <>
       <section className={'fr-cover fr-scene-' + slide} aria-label={t('Our studio', 'Le studio')}>
-        <div className={'fr-art art-' + map[slide][2]} key={map[slide][2]}>
-          <Pic name={map[slide][2]} priority alt="" />
+        <div className={'fr-art art-' + current.image} key={current.image}>
+          <Pic name={current.image} priority alt="" />
         </div>
         <div className="fr-inner wrap">
           <div className="fr-lead" aria-live="polite" key={slide}>
-            <p className="eyebrow">{map[slide][0]}</p>
+            <p className="eyebrow">{current.eyebrow}</p>
             <h1>
               {heroText.join(' ')} <em>{finalWord}</em>
             </h1>
-            <p className="fr-intro">{map[slide][1]}</p>
+            <p className="fr-intro">{current.summary}</p>
             <div className="fr-links">
-              <a className="btn" href={slide ? brief(services[slide - 1]?.id) : root + 'contact/'}>
+              <a className="btn" href={slide ? brief(current.id) : root + 'contact/'}>
                 {t('Start a project', 'Parler d’un projet')}
               </a>
               <a
                 className="fr-explore"
-                href={slide ? root + 'services/' + services[slide - 1]?.id + '/' : root + 'work/'}
+                href={slide ? root + 'services/' + current.id + '/' : root + 'work/'}
               >
                 {slide ? t('Explore service', 'Le service') : t('Explore our work', 'Nos projets')}
               </a>
@@ -224,39 +252,32 @@ function Home({ lang, content }: PageProps) {
           <div className="fr-controls">
             <div className="fr-pager">
               <span>{String(slide + 1).padStart(2, '0')}</span>
-              {map.map(([label], i) => (
+              {scenes.map(({ id, eyebrow: label }, i) => (
                 <button
                   type="button"
-                  key={label}
+                  key={id}
                   title={label}
                   aria-label={label}
                   aria-pressed={slide === i}
-                  onClick={() => setSlide(i)}
+                  onClick={() => setScene(id)}
                 />
               ))}
-              <span>{String(map.length).padStart(2, '0')}</span>
+              <span>{String(scenes.length).padStart(2, '0')}</span>
             </div>
             <div className="fr-switch">
               <span>
-                <Glyph
-                  name={
-                    slide
-                      ? services[slide - 1].published?.icon || serviceIcons[slide - 1]
-                      : home.icon || 'home'
-                  }
-                  size={17}
-                />
-                {map[slide][3]}
+                <Glyph name={current.icon} size={17} />
+                {current.label}
               </span>
               <button
                 aria-label={t('Previous view', 'Vue précédente')}
-                onClick={() => setSlide((slide + map.length - 1) % map.length)}
+                onClick={() => setScene(scenes[(slide + scenes.length - 1) % scenes.length].id)}
               >
                 <ChevronLeft size={19} />
               </button>
               <button
                 aria-label={t('Next view', 'Vue suivante')}
-                onClick={() => setSlide((slide + 1) % map.length)}
+                onClick={() => setScene(scenes[(slide + 1) % scenes.length].id)}
               >
                 <ChevronRight size={19} />
               </button>
@@ -270,8 +291,8 @@ function Home({ lang, content }: PageProps) {
             <a key={id} href={root + 'services/' + id + '/'}>
               <Glyph name={published!.icon || serviceIcons[i]} size={34} />
               <span>
-                <strong>{published![lang].title}</strong>
-                <small>{areas[i]}</small>
+                <strong>{paths[id].action}</strong>
+                <small>{paths[id].description}</small>
               </span>
               <ArrowUpRight size={18} className="fr-action" />
             </a>
@@ -313,27 +334,31 @@ function Home({ lang, content }: PageProps) {
         <div className="wrap fr-section">
           <p className="eyebrow">{t('Our services', 'Nos services')}</p>
           <div className="fr-line">
-            <h2>{t('How we work', 'Notre méthode')}</h2>
+            <h2>{t('A single task or a full project', 'Une intervention ou un projet complet')}</h2>
             <div className="fr-more">
               <a className="text-link" href={root + 'services/'}>
                 {t('All services', 'Tous nos services')} <MoveRight size={18} />
               </a>
               <a className="text-link" href={root + 'pricing/'}>
-                {t('Offers & pricing', 'Offres et tarifs')} <MoveRight size={18} />
+                {t('Compare options', 'Comparer les offres')} <MoveRight size={18} />
               </a>
             </div>
           </div>
+          <p className="fr-choice">
+            {t(
+              'Each service stands on its own. Already have the software or equipment? Ask us to set it up or train your team.',
+              'Chaque service est disponible séparément. Vous avez déjà le logiciel ou le matériel ? Confiez-nous son installation ou la formation de votre équipe.',
+            )}
+          </p>
           <div className="fr-disciplines">
             {illustratedService?.published && (
               <figure>
                 <Pic key={illustratedService.id} name={illustratedService.published.image} />
                 <figcaption aria-live="polite" aria-atomic="true">
-                  <Glyph name="building" size={22} />
+                  <Glyph name={illustratedService.published.icon || 'building'} size={22} />
                   <div>
-                    <strong>
-                      {t('A school opens admissions.', 'Une école ouvre ses inscriptions.')}
-                    </strong>
-                    <p>{examples[illustratedService.id]}</p>
+                    <strong>{paths[illustratedService.id].example}</strong>
+                    <p>{paths[illustratedService.id].caption}</p>
                   </div>
                 </figcaption>
               </figure>
@@ -348,11 +373,8 @@ function Home({ lang, content }: PageProps) {
                       <button
                         aria-expanded={expanded}
                         aria-controls={'fr-service-' + id}
-                        onClick={() => setDiscipline(expanded ? -1 : i)}
+                        onClick={() => setDiscipline(expanded ? '' : id)}
                       >
-                        <span className="fr-stage" aria-hidden="true">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
                         <Glyph name={p!.icon || serviceIcons[i]} size={27} />
                         {p![lang].title}
                         {expanded ? <Minus /> : <Plus />}
@@ -372,8 +394,7 @@ function Home({ lang, content }: PageProps) {
                         ))}
                       </ul>
                       <a className="text-link" href={root + 'services/' + id + '/'}>
-                        {t('See scope and prices', 'Voir les prestations et tarifs')}{' '}
-                        <MoveRight size={18} />
+                        {t('Explore this service', 'Voir le service')} <MoveRight size={18} />
                       </a>
                     </div>
                   </article>
@@ -456,12 +477,6 @@ function Home({ lang, content }: PageProps) {
               {opened.published[lang].body.split('\n\n').map((x, i) => (
                 <p key={i}>{x}</p>
               ))}
-              {!!opened.published.price && (
-                <p>
-                  {t('Example price', 'Tarif indicatif')} ·{' '}
-                  <span data-money={opened.published.price}>{money(opened.published.price)}</span>
-                </p>
-              )}
               <div className="fr-more">
                 <a className="btn" href={brief(opened.published.service)}>
                   {t('Discuss a project', 'Parler d’un projet')}
@@ -488,6 +503,7 @@ function Planner({ lang, content }: PageProps) {
   const { services, offers } = catalogue(content)
   const [priceGroup, setPriceGroup] = useState('')
   const [selected, setSelected] = useState<string[]>([])
+  const [estimate, setEstimate] = useState(false)
   const chosen = offers.filter((e) => selected.includes(e.id))
   const plan = chosen.reduce((n, e) => n + e.published!.price, 0)
   const menu = services
@@ -522,6 +538,7 @@ function Planner({ lang, content }: PageProps) {
   function toggle(id: string) {
     const next = chosen.filter((x) => x.id !== id).map((x) => x.id)
     if (!selected.includes(id)) next.push(id)
+    if (!next.length) setEstimate(false)
     setSelected(next)
     rememberSelection(next, activeGroup.id)
   }
@@ -536,7 +553,7 @@ function Planner({ lang, content }: PageProps) {
     return (
       <section id="pricing" className="wrap fr-section">
         <a className="btn" href={root + 'contact/'}>
-          {t('Request a quote', 'Demander un devis')}
+          {t('Discuss a project', 'Parler d’un projet')}
         </a>
       </section>
     )
@@ -580,12 +597,19 @@ function Planner({ lang, content }: PageProps) {
               {items.map(({ id, published: p }) => {
                 const added = selected.includes(id)
                 return (
-                  <button key={id} type="button" aria-pressed={added} onClick={() => toggle(id)}>
-                    <div className="fr-pick">
-                      <Glyph name={p!.icon || 'panels'} size={31} />
-                      <span>{added ? <Check size={20} /> : <Plus size={20} />}</span>
-                    </div>
-                    <strong>{p![lang].title}</strong>
+                  <article key={id} className="fr-option" data-selected={added}>
+                    <Glyph name={p!.icon || 'panels'} size={30} />
+                    <h3>
+                      {groupId === 'unsure' ? (
+                        p![lang].title
+                      ) : (
+                        <a href={root + 'services/' + groupId + '/#' + id}>
+                          {p![lang].title}
+                          <ArrowUpRight size={20} />
+                          <span className="sr-only"> {t('View details', 'Voir les détails')}</span>
+                        </a>
+                      )}
+                    </h3>
                     <p>{p![lang].summary}</p>
                     <ul>
                       {p![lang].body
@@ -598,13 +622,16 @@ function Planner({ lang, content }: PageProps) {
                           </li>
                         ))}
                     </ul>
-                    <div className="fr-cost">
-                      <small>{t('From', 'À partir de')}</small>
-                      <b>
-                        <span data-money={p!.price}>{money(p!.price)}</span>
-                      </b>
-                    </div>
-                  </button>
+                    <button type="button" aria-pressed={added} onClick={() => toggle(id)}>
+                      {added ? <Check size={19} /> : <Plus size={19} />}
+                      <span>
+                        {added
+                          ? t('Selected', 'Sélectionné')
+                          : t('Add to brief', 'Ajouter à ma demande')}
+                      </span>
+                      <span className="sr-only"> {p![lang].title}</span>
+                    </button>
+                  </article>
                 )
               })}
             </div>
@@ -621,21 +648,39 @@ function Planner({ lang, content }: PageProps) {
                   >
                     <span className="sr-only">{t('Remove', 'Retirer')} </span>
                     {p![lang].title}
+                    {estimate && <bdi data-money={p!.price}>{money(p!.price)}</bdi>}
                     <X size={15} />
                   </button>
                 ))}
               </div>
             )}
             <div className="fr-line fr-total">
-              <div role="status">
-                <ClipboardList size={24} />
+              {!!chosen.length && (
+                <button
+                  className="fr-show-estimate"
+                  type="button"
+                  aria-expanded={estimate}
+                  aria-controls="fr-estimate"
+                  onClick={() => setEstimate(!estimate)}
+                >
+                  <ClipboardList size={20} />
+                  {estimate
+                    ? t('Hide estimate', 'Masquer l’estimation')
+                    : t('Show estimate', 'Voir l’estimation')}
+                </button>
+              )}
+              <div role="status" id="fr-estimate" aria-atomic="true">
                 {chosen.length ? (
-                  <div>
-                    <span>{t('Indicative total', 'Total indicatif')}</span>
-                    <strong>
-                      <span data-money={plan}>{money(plan)}</span>
-                    </strong>
-                  </div>
+                  estimate ? (
+                    <div>
+                      <span>{t('Indicative total', 'Total indicatif')}</span>
+                      <strong data-money={plan}>{money(plan)}</strong>
+                    </div>
+                  ) : (
+                    <span className="sr-only">
+                      {t('Selected', 'Sélectionné')} {chosen.length}
+                    </span>
+                  )
                 ) : (
                   t(
                     'Need a different scope? Tell us what has to change.',
@@ -655,7 +700,7 @@ function Planner({ lang, content }: PageProps) {
               >
                 {chosen.length
                   ? t('Prepare my brief', 'Préparer ma demande')
-                  : t('Request a quote', 'Demander un devis')}
+                  : t('Discuss a project', 'Parler d’un projet')}
                 <MoveRight size={19} />
               </a>
             </div>

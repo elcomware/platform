@@ -29,6 +29,7 @@ function mount(root: HTMLElement) {
   const notice = get('#discovery-error')
   const questions = Array.from(form.querySelectorAll('fieldset'))
   const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step-link]'))
+  const panel = get<HTMLDetailsElement>('.proposal')
   const offers = get('#discovery-offers')
   const transferError = get('[data-storage-message]')
   const declined = new Set<string>()
@@ -72,19 +73,29 @@ function mount(root: HTMLElement) {
   }
 
   function selectedOffers() {
+    if (!panel.open) return []
     return recommended.filter((_, i) => offers.querySelectorAll('input')[i].checked)
   }
 
   function total() {
     const selected = selectedOffers()
     const amount = selected.reduce((sum, offer) => sum + offer.published.price, 0)
-    get('.total').hidden = selected.length === 0
-    const price = get('.total [data-money]')
-    price.dataset.money = String(amount)
-    price.textContent = amount.toLocaleString('fr-FR') + ' FCFA'
+    const include = selected.length > 0
+    get('.total').hidden = !include
+    get('[data-plan-alone]').hidden = include
+    get('[data-together]').hidden = !include
+    const price = get('[data-total]')
+    if (include) {
+      price.dataset.money = String(amount)
+      price.textContent = amount.toLocaleString('fr-FR') + ' FCFA'
+    } else {
+      delete price.dataset.money
+      price.textContent = ''
+    }
   }
 
-  function renderPlan(catalogue: Offer[]) {
+  function renderPlan() {
+    panel.open = false
     const answers = Array.from(form.querySelectorAll<HTMLInputElement>('input:checked'))
     const organisation = get<HTMLInputElement>('[name=organisation]').value.trim()
     const statement = get<HTMLTextAreaElement>('[name=statement]').value.trim()
@@ -121,13 +132,30 @@ function mount(root: HTMLElement) {
     )
     summary = lines.filter(Boolean).join('\n')
     get('[data-letterhead]').hidden = !answers.some((answer) => answer.value === 'letters')
+  }
+
+  // Show advice immediately, even offline. Request the catalogue only when
+  // a visitor asks for an estimate. Ignore stale requests after answer edits.
+  let sequence = 0
+  panel.addEventListener('toggle', async () => {
+    const current = ++sequence
+    recommended = []
+    offers.replaceChildren()
+    get('[data-quote-body]').hidden = true
+    get('[data-pending]').hidden = !panel.open
+    total()
+    if (!panel.open) return
+    const catalogue = await currentOffers()
+    if (current !== sequence || !panel.open) return
+    get('[data-pending]').hidden = true
+    get('[data-quote-body]').hidden = false
+    const answers = Array.from(form.querySelectorAll<HTMLInputElement>('input:checked'))
     // One visual identity package covers both templates and a visual system.
     // Recommend only published offers and never charge twice for the same package.
     const ids = new Set(answers.flatMap((input) => (input.dataset.offer ? [input.dataset.offer] : [])))
     recommended = catalogue.filter((entry) => ids.has(entry.id))
     get('[data-unavailable]').hidden = recommended.length === ids.size
     get('[data-estimate-note]').hidden = !recommended.length
-    offers.replaceChildren()
     for (const { id, published } of recommended) {
       const label = document.createElement('label')
       const option = document.createElement('input')
@@ -138,6 +166,7 @@ function mount(root: HTMLElement) {
       const title = document.createElement('strong')
       const detail = document.createElement('small')
       title.textContent = published[lang].title
+      title.id = 'plan-title-' + id
       detail.textContent = published[lang].summary
       copy.append(title, detail)
       const price = document.createElement('bdi')
@@ -145,9 +174,18 @@ function mount(root: HTMLElement) {
       price.textContent = published.price.toLocaleString('fr-FR') + ' FCFA'
       label.append(option, copy, price)
       offers.append(label)
+      if (published.service !== 'unsure') {
+        const details = document.createElement('a')
+        details.textContent = get('[data-offer-link]').textContent
+        details.href = '/' + lang + '/services/' + published.service + '/#' + id
+        details.target = '_blank'
+        details.rel = 'noopener'
+        details.setAttribute('aria-describedby', title.id)
+        offers.append(details)
+      }
     }
     total()
-  }
+  })
 
   next.disabled = false
   steps.forEach((step, i) => step.addEventListener('click', () => show(i)))
@@ -157,12 +195,11 @@ function mount(root: HTMLElement) {
   })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
-    void advance(false)
+    advance(false)
   })
-  review.addEventListener('click', () => void advance(true))
-  async function advance(reviewing: boolean) {
+  review.addEventListener('click', () => advance(true))
+  function advance(reviewing: boolean) {
     if (next.disabled || form.hidden) return
-    const question = questions[index]
     const finish = reviewing || index === questions.length - 1
     const missing = questions.findIndex(
       (step, i) => (finish || i === index) && !step.querySelector('input:checked'),
@@ -177,17 +214,7 @@ function mount(root: HTMLElement) {
       show(index + 1)
       return
     }
-    next.disabled = review.disabled = true
-    form.setAttribute('aria-busy', 'true')
-    const catalogue = await currentOffers()
-    form.removeAttribute('aria-busy')
-    next.disabled = review.disabled = false
-    if (question !== questions[index]) return
-    if (questions.some((step) => !step.querySelector('input:checked'))) {
-      notice.hidden = false
-      return
-    }
-    renderPlan(catalogue)
+    renderPlan()
     show(questions.length)
   }
   offers.addEventListener('change', (event) => {
@@ -229,7 +256,7 @@ function mount(root: HTMLElement) {
 
   get('[data-plan-download]').addEventListener('click', () => {
     const content: string[] = ['Elcomware · ' + get('[data-report-date]').textContent, summary]
-    const selected = offers.querySelectorAll('label:has(:checked)')
+    const selected = panel.open ? offers.querySelectorAll('label:has(:checked)') : []
     if (selected.length) {
       content.push(get('.proposal h3').textContent!)
       for (const row of selected) {
@@ -245,7 +272,8 @@ function mount(root: HTMLElement) {
       )
       content.push(get('[data-estimate-note]').textContent!)
     }
-    if (!get('[data-unavailable]').hidden) content.push(get('[data-unavailable]').textContent!)
+    if (panel.open && !get('[data-quote-body]').hidden && !get('[data-unavailable]').hidden)
+      content.push(get('[data-unavailable]').textContent!)
     const link = document.createElement('a')
     const url = URL.createObjectURL(
       new Blob(['\uFEFF' + content.join('\n\n')], { type: 'text/plain;charset=utf-8' }),

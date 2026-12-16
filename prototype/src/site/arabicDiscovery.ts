@@ -1,8 +1,9 @@
 export const arabicDiscovery: Record<string, string> = {
   'Identity discovery': 'استكشاف الهوية',
   'What makes you recognisable?': 'بماذا يعرفكم الناس؟',
-  'Answer four questions to get a practical plan and an initial estimate. Download it free or use it to start a project.':
-    'أجيبوا عن أربعة أسئلة للحصول على خطة عملية وتقدير أولي للتكلفة. نزّلوا الخطة مجانًا أو استخدموها لبدء مشروع.',
+  'Answer four questions to identify what your brand needs. Take away a plan your team can use right away.':
+    'أجيبوا عن أربعة أسئلة لتحديد احتياجات علامتكم، واحصلوا على خطة يمكن لفريقكم تطبيقها فورًا.',
+  'Your answers': 'إجاباتكم',
   'Organisation name (optional)': 'اسم المؤسسة (اختياري)',
   'Draft your purpose in one sentence (optional)': 'صيغوا غايتكم في جملة واحدة (اختياري)',
   'We help … to …': 'نساعد … على …',
@@ -93,8 +94,8 @@ export const arabicDiscovery: Record<string, string> = {
   'First steps': 'الخطوات الأولى',
   'Try the free letterhead designer': 'جرّبوا أداة تصميم الترويسة المجانية',
   'Suggested services': 'الخدمات المقترحة',
-  'Keep only the services you need. We confirm the scope and price with you before work begins.':
-    'اختاروا الخدمات التي تحتاجون إليها فقط. نتّفق معكم على نطاق العمل والسعر قبل البدء.',
+  'Selected services appear in your brief and saved plan. Close this panel for the plan alone. Prices are examples.':
+    'تظهر الخدمات المختارة في الطلب والخطة المحفوظة. أغلقوا هذه اللوحة للحصول على الخطة وحدها. الأسعار توضيحية.',
   'Some services have no current estimate. You can still include your priorities in the brief.':
     'لا يتوفّر تقدير لبعض الخدمات حاليًا. يمكنكم مع ذلك تضمين أولوياتكم في الطلب.',
   'Illustrative estimate': 'التكلفة التقريبية',

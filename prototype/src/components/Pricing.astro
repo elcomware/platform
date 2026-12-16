@@ -11,11 +11,11 @@ const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
 <div class="fr-planner">
   <ShortHero
     icon="briefcase"
-    eyebrow={t('Offers & pricing', 'Offres et tarifs')}
-    title={t('Plan your project.', 'Préparez votre projet.')}
+    eyebrow={t('Service planner', 'Sélection de services')}
+    title={t('What do you need help with?', 'De quoi avez-vous besoin ?')}
     description={t(
-      'Combine offers across services for an estimate. These are sample prices. We confirm the scope and quote with you before work begins.',
-      'Combinez les offres pour obtenir une estimation. Les tarifs sont indicatifs. Nous validons ensemble les prestations et le devis avant le début du projet.',
+      'Choose one service or combine several. Open an offer for details, then take your selection into a project brief.',
+      'Choisissez une ou plusieurs prestations. Consultez les détails de chaque offre, puis joignez votre sélection à votre demande.',
     )}
   />
   <PublicHome {lang} view="pricing" />

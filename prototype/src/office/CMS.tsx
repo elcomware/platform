@@ -46,6 +46,38 @@ const photos: Record<string, string> = {
 }
 const languages: Lang[] = ['en', 'fr']
 const languageNames = { en: 'English', fr: 'French' }
+const scopeFields = [
+  {
+    key: 'before',
+    icon: 'messages',
+    en: 'Before we begin',
+    fr: 'Avant de commencer',
+    hint: {
+      en: 'What will you review with the client before agreeing the scope?',
+      fr: 'Quels points vérifierez-vous avec le client avant de convenir des prestations ?',
+    },
+  },
+  {
+    key: 'deliverables',
+    icon: 'hand',
+    en: 'What you receive',
+    fr: 'Ce que vous recevez',
+    hint: {
+      en: 'Name the equipment, files, access or finished work you will hand over.',
+      fr: 'Précisez le matériel, les fichiers, les accès ou les travaux remis au client.',
+    },
+  },
+  {
+    key: 'after',
+    icon: 'support',
+    en: 'After handover',
+    fr: 'Après la livraison',
+    hint: {
+      en: 'What support is included? Specify any time limits or exclusions.',
+      fr: 'Quel accompagnement est inclus ? Précisez sa durée et ses limites.',
+    },
+  },
+] as const
 const blank: Copy = { title: '', summary: '', body: '' }
 const empty: Content = {
   en: { ...blank },
@@ -71,15 +103,15 @@ const same = (a: Content | null, b: Content | null) => JSON.stringify(a) === JSO
 const status = (item: Entry) =>
   !item.published ? 'Draft' : same(item.draft, item.published) ? 'Published' : 'Draft changes'
 const heading = (draft: Content) => draft.en.title.trim() || draft.fr.title.trim() || 'Untitled'
-const urlFor = (entry: Entry, lang: Lang) =>
-  '/' +
-  lang +
-  '/' +
-  (entry.kind === 'home'
-    ? ''
-    : entry.kind === 'story'
-      ? '#story'
-      : '#item-' + encodeURIComponent(entry.id))
+const urlFor = (entry: Entry, lang: Lang) => {
+  const base = '/' + lang + '/'
+  const service = entry.published?.service
+  if (entry.kind === 'home') return base
+  if (entry.kind === 'story') return base + '#story'
+  if (entry.kind === 'offer' && service && service !== 'unsure')
+    return base + 'services/' + service + '/#' + encodeURIComponent(entry.id)
+  return base + '#item-' + encodeURIComponent(entry.id)
+}
 const keyFor = (member: string, id: string) => 'ew-editor:' + member + ':' + id
 type LocalCopy = { base: string; content: Content }
 
@@ -125,6 +157,12 @@ export function CMS(props: PanelProps) {
       item.draft.fr.title,
       item.draft.en.summary,
       item.draft.fr.summary,
+      ...(pricing
+        ? languages.flatMap((lang) => [
+            item.draft[lang].body,
+            ...scopeFields.map(({ key }) => item.draft[lang][key]),
+          ])
+        : []),
       item.id,
     ]
       .join(' ')
@@ -365,7 +403,7 @@ function Editor({
   const linked = ['article', 'work', 'offer'].includes(kind)
   const bodyTitle =
     kind === 'offer'
-      ? 'Deliverables, one per line'
+      ? 'Included items, one per line'
       : kind === 'article'
         ? 'Article text'
         : kind === 'work'
@@ -560,6 +598,31 @@ function Editor({
                 onChange={(ev) => edit('body', ev.target.value)}
               />
             </label>
+            {kind === 'offer' && (
+              <fieldset className="cms-scope-fields">
+                <legend>Client experience</legend>
+                <p className="cms-note">
+                  Describe this offer on its own. Leave a field blank to omit that section in the
+                  selected language.
+                </p>
+                {scopeFields.map((field) => (
+                  <label key={field.key} lang={lang}>
+                    <span>
+                      <Glyph name={field.icon} size={17} />
+                      {field[lang]}
+                    </span>
+                    <textarea
+                      name={field.key}
+                      rows={3}
+                      maxLength={500}
+                      placeholder={field.hint[lang]}
+                      value={copy[field.key] ?? ''}
+                      onChange={(ev) => edit(field.key, ev.target.value)}
+                    />
+                  </label>
+                ))}
+              </fieldset>
+            )}
             {['work', 'service'].includes(kind) && (
               <p className="cms-note">
                 Separate paragraphs with a blank line. Start each deliverable with a hyphen and a space.
@@ -767,27 +830,53 @@ function Editor({
               </div>
             )}
           </div>
-          <div className="cms-sheet">
+          <div className={'cms-sheet' + (kind === 'offer' ? ' cms-offer-sheet' : '')}>
             <img src={photo(selected.image)} alt="" />
             <article lang={lang}>
               <Glyph name={selected.icon} size={24} className="cms-sample-glyph" />
               <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
-              {kind === 'offer' && (
-                <strong className="cms-fee">
-                  {lang === 'en' ? 'From ' : 'À partir de '}
-                  {money(selected.price)}
-                </strong>
-              )}
               <p>{text.summary}</p>
               {kind === 'offer' ? (
-                <ul>
-                  {text.body
-                    .split('\n')
-                    .filter(Boolean)
-                    .map((value, i) => (
-                      <li key={i}>{value}</li>
-                    ))}
-                </ul>
+                <>
+                  <dl className="cms-scope-preview">
+                    {scopeFields.map(
+                      (field) =>
+                        text[field.key]?.trim() && (
+                          <div key={field.key}>
+                            <dt>
+                              <Glyph name={field.icon} size={17} />
+                              {field[lang]}
+                            </dt>
+                            <dd>{text[field.key]}</dd>
+                          </div>
+                        ),
+                    )}
+                  </dl>
+                  {text.body.trim() && (
+                    <details
+                      className="cms-inclusions"
+                      open={!scopeFields.some(({ key }) => text[key]?.trim())}
+                    >
+                      <summary>
+                        {lang === 'en' ? 'Full list of inclusions' : 'Détail des éléments inclus'}
+                      </summary>
+                      <ul>
+                        {text.body
+                          .split('\n')
+                          .filter((line) => line.trim())
+                          .map((value, i) => (
+                            <li key={i}>{value}</li>
+                          ))}
+                      </ul>
+                    </details>
+                  )}
+                  {selected.price > 0 && (
+                    <strong className="cms-fee">
+                      {lang === 'en' ? 'Example starting price · ' : 'Tarif de départ indicatif · '}
+                      {money(selected.price)}
+                    </strong>
+                  )}
+                </>
               ) : (
                 <p className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>{text.body}</p>
               )}

@@ -159,6 +159,32 @@ export function visibleState(state, member) {
   return view
 }
 
+const serviceStages = new Map([
+  ['identity', 'Discover'],
+  ['technology', 'Develop'],
+  ['environment', 'Deploy'],
+])
+
+// Quote lines can be added or removed after an enquiry. Match the agreed
+// lines first, using the original offer ID if its title has since changed.
+// A mixed or unclassified brief needs an explicit choice at acceptance.
+export function projectEntryStages(lead, quote, entries) {
+  const offers = entries.filter((entry) => isOffer(entry) && entry.published)
+  const stages = new Set()
+  for (const { label } of quote.items) {
+    const requested = lead.requestedOffers?.filter((item) => item.label === label) ?? []
+    const linked = offers.filter((offer) => requested.some((item) => item.id === offer.id))
+    const matches = linked.length ? linked : offers.filter((o) => o.published.en.title === label)
+    for (const offer of matches) {
+      const stage = serviceStages.get(offer.published.service)
+      if (stage) stages.add(stage)
+    }
+  }
+  if (stages.size) return [...stages]
+  const fallback = serviceStages.get(lead.service)
+  return fallback ? [fallback] : [...serviceStages.values()]
+}
+
 function acceptedHandoff(next, before, submitted) {
   // Commercial staff may open one new project and its three starter tasks
   // on acceptance. Existing project scope and sprint plans stay read-only.
@@ -169,13 +195,21 @@ function acceptedHandoff(next, before, submitted) {
   const starters = submitted.tasks.filter((t) => t.projectId === p.id)
   const lead = submitted.leads.find((l) => l.id === p.leadId && l.stage === 'Won')
   const accepted = submitted.quotes.find((q) => q.leadId === p.leadId && q.status === 'Accepted')
+  const original = before.leads.find((l) => l.id === p.leadId)
+  const shared = before.quotes.find(
+    (q) => q.id === accepted?.id && q.leadId === p.leadId && q.status === 'Shared',
+  )
   if (
     !lead ||
     !accepted ||
+    !original ||
+    !shared ||
+    !equal(accepted, { ...shared, status: 'Accepted' }) ||
+    lead.service !== original.service ||
+    !equal(lead.requestedOffers, original.requestedOffers) ||
     p.clientAccess ||
     p.versions.length ||
-    p.stage !== 'Discover' ||
-    !before.quotes.some((q) => q.id === accepted.id && q.leadId === p.leadId && q.status === 'Shared') ||
+    !projectEntryStages(original, shared, before.entries).includes(p.stage) ||
     before.projects.some((project) => project.leadId === p.leadId) ||
     starters.length !== 3 ||
     starters.some((t) => t.assignee !== p.owner || !['To do', 'Backlog'].includes(t.status))

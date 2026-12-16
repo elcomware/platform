@@ -11,21 +11,9 @@ const fields = [
     id: 'service',
     label: t('Service', 'Service'),
     options: [
-      [
-        'identity',
-        t('Discover · Purpose, messaging & identity', 'Découvrir · Mission, messages et identité'),
-      ],
-      [
-        'technology',
-        t(
-          'Develop · Software & workflows, websites, spaces',
-          'Développer · Logiciels et processus, sites, espaces',
-        ),
-      ],
-      [
-        'environment',
-        t('Deploy · Launch, installation & training', 'Déployer · Lancement, installation et formation'),
-      ],
+      ['identity', t('Brand & identity', 'Marque et identité')],
+      ['technology', t('Websites, software & spaces', 'Sites, logiciels et espaces')],
+      ['environment', t('Installation & training', 'Installation et formation')],
       ['unsure', t('Several services or help choosing', 'Plusieurs services ou à définir ensemble')],
     ],
   },
@@ -85,8 +73,8 @@ const fields = [
       eyebrow={t('Project brief', 'Cahier des charges')}
       title={t('What would you change?', 'Que souhaitez-vous changer ?')}
       description={t(
-        'Tell us about a moment in the working day that slows your team down. What would a better experience look like?',
-        'Racontez-nous un moment de la journée qui ralentit votre équipe. Comment aimeriez-vous que cela se passe ?',
+        'Tell us what you already have and where you’d like help. One task or a whole project is welcome.',
+        'Dites-nous ce que vous avez déjà et où vous avez besoin d’aide. Vous pouvez nous confier une tâche ou un projet complet.',
       )}
     />
   </div>

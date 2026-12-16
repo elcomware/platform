@@ -33,6 +33,7 @@ const runtimePhrases = [
   'reply',
   'director',
   'unassigned',
+  'details',
   'owner',
   'bottleneck',
   'percentage',
@@ -198,24 +199,39 @@ const prefix = '/' + lang + '/'
         </div>
       </div>
       <section class="st-support">
-        <h3>{t('optional')}</h3>
-        <div hidden id="st-offers">
-          <p class="st-small">{t('customise')}</p>
-          <div id="st-catalog"></div>
-          <div class="st-total" role="status">
-            <span>{t('total')}</span>
-            <bdi id="st-total"></bdi>
+        <details id="st-services">
+          <summary>
+            <span>{t('optional')}</span>
+            <Glyph name="down" size={18} />
+          </summary>
+          <p role="status" class="st-small" id="st-pending" hidden>
+            {t('pending')}
+          </p>
+          <p role="status" class="st-small" id="st-unavailable" hidden>
+            {t('unavailable')}
+          </p>
+          <div hidden id="st-offers">
+            <p class="st-small">{t('customise')}</p>
+            <div id="st-catalog"></div>
+            <div class="st-total" role="status" hidden>
+              <span>{t('total')}</span>
+              <bdi id="st-total"></bdi>
+            </div>
+            <a class="text-link" id="st-quote" href={prefix + 'pricing/'}>
+              {t('quote')}
+            </a>
           </div>
-        </div>
+        </details>
         <div class="st-actions">
           <button type="button" class="btn outline" id="st-brief" disabled>
             <Glyph name="messages" size={17} />
-            {t('brief')}
+            <span data-plan-alone>{t('brief')}</span>
+            <span data-together hidden>
+              {t('together')}
+            </span>
           </button>
-          <a class="text-link" id="st-quote" href={prefix + 'pricing/'}>
-            {t('quote')}
-          </a>
         </div>
+        <p class="st-small">{t('reviewBrief')}</p>
         <p class="st-small" role="alert" id="st-storage" hidden>
           {t('storage')}
         </p>

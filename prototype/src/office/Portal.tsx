@@ -41,7 +41,6 @@ const screens: [Screen, LucideIcon][] = [
   ['Messages', MessagesSquare],
   ['Support', LifeBuoy],
 ]
-const stages = ['Discover', 'Develop', 'Deploy', 'Complete']
 const ticketStates = ['Open', 'In progress', 'Resolved'] as const
 const date = (at: string, time = false) => {
   if (!at) return 'To be agreed'
@@ -631,20 +630,6 @@ function ClientSpace(scene: Scene) {
                 <h2>Project progress</h2>
                 <Status label={p.stage} />
               </div>
-              <ol>
-                {stages.map((stage, i) => (
-                  <li
-                    key={stage}
-                    aria-current={stage === p.stage ? 'step' : undefined}
-                    data-reached={i <= stages.indexOf(p.stage)}
-                  >
-                    <span>
-                      {i < stages.indexOf(p.stage) || p.stage === 'Complete' ? <Check /> : <i />}
-                    </span>
-                    {stage}
-                  </li>
-                ))}
-              </ol>
               <div className="cp-split">
                 <small>
                   {done} of {tasks.length} tasks complete

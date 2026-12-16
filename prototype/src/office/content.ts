@@ -1,3 +1,4 @@
+import { offerScope } from '../site/offerScope.ts'
 import { editorial } from '../data/editorial.ts'
 import type { Entry, Service, Copy, Content } from './model.ts'
 export type PublicEntry = Pick<Entry, 'id' | 'kind' | 'published' | 'updated'>
@@ -35,6 +36,17 @@ function add(
   price = 0,
 ) {
   const published: Content = { en, fr, image, service, price, icon: entryIcons[id] }
+  if (kind === 'offer' && Object.hasOwn(offerScope, id)) {
+    const scope = offerScope[id]
+    for (const [index, lang] of (['en', 'fr'] as const).entries()) {
+      published[lang] = {
+        ...published[lang],
+        before: scope.before[index],
+        deliverables: scope.deliverables[index],
+        after: scope.after[index],
+      }
+    }
+  }
   if (kind === 'work' && service !== 'unsure')
     published.category = id === 'library' ? 'website' : service
   entries.push({ id, kind, published, updated: '2026-12-16T10:00:00Z' })

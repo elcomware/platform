@@ -931,3 +931,69 @@
   color: #c5994a;
   margin-bottom: 10px;
 }
+
+.cms-area .cms-scope-fields {
+  display: grid;
+  gap: 16px;
+  padding: 0 0 20px;
+  border: 0;
+  border-bottom: 1px solid var(--cms-line);
+}
+.cms-area .cms-scope-fields legend {
+  width: 100%;
+  padding: 18px 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-top: 1px solid var(--cms-line);
+}
+.cms-area .cms-scope-fields label span,
+.cms-area .cms-scope-preview dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+.cms-area .cms-scope-fields svg,
+.cms-area .cms-scope-preview svg,
+.cms-area .cms-inclusions summary::marker {
+  color: var(--cms-brass);
+}
+.cms-area .cms-scope-preview {
+  margin: 0;
+}
+.cms-area .cms-scope-preview > div,
+.cms-area .cms-inclusions {
+  border-top: 1px solid var(--cms-line);
+  padding-top: 12px;
+  margin: 14px 0 0;
+}
+.cms-area .cms-scope-preview dd {
+  margin: 5px 0 0;
+  color: var(--cms-dim);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.cms-area .cms-inclusions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cms-area .cms-offer-sheet img {
+  aspect-ratio: 3.6;
+}
+@container cms (min-width:741px) {
+  .cms-area .cms-offer-sheet {
+    overflow: auto;
+    max-height: max(260px, calc(100dvh - 290px));
+    scrollbar-color: #516074 transparent;
+  }
+}
+@container cms (max-width:740px) {
+  .cms-area .cms-scope-fields textarea {
+    font-size: 1rem;
+  }
+  .cms-area .cms-inclusions summary {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}

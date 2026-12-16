@@ -54,7 +54,6 @@ export function ToolShowcase({ lang, library = false }: { lang: 'en' | 'fr'; lib
   const tools = [
     {
       slug: 'develop',
-      phase: t('Develop', 'Développer'),
       title: t('Workflow planner', 'Planificateur de processus'),
       text: t(
         'Map a task and find out where people have to wait.',
@@ -63,7 +62,6 @@ export function ToolShowcase({ lang, library = false }: { lang: 'en' | 'fr'; lib
     },
     {
       slug: 'deploy',
-      phase: t('Deploy', 'Déployer'),
       title: t('Launch readiness check', 'Vérification avant lancement'),
       text: t(
         'List what still needs testing, training or sign-off.',
@@ -72,7 +70,6 @@ export function ToolShowcase({ lang, library = false }: { lang: 'en' | 'fr'; lib
     },
     {
       slug: 'letterhead',
-      phase: t('Brand identity', 'Identité visuelle'),
       title: t('Letterhead designer', 'Créateur de papier à en-tête'),
       text: t(
         'Add your logo and print a letter or save it as a PDF.',
@@ -99,13 +96,13 @@ export function ToolShowcase({ lang, library = false }: { lang: 'en' | 'fr'; lib
           />
           <p className="eyebrow">
             <Glyph name="compass" size={23} />
-            {t('Discover · Free tool', 'Découvrir · Outil gratuit')}
+            {t('Free questionnaire', 'Questionnaire gratuit')}
           </p>
           <h2 id="sc-title">{t('Identity discovery', 'Diagnostic d’identité')}</h2>
           <p className="stage-summary">
             {t(
-              'Answer four questions for a brand identity plan and a cost estimate.',
-              'En quatre questions, obtenez un plan pour votre identité de marque et une estimation du coût.',
+              'Get a practical plan for making your organisation easier to recognise.',
+              'Obtenez un plan concret pour que votre organisation soit plus facile à reconnaître.',
             )}
           </p>
           <a className="btn" href={href('discover')}>
@@ -114,11 +111,10 @@ export function ToolShowcase({ lang, library = false }: { lang: 'en' | 'fr'; lib
           </a>
         </article>
         <div className="sc-list">
-          {tools.map(({ slug, phase, title, text }) => (
+          {tools.map(({ slug, title, text }) => (
             <a className="sc-row" href={href(slug)} key={slug}>
               <Sample tool={slug} />
               <div>
-                <span className="sc-phase">{phase}</span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>

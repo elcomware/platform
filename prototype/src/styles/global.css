@@ -37,14 +37,56 @@
   scroll-padding-top: calc(var(--bar) + 12px);
 }
 :root[data-theme='light'] {
-  --ink: #111722;
-  --paper: #fff;
-  --soft: #f4f5f7;
-  --muted: #505a67;
-  --line: #dadddf;
-  --accent: #805b1b;
+  --ink: var(--elcomware-text-primary);
+  --paper: var(--elcomware-bg-canvas);
+  --soft: var(--elcomware-bg-surface);
+  --muted: var(--elcomware-text-secondary);
+  --line: var(--elcomware-border);
+  --gold: #dfbb79;
+  --accent: #754c15;
   color-scheme: light;
 }
+:root[data-theme='light'] ::selection {
+  background: #cfac6a;
+  color: #211b15;
+}
+:root[data-theme='light'] :focus-visible {
+  outline-color: #875718;
+  box-shadow: 0 0 0 2px #f3e8d5;
+}
+:root[data-theme='light']
+  main
+  :is(input:not([type]), input[type='text'], input[type='email'], input[type='tel'], select, textarea) {
+  background-color: var(--elcomware-bg-elevated);
+  border-color: #a19a8d;
+}
+:root[data-theme='light'] main :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+}
+:root[data-theme='light'] main :is(input, textarea)::placeholder {
+  color: #69655c;
+}
+:root[data-theme='light'] main .btn:not(.outline) {
+  border-color: #ae8544;
+}
+:root[data-theme='light'] main .btn:not(.outline):hover {
+  background: #d6b06d;
+  color: #171a19;
+}
+:root[data-theme='light'] main :is(.fr-cover, .sc-identity) .btn {
+  border-color: transparent;
+}
+:root[data-theme='light'] main :is(.sc-identity, .fr-cover, .fr-summary) :focus-visible,
+:root[data-theme='light'] :is(.foot, .ew-rail) :focus-visible {
+  outline-color: var(--gold);
+  box-shadow: 0 0 0 2px #191c20;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   font-family: var(--elcomware-font-ui);
   color: var(--ink);

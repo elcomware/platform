@@ -39,9 +39,9 @@ export const editorial = {
     services: [
       {
         id: 'identity',
-        title: 'Discover',
+        title: 'Brand & identity',
         intro:
-          'Define what your organisation does, who it serves and how people should recognise it in words, colour and design.',
+          'Give your team the words, logo and everyday documents to explain what you do and who you serve.',
         problem:
           'Ask three colleagues to describe your organisation. If their answers sound like three different organisations, we sit down with your team and the people you serve to find what they have in common.',
         deliverables: [
@@ -54,8 +54,9 @@ export const editorial = {
       },
       {
         id: 'technology',
-        title: 'Develop',
-        intro: 'Build the website, software or physical workspace your team needs to do its work well.',
+        title: 'Websites, software & spaces',
+        intro:
+          'Make a website easier to use, replace a manual task with software or redesign a shared workspace.',
         problem:
           'A family completes a form online. A receptionist types it again. We follow that request from the screen to the front desk, then design the parts that need to change.',
         deliverables: [
@@ -68,9 +69,9 @@ export const editorial = {
       },
       {
         id: 'environment',
-        title: 'Deploy',
+        title: 'Installation & training',
         intro:
-          'Move to a new system, install a space or train your team to run it confidently from day one.',
+          'Already have a system or equipment? We can handle the launch, set it up on site or train your staff.',
         problem:
           'Who opens the office on Monday, restores access if someone is locked out or adjusts the equipment between shifts? We rehearse an ordinary working day and agree who handles each step.',
         deliverables: [
@@ -222,9 +223,9 @@ export const editorial = {
     services: [
       {
         id: 'identity',
-        title: 'Découvrir',
+        title: 'Marque et identité',
         intro:
-          'Précisez votre raison d’être, vos publics et ce qui rend votre organisation reconnaissable dans ses mots, ses couleurs et ses supports.',
+          'Donnez à votre équipe les mots, le logo et les documents pour présenter votre travail et les personnes que vous accompagnez.',
         problem:
           'Demandez à trois collègues de présenter votre organisation. Si leurs réponses semblent décrire trois structures différentes, nous écoutons votre équipe et vos publics pour trouver ce qui les réunit.',
         deliverables: [
@@ -237,9 +238,9 @@ export const editorial = {
       },
       {
         id: 'technology',
-        title: 'Développer',
+        title: 'Sites, logiciels et espaces',
         intro:
-          'Créez le site, le logiciel ou l’espace de travail dont votre équipe a besoin au quotidien.',
+          'Simplifiez la navigation sur votre site, automatisez une tâche ou repensez un espace de travail partagé.',
         problem:
           'Une famille remplit un formulaire en ligne. À l’accueil, un collègue saisit les mêmes informations. Nous suivons la demande de l’écran au comptoir pour concevoir ce qui doit changer.',
         deliverables: [
@@ -252,9 +253,9 @@ export const editorial = {
       },
       {
         id: 'environment',
-        title: 'Déployer',
+        title: 'Installation et formation',
         intro:
-          'Passez à un nouveau système, installez vos équipements ou formez votre équipe aux gestes du premier jour.',
+          'Vous avez déjà un logiciel ou du matériel ? Nous pouvons assurer la mise en service, l’installation sur place ou la formation du personnel.',
         problem:
           'Qui ouvre le bureau lundi, rétablit un accès bloqué ou ajuste les équipements entre deux équipes ? Nous simulons une journée habituelle pour attribuer chaque responsabilité.',
         deliverables: [

@@ -33,7 +33,10 @@ const strings = (v, keys) => object(v) && keys.split(' ').every((key) => typeof 
 const list = (v, check) => Array.isArray(v) && v.every(check)
 const price = (n) => Number.isFinite(n) && n >= 0
 const service = (v) => ['identity', 'technology', 'environment', 'unsure'].includes(v)
-const copy = (v) => strings(v, 'title summary body')
+const scopeKeys = ['before', 'deliverables', 'after']
+const copy = (v) =>
+  strings(v, 'title summary body') &&
+  scopeKeys.every((key) => v[key] === undefined || (typeof v[key] === 'string' && v[key].length <= 500))
 const content = (v) =>
   strings(v, 'image') &&
   (v.icon === undefined || typeof v.icon === 'string') &&
@@ -154,7 +157,13 @@ function validState(s) {
 
 function publicEntries(entries) {
   // Explicit projection prevents draft, history or contact fields leaking into a published page.
-  const language = ({ title, summary, body }) => ({ title, summary, body })
+  const language = (copy, kind) => {
+    const { title, summary, body } = copy
+    const publicCopy = { title, summary, body }
+    if (kind === 'offer')
+      for (const key of scopeKeys) if (typeof copy[key] === 'string') publicCopy[key] = copy[key]
+    return publicCopy
+  }
   return entries
     .filter((item) => item.published)
     .map(({ id, kind, published, updated, publishedAt }) => ({
@@ -162,8 +171,8 @@ function publicEntries(entries) {
       kind,
       updated: publishedAt ?? updated,
       published: {
-        en: language(published.en),
-        fr: language(published.fr),
+        en: language(published.en, kind),
+        fr: language(published.fr, kind),
         image: published.image,
         icon: published.icon,
         category: published.category,
@@ -291,7 +300,7 @@ async function submit(store, seed, brief) {
       created: at,
       stage: 'New',
       owner: state.members[0].id,
-      nextAction: 'Arrange a discovery conversation',
+      nextAction: 'Confirm the requested work with the client',
       followUp: at.slice(0, 10),
       activities: [event],
     }

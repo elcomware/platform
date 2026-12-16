@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'r
 import {
   BadgeCheck,
   CalendarDays,
-  Check,
   CheckCircle2,
   ChevronRight,
   Circle,
@@ -134,6 +133,12 @@ function SearchInput({
 }
 function Phase({ stage }: { stage: Project['stage'] }) {
   return <span className={'dl-badge ' + phaseTones[phases.indexOf(stage)]}>{stage}</span>
+}
+function readyForHandover(project: Project, tasks: Task[]) {
+  return (
+    !tasks.some((task) => task.projectId === project.id && task.status !== 'Done') &&
+    !project.versions.some((version) => version.shared && version.status === 'Changes requested')
+  )
 }
 function Status({ version }: { version: Version }) {
   return (
@@ -401,9 +406,22 @@ export function EditForm({
         </div>
         <label className="dl-field">
           Project stage
-          <select name="stage" defaultValue={current?.stage ?? phases[0]}>
+          <select name="stage" defaultValue={current?.stage ?? ''} required>
+            {!current && (
+              <option value="" disabled>
+                Choose the current work
+              </option>
+            )}
             {phases.map((p) => (
-              <option key={p}>{p}</option>
+              <option
+                key={p}
+                disabled={
+                  p === 'Complete' &&
+                  (!current || (current.stage !== 'Complete' && !readyForHandover(current, state.tasks)))
+                }
+              >
+                {p}
+              </option>
             ))}
           </select>
         </label>
@@ -1393,9 +1411,7 @@ function Overview(props: Selected) {
   const quote = lead && state.quotes.find((q) => q.leadId === project.leadId && q.status === 'Accepted')
   const shared = project.versions.filter((v) => v.shared)
   const waiting = shared.filter((v) => v.status === 'Changes requested')
-  const nextPhase = phases[phases.indexOf(project.stage) + 1]
   const outstanding = tasks.filter((t) => t.status !== 'Done').sort(byUrgency)
-  const complete = outstanding.length === 0
   const next = outstanding[0]
   return (
     <>
@@ -1404,23 +1420,6 @@ function Overview(props: Selected) {
         <div className="dl-stack">
           <div className="dl-panel dl-body">
             <h3>Project plan</h3>
-            <ol className="dl-timeline">
-              {phases.map((stage, i) => (
-                <li
-                  key={stage}
-                  className={
-                    stage === project.stage
-                      ? 'dl-now'
-                      : i < phases.indexOf(project.stage)
-                        ? 'dl-past'
-                        : ''
-                  }
-                >
-                  <span>{i < phases.indexOf(project.stage) && <Check size={12} />}</span>
-                  {stage}
-                </li>
-              ))}
-            </ol>
             <p className="dl-copy">
               {project.description || 'Edit the project to set its scope and handover notes.'}
             </p>
@@ -1431,26 +1430,21 @@ function Overview(props: Selected) {
                 {date(project.due, true)}
               </span>
             </div>
-            {nextPhase && (
+            {project.stage !== 'Complete' && (
               <div className="dl-footer">
-                {nextPhase === 'Complete' && (!complete || waiting.length > 0) ? (
+                {!readyForHandover(project, tasks) ? (
                   <small>Resolve outstanding tasks and requested changes before handover.</small>
                 ) : (
                   <button
                     className="dl-btn"
                     onClick={() =>
-                      void update(
-                        (d) => {
-                          d.projects.find((p) => p.id === project.id)!.stage = nextPhase
-                        },
-                        nextPhase === 'Complete'
-                          ? 'Project handed over'
-                          : 'Project moved to ' + nextPhase,
-                      )
+                      void update((d) => {
+                        d.projects.find((p) => p.id === project.id)!.stage = 'Complete'
+                      }, 'Project handed over')
                     }
                   >
                     <CheckCircle2 size={16} />
-                    {nextPhase === 'Complete' ? 'Confirm handover' : 'Move to ' + nextPhase}
+                    Confirm handover
                   </button>
                 )}
               </div>

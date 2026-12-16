@@ -40,5 +40,6 @@ export const arabicLetterhead: Record<string, string> = {
     'استخدموا نموذج Word القابل للتعديل للرسائل الطويلة، أو حدّدوا الرسالة التي تودّون إيصالها من خلال هوية مؤسستكم.',
   'Blank Word template': 'نموذج Word فارغ',
   'Explore your identity': 'استكشفوا هويتكم',
+  'See the visual identity service': 'تعرّفوا على خدمة تصميم الهوية البصرية',
   'Discuss a custom design': 'ناقشوا تصميمًا حسب الطلب',
 }

@@ -150,8 +150,8 @@ export const templates: Template[] = [
   ),
   template(
     'pricing',
-    'Offers & pricing',
-    'Offres et tarifs',
+    'Service planner',
+    'Sélection de services',
     [intro, { id: 'pricing', name: 'Offer planner', selector: '#front', edit: 'offers' }],
     '.fr-planner',
   ),
@@ -267,9 +267,9 @@ export const templates: Template[] = [
     { id: 'services', name: 'Service catalogue', selector: '[data-list="service"]', edit: 'cms' },
     { id: 'next', name: 'Next steps', selector: '.service-index-next' },
   ]),
-  detail('services', 'identity', 'Discover', 'Découvrir'),
-  detail('services', 'technology', 'Develop', 'Développer'),
-  detail('services', 'environment', 'Deploy', 'Déployer'),
+  detail('services', 'identity', 'Brand & identity', 'Marque et identité'),
+  detail('services', 'technology', 'Websites, software & spaces', 'Sites, logiciels et espaces'),
+  detail('services', 'environment', 'Installation & training', 'Installation et formation'),
   template('work', 'Our work', 'Nos projets', [
     intro,
     { id: 'gallery', name: 'Project gallery', selector: '[data-work-index]', edit: 'cms' },
