@@ -211,9 +211,13 @@ const needs = path === 'concepts/institution'
       document.querySelector('.answer')!.textContent = button.dataset.copy!
       const link = document.querySelector<HTMLAnchorElement>('#needs-link')!
       link.search = '?goal=' + button.dataset.goal
+      history.replaceState(history.state, '', location.pathname + link.search)
       link.querySelector('span')!.textContent = button.dataset.action!
     }),
   )
+  const initialGoal = new URLSearchParams(location.search).get('goal')
+  if (initialGoal === 'upgrade')
+    document.querySelector<HTMLButtonElement>('[data-goal="upgrade"]')?.click()
 </script>
 <style>
   .chapter,

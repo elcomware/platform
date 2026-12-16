@@ -87,3 +87,12 @@ test('no JavaScript leaves readable navigation and a static hero', async ({ brow
   await expect(page.locator('#brief-submit')).toBeDisabled()
   await context.close()
 })
+
+test('the chosen institutional need follows the language switch', async ({ page }) => {
+  await page.goto('/en/concepts/institution/')
+  await page.locator('[data-goal="upgrade"]').click()
+  await page.locator('a[hreflang=fr]').click()
+  await expect(page.locator('[data-goal="upgrade"]')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('#needs-link').click()
+  await expect(page.locator('#goal')).toHaveValue('upgrade')
+})

@@ -233,13 +233,16 @@ const studio = !path || path === 'concepts/studio'
     position: fixed;
     z-index: 20;
     left: 1rem;
-    top: -120px;
+    top: 1rem;
+    clip-path: inset(50%);
+    pointer-events: none;
     padding: 0.75rem 1.5rem;
     background: white;
     color: #111;
   }
   .skip:focus {
-    top: 1rem;
+    clip-path: none;
+    pointer-events: auto;
   }
   .mast {
     position: relative;

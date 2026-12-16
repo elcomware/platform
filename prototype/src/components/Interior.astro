@@ -521,7 +521,9 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
           project.pathname + (selected === 'all' ? '' : '?service=' + selected),
         )
       }
-      announceTotal(portfolio!, projects.filter((item) => !item.hidden).length)
+      const count = projects.filter((item) => !item.hidden).length
+      portfolio!.classList.toggle('single-match', count === 1)
+      announceTotal(portfolio!, count)
     }
     for (const button of buttons) {
       button.addEventListener('click', () => applyFilter(button.dataset.filter ?? null))
@@ -712,6 +714,31 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
   }
   .tile p.eyebrow {
     font-size: 0.75rem;
+  }
+  @media (min-width: 42.01rem) {
+    .single-match .tile:not([hidden]) {
+      grid-column: 1/-1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: clamp(28px, 5vw, 88px);
+      grid-template-rows: 1fr auto auto 1fr;
+      align-items: start;
+    }
+    .single-match .tile .frame {
+      grid-row: 1/5;
+      align-self: center;
+      margin: 0;
+      width: 100%;
+    }
+    .single-match .tile .eyebrow {
+      align-self: end;
+    }
+    .single-match .tile h2 {
+      font-size: clamp(1.7rem, 3.4vw, 3.2rem);
+    }
+    .single-match .tile .go {
+      margin: 0;
+    }
   }
   .filters,
   .search-tools {
