@@ -19,15 +19,17 @@ add(
   'home',
   {
     title: 'Work should fit people.',
-    summary: 'We build customised solutions that help people work better.',
+    summary:
+      'We design brand identities, digital tools and physical spaces around the people who use them.',
     body: 'From a school’s first admissions letter to the software and desk behind it, we design your identity, digital tools and physical spaces together.',
   },
   {
     title: 'Le travail à votre mesure.',
-    summary: 'Nous créons des solutions sur mesure pour mieux travailler.',
+    summary:
+      'Nous concevons des identités, des outils numériques et des espaces adaptés à celles et ceux qui les utilisent.',
     body: 'De la première lettre d’admission au logiciel et au bureau d’accueil, nous concevons ensemble votre identité, vos outils numériques et vos espaces.',
   },
-  'school',
+  'atelier',
 )
 add(
   'story',

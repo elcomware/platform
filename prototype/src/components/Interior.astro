@@ -1,5 +1,5 @@
 ---
-import Photo from './Photo.astro'
+import { money } from '../office/model'
 import { entries } from '../office/content'
 import { editorial, type ServiceId } from '../data/editorial'
 const story = entries.find((entry) => entry.kind === 'story')!.published!
@@ -43,21 +43,21 @@ const headings: Record<string, [string, string, string]> = {
     t('Services', 'Services'),
     t('What we build', 'Nos savoir-faire'),
     t(
-      'We design the materials, software and spaces your team uses every day. Start with the part that needs attention first.',
-      'Nous concevons les supports, les logiciels et les espaces que vos équipes utilisent au quotidien. Commencez par votre besoin le plus urgent.',
+      'The letter your visitors receive. The software your team opens each morning. The counter where they meet. We design all three to work together.',
+      'La lettre que reçoit un visiteur, le logiciel que votre équipe ouvre chaque matin, le comptoir où ils se rencontrent. Nous les concevons ensemble.',
     ),
   ],
   work: [
     t('Our work', 'Nos projets'),
-    t('Projects in context', 'Exemples de projets'),
+    t('Design studies', 'Études de conception'),
     t(
-      'Explore how we would approach a brief. Each concept follows a fictional situation from the first constraint to a practical test.',
-      'Ces études de cas fictives illustrent notre démarche, de la première contrainte à l’essai en situation réelle.',
+      'A school, a grant programme and a reception desk. These fictional briefs show how we would test an idea with the people who use it.',
+      'Une école, un programme de subventions et un accueil. Ces projets fictifs montrent comment tester une idée avec ses utilisateurs.',
     ),
   ],
   insights: [
-    t('Field notes', 'Carnet de terrain'),
-    t('Notes from the studio', 'Échos du studio'),
+    t('Journal', 'Journal'),
+    t('Field notes', 'Notes de terrain'),
     t(
       'Short exercises to try with your team before you commission a redesign, change software or order equipment.',
       'Des exercices à essayer en équipe avant de revoir votre identité, de changer de logiciel ou de commander du matériel.',
@@ -65,7 +65,7 @@ const headings: Record<string, [string, string, string]> = {
   ],
   sectors: [
     t('Sectors', 'Secteurs'),
-    t('Who we design for', 'À qui s’adressent nos services ?'),
+    t('Who we work with', 'Nos partenaires'),
     t(
       'A school office, a grants team and a reception desk each have a different rhythm. See how those differences shape the brief.',
       'Un secrétariat scolaire, une équipe qui gère des subventions et un service d’accueil ont chacun leur rythme. Ces différences orientent nos choix.',
@@ -73,18 +73,18 @@ const headings: Record<string, [string, string, string]> = {
   ],
   products: [
     t('Products', 'Produits'),
-    t('In development', 'En développement'),
+    t('In the workshop', 'Dans l’atelier'),
     t(
-      'Two products are in development at Elcomware. We’ll publish details and release dates here once they’re confirmed.',
-      'Elcomware développe deux produits. Nous publierons ici leurs caractéristiques et leurs dates de lancement dès leur confirmation.',
+      'Two tools we’re developing for the people who build websites and prepare books for publication.',
+      'Deux outils en développement pour celles et ceux qui créent des sites web et préparent des livres pour la publication.',
     ),
   ],
   about: [
     t('About Elcomware', 'À propos d’Elcomware'),
-    t('How we work together', 'Notre façon de travailler'),
+    t('We start with people.', 'Tout commence par les personnes.'),
     t(
-      'We work with institutions to make everyday tasks easier. We start with the people doing the work, their surroundings and the budget available.',
-      'Nous aidons les institutions à simplifier le travail quotidien. Nous partons des besoins des équipes, de leur environnement et du budget disponible.',
+      'Elcomware brings brand design, software engineering and ergonomics together in Lomé, Togo. We believe the tools people use every day should adapt to them.',
+      'À Lomé, au Togo, Elcomware réunit identité visuelle, ingénierie logicielle et ergonomie. Nous pensons que les outils du quotidien doivent s’adapter aux personnes qui s’en servent.',
     ),
   ],
   privacy: [
@@ -196,8 +196,15 @@ const backLabel = service
     : t('All guides', 'Tous les guides')
 const start = t('Start a project', 'Présenter un projet')
 const concept = t('Design concept', 'Étude fictive')
-const tileSizes = '(max-width: 672px) 88vw, (max-width: 896px) 43vw, (max-width: 1560px) 28vw, 430px'
-const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
+const example =
+  service && entries.find((entry) => entry.kind === 'offer' && entry.published?.service === service.id)
+const asset = (id: string) => {
+  const key = entries.find((entry) => entry.id === id)?.published?.image ?? id
+  if (['kit', 'identity'].includes(key)) return '/images/kit.webp'
+  if (['technology', 'console'].includes(key)) return '/images/console.webp'
+  if (['studio', 'atelier'].includes(key)) return '/images/atelier.webp'
+  return '/images/' + key + '-1024.webp'
+}
 ---
 
 <div
@@ -208,15 +215,21 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
   data-routes={JSON.stringify(routes)}
 >
   {!detail && heading && (
-    <header class:list={['overview', { paired: path === 'about' }]}>
+    <header class:list={['overview', { paired: ['about', 'products', 'sectors'].includes(path) }]}>
       <div>
         <p class="eyebrow">{heading[0]}</p>
         <h1>{heading[1]}</h1>
-        <p class="summary">{heading[2]}</p>
       </div>
-      {path === 'about' && (
+      <p class="summary">{heading[2]}</p>
+      {['about', 'products', 'sectors'].includes(path) && (
         <div class="frame">
-          <Photo name="studio" alt="" priority sizes={heroSizes} />
+          <img
+            src={asset(path === 'about' ? 'story' : path === 'products' ? 'console' : 'school')}
+            alt=""
+            fetchpriority="high"
+            width="1024"
+            height="1024"
+          />
         </div>
       )}
     </header>
@@ -227,19 +240,44 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
       {services.map((item, i) => (
         <a class="tile" href={href('services/' + item.id)} data-entry={item.id}>
           <div class="frame">
-            <Photo name={item.id} alt="" priority={i === 0} sizes={tileSizes} />
+            <img
+              src={asset(item.id)}
+              alt=""
+              width="1024"
+              height="1024"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
           </div>
           <p class="eyebrow">
             {number(i)} &nbsp; / &nbsp; {topics[item.id]}
           </p>
           <h2>{item.title}</h2>
           <p>{item.intro}</p>
-          <span class="go">{t('Explore service', 'Découvrir le service')}</span>
+          <div class="service-route">
+            <span data-index-price>
+              {t('Example from ', 'Exemple dès ')}
+              {money(
+                entries.find((x) => x.kind === 'offer' && x.published?.service === item.id)!.published!
+                  .price,
+              )}
+            </span>
+            <span class="go">{t('View scope and pricing', 'Prestations et tarifs')}</span>
+          </div>
         </a>
       ))}
     </div>
   )}
 
+  {path === 'services' && (
+    <div class="service-index-next">
+      <a class="btn" href={'/' + lang + '/#pricing'}>
+        {t('Compare prices and plan my project', 'Comparer les tarifs et préparer mon projet')}
+      </a>
+      <a class="text-link" href={href('products')}>
+        {t('Explore products in development', 'Produits en développement')}
+      </a>
+    </div>
+  )}
   {path === 'work' && (
     <section aria-label={t('Project index', 'Catalogue des projets')} data-work-index>
       <div
@@ -274,7 +312,7 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
             data-service={item.service}
           >
             <div class="frame">
-              <Photo name={item.service} alt="" sizes={tileSizes} />
+              <img src={asset(item.id)} alt="" width="1024" height="1024" />
             </div>
             <p class="eyebrow">
               {concept} &nbsp; / &nbsp; {item.sector}
@@ -325,11 +363,7 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
           data-body={item.sections.map((part) => part.heading + ' ' + part.body).join(' ')}
         >
           <div class="frame">
-            <Photo
-              name={insightTopic[item.id]}
-              alt=""
-              sizes="(max-width: 672px) 88vw, (max-width: 1560px) 31vw, 460px"
-            />
+            <img src={asset(item.id)} alt="" width="1024" height="1024" loading="lazy" />
           </div>
           <div>
             <p class="eyebrow">{topics[insightTopic[item.id]]}</p>
@@ -374,9 +408,27 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
 
   {path === 'products' &&
     ['Studiora', 'BookSmith'].map((name) => (
-      <section class="product">
-        <h2>{name}</h2>
-        <p>{t('In development', 'En développement')}</p>
+      <section class="product" id={name.toLowerCase()}>
+        <div>
+          <p class="eyebrow">
+            {name === 'Studiora' ? t('Web design', 'Création web') : t('Publishing', 'Édition')}
+          </p>
+          <h2>{name}</h2>
+        </div>
+        <div>
+          <p>
+            {name === 'Studiora'
+              ? t(
+                  'Design a website visually, arrange each section and check the layout on different screens before handing it over.',
+                  'Concevez un site visuellement, organisez ses sections et vérifiez le rendu sur différents écrans avant la livraison.',
+                )
+              : t(
+                  'Prepare a manuscript for publication and work on its cover and interior pages together.',
+                  'Préparez un manuscrit pour sa publication et travaillez à la fois sur sa couverture et ses pages intérieures.',
+                )}
+          </p>
+          <span>{t('In development', 'En développement')}</span>
+        </div>
       </section>
     ))}
 
@@ -390,9 +442,15 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
     </section>
   )}
 
+  {path === 'about' && (
+    <section class="method">
+      <p class="eyebrow">{t('Our method', 'Notre méthode')}</p>
+      <h2>{t('From observation to handover.', 'De l’observation à la prise en main.')}</h2>
+    </section>
+  )}
   {path === 'about' &&
     stages.map((stage, i) => (
-      <section class="row">
+      <section class="row stage">
         <div>
           <p class="eyebrow">
             {t('Stage', 'Étape')} {number(i)}
@@ -457,7 +515,7 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
             )}
           </div>
           <div class="frame">
-            <Photo name={relatedId} alt="" priority sizes={heroSizes} />
+            <img src={asset(detail.id)} alt="" width="1024" height="1024" fetchpriority="high" />
           </div>
         </header>
         {project && (
@@ -522,6 +580,36 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
             </section>
           </>
         )}
+        {service && (
+          <section class="row service-offer" data-example hidden={!example?.published}>
+            <div>
+              <p class="eyebrow">{t('Sample package', 'Exemple de formule')}</p>
+              <h2>{example?.published?.[lang].title}</h2>
+              <strong>{money(example?.published?.price ?? 0)}</strong>
+              <p>
+                {t(
+                  'Illustrative price. We confirm your quote after discovery.',
+                  'Tarif indicatif. Nous confirmons le devis après la découverte.',
+                )}
+              </p>
+            </div>
+            <div>
+              <p data-offer-summary>{example?.published?.[lang].summary}</p>
+              <p class="copy" data-inclusions>
+                {example?.published?.[lang].body}
+              </p>
+              <a
+                class="btn"
+                href={brief(service.id) + '&offers=' + encodeURIComponent(example?.id ?? '')}
+              >
+                {t('Include in my brief', 'Ajouter à ma demande')}
+              </a>
+              <a class="go" href={'/' + lang + '/#pricing'}>
+                {t('Compare offers', 'Comparer les offres')}
+              </a>
+            </div>
+          </section>
+        )}
         <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
           {!service && relatedService && (
             <a data-related="service" href={href('services/' + relatedId)}>
@@ -554,213 +642,240 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
 </script>
 
 <style>
-  .inside .copy {
-    white-space: pre-line;
-  }
-  .inside [data-story] .copy {
-    margin-top: 1rem;
-  }
-  .inside [data-story] p:first-child {
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .inside [data-unavailable] h2 {
-    margin-bottom: 1.6rem;
-  }
   .inside {
-    padding-block: clamp(3rem, 6vw, 6.5rem) clamp(4rem, 8vw, 8rem);
+    --spread: clamp(2rem, 6.8vw, 7.5rem);
+    --section: clamp(2.5rem, 5.2vw, 6rem);
+    --type: 'Manrope', Inter, sans-serif;
+    padding-block: var(--section) clamp(4rem, 8vw, 8rem);
     overflow-wrap: anywhere;
     color: var(--ink);
   }
-  [hidden] {
+  .inside:has([data-detail]) {
+    padding-top: clamp(1.65rem, 3.1vw, 3.6rem);
+  }
+  .inside [hidden] {
     display: none !important;
   }
-  .inside h1,
-  .inside h2 {
-    font-family: Montserrat, Inter, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.044em;
+  .inside :is(h1, h2) {
+    font-family: var(--type);
+    font-weight: 560;
+    font-feature-settings: 'ss01';
     color: var(--ink);
     text-wrap: balance;
     margin: 0;
   }
   .inside h1 {
-    font-size: clamp(1.95rem, 5vw, 4.7rem);
-    line-height: 1.08;
-    max-width: 22ch;
+    font-size: clamp(2.75rem, 5.8vw, 6rem);
+    letter-spacing: -0.061em;
+    line-height: 1.06;
   }
   .inside h2 {
-    font-size: clamp(1.45rem, 2.25vw, 2.2rem);
-    line-height: 1.2;
+    font-size: clamp(1.6rem, 2.45vw, 2.65rem);
+    letter-spacing: -0.045em;
+    line-height: 1.18;
   }
   .inside :is(p:not(.eyebrow), dd, li) {
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.72;
     color: var(--muted);
-    line-height: 1.68;
-    font-size: clamp(1rem, 1.23vw, 1.12rem);
     max-width: 62ch;
     margin: 0;
   }
-  .inside .eyebrow {
-    line-height: 1.55;
-    margin: 0 0 0.88rem;
-  }
   .inside p.summary {
-    margin-top: 1.4rem;
-    font-size: clamp(1.1rem, 1.64vw, 1.33rem);
-    line-height: 1.56;
-    max-width: 56ch;
+    font-size: clamp(1.05rem, 1.43vw, 1.35rem);
+    line-height: 1.6;
+    max-width: 48ch;
   }
-  .inside :is(.tile, .reading, .story, [data-empty]) h2 + p {
-    margin-top: 0.85rem;
+  .inside .eyebrow {
+    margin: 0 0 1.15rem;
+    line-height: 1.55;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
   }
-  .overview,
-  .paired {
-    margin-bottom: clamp(2.3rem, 5vw, 5rem);
-  }
-  .paired {
-    display: grid;
-    align-items: center;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(1.8rem, 5vw, 5.2rem);
-  }
-  .paired h1 {
-    font-size: clamp(1.95rem, 4.1vw, 4.05rem);
-  }
-  .frame {
-    border-radius: 10px;
-    aspect-ratio: 1.5;
-    overflow: hidden;
-    background: var(--soft);
-  }
-  .paired .frame {
-    aspect-ratio: 1.2;
-  }
-  .frame :global(picture),
-  .frame :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .inside .copy {
+    white-space: pre-line;
   }
   .inside .btn {
     max-width: 100%;
     white-space: normal;
-    text-align: center;
+    margin-top: 1.75rem;
+  }
+  .inside :is(.tile, .reading, .story, [data-empty]) h2 + p {
+    margin-top: 0.95rem;
+  }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.5;
+    background: var(--soft);
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .overview,
+  .paired {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+    align-items: end;
+    gap: var(--spread);
+    margin-bottom: var(--section);
+  }
+  .overview:not(.paired) h1 {
+    max-width: 14ch;
+  }
+  .paired {
+    align-items: center;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  }
+  .paired h1 {
+    font-size: clamp(2.25rem, 4.55vw, 4.95rem);
+    max-width: 18ch;
+  }
+  .paired .summary {
     margin-top: 1.65rem;
   }
-  .return,
-  .go {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.78em;
-    font-weight: 600;
+  .paired .frame {
+    aspect-ratio: 1.14;
+    max-height: 40rem;
+  }
+  .overview.paired {
+    row-gap: 0;
+    grid-template-rows: 1fr 1fr;
+  }
+  .overview.paired > div:first-child {
+    align-self: end;
+  }
+  .overview.paired > .summary {
+    align-self: start;
+  }
+  .overview.paired .frame {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .paired .frame::before,
+  .paired .frame::after {
+    content: '';
+    position: absolute;
+    width: 1.4rem;
+    height: 1.4rem;
+    border: solid #e6bf7c;
+    border-width: 1px 0 0 1px;
+    top: 1rem;
+    left: 1rem;
+    pointer-events: none;
+  }
+  .paired .frame::after {
+    inset: auto 1rem 1rem auto;
+    transform: rotate(180deg);
+  }
+  .inside .return,
+  .inside .go {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
     line-height: 1.55;
     color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 0.22rem;
   }
-  .return {
-    margin-bottom: 1.9rem;
-    font-size: 0.94rem;
+  .inside .return {
+    margin-bottom: 2.5rem;
+    color: var(--muted);
+    font-size: 0.895rem;
   }
-  .go {
-    margin-top: 1.2rem;
-  }
-  .go::after,
-  .return::before {
-    content: '→';
-    color: var(--accent);
-    font-size: 1.4em;
-    line-height: 1;
-  }
-  .return::before {
-    content: '←';
+  .inside .go {
+    margin-top: 1.4rem;
   }
   a:hover .go,
   a.go:hover,
   .return:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    color: var(--accent);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .frame :global(img) {
-      transition: transform 0.4s ease;
+    .frame img {
+      transition: transform 0.55s cubic-bezier(0.21, 0.64, 0.25, 0.99);
     }
-    a:is(:hover, :focus-visible) .frame :global(img) {
-      transform: scale(1.03);
+    a:is(:hover, :focus-visible) .frame img {
+      transform: scale(1.035);
     }
   }
-  .tiles {
+  .tiles[data-list='service'] .tile,
+  .reading,
+  .row,
+  .product,
+  .story section {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.75rem clamp(1.4rem, 2.4vw, 2.8rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--spread);
+    padding-block: clamp(2rem, 4vw, 4.6rem);
+    border-top: 1px solid var(--line);
   }
-  .tile {
-    display: flex;
-    flex-direction: column;
+  .tiles[data-list='service'] .tile,
+  .single-match .tile:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    align-items: start;
+    gap: 0 var(--spread);
   }
-  .tile .frame {
-    margin-bottom: 1.5rem;
+  .tiles[data-list='service'] .tile:nth-child(even) {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  }
+  .tiles[data-list='service'] .tile:nth-child(even) .frame {
+    grid-column: 2;
+  }
+  .tiles[data-list='service'] .tile:last-child {
+    padding-bottom: 0;
+  }
+  .tiles[data-list='service'] .tile .frame,
+  .single-match .tile .frame {
+    grid-row: 1/5;
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 1.5;
+    margin: 0;
+  }
+  .tile .eyebrow {
+    align-self: end;
   }
   .tile h2 {
-    font-size: clamp(1.35rem, 2vw, 1.95rem);
+    font-size: clamp(1.85rem, 3.3vw, 3.45rem);
+    max-width: 19ch;
   }
-  .tile .go {
-    margin-top: auto;
-    padding-top: 1.4rem;
-  }
-  .tile p.eyebrow {
-    font-size: 0.75rem;
-  }
-  @media (min-width: 42.01rem) {
-    .single-match .tile:not([hidden]) {
-      grid-column: 1/-1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: clamp(28px, 5vw, 88px);
-      grid-template-rows: 1fr auto auto 1fr;
-      align-items: start;
-    }
-    .single-match .tile .frame {
-      grid-row: 1/5;
-      align-self: center;
-      margin: 0;
-      width: 100%;
-    }
-    .single-match .tile .eyebrow {
-      align-self: end;
-    }
-    .single-match .tile h2 {
-      font-size: clamp(1.7rem, 3.4vw, 3.2rem);
-    }
-    .single-match .tile .go {
-      margin: 0;
-    }
+  .tile h2 + p {
+    max-width: 45ch;
   }
   .filters,
   .search-tools {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem clamp(1rem, 2.25vw, 2.65rem);
+  }
+  .filters {
     margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--line);
   }
   .filters button {
-    cursor: pointer;
-    color: var(--ink);
-    font-size: 0.925rem;
-    font-weight: 600;
-    line-height: 1.45;
-    border-radius: 2rem;
-    border: 1px solid var(--line);
-    min-block-size: 44px;
-    padding: 0.65rem 1.05rem;
+    font-size: 0.97rem;
+    font-weight: 525;
+    line-height: 1.4;
+    min-height: 44px;
+    padding: 0.85rem 0 1.05rem;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    margin-bottom: -1px;
   }
-  .filters button:hover {
-    border-color: var(--accent);
-  }
+  .filters button:hover,
   .filters button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
+    color: var(--ink);
+    border-color: var(--accent);
   }
   .visually-hidden {
     position: absolute;
@@ -770,193 +885,409 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .tiles[data-list='work'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    gap: clamp(2.4rem, 5vw, 5rem) clamp(1.8rem, 4.5vw, 5.5rem);
+  }
+  [data-list='work'] .tile {
+    min-width: 0;
+  }
+  [data-list='work'] .tile:not(:only-child) h2 {
+    font-size: clamp(1.85rem, 2.8vw, 3rem);
+  }
+  [data-work-index]:not(.single-match) .tile .frame {
+    aspect-ratio: 1.6;
+    margin-bottom: 1.6rem;
+  }
+  [data-work-index]:not(.single-match) .tile:nth-child(even) .frame {
+    aspect-ratio: 1.15;
+  }
+  [data-work-index]:not(.single-match) .tile:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+    max-width: 88%;
+    margin-inline-start: auto;
+  }
+  [data-work-index]:not(.single-match) .tile:last-child:nth-child(odd) .frame {
+    aspect-ratio: 2.5;
+  }
+  .single-match .tile {
+    grid-column: 1/-1;
+  }
   .search-tools {
-    gap: 1rem;
+    gap: 1.4rem;
+    margin-bottom: 2rem;
   }
   .search-tools label {
-    font-weight: 600;
+    font-weight: 550;
   }
   .query {
     display: flex;
     align-items: center;
-    width: min(100%, 27rem);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding-inline: 1rem;
-    gap: 0.8rem;
+    gap: 0.75rem;
+    width: min(100%, 28rem);
+    padding: 0.75rem 1rem;
     background: var(--soft);
     color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 3px;
   }
-  .query:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+  .query svg {
+    flex: none;
   }
   .query input {
-    width: 100%;
     min-width: 0;
+    width: 100%;
     font-size: 1rem;
-    line-height: 1.5;
-    padding-block: 0.8rem;
-    color: var(--ink);
+    line-height: 1.55;
     outline: none;
+    color: var(--ink);
+    box-shadow: none;
   }
   .query input::placeholder {
     color: var(--muted);
     opacity: 1;
   }
+  .query:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
   .search-tools p.count {
-    font-size: 0.9rem;
-  }
-  .reading,
-  .row,
-  .product {
-    border-top: 1px solid var(--line);
-    padding-block: clamp(1.7rem, 3.6vw, 3.7rem);
-  }
-  .reading,
-  .row {
-    display: grid;
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
-    gap: clamp(1.3rem, 5vw, 5.5rem);
+    font-size: 0.92rem;
+    margin-inline-start: auto;
   }
   .reading {
     align-items: center;
   }
   .reading .frame {
-    aspect-ratio: 1.7;
+    aspect-ratio: 1.67;
   }
-  [data-empty] {
+  .reading:last-of-type,
+  .inside .row:last-child,
+  .product:last-child {
+    padding-bottom: 0;
+  }
+  .reading h2 {
+    max-width: 24ch;
+    font-size: clamp(1.7rem, 2.9vw, 3rem);
+  }
+  .reading h2 + p {
+    max-width: 49ch;
+  }
+  .inside [data-empty] {
+    padding: 2.45rem 0;
     border-top: 1px solid var(--line);
-    padding-block: 2rem;
   }
   .inside p.notice {
-    max-width: none;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 2.25rem;
-    border-inline-start: 3px solid var(--accent);
-    background: var(--soft);
-    color: var(--ink);
+    max-width: 100%;
+    font-size: 0.95rem;
+    margin-bottom: 1.8rem;
+    border-left: 1px solid var(--accent);
+    padding-left: 1.15rem;
   }
   .row li {
     display: flex;
-    gap: 1rem;
+    align-items: baseline;
+    gap: 0.925rem;
   }
   .row li::before {
     content: '';
-    margin-top: 0.7em;
-    height: 0.42em;
-    width: 0.42em;
-    border-radius: 50%;
-    background: var(--accent);
+    width: 0.95rem;
+    height: 1px;
     flex-shrink: 0;
+    background: var(--accent);
+    transform: translateY(-0.3em);
   }
   .row li + li {
     margin-top: 1rem;
   }
   .row dt {
-    margin-top: 1.4rem;
-    margin-bottom: 0.3rem;
-    font-weight: 650;
+    font-weight: 575;
+    margin: 1.55rem 0 0.25rem;
+  }
+  .stage dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem 2.2rem;
+    margin-top: 1.7rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line);
+  }
+  .stage dl dt {
+    grid-row: 1;
+    margin: 0;
+  }
+  .inside .stage dl dd {
+    font-size: 1rem;
+  }
+  .inside .stage > div:nth-child(2) p,
+  .inside [data-story] p:first-child {
+    font-size: clamp(1.22rem, 1.75vw, 1.67rem);
     color: var(--ink);
+    line-height: 1.45;
+    letter-spacing: -0.02em;
   }
-  .product {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
-    flex-wrap: wrap;
+  .inside [data-story] p:first-child {
+    margin-bottom: 1.65rem;
   }
-  .product p {
-    display: flex;
+  .method {
+    position: relative;
+    padding-block: clamp(2rem, 5vw, 4.7rem);
+    border-top: 1px solid var(--line);
+  }
+  .method h2 {
+    font-size: clamp(2rem, 3.8vw, 3.95rem);
+    max-width: 24ch;
+  }
+  .method::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -0.5rem;
+    width: 18%;
+    height: 1rem;
+    background:
+      repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 1.5rem) 0 0/100% 100%
+        no-repeat,
+      repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 0.5rem) 0 center/100% 35%
+        no-repeat;
+  }
+  .product span {
+    display: inline-flex;
     align-items: center;
     gap: 0.65rem;
+    color: var(--accent);
+    font-size: 0.95rem;
+    margin-top: 1.2rem;
   }
-  .product p::before {
+  .product span::before {
     content: '';
-    width: 0.55em;
-    height: 0.55em;
-    border-radius: 100%;
-    background: var(--accent);
-  }
-  .story {
-    max-width: 49rem;
-    margin-inline: auto;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: currentColor;
+    transform: rotate(45deg);
   }
   .story section {
-    display: flex;
-    gap: clamp(0.9rem, 2.8vw, 3rem);
-    margin-bottom: clamp(2rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 1.52fr);
   }
-  .ordinal {
+  .story h2 {
+    max-width: 28ch;
+  }
+  .story .ordinal {
+    font: 500 clamp(2rem, 4vw, 4.3rem)/1 var(--type);
+    letter-spacing: -0.06em;
     color: var(--accent);
-    line-height: 1.65;
-    font-size: 1.2rem;
-    font-weight: 650;
   }
   .story section p {
     line-height: 1.8;
+    max-width: 57ch;
+  }
+  .service-offer {
+    padding-inline: clamp(1.5rem, 4vw, 4rem);
+    background: var(--soft);
+    border-top-color: var(--accent);
+    margin-bottom: 3rem;
+  }
+  .service-offer strong {
+    display: block;
+    color: var(--accent);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 2.6vw, 2.8rem);
+    font-family: var(--type);
+    letter-spacing: -0.04em;
+    margin: 1rem 0 0.4rem;
+  }
+  .service-offer strong + p {
+    font-size: 0.96rem;
+  }
+  .service-offer [data-offer-summary] {
+    color: var(--ink);
+    font-weight: 550;
+    margin-bottom: 0.95rem;
+  }
+  .service-offer [data-inclusions] {
+    line-height: 1.85;
+  }
+  .service-offer .btn {
+    margin-right: 1.4rem;
   }
   .related {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
+    grid-template-columns: 1fr 1fr;
     gap: 2rem;
-    padding-top: 2.35rem;
     margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2.6rem;
+  }
+  .related a {
+    min-width: 0;
   }
   .related .go {
     margin: 0;
-    font-size: clamp(1.08rem, 1.7vw, 1.44rem);
+    border: 0;
+    font: 550 clamp(1.3rem, 2.1vw, 2.1rem)/1.3 var(--type);
+    letter-spacing: -0.04em;
+  }
+  .related .eyebrow {
+    display: flex;
   }
   .related a + a {
     border-inline-start: 1px solid var(--line);
     padding-inline-start: 2rem;
   }
-  @media (max-width: 56rem) {
-    .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 62rem) {
+    .inside {
+      --spread: clamp(1.55rem, 4.3vw, 3.4rem);
     }
-    .paired {
-      grid-template-columns: 1fr;
-    }
-    .paired .frame {
-      aspect-ratio: 1.95;
-    }
-    .paired h1 {
-      font-size: clamp(1.95rem, 6.6vw, 3.6rem);
-    }
+    .paired .frame,
+    .tiles[data-list='service'] .tile .frame,
+    .single-match .tile .frame,
     .reading .frame {
       aspect-ratio: 1;
     }
+    .overview:not(.paired) {
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+    .overview:not(.paired) h1 {
+      max-width: 100%;
+    }
+    .overview.paired {
+      grid-template-rows: auto auto;
+    }
+    .stage dl {
+      display: block;
+    }
+    .stage dl dt {
+      margin: 1rem 0 0.3rem;
+    }
+    .stage dl dt:first-child {
+      margin-top: 0;
+    }
+    .search-tools {
+      gap: 1rem;
+    }
+    .search-tools p.count {
+      margin: 0;
+    }
+    .service-offer .btn {
+      margin-right: 0;
+      display: flex;
+      width: fit-content;
+    }
   }
-  @media (max-width: 42rem) {
-    .tiles,
-    .row,
-    .reading,
-    .related {
+  @media (max-width: 46rem) {
+    .inside {
+      --spread: 1.3rem;
+    }
+    .inside h1 {
+      font-size: clamp(2.35rem, 8vw, 3.9rem);
+      max-width: 100%;
+    }
+    .inside
+      :is(
+        .paired,
+        .row,
+        .reading,
+        .product,
+        .related,
+        .story section,
+        .tiles[data-list='work'],
+        .tiles[data-list='service'] .tile,
+        .single-match .tile:not([hidden])
+      ) {
       grid-template-columns: minmax(0, 1fr);
     }
-    .reading .frame,
-    .paired .frame {
-      aspect-ratio: 1.55;
+    .inside .tiles[data-list='service'] .tile,
+    .single-match .tile:not([hidden]) {
+      grid-template-rows: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
-    .related a + a {
-      border-inline-start: 0;
-      padding-inline-start: 0;
+    .tile .eyebrow {
+      align-self: flex-start;
+    }
+    .paired .summary,
+    .overview.paired .summary {
+      margin-top: 1.25rem;
+    }
+    .paired .frame {
+      aspect-ratio: 1.5;
+    }
+    .overview.paired .frame {
+      grid-column: auto;
+      grid-row: auto;
+      margin-top: 1.65rem;
+    }
+    .inside .tiles[data-list='service'] .tile .frame,
+    .inside [data-work-index] .tile .frame,
+    .reading .frame {
+      aspect-ratio: 1.6;
+      margin-bottom: 1.4rem;
+    }
+    .inside [data-work-index] .tile:last-child:nth-child(odd) {
+      max-width: 100%;
+    }
+    .inside [data-work-index]:not(.single-match) .tile:last-child:nth-child(odd) .frame {
+      aspect-ratio: 1.6;
+    }
+    .reading .frame {
+      margin-bottom: 0;
+    }
+    .filters {
+      gap: 0 1.25rem;
     }
     .filters button {
-      padding-inline: 0.9rem;
+      font-size: 0.94rem;
+      padding-block: 0.7rem;
     }
     .query {
       width: 100%;
     }
-    .row {
-      gap: 1rem;
+    .related a + a {
+      border: 0;
+      padding: 0;
     }
-    .story section {
-      flex-direction: column;
-      gap: 0.4rem;
+    .inside .return {
+      margin-bottom: 1.65rem;
     }
+    .inside .eyebrow {
+      font-size: 0.76rem;
+      margin-bottom: 0.8rem;
+    }
+    .service-offer {
+      padding: 1.5rem;
+    }
+    .story .ordinal {
+      font-size: 1.6rem;
+    }
+    .inside .story section {
+      gap: 0.85rem;
+    }
+  }
+  .service-route {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: baseline;
+  }
+  .inside .service-route .go {
+    margin: 0;
+  }
+  .service-route [data-index-price] {
+    font-size: 1rem;
+    color: var(--accent);
+    font-weight: 530;
+  }
+  .service-index-next {
+    margin-top: 3rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2.5rem;
+    display: flex;
+    gap: 1.2rem 2rem;
+    align-items: center;
+    flex-wrap: wrap;
   }
 </style>

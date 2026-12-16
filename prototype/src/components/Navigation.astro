@@ -1,0 +1,364 @@
+---
+import Icon from './Icon.astro'
+import { entries } from '../office/content'
+import { money } from '../office/model'
+interface Props {
+  lang: 'en' | 'fr'
+  mobile?: boolean
+}
+const { lang, mobile = false } = Astro.props
+const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
+const home = '/' + lang + '/'
+const services = entries.filter((e) => e.kind === 'service')
+const cases = entries.filter((e) => e.kind === 'work')
+const client = t('Client portal', 'Portail client')
+const labels = [
+  t('Give our organisation a consistent identity', 'Unifier notre identité visuelle'),
+  t('Connect our website to our daily work', 'Relier notre site au travail quotidien'),
+  t('Improve a shared workspace', 'Améliorer un espace partagé'),
+]
+const solutions = [
+  t('Logos, stationery and brand guidelines', 'Logos, papeterie et guide de marque'),
+  t('Websites, applications and workflows', 'Sites, applications et processus'),
+  t('Equipment, furniture and layout', 'Équipements, mobilier et aménagement'),
+]
+const caseImages = ['school-640', 'technology-640', 'environment-640']
+---
+
+<details class="nav-group" data-prices>
+  <summary>
+    {t('Services & pricing', 'Services et tarifs')} <Icon name="down" size={14} />
+  </summary>
+  <div class="fly">
+    <div class="wrap mega-body products-grid">
+      <section>
+        <p class="fly-label">{t('What would you like to do?', 'Que souhaitez-vous faire ?')}</p>
+        {services.map(({ id }, i) => {
+          const offer = entries.find((e) => e.kind === 'offer' && e.published?.service === id)
+          return (
+            <a href={home + 'services/' + id + '/'} class="solution-link">
+              <span>
+                <strong>{labels[i]}</strong>
+                <small>{solutions[i]}</small>
+              </span>
+              <span class="nav-cost" data-cost={id}>
+                {offer?.published
+                  ? t('From ', 'Dès ') + money(offer.published.price)
+                  : t('Request a quote', 'Sur devis')}
+              </span>
+            </a>
+          )
+        })}
+        <div class="compare">
+          <a href={home + '#pricing'}>
+            {t('Compare prices & build a brief', 'Comparer les tarifs et préparer un projet')}
+          </a>
+          <span>{t('Illustrative prices', 'Tarifs indicatifs')}</span>
+        </div>
+      </section>
+      <section class="fly-products">
+        <p class="fly-label">{t('Products in development', 'Produits en développement')}</p>
+        <a href={home + 'products/#studiora'}>
+          <strong>Studiora</strong>
+          <small>
+            {t('Build and manage your website visually.', 'Concevez et gérez votre site visuellement.')}
+          </small>
+        </a>
+        <a href={home + 'products/#booksmith'}>
+          <strong>BookSmith</strong>
+          <small>{t('Prepare a book for publication.', 'Préparez un livre pour la publication.')}</small>
+        </a>
+        <a href={home + 'services/'} class="fly-more">
+          {t('Browse all services', 'Tous les services')}
+        </a>
+      </section>
+    </div>
+  </div>
+</details>
+<details class="nav-group">
+  <summary>
+    {t('Our work', 'Projets')} <Icon name="down" size={14} />
+  </summary>
+  <div class="fly">
+    <div class="wrap mega-body">
+      <div class="work-links">
+        <p class="fly-label">{t('Explore example projects', 'Exemples de projets')}</p>
+        <a href={home + 'work/'} class="fly-more">
+          {t('All projects', 'Tous les projets')}
+        </a>
+      </div>
+      <div class="fly-work">
+        {cases.map(({ id, published }, i) => (
+          <a href={home + 'work/' + id + '/'} data-menu-case={id}>
+            <img loading="lazy" src={'/images/' + caseImages[i] + '.webp'} alt="" />
+            <strong>{published![lang].title}</strong>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</details>
+<details class="nav-group">
+  <summary>
+    {t('About us', 'À propos')} <Icon name="down" size={14} />
+  </summary>
+  <div class="fly">
+    <div class="wrap mega-body about-links">
+      <section>
+        <p class="fly-label">{t('Elcomware', 'Elcomware')}</p>
+        <a href={home + 'about/'}>
+          <strong>{t('Our story', 'Notre histoire')}</strong>
+          <small>
+            {t(
+              'Why we design around the people doing the work.',
+              'Pourquoi nous partons du travail réel de chacun.',
+            )}
+          </small>
+        </a>
+        <a href={home + '#process'}>
+          <strong>{t('How we work', 'Notre méthode')}</strong>
+          <small>{t('Discover, Develop and Deploy', 'Découvrir, Développer et Déployer')}</small>
+        </a>
+      </section>
+      <section>
+        <p class="fly-label">{t('Work with us', 'Travailler ensemble')}</p>
+        <a href={home + 'contact/'}>
+          <strong>{t('Tell us about a project', 'Parler de votre projet')}</strong>
+          <small>
+            {t('Discuss a need, scope or budget.', 'Échanger sur vos besoins et votre budget.')}
+          </small>
+        </a>
+        <a href="/office/#portal">
+          <strong>{client}</strong>
+          <small>
+            {t(
+              'Review progress, files and support requests.',
+              'Suivre les étapes, les livrables et les demandes.',
+            )}
+          </small>
+        </a>
+      </section>
+      <img loading="lazy" src="/images/kit.webp" alt="" />
+    </div>
+  </div>
+</details>
+<a href={home + 'insights/'}>{t('Journal', 'Journal')}</a>
+{mobile && (
+  <div class="m-access">
+    <a href="/office/#portal">{client}</a>
+    <a href="/office/">{t('Team workspace', 'Espace équipe')}</a>
+  </div>
+)}
+<style>
+  .nav-group {
+    position: static;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 1rem 0;
+    white-space: nowrap;
+    font-size: 0.89rem;
+    font-weight: 480;
+    letter-spacing: -0.01em;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(svg) {
+    transition: transform 0.22s;
+    opacity: 0.8;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(-180deg);
+  }
+  details[open] summary,
+  summary:hover {
+    color: var(--accent);
+  }
+  .fly {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--bar));
+    overflow: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border-block: 1px solid var(--line);
+    box-shadow: 0 22px 44px #03060738;
+  }
+  :global([data-theme='light']) .fly {
+    --accent: #825d20;
+  }
+  .mega-body {
+    padding-block: clamp(28px, 3vw, 50px);
+  }
+  .products-grid,
+  .about-links,
+  .fly-work {
+    display: grid;
+    grid-template-columns: 1.9fr 1fr;
+    gap: 5vw;
+  }
+  .fly-products {
+    padding-left: 3vw;
+    border-left: 1px solid var(--line);
+  }
+  .fly-label {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 615;
+    margin-bottom: 10px;
+  }
+  .fly a:not(.fly-more) {
+    display: block;
+    padding: 13px 0;
+  }
+  .fly a:hover strong,
+  .fly a:hover,
+  .fly-more {
+    color: var(--accent);
+  }
+  .fly strong,
+  .fly small {
+    display: block;
+    line-height: 1.45;
+  }
+  .fly strong {
+    font:
+      600 clamp(1.06rem, 1.38vw, 1.35rem)/1.4 Manrope,
+      sans-serif;
+    letter-spacing: -0.031em;
+  }
+  .fly small,
+  .compare span {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .fly .solution-link:not(.fly-more),
+  .compare,
+  .work-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .solution-link {
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-cost {
+    flex: none;
+    font-size: 0.93rem;
+    font-weight: 520;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+  .compare {
+    margin-top: 0.6rem;
+  }
+  .compare a,
+  .fly-more {
+    font-size: 0.93rem;
+    font-weight: 580;
+  }
+  .compare a {
+    color: var(--accent);
+  }
+  .fly-more {
+    display: inline-flex;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--accent);
+  }
+  .about-links,
+  .fly-work {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.3vw;
+  }
+  .fly img {
+    width: 100%;
+    height: clamp(150px, 13vw, 235px);
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .about-links img {
+    height: 100%;
+    max-height: 245px;
+  }
+  .fly-work img {
+    margin-bottom: 16px;
+  }
+  .fly-work a:hover img {
+    filter: brightness(1.12);
+  }
+  @media (max-width: 1150px) {
+    summary {
+      font-size: 1.05rem;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .fly {
+      position: static;
+      max-height: none;
+      box-shadow: none;
+      border: none;
+    }
+    .fly .mega-body {
+      padding: 15px 0 24px;
+      width: 100%;
+    }
+    .fly-label {
+      margin-bottom: 0;
+    }
+    .products-grid,
+    .fly-work,
+    .about-links {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .fly-products {
+      padding-left: 0;
+      border: 0;
+    }
+    .about-links img,
+    .fly-work img {
+      display: none;
+    }
+    .fly-work {
+      gap: 0;
+    }
+    .fly strong {
+      font-size: 1rem;
+    }
+    .fly .solution-link:not(.fly-more),
+    .compare {
+      display: block;
+    }
+    .nav-cost,
+    .compare span {
+      display: block;
+      font-size: 0.82rem;
+      margin-top: 5px;
+    }
+    .nav-cost {
+      color: var(--accent);
+    }
+    .fly .compare a {
+      padding-bottom: 0;
+    }
+    .m-access {
+      display: flex;
+      gap: 24px;
+      margin-top: 1.1rem;
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+  }
+</style>

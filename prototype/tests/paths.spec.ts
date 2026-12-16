@@ -33,6 +33,11 @@ test('school launch from the homepage to a locally validated English brief', asy
 
 test('French NGO journey preserves language, project and active filter on return', async ({ page }) => {
   await page.goto('/fr/')
+  await page
+    .locator('#services article')
+    .filter({ has: page.locator('a[href="/fr/services/technology/"]') })
+    .getByRole('button')
+    .click()
   await page.locator('#services a[href="/fr/services/technology/"]').click()
   await page.locator('main a[href="/fr/work/ngo/"]').click()
   await page.locator('a[hreflang=en]').click()

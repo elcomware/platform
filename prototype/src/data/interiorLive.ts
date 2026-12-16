@@ -2,7 +2,15 @@ import type { PublicEntry } from '../office/content'
 import type { Content, Lang, Service } from '../office/model'
 
 type Live = PublicEntry & { published: Content }
-const photoNames = new Set(['identity', 'environment', 'technology', 'school', 'studio'])
+const photoNames = new Set(['environment', 'school'])
+const studioPhotos = new Map([
+  ['identity', 'kit'],
+  ['technology', 'console'],
+  ['studio', 'atelier'],
+  ['kit', 'kit'],
+  ['console', 'console'],
+  ['atelier', 'atelier'],
+])
 const normalise = (value: string) =>
   value
     .toLowerCase()
@@ -18,7 +26,17 @@ const splitParagraphs = (value: string) => paragraphs(value.replace(/\r\n?/g, '\
 
 function photo(root: Element, name: string) {
   const img = root.querySelector('img')
-  if (!img || !photoNames.has(name)) return
+  if (!img) return
+  const flat = studioPhotos.get(name)
+  if (flat) {
+    const path = '/images/' + flat + '.webp'
+    if (img.getAttribute('src') !== path) {
+      img.removeAttribute('srcset')
+      img.src = path
+    }
+    return
+  }
+  if (!photoNames.has(name)) return
   const src = (w: number) => '/images/' + name + '-' + w + '.webp'
   if (img.getAttribute('src') === src(1024)) return
   img.srcset = [640, 1024, 1536].map((w) => src(w) + ' ' + w + 'w').join(', ')
@@ -151,6 +169,17 @@ export function initInterior(root: HTMLElement) {
       card.querySelector('h2')!.textContent = copy.title
       card.querySelector('h2 + p')!.textContent = copy.summary
       const label = card.querySelector('.eyebrow')!
+      const price = card.querySelector('[data-index-price]')
+      if (kind === 'service' && price) {
+        const offer = items.find((x) => x.kind === 'offer' && x.published.service === id)
+        price.textContent = offer
+          ? (lang === 'en' ? 'Example from ' : 'Exemple dès ') +
+            new Intl.NumberFormat('fr-FR').format(offer.published.price) +
+            ' FCFA'
+          : lang === 'en'
+            ? 'Request a quote'
+            : 'Sur devis'
+      }
       if (kind === 'work') {
         card.dataset.project = id
         card.dataset.service = published.service
@@ -197,6 +226,21 @@ export function initInterior(root: HTMLElement) {
         field.closest('section')!.hidden = !value
         field.textContent = value ?? ''
       })
+    }
+    const example = article.querySelector<HTMLElement>('[data-example]')
+    if (example) {
+      const offer = items.find((item) => item.kind === 'offer' && item.published.service === service)
+      example.hidden = !offer
+      if (offer) {
+        const entry = offer.published[lang]
+        example.querySelector('h2')!.textContent = entry.title
+        example.querySelector('strong')!.textContent =
+          new Intl.NumberFormat('fr-FR').format(offer.published.price) + ' FCFA'
+        example.querySelector('[data-offer-summary]')!.textContent = entry.summary
+        example.querySelector('[data-inclusions]')!.textContent = entry.body
+        example.querySelector<HTMLAnchorElement>('.btn')!.href =
+          home + 'contact/?service=' + service + '&offers=' + encodeURIComponent(offer.id)
+      }
     }
     article.querySelectorAll<HTMLAnchorElement>('[data-related]').forEach((a) => {
       const other = items.find(

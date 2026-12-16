@@ -195,6 +195,23 @@ async function load(store, seed) {
     // Upgrade an existing private preview without replacing any edits. Only link
     // the additional examples to demo projects that are still present.
     const s = current.state
+    // Refresh the default home only when the previous demo copy is untouched.
+    const home = s.entries.find((row) => row.kind === 'home')
+    const fresh = seed.entries.find((row) => row.kind === 'home')
+    if (
+      home &&
+      fresh &&
+      !home.history.length &&
+      home.updated === '2026-12-16T10:00:00Z' &&
+      home.published?.image === 'school' &&
+      home.published.en.summary === 'We build customised solutions that help people work better.' &&
+      JSON.stringify(home.draft) === JSON.stringify(home.published)
+    ) {
+      home.published.image = home.draft.image = fresh.published.image
+      home.published.en.summary = home.draft.en.summary = fresh.published.en.summary
+      if (home.published.fr.summary === 'Nous créons des solutions sur mesure pour mieux travailler.')
+        home.published.fr.summary = home.draft.fr.summary = fresh.published.fr.summary
+    }
     for (const key of ['tickets', 'invoices', 'campaigns']) {
       if (s[key] === undefined && seed[key])
         s[key] = structuredClone(

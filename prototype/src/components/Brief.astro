@@ -65,20 +65,26 @@ const fields = [
 
 <section class="wrap enquiry" aria-labelledby="brief-title">
   <div class="brief-intro">
-    <p class="eyebrow">{t('Project enquiry', 'Demande de projet')}</p>
-    <h1 id="brief-title">{t('Tell us about your project.', 'Parlez‑nous de votre projet.')}</h1>
+    <p class="eyebrow">{t('Project brief', 'Cahier des charges')}</p>
+    <h1 id="brief-title">{t('What would you change?', 'Que souhaitez-vous changer ?')}</h1>
     <p class="lead">
       {t(
-        'Start with a task your team finds difficult. Who does it, and what would make it easier?',
-        'Pensez à une tâche qui pose problème à votre équipe. Qui s’en charge et comment la simplifier ?',
+        'Tell us about a moment in the working day that slows your team down. What would a better experience look like?',
+        'Racontez-nous un moment de la journée qui ralentit votre équipe. Comment aimeriez-vous que cela se passe ?',
       )}
     </p>
+    <div class="brief-plate">
+      <img src="/images/kit.webp" width="1024" height="1024" alt="" />
+    </div>
     <p class="demo-note" id="brief-note">
-      <strong>{t('Interactive demo', 'Démonstration interactive')}</strong>
+      <strong>{t('Private demonstration', 'Démonstration privée')}</strong>
       {t(
-        'Use fictional details. Your brief will be saved in this demo’s CRM and inbox until the workspace is reset. No external message will be sent.',
-        'Utilisez des données fictives. La demande reste dans le CRM de démonstration et sa messagerie jusqu’à leur réinitialisation. Aucun envoi externe.',
+        'Use fictional details. This brief stays in the demo CRM and inbox until reset. No external messages are sent.',
+        'Utilisez des données fictives. La demande reste dans le CRM et la messagerie jusqu’à la réinitialisation. Aucun envoi externe.',
       )}
+      <a href={'/' + lang + '/privacy/'}>
+        {t('How we use this information', 'Utilisation des données')}
+      </a>
     </p>
   </div>
 
@@ -102,54 +108,71 @@ const fields = [
       'Saisissez un numéro de 7 à 15 chiffres.',
     )}
     data-retry={t('Try again', 'Réessayer')}
-    data-submit={t('Send to demo CRM', 'Envoyer au CRM de démo')}
+    data-submit={t('Submit test brief', 'Envoyer la demande test')}
   >
     <noscript>
       {t('Enable JavaScript to try the form.', 'Activez JavaScript pour tester le formulaire.')}
     </noscript>
+    <div class="brief-progress" hidden>
+      <label for="completion">{t('Required fields', 'Champs obligatoires')}</label>
+      <progress id="completion" value="0" max="7"></progress>
+      <span id="completed-count"></span>
+    </div>
     <fieldset disabled>
       <div class="brief-grid">
         {fields.map((field) => (
-          <div class:list={['field', { wide: field.id === 'objective' }]}>
-            <label for={field.id}>
-              <span>{field.label}</span>
-              {field.optional && <small> ({t('optional', 'facultatif')})</small>}
-            </label>
-            {field.options ? (
-              <select id={field.id} name={field.id} required aria-describedby={field.id + '-error'}>
-                {field.id !== 'preferred' && <option value="">{t('Choose…', 'Choisir…')}</option>}
-                {field.options.map(([value, label]) => (
-                  <option value={value}>{label}</option>
-                ))}
-              </select>
-            ) : field.id === 'objective' ? (
-              <textarea
-                id={field.id}
-                name={field.id}
-                required
-                rows="3"
-                maxlength="2500"
-                placeholder={field.hint}
-                aria-describedby={field.id + '-error'}
-              ></textarea>
-            ) : (
-              <input
-                id={field.id}
-                name={field.id}
-                required={!field.optional}
-                type={field.id === 'contact-detail' ? 'email' : 'text'}
-                maxlength="254"
-                placeholder={field.hint}
-                aria-describedby={field.id + '-error'}
-              />
-            )}
-            <span class="error-message" id={field.id + '-error'}></span>
-          </div>
+          <Fragment>
+            {field.id === 'service' && <h2 class="wide">{t('Project scope', 'Votre projet')}</h2>}
+            {field.id === 'name' && <h2 class="wide">{t('Contact details', 'Vos coordonnées')}</h2>}
+            <div class:list={['field', { wide: field.id === 'objective' }]}>
+              <label for={field.id}>
+                <span>{field.label}</span>
+                {field.optional && <small> ({t('optional', 'facultatif')})</small>}
+              </label>
+              {field.options ? (
+                <select id={field.id} name={field.id} required aria-describedby={field.id + '-error'}>
+                  {field.id !== 'preferred' && (
+                    <option value="">
+                      {field.id === 'service'
+                        ? t('Choose a service', 'Choisir un service')
+                        : field.id === 'goal'
+                          ? t('Choose a project type', 'Préciser le projet')
+                          : t('Choose a timeframe', 'Préciser le délai')}
+                    </option>
+                  )}
+                  {field.options.map(([value, label]) => (
+                    <option value={value}>{label}</option>
+                  ))}
+                </select>
+              ) : field.id === 'objective' ? (
+                <textarea
+                  id={field.id}
+                  name={field.id}
+                  required
+                  rows="3"
+                  maxlength="2500"
+                  placeholder={field.hint}
+                  aria-describedby={field.id + '-error'}
+                ></textarea>
+              ) : (
+                <input
+                  id={field.id}
+                  name={field.id}
+                  required={!field.optional}
+                  type={field.id === 'contact-detail' ? 'email' : 'text'}
+                  maxlength="254"
+                  placeholder={field.hint}
+                  aria-describedby={field.id + '-error'}
+                />
+              )}
+              <span class="error-message" id={field.id + '-error'}></span>
+            </div>
+          </Fragment>
         ))}
       </div>
       <div class="submit-row">
         <button type="submit" class="btn" id="brief-submit">
-          {t('Send to demo CRM', 'Envoyer au CRM de démo')}
+          {t('Submit test brief', 'Envoyer la demande test')}
         </button>
         <label class="test-failure">
           <input type="checkbox" id="simulate-error" />
@@ -204,6 +227,22 @@ const fields = [
     const simulate = pick<HTMLInputElement>('#simulate-error')
     const copy = form.dataset
     const contactLabel = pick('label[for="contact-detail"] span')
+    const meter = pick<HTMLProgressElement>('#completion')
+    const required = fields.filter((field) => field.required)
+    meter.max = required.length
+    function updateProgress() {
+      meter.value = required.filter((field) => {
+        if (!field.value.trim() || !field.validity.valid) return false
+        if (field !== contact) return true
+        return validContact(field.value.trim())
+      }).length
+      pick('#completed-count').textContent = meter.value + ' / ' + meter.max
+    }
+    function validContact(value: string) {
+      return contact.type === 'email'
+        ? contact.validity.valid && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
+        : /^\+?[\d\s().-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ''))
+    }
     function updateContact() {
       const email = channel.value === 'email'
       const next = email ? 'email' : 'tel'
@@ -213,25 +252,15 @@ const fields = [
       contactLabel.textContent = email ? copy.email! : copy.number!
       contact.removeAttribute('aria-invalid')
       pick('#contact-detail-error').textContent = ''
+      updateProgress()
     }
     function validate(field: Field) {
       const value = field.value.trim()
       let message = ''
       if (field.required && !value) {
         message = field instanceof HTMLSelectElement ? copy.select! : copy.required!
-      } else if (field === contact) {
-        if (
-          contact.type === 'email' &&
-          (!contact.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
-        ) {
-          message = copy.invalidEmail!
-        }
-        if (
-          contact.type === 'tel' &&
-          (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, '')))
-        ) {
-          message = copy.invalidPhone!
-        }
+      } else if (field === contact && !validContact(value)) {
+        message = contact.type === 'email' ? copy.invalidEmail! : copy.invalidPhone!
       }
       field.setAttribute('aria-invalid', String(Boolean(message)))
       pick('#' + field.id + '-error').textContent = message
@@ -262,6 +291,7 @@ const fields = [
               selected
                 .reduce((sum: number, x: { published: { price: number } }) => sum + x.published.price, 0)
                 .toLocaleString('fr-FR') + ' FCFA'
+          updateProgress()
         })
         .catch(() => {})
     }
@@ -271,6 +301,7 @@ const fields = [
       submit.textContent = copy.submit!
     }
     form.addEventListener('input', (event) => {
+      updateProgress()
       requestId = crypto.randomUUID()
       clearResult()
       const field = fields.find((item) => item === event.target)
@@ -293,6 +324,7 @@ const fields = [
         )
         const controls = pick<HTMLFieldSetElement>('fieldset')
         controls.disabled = true
+        submit.textContent = copy.lang === 'fr' ? 'Enregistrement…' : 'Saving…'
         try {
           const r = await fetch('/api/brief', {
             method: 'POST',
@@ -312,7 +344,7 @@ const fields = [
       pick('#brief-error').hidden = !failed
       pick('#brief-success').hidden = failed
       result.hidden = false
-      if (failed) submit.textContent = copy.retry!
+      submit.textContent = failed ? copy.retry! : copy.submit!
       pick(failed ? '#brief-error p' : '#brief-success p').focus()
     })
     pick('#brief-download').addEventListener('click', () => {
@@ -337,6 +369,8 @@ const fields = [
     })
     updateContact()
     pick<HTMLFieldSetElement>('fieldset').disabled = false
+    pick('.brief-progress').hidden = false
+    updateProgress()
   }
 </script>
 
@@ -344,37 +378,66 @@ const fields = [
   .enquiry {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    gap: clamp(2rem, 7vw, 7rem);
-    padding-block: clamp(3rem, 7vw, 7rem);
+    align-items: start;
+    gap: clamp(2rem, 7.5vw, 8.75rem);
+    padding-block: clamp(2.7rem, 5vw, 5.7rem) clamp(4rem, 8vw, 8rem);
+    color: var(--ink);
+  }
+  .enquiry :is(h1, h2) {
+    font-family: 'Manrope', Inter, sans-serif;
+    font-weight: 550;
+    text-wrap: balance;
   }
   .brief-intro h1 {
-    max-width: 13ch;
-    margin-block: 1.1rem 1.4rem;
-    font-size: clamp(2.1rem, 4.6vw, 4.8rem);
-    line-height: 1.06;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
+    max-width: 14ch;
+    margin: 1.45rem 0 1.3rem;
+    font-size: clamp(2.85rem, 4.85vw, 5.45rem);
+    letter-spacing: -0.057em;
+    line-height: 1.05;
   }
   .lead {
-    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
-    line-height: 1.6;
-    max-width: 38ch;
+    line-height: 1.65;
+    max-width: 41ch;
+    font-size: clamp(1rem, 1.27vw, 1.24rem);
     color: var(--muted);
   }
+  .brief-plate {
+    position: relative;
+    aspect-ratio: 2.08;
+    overflow: hidden;
+    margin: clamp(1.7rem, 3vw, 3rem) 0 1.6rem;
+    background: var(--soft);
+  }
+  .brief-plate img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center 50%;
+  }
   .demo-note {
-    margin-top: 2.3rem;
-    padding-left: 1.1rem;
-    border-left: 2px solid var(--accent);
-    color: var(--muted);
-    font-size: 0.89rem;
+    font-size: 0.91rem;
     line-height: 1.65;
-    max-width: 44ch;
+    color: var(--muted);
+    max-width: 46ch;
   }
   .demo-note strong {
     display: block;
     color: var(--ink);
-    margin-bottom: 0.2rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .demo-note a,
+  #brief-download {
+    display: inline-block;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.65;
+    border-bottom: 1px solid var(--accent);
+    margin-top: 0.6rem;
+  }
+  .demo-note a:hover,
+  #brief-download:hover {
+    color: var(--accent);
   }
   form,
   fieldset,
@@ -382,123 +445,219 @@ const fields = [
     min-width: 0;
   }
   fieldset {
-    padding: 0;
     margin: 0;
+    padding: 0;
     border: 0;
+  }
+  fieldset:disabled {
+    opacity: 0.75;
+  }
+  .brief-progress {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .brief-progress span {
+    color: var(--accent);
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+  progress {
+    flex: 1;
+    appearance: none;
+    min-width: 1rem;
+    inline-size: 0;
+    height: 2px;
+    background: var(--line);
+    border: none;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+    transition: width 0.25s;
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
   }
   .brief-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem 1.3rem;
+    gap: 1.25rem 1.5rem;
   }
   .wide {
     grid-column: 1/-1;
   }
+  .brief-grid h2 {
+    font-size: clamp(1.45rem, 2vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+    margin-top: 1rem;
+  }
+  .brief-grid h2:first-child {
+    margin-top: 2.2rem;
+  }
+  .brief-grid h2:not(:first-child) {
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--line);
+  }
   .field label {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.92rem;
+    font-weight: 525;
+    margin-bottom: 0.47rem;
     color: var(--ink);
-    font-weight: 600;
-    margin-bottom: 0.38rem;
   }
   .field small {
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 400;
   }
-  .field :is(input, select, textarea) {
+  .field :is(input, textarea, select) {
     display: block;
     width: 100%;
-    min-height: 48px;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    color: var(--ink);
-    background-color: var(--soft);
+    padding: 0.78rem 0.9rem;
+    min-height: 50px;
     font-size: 1rem;
     line-height: 1.5;
+    background-color: var(--soft);
+    color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--ink) 9%, var(--line));
+    border-radius: 3px;
+    transition: border-color 0.16s;
   }
-  textarea {
-    resize: vertical;
+  .field select {
+    cursor: pointer;
+    appearance: none;
+    padding-right: 2.4rem;
+    text-overflow: ellipsis;
+    background-image:
+      linear-gradient(45deg, transparent 45%, var(--muted) 46% 60%, transparent 61%),
+      linear-gradient(135deg, transparent 45%, var(--muted) 46% 60%, transparent 61%);
+    background-repeat: no-repeat;
+    background-position:
+      right 21px top 53%,
+      right 15px top 53%;
+    background-size: 7px 7px;
   }
+  .field select:invalid,
   .field :is(input, textarea)::placeholder {
     color: var(--muted);
     opacity: 1;
   }
+  .field select option {
+    color: var(--ink);
+    background: var(--soft);
+  }
+  .field :is(input, textarea, select):hover {
+    border-color: var(--muted);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 106px;
+  }
+  .enquiry :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
   .field [aria-invalid='true'] {
-    border-color: var(--ink);
-    border-left: 4px solid var(--accent);
+    border-color: var(--accent);
   }
   .error-message:not(:empty) {
     display: block;
-    margin-top: 0.35rem;
-    font-size: 0.83rem;
-    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.89rem;
+    margin-top: 0.4rem;
   }
   .submit-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1.2rem;
     flex-wrap: wrap;
-    gap: 0.5rem 1.35rem;
-    margin-top: 1.65rem;
+    margin-top: 2rem;
   }
   .test-failure {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    min-height: 44px;
-    font-size: 0.84rem;
+    gap: 0.65rem;
+    font-size: 0.875rem;
     color: var(--muted);
     cursor: pointer;
+    min-height: 44px;
   }
   .test-failure input {
-    width: 1.05rem;
-    height: 1.05rem;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
     accent-color: var(--accent);
   }
-  .enquiry :focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 4px;
-  }
   .enquiry :is(input, select, textarea, button, p) {
-    scroll-margin-top: 8rem;
+    scroll-margin-top: 9rem;
   }
   #brief-result {
-    margin-top: 1rem;
-    padding: 1.25rem;
     background: var(--soft);
-    border-left: 3px solid var(--accent);
-    line-height: 1.55;
+    margin-top: 1.4rem;
+    padding: 1.5rem;
+    border-top: 2px solid var(--accent);
+    line-height: 1.65;
   }
   #brief-download {
-    color: var(--ink);
-    margin-top: 0.75rem;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
-    font-weight: 600;
+    font-size: 0.95rem;
   }
-  @media (max-width: 970px) {
+  @media (max-width: 67rem) {
+    .enquiry {
+      grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+      gap: clamp(1.4rem, 4vw, 3rem);
+    }
+    .brief-intro h1 {
+      font-size: clamp(2rem, 4.45vw, 3rem);
+    }
+    .brief-plate {
+      aspect-ratio: 1.25;
+    }
+  }
+  @media (max-width: 56rem) {
     .enquiry {
       grid-template-columns: 100%;
-      gap: 2rem;
+      gap: 2.7rem;
     }
-    .brief-intro h1,
+    .brief-intro h1 {
+      font-size: clamp(2.6rem, 7.3vw, 4.2rem);
+      max-width: 18ch;
+    }
     .lead,
     .demo-note {
-      max-width: unset;
+      max-width: 56ch;
+    }
+    .brief-plate {
+      display: none;
     }
     .demo-note {
-      margin-top: 1.25rem;
+      margin-top: 1.4rem;
+      padding-left: 1.2rem;
+      border-left: 1px solid var(--accent);
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 38rem) {
     .brief-grid {
       grid-template-columns: 100%;
+      gap: 1rem;
+    }
+    .brief-grid h2:first-child {
+      margin-top: 1.5rem;
     }
     .submit-row {
-      align-items: start;
       flex-direction: column;
+      align-items: flex-start;
+    }
+    #brief-submit {
+      width: 100%;
     }
   }
 </style>

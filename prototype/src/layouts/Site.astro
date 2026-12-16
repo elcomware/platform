@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import Icon from '../components/Icon.astro'
+import Navigation from '../components/Navigation.astro'
 interface Props {
   lang: 'en' | 'fr'
   path: string
@@ -14,24 +15,22 @@ const paired = (code: string) =>
   path === '404' ? '/' + code + '/' : '/' + code + '/' + (path ? path + '/' : '')
 const other = t('fr', 'en')
 const primary = [
-  ['services', t('Services', 'Services')],
+  ['services', t('Services & pricing', 'Services et tarifs')],
+  ['products', t('Products', 'Produits')],
   ['work', t('Our work', 'Projets')],
-  ['#process', t('Process', 'Méthode')],
-  ['#pricing', t('Pricing', 'Tarifs')],
-  ['about', t('About', 'À propos')],
+
   ['insights', t('Journal', 'Journal')],
 ]
 const start = t('Start a project', 'Parler d’un projet')
 const secondary = [
-  ['sectors', t('Sectors', 'Secteurs')],
-  ['products', t('Products', 'Produits')],
+  ['about', t('About us', 'À propos')],
   ['contact', t('Contact', 'Contact')],
 ]
-const studio = path === 'concepts/studio'
+const studio = path === 'concepts/studio' || !path
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="light">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,13 +42,13 @@ const studio = path === 'concepts/studio'
     {['en', 'fr'].map((code) => (
       <link rel="alternate" hreflang={code} href={paired(code)} />
     ))}
-    <link rel="preload" href="/fonts/Montserrat_700Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Inter_400Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       const root = document.documentElement
       root.classList.add('js')
       try {
-        if (localStorage.getItem('ew-theme') === 'dark') root.dataset.theme = 'dark'
+        if (localStorage.getItem('ew-theme') === 'light') root.dataset.theme = 'light'
       } catch {}
     </script>
   </head>
@@ -57,7 +56,7 @@ const studio = path === 'concepts/studio'
     <a href="#main" class="skip">
       {t('Skip to content', 'Aller au contenu')}
     </a>
-    <header class:list={['mast', { overlay: studio }]}>
+    <header class:list={['mast', { overlay: studio, frontmast: !path }]}>
       <div class="wrap mast-row">
         <a class="logo" href={home} aria-label={t('Elcomware home', 'Accueil Elcomware')}>
           <img class="on-dark" width="2000" height="520" src="/brand/elcomware.svg" alt="Elcomware" />
@@ -70,14 +69,7 @@ const studio = path === 'concepts/studio'
           />
         </a>
         <nav class="primary" aria-label={t('Main menu', 'Menu principal')}>
-          {primary.map(([id, label]) => (
-            <a
-              aria-current={path.split('/')[0] === id ? 'page' : undefined}
-              href={home + id + (id.startsWith('#') ? '' : '/')}
-            >
-              {label}
-            </a>
-          ))}
+          <Navigation {lang} />
         </nav>
         <div class="actions">
           <a
@@ -95,28 +87,41 @@ const studio = path === 'concepts/studio'
             id="theme"
             type="button"
             aria-label={t('Dark theme', 'Thème sombre')}
-            aria-pressed="false"
+            aria-pressed="true"
           >
             <Icon name="sun" size={19} />
             <Icon name="moon" size={19} />
           </button>
-          <a class="btn start" href="/office/" aria-label={t('Team workspace', 'Espace équipe')}>
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              stroke="currentColor"
-              stroke-width="1.8"
-              fill="none"
-            >
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-            <span>{t('Workspace', 'Espace équipe')}</span>
-          </a>
+          <details class="workspace-menu nav-group">
+            <summary class="start" aria-label={t('Workspace access', 'Accès aux espaces')}>
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                stroke="currentColor"
+                stroke-width="1.8"
+                fill="none"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span>{t('Workspace', 'Espaces')}</span>
+            </summary>
+            <div class="access-panel">
+              <a href="/office/#portal">
+                {t('Client portal', 'Portail client')}
+                <small>{t('Projects, reviews and support', 'Projets, validations et assistance')}</small>
+              </a>
+              <a href="/office/">
+                {t('Team workspace', 'Espace équipe')}
+                <small>{t('Dashboard and operations', 'Tableau de bord et activités')}</small>
+              </a>
+              <a href="/office/#ecosystem">{t('Explore the ecosystem', 'Découvrir l’écosystème')}</a>
+            </div>
+          </details>
           <button
             id="menu-toggle"
             type="button"
@@ -131,13 +136,7 @@ const studio = path === 'concepts/studio'
       </div>
       <nav id="mobile-nav" aria-label={t('Mobile navigation', 'Navigation mobile')}>
         <div class="wrap">
-          <a href="/office/">{t('Team workspace', 'Espace équipe')}</a>
-          {primary.concat(secondary.slice(0, 2)).map(([id, label]) => (
-            <a href={home + id + (id.startsWith('#') ? '' : '/')}>
-              {label}
-              <Icon name="diagonal" size={17} />
-            </a>
-          ))}
+          <Navigation {lang} mobile />
           <a class="btn" href={home + 'contact/'}>
             {start}
             <Icon name="next" />
@@ -151,15 +150,17 @@ const studio = path === 'concepts/studio'
     <footer>
       {path !== 'contact' && path !== 'concepts' && (
         <div class="wrap invitation">
-          <h2>
-            {t(
-              'What would make work easier for your team?',
-              'Comment faciliter le travail de votre équipe ?',
-            )}
-          </h2>
+          <div>
+            <p class="eyebrow">{t('Work with us', 'Travailler ensemble')}</p>
+            <h2>
+              {t(
+                'What would make work easier for your team?',
+                'Comment faciliter le travail de votre équipe ?',
+              )}
+            </h2>
+          </div>
           <a class="btn" href={home + 'contact/'}>
             {start}
-            <Icon name="diagonal" />
           </a>
         </div>
       )}
@@ -176,33 +177,111 @@ const studio = path === 'concepts/studio'
           </p>
         </div>
         <div>
+          <h3>{t('Explore', 'Découvrir')}</h3>
           {primary.map(([id, label]) => (
             <a href={home + id + (id.startsWith('#') ? '' : '/')}>{label}</a>
           ))}
         </div>
         <div>
+          <h3>{t('Company', 'Entreprise')}</h3>
           {secondary.map(([id, label]) => (
             <a href={home + id + (id.startsWith('#') ? '' : '/')}>{label}</a>
           ))}
           <a href={home + 'privacy/'}>{t('Privacy', 'Confidentialité')}</a>
         </div>
+        <div>
+          <h3>{t('Workspace', 'Espace de travail')}</h3>
+          <a href="/office/#portal">{t('Client portal', 'Portail client')}</a>
+          <a href="/office/">{t('Team dashboard', 'Tableau de bord')}</a>
+          <a href="/office/#ecosystem">{t('Business ecosystem', 'Écosystème')}</a>
+          <a href="/office/#ecosystem/journey">{t('Client journey', 'Parcours client')}</a>
+        </div>
       </div>
       <div class="wrap credits">
         <span>© {new Date().getUTCFullYear()} Elcomware</span>
-        <a href="/office/">{t('Team workspace', 'Espace équipe')}</a>
+        <span>Lomé, Togo</span>
         <a href="#top">
           {t('Back to top', 'Haut de page')} <Icon name="down" size={15} />
         </a>
       </div>
     </footer>
     <script>
+      const mast = document.querySelector<HTMLElement>('.mast')!
+      function paintNav() {
+        mast.classList.toggle('passed', window.scrollY > 24)
+      }
+      paintNav()
+      window.addEventListener('scroll', paintNav, { passive: true })
       const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!
       const menu = document.querySelector<HTMLElement>('#mobile-nav')!
       function setMenu(open: boolean) {
         toggle.setAttribute('aria-expanded', String(open))
         menu.classList.toggle('open', open)
       }
-      menu.addEventListener('click', () => setMenu(false))
+      const groups = Array.from(mast.querySelectorAll<HTMLDetailsElement>('details.nav-group'))
+      function dismiss(except?: HTMLDetailsElement) {
+        for (const g of groups) if (g !== except) g.open = false
+      }
+      for (const g of groups) {
+        g.querySelector('summary')?.addEventListener('click', () => dismiss(g))
+        g.addEventListener('toggle', () => {
+          if (g.open && !g.classList.contains('workspace-menu')) refreshPrices()
+          mast.classList.toggle(
+            'expanded',
+            groups.some((group) => group.open),
+          )
+        })
+      }
+      async function refreshPrices() {
+        try {
+          const response = await fetch('/api/public', { cache: 'no-store' })
+          if (!response.ok) return
+          const data = await response.json()
+          const fr = document.documentElement.lang === 'fr'
+          for (const link of mast.querySelectorAll<HTMLAnchorElement>('[data-menu-case]')) {
+            const item = data.entries.find((entry: { id: string }) => entry.id === link.dataset.menuCase)
+            link.hidden = !item
+            if (item) link.querySelector('strong')!.textContent = item.published[fr ? 'fr' : 'en'].title
+          }
+          for (const label of mast.querySelectorAll<HTMLElement>('[data-cost]')) {
+            const item = data.entries.find(
+              (e: { kind: string; published: { service: string } }) =>
+                e.kind === 'offer' && e.published.service === label.dataset.cost,
+            )
+            label.textContent = item
+              ? (fr ? 'Dès ' : 'From ') +
+                new Intl.NumberFormat('fr-FR').format(item.published.price) +
+                ' FCFA'
+              : fr
+                ? 'Sur devis'
+                : 'Request a quote'
+          }
+        } catch {
+          /* Keep the local example amounts while offline. */
+        }
+      }
+      mast.addEventListener('click', (e) => {
+        if (e.target instanceof Element && e.target.closest('a')) {
+          dismiss()
+          setMenu(false)
+        }
+      })
+      mast.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const group = groups.find((g) => g.open)
+          if (group) {
+            e.stopPropagation()
+            dismiss()
+            group.querySelector('summary')?.focus()
+          }
+        }
+      })
+      document.addEventListener('focusin', (e) => {
+        if (e.target instanceof Element && !e.target.closest('details.nav-group')) dismiss()
+      })
+      document.addEventListener('click', (e) => {
+        if (e.target instanceof Element && !e.target.closest('details.nav-group')) dismiss()
+      })
       toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')))
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && menu.classList.contains('open')) {
@@ -212,9 +291,12 @@ const studio = path === 'concepts/studio'
       })
       for (const name of ['click', 'focusin'])
         document.addEventListener(name, (ev) => {
-          if (ev.target instanceof Element && !ev.target.closest('header')) setMenu(false)
+          if (ev.target instanceof Element && !ev.target.closest('.mast')) setMenu(false)
         })
-      matchMedia('(min-width: 1151px)').addEventListener('change', () => setMenu(false))
+      matchMedia('(min-width: 1151px)').addEventListener('change', () => {
+        dismiss()
+        setMenu(false)
+      })
       const theme = document.querySelector<HTMLButtonElement>('#theme')!
       const html = document.documentElement
       function sync() {
@@ -328,7 +410,7 @@ const studio = path === 'concepts/studio'
   .primary a,
   .actions {
     font-size: 0.91rem;
-    font-weight: 700;
+    font-weight: 510;
   }
   .primary a {
     position: relative;
@@ -404,7 +486,7 @@ const studio = path === 'concepts/studio'
   .directory {
     display: grid;
     gap: 3rem;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 1.8fr 0.9fr 0.9fr 1fr;
     padding-block: 4.5rem;
   }
   .directory > div:not(:first-child) {
@@ -470,7 +552,7 @@ const studio = path === 'concepts/studio'
       justify-content: space-between;
       align-items: center;
       padding: 0.68rem 0;
-      font-weight: 700;
+      font-weight: 510;
       border-bottom: 1px solid var(--line);
     }
     #mobile-nav .btn {
@@ -480,7 +562,7 @@ const studio = path === 'concepts/studio'
       margin-right: 8px;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .start {
       display: none;
     }
@@ -533,7 +615,244 @@ const studio = path === 'concepts/studio'
       display: none;
     }
   }
+
+  .mast {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    transition:
+      background 0.25s,
+      border-color 0.25s;
+  }
   .mast-row {
-    min-height: clamp(74px, 6.25vw, 94px);
+    min-height: var(--bar);
+  }
+  .mast.overlay {
+    color: #fafafa;
+    background: linear-gradient(#090a0dcf, #07090c55);
+    border-color: #ffffff24;
+  }
+  :global(.js) .frontmast {
+    margin-bottom: calc(-1 * var(--bar) - 1px);
+  }
+  .mast.passed {
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(20px);
+  }
+  .mast.overlay.passed {
+    background: #101215f2;
+  }
+  .primary a {
+    letter-spacing: -0.01em;
+    color: inherit;
+    font-size: 0.89rem;
+    font-weight: 480;
+  }
+  .primary a::after {
+    height: 1px;
+    bottom: 0.12rem;
+  }
+  .primary {
+    gap: clamp(1.1rem, 2.25vw, 2.45rem);
+  }
+  .start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-weight: 530;
+    border: 1px solid color-mix(in srgb, var(--accent) 68%, transparent);
+    color: var(--accent);
+    gap: 0.6rem;
+    min-height: 41px;
+    padding: 0.6rem 1rem;
+  }
+  .start:hover {
+    background: #e6c07f;
+    color: #101215;
+  }
+  .actions .locale {
+    font-weight: 540;
+  }
+  .logo {
+    width: clamp(165px, 15vw, 224px);
+    margin-left: -1.2vw;
+  }
+  .actions button {
+    width: 39px;
+  }
+  footer {
+    background: #0d1014;
+    border-top: 1px solid #ffffff1f;
+    --accent: #e6c07f;
+  }
+  .invitation {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(54px, 7vw, 125px);
+  }
+  .invitation h2 {
+    font-size: clamp(2.05rem, 4.1vw, 4.2rem);
+    font-weight: 510;
+    line-height: 1.12;
+    letter-spacing: -0.047em;
+    max-width: 21ch;
+    margin-top: 1.25rem;
+  }
+  .invitation:before {
+    position: absolute;
+    content: '';
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(118deg, transparent 0 18px, #c2a66d47 18px 19px);
+    mask-image: linear-gradient(90deg, transparent 43%, #0009 85%, transparent);
+  }
+  .directory h3 {
+    color: #e5c388;
+    font:
+      550 0.75rem/1.5 Inter,
+      sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+  .directory a,
+  .directory p {
+    font-size: 0.925rem;
+    color: #c1c6ce;
+  }
+  .directory p {
+    max-width: 29ch;
+    font-size: 1rem;
+  }
+  .directory > div {
+    min-width: 0;
+  }
+  .directory,
+  .credits {
+    border-color: #ffffff27;
+  }
+  @media (max-width: 860px) {
+    .start {
+      display: none;
+    }
+    .directory {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .directory {
+      grid-template-columns: 1fr 1fr;
+    }
+    .directory > div:last-child {
+      grid-column: 1/-1;
+    }
+    .directory h3 {
+      margin-bottom: 3px;
+    }
+    .credits span:nth-child(2) {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .mast-row .logo {
+      width: 134px;
+    }
+    .actions button {
+      width: 34px;
+    }
+    .locale {
+      padding-inline: 4px;
+    }
+  }
+  @media (min-width: 381px) and (max-width: 860px) {
+    .start {
+      display: inline-flex;
+      min-height: 36px;
+      width: 36px;
+      padding: 0;
+      margin: 0 4px;
+    }
+    .start span {
+      display: none;
+    }
+  }
+  @media (max-width: 1150px) {
+    :global(html:not(.js)) .mast {
+      position: relative;
+    }
+  }
+
+  .workspace-menu {
+    position: relative;
+  }
+  .workspace-menu summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .workspace-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .access-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 14px);
+    width: min(287px, 90vw);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 6px;
+    box-shadow: 0 16px 36px #0005;
+    border-radius: 5px;
+  }
+  .access-panel a {
+    display: block;
+    padding: 0.85rem 0.96rem;
+    line-height: 1.5;
+    border-radius: 3px;
+  }
+  .access-panel small {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 420;
+  }
+  .access-panel a:hover {
+    background: var(--soft);
+  }
+  .access-panel a:last-child {
+    border-top: 1px solid var(--line);
+  }
+  .mast.overlay.expanded {
+    background: #101215;
+  }
+  @media (max-width: 1150px) {
+    #mobile-nav :global(.wrap > a:not(.btn)) {
+      display: block;
+      font-size: 1.05rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+      font-weight: 480;
+    }
+    #mobile-nav {
+      --accent: var(--elcomware-gold);
+    }
+    :global([data-theme='light']) #mobile-nav {
+      --accent: #805b1b;
+    }
+    .workspace-menu {
+      display: none;
+    }
+  }
+  @media (min-width: 1151px) {
+    .primary :global(a:not(.fly a)) {
+      font-size: 0.89rem;
+      font-weight: 480;
+      letter-spacing: -0.01em;
+    }
+    .primary > :global(a:hover) {
+      color: var(--accent);
+    }
   }
 </style>

@@ -3,37 +3,38 @@
 
 @font-face {
   font-family: Inter;
-  src: url('/fonts/Inter_400Regular.woff2') format('woff2');
-  font-weight: 400;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Inter;
-  src: url('/fonts/Inter_700Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: Manrope;
+  src: url('/fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
-  font-family: Montserrat;
-  src: url('/fonts/Montserrat_700Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: Newsreader;
+  src: url('/fonts/newsreader.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
   font-display: swap;
 }
-
 :root {
-  --ink: #f7f8fa;
-  --paper: var(--elcomware-bg-canvas);
-  --soft: var(--elcomware-bg-surface);
-  --muted: #bac3cf;
-  --line: #353e4b;
-  --gold: var(--elcomware-gold);
-  --accent: #e1b86c;
-  --gutter: clamp(20px, 6.3vw, 108px);
+  --elcomware-font-brand: 'Manrope', sans-serif;
+  --ink: #f8f8f6;
+  --paper: #101215;
+  --soft: #191c20;
+  --muted: #babdc3;
+  --line: #34383d;
+  --gold: #e7bf76;
+  --accent: #e6c07f;
+  --gutter: clamp(20px, 5.75vw, 108px);
   --space: clamp(64px, 7.5vw, 128px);
-  --bar: clamp(80px, 7.1vw, 104px);
+  --bar: clamp(76px, 6.1vw, 96px);
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 16px;
+  scroll-padding-top: calc(var(--bar) + 12px);
 }
 :root[data-theme='light'] {
   --ink: #111722;
@@ -48,7 +49,8 @@ body {
   font-family: var(--elcomware-font-ui);
   color: var(--ink);
   background: var(--paper);
-  font-size: 16px;
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
   line-height: 1.65;
   overflow-wrap: break-word;
 }
@@ -57,7 +59,7 @@ h2,
 h3,
 h4 {
   font-family: var(--elcomware-font-brand);
-  font-weight: 700;
+  font-weight: 595;
   letter-spacing: -0.04em;
   line-height: 1.15;
   text-wrap: balance;
@@ -112,22 +114,22 @@ svg.icon {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  font: 700 0.72rem/1.45 var(--elcomware-font-ui);
+  font: 590 0.76rem/1.45 var(--elcomware-font-ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
 }
 .eyebrow::before {
   content: '';
-  width: 34px;
-  height: 2px;
+  width: 27px;
+  height: 1px;
   flex-shrink: 0;
   background: currentColor;
 }
 .btn,
 .text-link {
   font-size: 0.93rem;
-  font-weight: 700;
+  font-weight: 595;
   line-height: 1.35;
   display: inline-flex;
   align-items: center;
@@ -140,7 +142,7 @@ svg.icon {
   background: var(--gold);
   color: #10151e;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 3px;
   text-align: center;
 }
 .btn:hover {

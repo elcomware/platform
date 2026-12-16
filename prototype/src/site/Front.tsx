@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PanelsTopLeft,
+  Layers,
+  ScanLine,
   Laptop,
   Armchair,
   Check,
@@ -16,6 +18,17 @@ import { money, type Lang } from '../office/model'
 
 const images = ['studio', 'school', 'environment', 'technology', 'identity']
 function Pic({ name, alt = '', priority = false }: { name: string; alt?: string; priority?: boolean }) {
+  if (['kit', 'console', 'atelier'].includes(name))
+    return (
+      <img
+        src={'/images/' + name + '.webp'}
+        width={name === 'atelier' ? 1942 : 2048}
+        height={name === 'atelier' ? 809 : 2048}
+        alt={alt}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+      />
+    )
   const stem = '/images/' + (images.includes(name) ? name : 'studio')
   return (
     <img
@@ -54,33 +67,37 @@ export function Front({ lang }: { lang: Lang }) {
   const brief = (service = 'unsure') => root + 'contact/?service=' + service
   const map = [
     [
-      t('The admissions desk', 'Le bureau des admissions'),
-      t('One school, three connected solutions.', 'Une école, trois solutions complémentaires.'),
+      t('Design & engineering studio', 'Design et ingénierie'),
+      home[lang].summary,
       home.image,
+      t('The studio', 'Le studio'),
     ],
     [
-      t('Identity', 'Identité'),
+      t('Brand & identity', 'Identité visuelle'),
       t(
-        'A letter and a sign families recognise at a glance.',
-        'Un courrier et une signalétique immédiatement reconnaissables.',
+        'From a visitor’s first letter to the sign above the door, give your institution a voice people recognise.',
+        'Du premier courrier à la signalétique, donnez à votre institution une identité reconnaissable.',
       ),
-      'identity',
+      'kit',
+      t('Brand systems', 'Identités'),
     ],
     [
-      t('Digital workflow', 'Outils numériques'),
+      t('Software & digital workflows', 'Logiciels et processus'),
       t(
-        'One application follows the family from first visit to enrolment.',
-        'Un dossier unique, de la première visite à l’inscription.',
+        'Carry one request from the first message to the final approval, without asking people to enter the same details twice.',
+        'Du premier message à la validation, chaque demande avance sans double saisie.',
       ),
-      'technology',
+      'console',
+      t('Digital tools', 'Outils numériques'),
     ],
     [
-      t('Workspace', 'Espaces'),
+      t('Ergonomic hardware & spaces', 'Équipements et espaces'),
       t(
-        'A counter where staff and visitors can see one another.',
-        'Un comptoir où le personnel et les visiteurs se voient.',
+        'Design the counter, seating and equipment around the different people who use them throughout the day.',
+        'Adaptez le mobilier et les équipements aux différentes personnes qui les utilisent au quotidien.',
       ),
       'environment',
+      t('Workspaces', 'Espaces'),
     ],
   ]
   const stages = [
@@ -143,7 +160,7 @@ export function Front({ lang }: { lang: Lang }) {
       }
     }
     function hash() {
-      setFocus(location.hash.startsWith('#item-') ? decodeURIComponent(location.hash.slice(6)) : '')
+      setFocus(location.hash.startsWith('#item-') ? location.hash.slice(6) : '')
     }
     hash()
     refresh()
@@ -169,8 +186,19 @@ export function Front({ lang }: { lang: Lang }) {
       history.replaceState(null, '', location.pathname + location.search)
     setFocus('')
   }
-  const labels = [t('Identity', 'Identité'), t('Software', 'Logiciels'), t('Spaces', 'Espaces')]
-  const heroText = home[lang].title.split(' '),
+  const labels = [t('Brand systems', 'Identité'), t('Software', 'Logiciels'), t('Workspaces', 'Espaces')]
+  const [discipline, setDiscipline] = useState(0)
+  const selectedService = services[discipline] || services[0]
+  const featureImage = (image: string) =>
+    image === 'identity' ? 'kit' : image === 'technology' ? 'console' : image
+  const headlines = [
+    home[lang].title,
+    t('An identity that belongs.', 'Une identité singulière.'),
+    t('One connected workflow.', 'Un parcours fluide.'),
+    t('Space for everyone.', 'Un espace accessible.'),
+  ]
+  const headline = headlines[slide]
+  const heroText = headline.trim().split(/\s+/),
     finalWord = heroText.pop()
   return (
     <div className="front">
@@ -182,153 +210,156 @@ export function Front({ lang }: { lang: Lang }) {
           )}
         </div>
       )}
-      <section className="fr-cover">
-        <div className="fr-lead">
-          <p className="eyebrow">{t('Elcomware · Lomé, Togo', 'Elcomware · Lomé, Togo')}</p>
-          <h1>
-            {heroText.join(' ')} <em>{finalWord}</em>
-          </h1>
-          <p className="fr-intro">{home[lang].summary}</p>
-          <p className="fr-context">{home[lang].body}</p>
-          <div className="fr-links">
-            <a className="btn" href={root + 'contact/'}>
-              {t('Start a project', 'Parler d’un projet')}
-            </a>
-            <a className="text-link" href="#pricing">
-              {t('Explore pricing', 'Voir les tarifs')}
-            </a>
-          </div>
+      <section className={'fr-cover fr-scene-' + slide} aria-label={t('Our studio', 'Le studio')}>
+        <div className={'fr-art art-' + map[slide][2]} key={map[slide][2]}>
+          <Pic name={map[slide][2]} priority alt="" />
         </div>
-        <div className="fr-figure">
-          <Pic
-            name={map[slide][2]}
-            alt={t(
-              'Concept for an integrated admissions service',
-              'Concept pour un service des admissions intégré',
-            )}
-            priority
-          />
-          <div className="fr-controls">
-            <div aria-live="polite">
-              <span>
-                {t('Concept', 'Concept')} · {map[slide][0]}
-              </span>
-              <strong>{map[slide][1]}</strong>
+        <div className="fr-inner wrap">
+          <div className="fr-lead" aria-live="polite" key={slide}>
+            <p className="eyebrow">{map[slide][0]}</p>
+            <h1>
+              {heroText.join(' ')} <em>{finalWord}</em>
+            </h1>
+            <p className="fr-intro">{map[slide][1]}</p>
+            <div className="fr-links">
+              <a className="btn" href={slide ? brief(services[slide - 1]?.id) : root + 'contact/'}>
+                {t('Start a project', 'Parler d’un projet')}
+              </a>
+              <a
+                className="fr-explore"
+                href={slide ? root + 'services/' + services[slide - 1]?.id + '/' : '#work'}
+              >
+                {slide ? t('Explore service', 'Le service') : t('Explore our work', 'Nos projets')}
+              </a>
             </div>
-            <div>
+          </div>
+          <div className="fr-controls">
+            <div className="fr-pager">
+              <span>0{slide + 1}</span>
+              {map.map(([label], i) => (
+                <button
+                  type="button"
+                  key={label}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={slide === i}
+                  onClick={() => setSlide(i)}
+                />
+              ))}
+              <span>04</span>
+            </div>
+            <div className="fr-switch">
+              <span>{map[slide][3]}</span>
               <button
                 aria-label={t('Previous view', 'Vue précédente')}
                 onClick={() => setSlide((slide + 3) % 4)}
               >
-                <ChevronLeft />
+                <ChevronLeft size={19} />
               </button>
               <button
                 aria-label={t('Next view', 'Vue suivante')}
                 onClick={() => setSlide((slide + 1) % 4)}
               >
-                <ChevronRight />
+                <ChevronRight size={19} />
               </button>
             </div>
           </div>
         </div>
       </section>
-      <section className="fr-band">
+      <nav className="fr-band" aria-label={t('Service areas', 'Domaines')}>
         <div className="wrap">
           {services.map(({ id, published }, i) => {
             const Icon = [DraftingCompass, Laptop, Armchair][i] || PanelsTopLeft
             return (
-              <a href={root + 'services/' + id + '/'} key={id}>
-                <Icon strokeWidth={1.4} />
-                {published![lang].title}
+              <a key={id} href={root + 'services/' + id + '/'}>
+                <Icon strokeWidth={1.2} />
+                <span>{published![lang].title}</span>
               </a>
             )
           })}
         </div>
-      </section>
-      <section id="story" className="wrap fr-section fr-story">
-        <div>
+      </nav>
+      <section id="story" className="wrap fr-story fr-section">
+        <div className="fr-statement">
           <p className="eyebrow">{story[lang].title}</p>
           <h2>{story[lang].summary}</h2>
-        </div>
-        <div>
-          {story[lang].body.split('\n\n').map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          <div>
+            {story[lang].body.split('\n\n').map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
           <a className="text-link" href={root + 'about/'}>
             {t('About Elcomware', 'À propos d’Elcomware')}
           </a>
         </div>
+        <figure>
+          <Pic
+            name="school"
+            alt={t('School admissions desk concept', 'Concept de bureau des admissions')}
+          />
+          <figcaption>
+            <ScanLine size={19} />
+            <div>
+              <strong>{t('A school admissions desk', 'Le bureau des admissions')}</strong>
+              <p>{home[lang].body}</p>
+            </div>
+          </figcaption>
+        </figure>
       </section>
       <section className="fr-tint" id="services">
         <div className="wrap fr-section">
           <p className="eyebrow">{t('What we build', 'Nos savoir-faire')}</p>
-          <h2>{t('Three ways to improve a working day.', 'Trois façons de faciliter le quotidien.')}</h2>
-          <div className="fr-grid">
-            {services.map(({ id, published: p }, i) => (
-              <article key={id}>
-                <Pic name={p!.image} />
-                <h3>{p![lang].title}</h3>
-                <p>{p![lang].summary}</p>
-                <a className="text-link" href={root + 'services/' + id + '/'}>
-                  {t('Explore', 'Découvrir')} {labels[i].toLowerCase()}
-                </a>
-              </article>
-            ))}
+          <div className="fr-line">
+            <h2>{t('One brief. Three disciplines.', 'Un projet. Trois métiers.')}</h2>
+            <a className="text-link" href={root + 'services/'}>
+              {t('All services', 'Tous nos services')}
+            </a>
+          </div>
+          <div className="fr-disciplines">
+            {selectedService?.published && (
+              <figure key={selectedService.id}>
+                <Pic name={featureImage(selectedService.published.image)} />
+              </figure>
+            )}
+            <div>
+              {services.map(({ id, published: p }, i) => {
+                const Icon = [Layers, PanelsTopLeft, Armchair][i] || Layers
+                const offer = offers.find((e) => e.published?.service === id)?.published
+                return (
+                  <article key={id} className={selectedService?.id === id ? 'chosen' : ''}>
+                    <h3>
+                      <button
+                        aria-expanded={selectedService?.id === id}
+                        onClick={() => setDiscipline(i)}
+                      >
+                        <Icon strokeWidth={1.3} />
+                        {p![lang].title}
+                        {selectedService?.id === id ? <Minus /> : <Plus />}
+                      </button>
+                    </h3>
+                    <div className="fr-explanation">
+                      <p>{p![lang].summary}</p>
+                      {offer && (
+                        <p className="fr-cost">
+                          {offer[lang].title} · {t('Example from ', 'Exemple dès ')}
+                          {money(offer.price)}
+                        </p>
+                      )}
+                      <a className="text-link" href={root + 'services/' + id + '/'}>
+                        {t('Explore', 'Découvrir')} {labels[i].toLowerCase()}
+                      </a>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
           </div>
         </div>
       </section>
-      <section id="process" className="wrap fr-section fr-process">
-        <div>
-          <p className="eyebrow">{t('How we work', 'Notre méthode')}</p>
-          <h2>{t('From listening to handover.', 'De l’écoute à la prise en main.')}</h2>
-          {stages.map(([name, heading, info, outcome], i) => (
-            <div className="fr-step" key={name}>
-              <button onClick={() => setPhase(i)} aria-expanded={i === phase}>
-                <span>{name}</span>
-                {i === phase ? <Minus /> : <Plus />}
-              </button>
-              {i === phase && (
-                <div>
-                  <strong>{heading}</strong>
-                  <p>{info}</p>
-                  <p>
-                    <b>{t('What you receive', 'Livrables')}</b> · {outcome}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-        <Pic name={stages[phase][4]} />
-      </section>
-      {!!work.length && (
-        <section className="fr-night" id="work">
-          <div className="wrap fr-section">
-            <p className="eyebrow">{t('Selected concepts', 'Sélection de concepts')}</p>
-            <div className="fr-line">
-              <h2>{t('See how the pieces fit.', 'Des solutions qui se complètent.')}</h2>
-              <a href={root + 'work/'} className="text-link">
-                {t('View all work', 'Tous les projets')}
-              </a>
-            </div>
-            <div className="fr-grid">
-              {work.map(({ id, published: p }) => (
-                <article key={id}>
-                  <button onClick={() => open(id)}>
-                    <Pic name={p!.image} />
-                    <span>{p![lang].title}</span>
-                  </button>
-                  <p>{p![lang].summary}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
       {!!offers.length && (
         <section className="fr-section wrap" id="pricing">
           <p className="eyebrow">{t('Offers & pricing', 'Offres et tarifs')}</p>
-          <h2>{t('What does your team need?', 'Quels sont vos besoins ?')}</h2>
+          <h2>{t('Plan your project.', 'Préparez votre projet.')}</h2>
           <p className="fr-note">
             {t(
               'Choose a starting point or combine services. These example prices in FCFA are for planning. A written quote follows discovery.',
@@ -400,12 +431,60 @@ export function Front({ lang }: { lang: Lang }) {
           </div>
         </section>
       )}
+      <section id="process" className="wrap fr-section fr-process">
+        <div>
+          <p className="eyebrow">{t('How we work', 'Notre méthode')}</p>
+          <h2>{t('From listening to handover.', 'De l’écoute à la prise en main.')}</h2>
+          {stages.map(([name, heading, info, outcome], i) => (
+            <div className="fr-step" key={name}>
+              <button onClick={() => setPhase(i)} aria-expanded={i === phase}>
+                <span>{name}</span>
+                {i === phase ? <Minus /> : <Plus />}
+              </button>
+              {i === phase && (
+                <div>
+                  <strong>{heading}</strong>
+                  <p>{info}</p>
+                  <p>
+                    <b>{t('What you receive', 'Livrables')}</b> · {outcome}
+                  </p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <Pic name={stages[phase][4]} />
+      </section>
+      {!!work.length && (
+        <section className="fr-night" id="work">
+          <div className="wrap fr-section">
+            <p className="eyebrow">{t('Selected concepts', 'Sélection de concepts')}</p>
+            <div className="fr-line">
+              <h2>{t('Projects in context.', 'Projets en contexte.')}</h2>
+              <a href={root + 'work/'} className="text-link">
+                {t('View all work', 'Tous les projets')}
+              </a>
+            </div>
+            <div className="fr-grid">
+              {work.map(({ id, published: p }) => (
+                <article key={id}>
+                  <button onClick={() => open(id)}>
+                    <Pic name={p!.image} />
+                    <span>{p![lang].title}</span>
+                  </button>
+                  <p>{p![lang].summary}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
       {!!notes.length && (
         <section className="fr-tint" id="journal">
           <div className="wrap fr-section">
             <p className="eyebrow">{t('Studio journal', 'Journal du studio')}</p>
             <div className="fr-line">
-              <h2>{t('Ideas for your next project.', 'Pour votre prochain projet.')}</h2>
+              <h2>{t('From the studio.', 'Échos du studio.')}</h2>
               <a href={root + 'insights/'} className="text-link">
                 {t('All articles', 'Tous les articles')}
               </a>
