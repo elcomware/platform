@@ -1,3 +1,4 @@
+import { signIn } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import type { State } from '../src/office/model'
@@ -17,6 +18,9 @@ async function sharedProject(request: APIRequestContext) {
   return project
 }
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('the system map connects all nine modules to a client journey and its sprint', async ({
   page,
   request,

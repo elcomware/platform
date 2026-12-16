@@ -1,8 +1,12 @@
+import { signIn } from './demo'
 import { expect, test, type Page, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { pageHref, layouts, block } from '../src/site/pages'
 import { validPages, publicPages } from '../scripts/valid-pages.mjs'
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('page links, layout validation and hidden content projection', () => {
   expect(pageHref('/en/contact/?service=identity', 'fr')).toBe('/fr/contact/?service=identity')
   const page = layouts()[0]

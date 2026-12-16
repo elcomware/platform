@@ -881,3 +881,15 @@ a {
     max-width: 100%;
   }
 }
+
+.ws-header .ws-signout {
+  min-width: 34px;
+  min-height: 40px;
+  margin-right: -7px;
+}
+@media (max-width: 660px) {
+  .ws-header .ws-signout {
+    margin-left: -7px;
+    min-width: 40px;
+  }
+}

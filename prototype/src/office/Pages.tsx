@@ -11,6 +11,7 @@ import {
   EyeOff,
   FilePenLine,
   FilePlus2,
+  FileDown,
   Globe2,
   Image,
   LayoutPanelTop,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react'
 import { uid, type Lang, type PanelProps } from './model'
 import { icons } from '../site/icons'
+import { downloads, downloadPath } from '../site/resources'
 import { allowed } from '../../scripts/roles.mjs'
 import { Glyph } from '../site/Glyph'
 import {
@@ -51,8 +53,15 @@ const tools = {
   text: { name: 'Text', icon: Type },
   feature: { name: 'Image and text', icon: Image },
   callout: { name: 'Call to action', icon: PanelBottom },
+  download: { name: 'Publication or template', icon: FileDown },
 }
-const actionTypes = ['text', 'feature', 'callout'] as const
+const actionTypes = ['text', 'feature', 'callout', 'download'] as const
+const downloadFields = (item?: (typeof downloads)[number]): Partial<PageBlock> => ({
+  icon: item?.icon ?? 'booklet',
+  href: item ? downloadPath(item, 'en') : '',
+  en: { marker: 'Publication', title: '', text: '', action: 'Download', alt: '', ...item?.en },
+  fr: { marker: 'Publication', title: '', text: '', action: 'Télécharger', alt: '', ...item?.fr },
+})
 const serial = (item: Layout) => JSON.stringify(item)
 const fieldNames = {
   title: 'Heading',
@@ -344,8 +353,17 @@ function Editor({
         let problem = ''
         if (item.href.trim() && !pageHref(item.href, lang))
           problem = 'Enter a link beginning with /, # or https://.'
+        else if (
+          item.kind === 'download' &&
+          item.href.trim() &&
+          !/^https:\/\//i.test(item.href.trim()) &&
+          !/^\/downloads\/[a-z0-9-]+\.(?:pdf|docx)$/i.test(item.href.trim())
+        )
+          problem = 'Choose a library file or enter an HTTPS address for a published document.'
         else if (how === 'publish' && item.visible) {
-          if (
+          if (item.kind === 'download' && (!item.href.trim() || !item.en.title.trim()))
+            problem = 'Add an English document heading and choose a file before publishing.'
+          else if (
             !!item.href.trim() !== !!item.en.action.trim() ||
             (item.fr.action.trim() && !item.href.trim())
           )
@@ -582,7 +600,9 @@ function Editor({
                 <button
                   key={k}
                   disabled={draft.blocks.length >= 60}
-                  onClick={() => insert(block(k))}
+                  onClick={() =>
+                    insert(k === 'download' ? { ...block(k), ...downloadFields() } : block(k))
+                  }
                   aria-label={'Add ' + tools[k].name.toLowerCase()}
                 >
                   <Icon size={17} />
@@ -734,23 +754,53 @@ function Editor({
                   {tab === 'copy' ? (
                     <div className="pg-form pg-flush">
                       {lang === 'fr' && <p>Any empty field uses the English version.</p>}
+                      {chosen.kind === 'download' && (
+                        <label>
+                          Document
+                          <select
+                            aria-label="Document"
+                            value={
+                              downloads.find((file) => downloadPath(file, 'en') === chosen.href)?.id ??
+                              ''
+                            }
+                            onChange={(e) => {
+                              const file = downloads.find((file) => file.id === e.target.value)
+                              changeBlock(chosen, file ? downloadFields(file) : { href: '' })
+                            }}
+                          >
+                            <option value="">Custom HTTPS link</option>
+                            {downloads.map((file) => (
+                              <option key={file.id} value={file.id}>
+                                {file[lang].title} · {file.format.toUpperCase()}
+                              </option>
+                            ))}
+                          </select>
+                          <small>
+                            Choosing a library file fills both languages and replaces this section’s
+                            copy. Visitors get the matching English, French or Arabic edition.
+                          </small>
+                        </label>
+                      )}
                       {field('marker')}
                       {field('title')}
                       {field('text')}
                       {chosen.image && field('alt')}
                       {field('action')}
                       <label>
-                        Button link
+                        {chosen.kind === 'download' ? 'File link' : 'Button link'}
                         <input
                           value={chosen.href}
                           maxLength={1790}
-                          list="pg-links"
-                          placeholder="/en/contact/"
+                          list={chosen.kind === 'download' ? undefined : 'pg-links'}
+                          placeholder={
+                            chosen.kind === 'download' ? 'https://example.org/guide.pdf' : '/en/contact/'
+                          }
                           onChange={(e) => changeBlock(chosen, { href: e.target.value })}
                         />
                         <small>
-                          Choose a page, enter a site path or paste an HTTPS link. Site links follow the
-                          visitor’s language.
+                          {chosen.kind === 'download'
+                            ? 'For a custom document, paste a public HTTPS link. All languages will use that file.'
+                            : 'Choose a page, enter a site path or paste an HTTPS link. Site links follow the visitor’s language.'}
                         </small>
                       </label>
                       <datalist id="pg-links">

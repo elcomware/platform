@@ -1,3 +1,4 @@
+import { DocumentContact } from './ContactFields'
 import { allowed } from '../../scripts/roles.mjs'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
@@ -622,7 +623,7 @@ function Finance({ state: s, update, go, id }: PanelProps) {
       {printed &&
         createPortal(
           <div className="op-print">
-            <img width="180" src="/brand/elcomware.svg" alt="Elcomware" />
+            <img width="180" src="/brand/elcomware-dark.svg" alt="Elcomware" />
             <h1>Demo invoice · {reference(printed)}</h1>
             <p>
               {client(printed)?.client}
@@ -636,6 +637,7 @@ function Finance({ state: s, update, go, id }: PanelProps) {
             <h2>{printed.title}</h2>
             <h2>{money(printed.amount)}</h2>
             <hr />
+            <DocumentContact state={s} />
             <p>For review only. No payment is requested.</p>
           </div>,
           document.body,

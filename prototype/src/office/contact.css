@@ -1,0 +1,121 @@
+.ew-contact-settings {
+  border-bottom: 1px solid var(--rule);
+  padding-block-end: 28px;
+  margin-block-end: 32px;
+}
+.ew-contact-settings h2,
+.ew-contact-actions,
+.ew-contact-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ew-contact-settings h2 svg {
+  flex: none;
+  color: var(--ws-gold);
+}
+.ew-contact-settings fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ew-contact-settings fieldset > p:first-child {
+  margin-top: 0;
+}
+.ew-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 15px 20px;
+}
+.ew-contact-grid label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 510;
+}
+.ew-contact-grid [data-field='address'] {
+  grid-row: span 2;
+}
+.ew-contact-grid label :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #405063;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #101721;
+  font-size: 0.87rem;
+  color: #f2f5f9;
+  font-weight: 430;
+  line-height: 1.5;
+}
+.ew-contact-grid textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+.ew-contact-grid :is(input, textarea)::placeholder {
+  color: #9aa7b9;
+}
+.ew-contact-settings a,
+.ew-contact-settings p button {
+  color: var(--ws-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ew-contact-settings .ew-contact-pending,
+:is(.mn-contact, .ew-contact-settings) .ew-contact-examples,
+:is(.mn-contact, .ew-contact-settings) p[role='alert'] {
+  margin-block: 16px;
+  padding: 10px 14px;
+  background: #e6b9620a;
+  border-left: 2px solid #e6b962ad;
+  color: #e7ce9e;
+  font-size: 0.83rem;
+}
+:is(.mn-contact, .ew-contact-settings) p[role='alert'] {
+  color: #ffbdbc;
+  border-color: #c77777;
+  background: #e675750f;
+}
+.ew-contact-actions {
+  margin-top: 24px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.ew-contact-actions button {
+  border-radius: 5px;
+  min-height: 42px;
+  padding: 8px 14px;
+  justify-content: center;
+}
+.ew-contact-actions button:not(.ws-action) {
+  border: 1px solid #435268;
+}
+.ew-contact-actions button:not(.ws-action):enabled:hover {
+  background: #263446;
+}
+.ew-document-contact {
+  display: grid;
+  gap: 3px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  font-style: normal;
+  border-top: 1px solid #ced6de;
+  color: #4c5967;
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  break-inside: avoid;
+}
+.ew-document-contact strong {
+  color: #152333;
+}
+@media (max-width: 660px) {
+  .ew-contact-grid label :is(input, textarea) {
+    font-size: 1rem;
+  }
+  .ew-contact-actions button {
+    flex: 1 0 100%;
+  }
+}

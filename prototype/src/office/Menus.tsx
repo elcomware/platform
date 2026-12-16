@@ -1,3 +1,5 @@
+import { ContactFields, menuDraftKey } from './ContactFields'
+import { contactIssue } from '../../scripts/contact.mjs'
 import { useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -22,6 +24,7 @@ import { icons } from '../site/icons'
 import { pageLinks } from '../site/pages'
 import {
   defaultMenus,
+  publicContact,
   menuHref,
   type MenuColumn,
   type MenuConfig,
@@ -109,6 +112,11 @@ function MenuPreview({
                 </b>
               </button>
             )}
+            <address style={{ whiteSpace: 'pre-line', fontStyle: 'normal' }}>
+              {Object.values(draft.contact ?? publicContact)
+                .filter(Boolean)
+                .join('\n')}
+            </address>
             <p>{draft.tagline[lang]}</p>
           </>
         ) : (
@@ -167,7 +175,7 @@ export function Menus(props: PanelProps) {
   return <Builder key={props.member} {...props} />
 }
 function Builder({ state, member, update, go }: PanelProps) {
-  const key = 'ew-menu-v1:' + member
+  const key = menuDraftKey(member)
   const saved = state.menus?.draft ?? defaultMenus
   const published = state.menus?.published ?? defaultMenus
   const [scratch, setScratch] = useState(() => recover(key))
@@ -316,6 +324,8 @@ function Builder({ state, member, update, go }: PanelProps) {
     if (saving || stale) return
     setProblem('')
     setConfirm('')
+    const problem = contactIssue(draft.contact ?? publicContact)
+    if (problem) return setProblem(problem)
     for (const location of ['header', 'footer'] as const) {
       for (const { item: i } of outline(draft, location)) {
         const missing = !i.en.trim() ? 'en' : !i.fr.trim() ? 'fr' : null
@@ -416,6 +426,22 @@ function Builder({ state, member, update, go }: PanelProps) {
             </a>
           </div>
         </div>
+        {!preview && (
+          <details className="mn-contact cms-panel">
+            <summary>
+              <Mark name="map" size={17} /> Contact details &amp; social links
+            </summary>
+            <p>These details are shared with Settings, the website, proposals and invoices.</p>
+            <ContactFields
+              value={{ ...publicContact, ...draft.contact }}
+              onChange={(contact) =>
+                edit((copy) => {
+                  copy.contact = contact
+                })
+              }
+            />
+          </details>
+        )}
         {preview ? (
           <MenuPreview lang={lang} zone={zone} draft={draft} select={choose} />
         ) : (

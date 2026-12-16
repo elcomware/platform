@@ -1,5 +1,6 @@
 import './locale.css'
 import { arabic } from './arabic'
+import { localDownload } from './resources'
 import { defaultLocales, localeFormats, phraseKey, type LocaleConfig } from './localeConfig'
 
 // Keep fallback routes real links. Carry public selections only, never personal form data.
@@ -156,6 +157,14 @@ function applyLocale(c: LocaleConfig) {
     for (const name of textAttributes) {
       const value = el.getAttribute(name)
       if (value && localText(value) !== value) el.setAttribute(name, localText(value))
+    }
+    if (el instanceof HTMLAnchorElement || el instanceof HTMLImageElement) {
+      const property = el instanceof HTMLAnchorElement ? 'href' : 'src'
+      const path = el.getAttribute(property)
+      if (path?.startsWith('/downloads/')) {
+        const local = localDownload(path, c.tag, c.source)
+        if (path !== local) el.setAttribute(property, local)
+      }
     }
     if (
       c.id !== c.source &&

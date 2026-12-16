@@ -58,6 +58,14 @@ function photo(root: Element, name: string) {
   img.srcset = [640, 1024, 1536].map((w) => src(w) + ' ' + w + 'w').join(', ')
   img.src = src(1024)
 }
+function stamp(node: Element, updated: string) {
+  const time = node.querySelector<HTMLTimeElement>('time[data-date]')
+  if (time && Number.isFinite(Date.parse(updated)) && time.dateTime !== updated) {
+    time.dateTime = updated
+    time.dataset.date = updated
+  }
+}
+
 function count(node: Element, total: number) {
   const text = node.querySelector<HTMLElement>('[data-total]')!
   text.textContent = text.dataset.label + ' · ' + total
@@ -172,6 +180,8 @@ export function initInterior(root: HTMLElement) {
   function refreshIndex(items: Live[]) {
     if (!list || !template) return
     const matching = items.filter((item) => item.kind === list.dataset.list)
+    if (list.dataset.list === 'article')
+      matching.sort((a, b) => (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0))
     const cards = new Map(
       [...list.querySelectorAll<HTMLAnchorElement>('[data-entry]')].map((el) => [el.dataset.entry!, el]),
     )
@@ -206,6 +216,7 @@ export function initInterior(root: HTMLElement) {
         if (label) label.textContent = topics[card.dataset.service as keyof typeof topics]
       } else if (kind === 'article') {
         if (label) label.textContent = topics[published.service]
+        stamp(card, item.updated)
         card.dataset.article = id
         card.dataset.body = copy.body
       }
@@ -240,6 +251,7 @@ export function initInterior(root: HTMLElement) {
     if (brief) brief.setAttribute('href', home + 'contact/?service=' + service)
     const story = article.querySelector<HTMLElement>('.story')
     if (story) {
+      stamp(intro, current.updated)
       if (label) label.textContent = topics[service]
       renderSections(story, copy.body)
     } else {
@@ -328,7 +340,7 @@ export function initInterior(root: HTMLElement) {
         story.querySelector('h2')!.textContent = current[lang].title
         story.querySelector('p')!.textContent = current[lang].summary
         story.querySelector('.copy')!.textContent = current[lang].body
-        photo(root.querySelector('.overview')!, current.image)
+        photo(story, current.image)
       }
     }
     for (const a of root.querySelectorAll<HTMLElement>('[data-sector-work]')) {
@@ -352,7 +364,9 @@ export function initInterior(root: HTMLElement) {
       const data = (await response.json()) as { entries: PublicEntry[] }
       if (!Array.isArray(data.entries)) return
       const published = data.entries.filter((item): item is Live => !!item.published)
-      const snapshot = JSON.stringify(published.map(({ id, published }) => [id, published]))
+      const snapshot = JSON.stringify(
+        published.map(({ id, published, updated }) => [id, published, updated]),
+      )
       if (snapshot !== previous) {
         render(published)
         previous = snapshot

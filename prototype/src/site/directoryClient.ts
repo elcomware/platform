@@ -97,6 +97,10 @@ function render(config: MenuConfig) {
 function catalogueNavigation(custom: MenuConfig | undefined, entries: PublicEntry[]) {
   const config = structuredClone(custom ?? defaultMenus)
   const active = new Map(entries.map((entry) => [entry.id, entry]))
+  if (!active.has('brand-guide'))
+    document
+      .querySelectorAll<HTMLElement>('.resource-library a[href*="/insights/brand-guide/"]')
+      .forEach((link) => (link.hidden = true))
   let changed = false
   for (const group of [...config.header, ...config.footer]) {
     for (const column of group.columns) {

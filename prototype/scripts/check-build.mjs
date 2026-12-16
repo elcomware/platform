@@ -32,6 +32,7 @@ for (const [route, { html }] of pages) {
     links.push(...match[1].split(',').map((entry) => entry.trim().split(' ')[0]))
   }
   for (const link of links) {
+    if (link === 'https://github.com/elcomware') continue
     references++
     const url = new URL(link, origin + route)
     assert.equal(url.origin, origin, 'Unexpected external reference ' + link)

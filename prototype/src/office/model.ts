@@ -110,6 +110,7 @@ export type Entry = {
   kind: EntryKind
   draft: Content
   published: Content | null
+  publishedAt?: string
   history: { at: string; content: Content }[]
   updated: string
 }
@@ -149,6 +150,9 @@ export type Campaign = {
 }
 type Publication<T> = { draft: T; published: T }
 export type State = {
+  documentContact?: Partial<
+    Pick<import('../site/menus').PublicContact, 'organisation' | 'phone' | 'email' | 'address'>
+  >
   pages?: Publication<import('../site/pages').PageConfig>
   menus?: Publication<import('../site/menus').MenuConfig>
   locales?: Publication<import('../site/localeConfig').LocaleConfig[]>

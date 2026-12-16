@@ -1,0 +1,315 @@
+---
+import ShortHero from './ShortHero.astro'
+import Glyph from './Symbol.astro'
+import { downloads, downloadPath } from '../site/resources'
+
+interface Props {
+  lang: 'en' | 'fr'
+}
+const { lang } = Astro.props
+const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
+const href = (slug: string) => '/' + lang + '/' + slug + '/'
+---
+
+<div class="wrap resource-library">
+  <ShortHero
+    icon="folder"
+    eyebrow={t('Free resources', 'Ressources gratuites')}
+    title={t('Publications & templates', 'Publications et modèles')}
+    description={t(
+      'Read a practical guide, adapt a Word document or try a design tool in your browser. No account required.',
+      'Consultez un guide, adaptez un document Word ou essayez un outil de création en ligne. Aucun compte requis.',
+    )}
+  />
+
+  {downloads.map((file) => {
+    const item = file[lang]
+    const publication = file.id === 'letterhead-guide'
+    const profile = file.id === 'identity-profile'
+    return (
+      <section
+        class:list={['resource', { feature: publication }]}
+        id={publication ? 'publications' : file.id}
+        aria-labelledby={'heading-' + file.id}
+      >
+        {file.id === 'letterhead' && <span id="templates" aria-hidden="true"></span>}
+        <figure class="sample">
+          <img
+            src={downloadPath(file, lang, true)}
+            width="500"
+            height="707"
+            alt=""
+            loading={publication ? 'eager' : 'lazy'}
+          />
+        </figure>
+        <div class="copy">
+          <div class="meta">
+            <Glyph name={file.icon} size={20} />
+            <p class="eyebrow">{item.marker}</p>
+            <span lang="en">{file.format.toUpperCase()}</span>
+          </div>
+          <h2 id={'heading-' + file.id}>{item.title}</h2>
+          <p class="description">{item.text}</p>
+          <div class="actions">
+            <a class={publication ? 'btn' : 'download'} href={downloadPath(file, lang)} download>
+              <Glyph name="cloud" size={19} />
+              {item.action}
+            </a>
+            {publication ? (
+              <a class="tool" href={href('insights/brand-guide')}>
+                <Glyph name="book" size={18} />
+                {t('Read the related article', 'Lire l’article associé')}
+              </a>
+            ) : profile ? (
+              <a class="tool" href={href('discover')}>
+                <Glyph name="messages" size={18} />
+                {t('Take the questionnaire', 'Faire le questionnaire')}
+              </a>
+            ) : (
+              <a class="tool" href={href('letterhead')}>
+                <Glyph name="pen" size={18} />
+                {t('Design online', 'Créer en ligne')}
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  })}
+
+  <section class="library-journal">
+    <div>
+      <h2>{t('From the studio journal', 'Dans le journal du studio')}</h2>
+      <p class="description">
+        {t(
+          'Try a short exercise with your team, from testing a brand guide to planning a shared desk.',
+          'Testez votre charte graphique ou préparez un bureau partagé grâce à des exercices courts à faire en équipe.',
+        )}
+      </p>
+    </div>
+    <a class="tool" href={href('insights')}>
+      <Glyph name="book" size={20} />
+      {t('Browse articles', 'Parcourir les articles')}
+    </a>
+  </section>
+</div>
+
+<style>
+  .resource-library {
+    --gap: clamp(1.2rem, 2.5vw, 2.8rem);
+    overflow-wrap: anywhere;
+    padding-bottom: clamp(3.2rem, 6vw, 6rem);
+  }
+  .resource {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(8rem, 26%) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--gap);
+    border-block-start: 1px solid var(--line);
+    padding-block: var(--gap);
+    scroll-margin-top: 1rem;
+  }
+  #templates {
+    position: absolute;
+    inset-block-start: 0;
+  }
+  .sample {
+    width: 100%;
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+    background: color-mix(in srgb, var(--soft), var(--ink) 8%);
+    display: grid;
+    place-items: center;
+    padding: clamp(1.6rem, 3vw, 3rem);
+    border-radius: 3px;
+  }
+  .sample::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, currentColor 0.75px, transparent 1px) 50% 50% / 13px 13px;
+    opacity: 0.2;
+    mask-image: linear-gradient(34deg, transparent 15%, black);
+    z-index: -1;
+  }
+  .sample img {
+    display: block;
+    width: min(100%, 9rem);
+    height: auto;
+    aspect-ratio: 1 / 1.414;
+    object-fit: contain;
+    box-shadow:
+      0.4rem 0.5rem 1.25rem #0003,
+      0.19rem 0.17rem #d9d6d1;
+    transform: rotate(-4deg);
+  }
+  .feature .sample {
+    background: linear-gradient(130deg, #403b35, #232326);
+    color: #e7bf76;
+  }
+  .feature .sample::before {
+    opacity: 0.15;
+    background: repeating-linear-gradient(120deg, currentColor 0 1px, transparent 1px 12px);
+  }
+  .feature .sample img {
+    width: min(50%, 12.5rem);
+    box-shadow:
+      0 0.1rem 0 #887d6e,
+      0 0.18rem 0 #ede7df,
+      0.7rem 1.05rem 1.75rem #0008;
+    transform: rotate(4deg);
+  }
+  .meta,
+  .actions,
+  .tool,
+  .download {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--accent);
+  }
+  .meta {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .meta .eyebrow {
+    font-size: 0.73rem;
+    letter-spacing: 0.12em;
+  }
+  .meta .eyebrow::before {
+    display: none;
+  }
+  .meta span {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    color: var(--muted);
+    font-weight: 550;
+  }
+  .resource-library h2 {
+    font-size: clamp(1.5rem, 2.05vw, 2rem);
+    line-height: 1.17;
+  }
+  .feature h2 {
+    font-size: clamp(2rem, 3.05vw, 3.25rem);
+    max-width: 18ch;
+  }
+  .description {
+    max-width: 57ch;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: clamp(0.95rem, 1.08vw, 1.08rem);
+    line-height: 1.65;
+  }
+  .actions {
+    gap: 0.25rem 1.4rem;
+    margin-block-start: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .feature .actions {
+    margin-top: 1.5rem;
+  }
+  .actions :global(svg),
+  .tool :global(svg) {
+    flex: none;
+  }
+  .tool,
+  .download {
+    width: fit-content;
+    min-height: 44px;
+    font-weight: 565;
+    line-height: 1.45;
+    font-size: 0.94rem;
+  }
+  .tool {
+    color: var(--ink);
+  }
+  .tool :global(svg) {
+    color: var(--accent);
+  }
+  .tool:hover,
+  .download:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
+    text-decoration-color: var(--accent);
+  }
+  .library-journal {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: var(--gap);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: var(--gap);
+  }
+  .library-journal .description {
+    max-width: 65ch;
+  }
+  @media (min-width: 64rem) {
+    .resource-library {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      column-gap: clamp(2rem, 4vw, 4.25rem);
+    }
+    .resource-library > :global(:not(.resource)) {
+      grid-column: 1 / -1;
+    }
+    .feature {
+      grid-column: 1;
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .feature .sample {
+      min-height: 16rem;
+      flex: 1;
+    }
+    .feature .sample img {
+      width: min(50%, 11.5rem);
+    }
+    .resource:not(.feature) .sample {
+      padding-inline: clamp(1.2rem, 1.75vw, 2rem);
+    }
+    .resource:not(.feature) .actions {
+      gap: 0 1.2rem;
+    }
+    .resource:not(.feature) .actions a {
+      font-size: 0.87rem;
+    }
+  }
+  @media (max-width: 63.999rem) {
+    .feature .sample {
+      padding-inline: clamp(1.6rem, 3vw, 3rem);
+    }
+    .feature .sample img {
+      width: min(100%, 9rem);
+    }
+    .feature h2 {
+      max-width: none;
+    }
+  }
+  @media (max-width: 38rem) {
+    .resource {
+      grid-template-columns: 1fr;
+    }
+    .sample {
+      padding: 1.7rem 1.5rem;
+    }
+    .resource .sample img {
+      width: min(80%, 7.8rem);
+    }
+    .feature .sample img {
+      width: min(80%, 9.2rem);
+    }
+  }
+</style>

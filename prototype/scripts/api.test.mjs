@@ -220,3 +220,20 @@ test('a brief accepts only published offer ids and snapshots the server price', 
     { id: 'offer-live', label: 'Our work', price: 345000 },
   ])
 })
+
+test('saving a later draft does not move a published journal article to the top', async () => {
+  const request = example()
+  const snapshot = await (await request()).json()
+  Object.assign(snapshot.state.entries[0], {
+    kind: 'article',
+    publishedAt: '2026-05-01T00:00:00Z',
+    updated: '2026-06-01T00:00:00Z',
+  })
+  assert.equal((await request('state', 'PUT', snapshot)).status, 200)
+  const published = await (await request('public')).json()
+  assert.equal(published.entries[0].updated, '2026-05-01T00:00:00Z')
+  assert.equal(published.entries[0].published.en.body, live.en.body)
+  const next = await (await request()).json()
+  next.state.entries[0].publishedAt = 'unknown'
+  assert.equal((await request('state', 'PUT', next)).status, 400)
+})

@@ -1,6 +1,10 @@
+import { signIn } from './demo'
 import { expect, test } from '@playwright/test'
 import { menuHref } from '../src/site/menus'
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('language-aware menu paths reject unsafe and malformed destinations', () => {
   expect(menuHref('/en/services/identity/#offer-identity', 'fr')).toBe(
     '/fr/services/identity/#offer-identity',

@@ -233,3 +233,237 @@ test('upgrading four legacy seats preserves names, custom members and task edits
   assert.equal(state.members.find((m) => m.id === 'other').role, 'Volunteer')
   assert.deepEqual(state.tasks, seed.tasks)
 })
+
+test('demo sign-in lists only seat labels and picks up role changes', async () => {
+  const { request, read } = demo()
+  const directory = async () => (await request(null, undefined, 'demo-team')).json()
+  assert.deepEqual(await directory(), { members: demoTeam })
+  const edit = await read('m1')
+  edit.state.members[6].role = 'Marketing Officer'
+  assert.equal((await request('m1', edit)).status, 200)
+  assert.equal((await directory()).members[6].role, 'Marketing Officer')
+})
+
+const deliverable = {
+  id: 'file-one',
+  title: 'Letterhead',
+  url: '/letterhead',
+  description: 'Design proof',
+  created: when,
+  shared: true,
+  status: 'Pending',
+  comments: [],
+}
+const portalSeed = {
+  ...seed,
+  projects: [
+    {
+      ...project,
+      clientAccess: true,
+      leadId: lead.id,
+      versions: [{ ...deliverable, id: 'file-two', shared: false, title: 'Private draft' }, deliverable],
+    },
+    { ...project, id: 'closed', name: 'Internal project' },
+  ],
+  messages: [
+    {
+      id: 'old',
+      at: when,
+      body: 'Can you share the document?',
+      leadId: lead.id,
+      from: 'team',
+      read: true,
+    },
+  ],
+  invoices: [invoice, { ...invoice, id: 'draft', status: 'Draft' }],
+  tickets: [
+    {
+      id: 'one',
+      projectId: 'p',
+      owner: 'm2',
+      title: 'Letterhead',
+      body: 'Help',
+      at: when,
+      status: 'Resolved',
+    },
+  ],
+}
+
+test('client projection excludes office and closed project records, even with a staff header', async () => {
+  const { request } = demo(portalSeed)
+  const { state } = await (await request('m1', undefined, 'portal')).json()
+  assert.deepEqual(Object.keys(state).sort(), [
+    'invoices',
+    'leads',
+    'members',
+    'messages',
+    'projects',
+    'tasks',
+    'tickets',
+  ])
+  assert.deepEqual(state.leads, [{ id: lead.id }])
+  assert.deepEqual(state.members, [{ id: 'm2', name: demoTeam[1].name }])
+  assert.deepEqual(state.invoices, [invoice])
+  assert.equal(state.projects.length, 1)
+  assert.equal(state.projects[0].description, undefined)
+  assert.deepEqual(state.projects[0].versions, [deliverable])
+  assert.deepEqual(state.tasks[0], { projectId: 'p', status: 'To do' })
+})
+
+test('client writes append one message, approved file comment or support request at a time', async () => {
+  const { request, read } = demo(portalSeed)
+  const get = async () => (await request(null, undefined, 'portal')).json()
+  const save = async (snapshot) => request(null, snapshot, 'portal')
+  const initial = await get()
+  const first = structuredClone(initial)
+  first.state.messages.push({
+    id: 'new',
+    at: when,
+    body: 'Thanks',
+    from: 'client',
+    read: false,
+    leadId: lead.id,
+  })
+  const response = await save(first)
+  assert.equal(response.status, 200)
+  const second = await response.json()
+  assert.deepEqual(second.state, first.state)
+  assert.equal((await save(initial)).status, 409)
+  const file = second.state.projects[0].versions[0]
+  file.status = 'Approved'
+  file.comments.push({ id: 'confirmation', author: project.client, at: when, body: 'Approved' })
+  assert.equal((await save(second)).status, 200)
+  const third = await get()
+  const ticket = third.state.tickets[0]
+  ticket.replies.push({ id: 'follow-up', author: project.client, at: when, body: 'One more question' })
+  ticket.status = 'Open'
+  assert.equal((await save(third)).status, 200)
+  const fourth = await get()
+  fourth.state.tickets.unshift({
+    id: 'more',
+    owner: 'm2',
+    projectId: 'p',
+    title: 'Layout',
+    body: 'Help',
+    status: 'Open',
+    at: when,
+    replies: [],
+  })
+  assert.equal((await save(fourth)).status, 200)
+  const { state } = await read('m1')
+  assert.equal(state.messages[1].body, 'Thanks')
+  assert.equal(state.projects[0].versions[1].status, 'Approved')
+  assert.deepEqual(state.projects[0].versions[0], portalSeed.projects[0].versions[0])
+  assert.equal(state.tickets[0].title, 'Layout')
+  assert.equal(state.tickets[1].status, 'Open')
+  assert.equal(state.tickets[1].replies[0].body, 'One more question')
+  assert.deepEqual(state.leads, seed.leads)
+  assert.deepEqual(state.entries, seed.entries)
+})
+
+test('client projection rejects staff changes, forged posts and private records atomically', async () => {
+  const { request, read } = demo(portalSeed)
+  const original = await read('m1')
+  for (const change of [
+    (s) => {
+      s.projects[0].stage = 'Complete'
+    },
+    (s) => {
+      s.projects[0].versions[0].status = 'Approved'
+    },
+    (s) => {
+      s.tickets[0].status = 'Open'
+    },
+    (s) => {
+      s.messages[0].body = 'Edited'
+    },
+    (s) => {
+      s.messages[1].from = 'team'
+    },
+    (s) => {
+      s.messages[1].leadId = 'hidden'
+    },
+    (s) => {
+      s.members.push(demoTeam[0])
+    },
+    (s) => {
+      s.invoices[0].amount = 0
+    },
+    (s) => {
+      s.messages[1].extra = 'Ignore me'
+    },
+    (s) => {
+      s.projects[0].versions[0].comments.push({
+        id: 'extra',
+        at: when,
+        body: 'extra',
+        author: project.client,
+      })
+    },
+  ]) {
+    const snapshot = await (await request(null, undefined, 'portal')).json()
+    snapshot.state.messages.push({
+      id: 'new',
+      at: when,
+      body: 'Hello',
+      from: 'client',
+      read: false,
+      leadId: lead.id,
+    })
+    change(snapshot.state)
+    assert.equal((await request('m1', snapshot, 'portal')).status, 403)
+  }
+  assert.deepEqual(await read('m1'), original)
+})
+
+test('a draft save preserves the previous public publication date', async () => {
+  const { request, read } = demo()
+  const draft = await read('m3')
+  const entry = draft.state.entries[0]
+  entry.updated = '2026-12-16T12:05:00Z'
+  entry.publishedAt = 'invalid'
+  assert.equal((await request('m3', draft)).status, 400)
+  entry.publishedAt = when
+  assert.equal((await request('m3', draft)).status, 200)
+  const published = await (await request(null, undefined, 'public')).json()
+  assert.equal(published.entries.find((item) => item.id === entry.id).updated, when)
+})
+
+test('commercial documents receive only published public fields and cannot change them', async () => {
+  const contact = {
+    organisation: 'Demo Institution',
+    address: 'Lomé',
+    email: 'team@example.org',
+    phone: '',
+    linkedin: '[LinkedIn]',
+  }
+  const menu = {
+    contact,
+    header: [],
+    footer: [],
+    tagline: { en: 'A', fr: 'B' },
+    cta: { id: 'start', en: 'Start', fr: 'Contact', href: '/en/contact/', icon: 'mail', hidden: false },
+  }
+  const { request, read } = demo({
+    ...seed,
+    menus: { draft: { ...menu, contact: { ...contact, email: 'draft@example.org' } }, published: menu },
+  })
+  for (const id of ['m4', 'm6']) {
+    const scoped = await read(id)
+    assert.equal(scoped.state.menus, undefined)
+    assert.deepEqual(scoped.state.documentContact, {
+      organisation: contact.organisation,
+      address: contact.address,
+      email: contact.email,
+      phone: '',
+    })
+    scoped.state.documentContact.phone = '+228 12345678'
+    assert.equal((await request(id, scoped)).status, 403)
+  }
+  const marketing = await read('m3')
+  assert.equal(marketing.state.menus.draft.contact.email, 'draft@example.org')
+  marketing.state.menus.published.contact.email = ''
+  assert.equal((await request('m3', marketing)).status, 200)
+  assert.equal((await read('m6')).state.documentContact.email, '')
+  assert.equal((await read('m1')).state.menus.draft.contact.email, 'draft@example.org')
+})

@@ -1,9 +1,10 @@
 import React from 'react'
 import { type Lang } from '../office/model'
 import { Glyph } from './Glyph'
-import { menuHref, type MenuConfig, type MenuGroup } from './menus'
+import { Socials, Contacts } from './Contact'
+import { menuHref, publicContact, type MenuConfig, type MenuGroup } from './menus'
 
-type Slot = 'primary' | 'mobile' | 'workspace' | 'footer'
+type Slot = 'utility' | 'rail' | 'primary' | 'mobile' | 'workspace' | 'footer'
 export interface DirectoryProps {
   slot: Slot
   lang: Lang
@@ -46,8 +47,18 @@ function Panel({
       </a>
     )
   const all: Record<string, string> = fr
-    ? { services: 'Tous les services', work: 'Voir tous les projets', about: 'À propos d’Elcomware' }
-    : { services: 'All services', work: 'View all projects', about: 'About Elcomware' }
+    ? {
+        journal: 'Toutes les ressources',
+        services: 'Tous les services',
+        work: 'Voir tous les projets',
+        about: 'À propos d’Elcomware',
+      }
+    : {
+        journal: 'All resources',
+        services: 'All services',
+        work: 'View all projects',
+        about: 'About Elcomware',
+      }
   return (
     <details className={'nav-group' + (personal ? ' workspace-menu' : '')} data-group={group.id}>
       <summary className="nav-title">
@@ -114,6 +125,36 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
   const fr = lang === 'fr',
     home = '/' + lang + '/',
     href = (link: string) => menuHref(link, lang)
+  const info = { ...publicContact, ...config.contact }
+  if (slot === 'utility')
+    return (
+      <div className="wrap ew-utility-row">
+        <Socials lang={lang} info={info} />
+        <Contacts lang={lang} info={info} />
+      </div>
+    )
+  if (slot === 'rail') {
+    const quick = [
+      ['discover', 'compass', 'Discover', 'Identité'],
+      ['pricing', 'finance', 'Estimate', 'Devis'],
+      ['resources', 'book', 'Library', 'Guides'],
+      ['contact', 'messages', 'Contact', 'Contact'],
+    ]
+    return (
+      <>
+        {quick.map(([url, icon, en, label]) => (
+          <a key={url} href={home + url + '/'} aria-current={path === url ? 'page' : undefined}>
+            <Glyph name={icon} size={21} />
+            {fr ? label : en}
+          </a>
+        ))}
+        <a href="#top" className="ew-top" aria-label={fr ? 'Haut de page' : 'Back to top'}>
+          <Glyph name="up" size={22} />
+          {fr ? 'Haut' : 'Top'}
+        </a>
+      </>
+    )
+  }
   if (slot !== 'footer') {
     const links = config.header.filter(
       (g) => !g.hidden && (slot === 'mobile' || (g.id === 'workspace') === (slot === 'workspace')),
@@ -135,7 +176,7 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
   const { cta } = config
   return (
     <>
-      {!cta.hidden && path !== 'contact' && (
+      {!!path && !cta.hidden && !['contact', 'discover', 'letterhead', 'pricing'].includes(path) && (
         <div className="close-story">
           <div className="wrap close-copy">
             <h2>{cta.desc?.[lang] || cta[lang]}</h2>
@@ -151,11 +192,9 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
           <a href={home}>
             <img src="/brand/elcomware.svg" width="200" height="52" alt="Elcomware" />
           </a>
-          <p>{config.tagline[lang]}</p>
-          <div className="base-city">
-            <Glyph name="map" size={17} />
-            Lomé, Togo
-          </div>
+          <Contacts info={info} lang={lang} full />
+          <Socials info={info} lang={lang} />
+          {config.tagline[lang] && <p>{config.tagline[lang]}</p>}
         </div>
         <div className="footer-nav">
           {config.footer
@@ -185,7 +224,9 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
         </div>
       </div>
       <div className="wrap footer-credit">
-        <span>© {new Date().getUTCFullYear()} Elcomware</span>
+        <span>
+          © {new Date().getUTCFullYear()} {info.organisation || 'Elcomware'}
+        </span>
         <a href={home + 'privacy/'}>{fr ? 'Confidentialité' : 'Privacy'}</a>
         <a href="#top" className="foot-up">
           {fr ? 'Haut de page' : 'Back to top'}

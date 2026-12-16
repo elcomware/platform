@@ -1,3 +1,4 @@
+import { signIn } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import type { State } from '../src/office/model'
@@ -16,6 +17,9 @@ async function saveUsing(page: Page, button: string) {
   expect((await response).ok()).toBeTruthy()
 }
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('a website brief becomes a priced proposal, then one delivery project and three tasks', async ({
   request,
   page,
@@ -122,7 +126,7 @@ test('a combined brief keeps the visitor’s final selection and item prices thr
 }) => {
   const original = await workspace(request)
   const offer = (id: string) => original.entries.find((e) => e.id === id)!.published!
-  await page.goto('/en/#pricing')
+  await page.goto('/en/pricing/')
   const planner = page.locator('#pricing')
   const select = async (id: string) =>
     planner

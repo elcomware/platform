@@ -29,6 +29,7 @@ import {
   Plug,
   Settings,
   Menu,
+  LogOut,
   X,
   Globe,
   RefreshCw,
@@ -37,6 +38,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import './shell.css'
+import { SignIn } from './SignIn'
+import { ContactSettings } from './ContactFields'
 import { Dashboard } from './Dashboard'
 import { Pages } from './Pages'
 import { Menus } from './Menus'
@@ -94,83 +97,117 @@ const go = (v: View, id = '') => {
   location.hash = v + (id ? '/' + id : '')
 }
 
+const sessionKey = 'ew-demo-member'
+function selectedMember() {
+  try {
+    return sessionStorage.getItem(sessionKey) || ''
+  } catch {
+    return ''
+  }
+}
+
 function App() {
-  const [snapshot, setSnapshot] = useState<Snapshot>()
   const [path, setPath] = useState(route)
-  const [member, setMember] = useState(() => {
-    try {
-      return localStorage.getItem('ew-person') || 'm1'
-    } catch {
-      return 'm1'
+  const [member, setMember] = useState(selectedMember)
+  useEffect(() => {
+    function navigate() {
+      setPath(route())
+      window.scrollTo(0, 0)
     }
-  })
-  const activeMember = useRef(member)
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setMember(selectedMember())
+        navigate()
+      }
+    }
+    window.addEventListener('hashchange', navigate)
+    window.addEventListener('pageshow', restored)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('pageshow', restored)
+    }
+  }, [])
+  function enter(next: string) {
+    try {
+      if (next) sessionStorage.setItem(sessionKey, next)
+      else sessionStorage.removeItem(sessionKey)
+    } catch {
+      // Storage may be disabled. Keep this demo session in memory until navigation.
+    }
+    if (!next || member) history.replaceState(null, '', '#overview')
+    setPath(route())
+    setMember(next)
+    window.scrollTo(0, 0)
+  }
+  // The public client preview never requests a staff snapshot, even when
+  // opened in a team member's tab. Changing context unmounts its state.
+  const portal = path.view === 'portal'
+  if (!member && !portal) return <SignIn enter={enter} />
+  return (
+    <Workspace
+      key={portal ? 'portal' : 'staff-' + member}
+      path={path}
+      member={portal ? '' : member}
+      enter={enter}
+    />
+  )
+}
+
+function Workspace({
+  path,
+  member,
+  enter,
+}: {
+  path: ReturnType<typeof route>
+  member: string
+  enter: (id: string) => void
+}) {
+  const portal = path.view === 'portal'
+  const endpoint = portal ? '/api/portal' : '/api/state'
+  const [snapshot, setSnapshot] = useState<Snapshot>()
   const [busy, setBusy] = useState(false),
     [open, setOpen] = useState(false)
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [search, setSearch] = useState('')
   const [compact, setCompact] = useState(false)
-  const [expanded, setExpanded] = useState<string>(() => groupFor(path.view) || 'Delivery')
+  const [expanded, setExpanded] = useState<string | undefined>(() => groupFor(path.view) || undefined)
   useEffect(() => {
     const section = groupFor(path.view)
     if (section) setExpanded(section)
-  }, [path.view])
+    setOpen(false)
+    setSearch('')
+  }, [path])
   const searchRef = useRef<HTMLInputElement>(null)
   const lock = useRef(false)
   const { view, id } = path
   const refresh = useCallback(async () => {
     if (lock.current || document.hidden) return
     try {
-      const r = await fetch('/api/state', { cache: 'no-store', headers: { 'X-Demo-Member': member } })
-      if (activeMember.current !== member) return
+      const r = await fetch(endpoint, {
+        cache: 'no-store',
+        headers: member ? { 'X-Demo-Member': member } : undefined,
+      })
       if (r.status === 403) {
-        setError('This demo member is unavailable. Return to the initial demo account to continue.')
+        setError('This demo member is unavailable. Choose a different role.')
         setSnapshot(undefined)
         return
       }
       if (!r.ok) throw Error()
       const result: Snapshot = await r.json()
-      if (!lock.current && activeMember.current === member)
+      if (!lock.current)
         setSnapshot((previous) => (!previous || result.rev > previous.rev ? result : previous))
       setError((old) => (old.startsWith('Connection') ? '' : old))
     } catch {
-      if (activeMember.current === member)
-        setError('Connection unavailable. Check the demo server and retry.')
+      setError('Connection unavailable. Check the demo server and retry.')
     }
-  }, [member])
+  }, [member, endpoint])
   function switchMember(next: string) {
-    if (lock.current) return
-    activeMember.current = next
-    if (next !== member) setSnapshot(undefined)
-    setMember(next)
-    if (next !== member) setNotice('')
-    setError('')
-    setSearch('')
-    setOpen(false)
-    const incoming = snapshot?.state.members.find((m) => m.id === next)
-    setExpanded(
-      incoming && !allowed(incoming.role, 'board')
-        ? allowed(incoming.role, 'cms')
-          ? 'Publishing'
-          : 'CRM'
-        : 'Delivery',
-    )
-    try {
-      localStorage.setItem('ew-person', next)
-    } catch {}
-    go('overview')
-    setPath(route())
+    if (!lock.current) enter(next)
   }
   useEffect(() => {
     refresh()
     const timer = window.setInterval(refresh, 7500)
-    function change() {
-      setPath(route())
-      setOpen(false)
-      setSearch('')
-      window.scrollTo(0, 0)
-    }
     function key(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && searchRef.current) {
         e.preventDefault()
@@ -182,12 +219,10 @@ function App() {
         setSearch('')
       }
     }
-    window.addEventListener('hashchange', change)
     window.addEventListener('focus', refresh)
     window.addEventListener('keydown', key)
     return () => {
       window.clearInterval(timer)
-      window.removeEventListener('hashchange', change)
       window.removeEventListener('focus', refresh)
       window.removeEventListener('keydown', key)
     }
@@ -201,22 +236,21 @@ function App() {
     return (
       <div className="ws-wait">
         <img src="/brand/elcomware.svg" alt="Elcomware" />
-        <h1>{error || 'Opening the workspace…'}</h1>
-        {error && (
-          <button
-            className="ws-action"
-            onClick={() => (error.startsWith('This demo member') ? switchMember('m1') : refresh())}
-          >
-            {error.startsWith('This demo member') ? 'Return to initial demo account' : 'Retry'}
+        <h1>{error || (portal ? 'Opening the client portal…' : 'Opening the workspace…')}</h1>
+        {error && !error.startsWith('This demo member') && (
+          <button className="ws-action" onClick={refresh}>
+            Retry
           </button>
         )}
+        {member && <button onClick={() => enter('')}>Sign out</button>}
         <a href="/en/">Back to website</a>
       </div>
     )
   const { state, rev } = snapshot
-  const me = state.members.find((x) => x.id === member)!
-  const can = (target: View) => allowed(me.role, target)
+  const me = state.members.find((x) => x.id === member)
+  const can = (target: View) => (portal ? target === 'portal' : !!me && allowed(me.role, target))
   const director = can('settings')
+  const currentGroup = expanded ?? (can('board') ? 'Delivery' : can('cms') ? 'Publishing' : 'CRM')
   const authorised = can(view)
   const visibleSections = sections
     .map((section) => ({
@@ -226,14 +260,14 @@ function App() {
     .filter(({ links }) => links.length)
 
   async function save(draft: State | null, message: string) {
-    if (lock.current || !authorised || activeMember.current !== member) return false
+    if (lock.current || !authorised || (portal && !draft)) return false
     lock.current = true
     setBusy(true)
     setError('')
     try {
-      const r = await fetch(draft ? '/api/state' : '/api/reset', {
+      const r = await fetch(draft ? endpoint : '/api/reset', {
         method: draft ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Demo-Member': me.id },
+        headers: { 'Content-Type': 'application/json', ...(member ? { 'X-Demo-Member': member } : {}) },
         body: JSON.stringify({ rev, state: draft, note: message.slice(0, 180) }),
       })
       if (!r.ok) {
@@ -261,13 +295,37 @@ function App() {
   const update: PanelProps['update'] = async (change, message) => {
     const draft = structuredClone(state)
     change(draft)
-    if (director) {
+    if (director && me) {
       draft.events.unshift({ id: uid(), at: now(), author: me.name, body: message })
       draft.events = draft.events.slice(0, 250)
     }
     return save(draft, message)
   }
-  const props = { state, update, go, view, member: me.id, id }
+  const props = { state, update, go, view, member, id }
+  if (portal)
+    return (
+      <div className="ws-portal-root">
+        {error && (
+          <div className="ws-error" role="alert">
+            {error} <button onClick={refresh}>Refresh</button>
+          </div>
+        )}
+        <Portal key={id} {...props} />
+        {notice && (
+          <div className="ws-toast" role="status">
+            <CheckCircle2 size={17} />
+            {notice}
+          </div>
+        )}
+      </div>
+    )
+  if (!me)
+    return (
+      <div className="ws-wait">
+        <h1>Demo member unavailable</h1>
+        <button onClick={() => enter('')}>Sign out</button>
+      </div>
+    )
   const title = items.find(([v]) => v === view)![1]
   const unread = state.messages.filter((x) => !x.read && x.from === 'client').length
   const results: [string, View, string][] = [
@@ -294,23 +352,6 @@ function App() {
   const matches = results
     .filter(([s, v]) => can(v) && s.toLowerCase().includes(search.trim().toLowerCase()))
     .slice(0, 6)
-  if (authorised && view === 'portal')
-    return (
-      <div className="ws-portal-root">
-        {error && (
-          <div className="ws-error" role="alert">
-            {error} <button onClick={refresh}>Refresh</button>
-          </div>
-        )}
-        <Portal key={id} {...props} />
-        {notice && (
-          <div className="ws-toast" role="status">
-            <CheckCircle2 size={17} />
-            {notice}
-          </div>
-        )}
-      </div>
-    )
   const client = authorised && view === 'client'
   return (
     <div className={'ws-root' + (client ? ' ws-preview' : compact ? ' ws-compact' : '')}>
@@ -330,7 +371,7 @@ function App() {
             </div>
             <nav aria-label="Workspace navigation">
               {visibleSections.map(({ name, links }, index) => {
-                const visible = expanded === name || !name
+                const visible = currentGroup === name || !name
                 return (
                   <div key={name} className="ws-group">
                     {name && (
@@ -487,6 +528,15 @@ function App() {
                 ))}
               </select>
             </label>
+            <button
+              className="ws-signout"
+              title="Sign out"
+              aria-label="Sign out"
+              disabled={busy}
+              onClick={() => switchMember('')}
+            >
+              <LogOut size={17} />
+            </button>
           </header>
         )}
         <main className="ws-canvas" key={me.id + me.role}>
@@ -584,6 +634,7 @@ function Preferences({ state, member, update, reset }: PanelProps & { reset: () 
   }
   return (
     <div className="ws-box ws-prefs">
+      <ContactSettings state={state} member={member} update={update} />
       <h2>Team access</h2>
       <p>
         Choose a role for each person. Use the team selector in the header to try their workspace.

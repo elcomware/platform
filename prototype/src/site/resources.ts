@@ -1,0 +1,72 @@
+export const downloads = [
+  {
+    id: 'letterhead-guide',
+    format: 'pdf',
+    icon: 'booklet',
+    en: {
+      marker: 'Publication',
+      title: 'How to design a letterhead',
+      text: 'See where to place the logo and contact details, then check a sample letter against the print checklist before sharing it with colleagues.',
+      action: 'Download guide',
+    },
+    fr: {
+      marker: 'Publication',
+      title: 'Concevoir un papier à en-tête',
+      text: 'Découvrez où placer le logo et les coordonnées, puis vérifiez un courrier type à l’aide de la liste de contrôle avant de le diffuser à votre équipe.',
+      action: 'Télécharger le guide',
+    },
+  },
+  {
+    id: 'letterhead',
+    format: 'docx',
+    icon: 'file',
+    en: {
+      marker: 'Editable template',
+      title: 'Letterhead',
+      text: 'Adapt the A4 layout in Word. Replace the sample fields, add your logo and save a master copy for the team.',
+      action: 'Download letterhead',
+    },
+    fr: {
+      marker: 'Modèle modifiable',
+      title: 'Papier à en-tête',
+      text: 'Personnalisez le modèle A4 dans Word. Remplacez les champs, ajoutez votre logo et conservez un exemplaire de référence pour votre équipe.',
+      action: 'Télécharger le modèle',
+    },
+  },
+  {
+    id: 'identity-profile',
+    format: 'docx',
+    icon: 'compass',
+    en: {
+      marker: 'Editable worksheet',
+      title: 'Organisation identity profile',
+      text: 'Write down who you serve, what you do for them and how you want to sound. Ask two colleagues to compare their answers.',
+      action: 'Download worksheet',
+    },
+    fr: {
+      marker: 'Fiche modifiable',
+      title: 'Fiche d’identité de votre organisation',
+      text: 'Précisez à qui vous vous adressez, les services que vous rendez et le ton que vous souhaitez adopter. Invitez deux collègues à comparer leurs réponses.',
+      action: 'Télécharger la fiche',
+    },
+  },
+] as const
+
+type Download = (typeof downloads)[number]
+export const downloadPath = (item: Download, lang: string, preview = false) =>
+  '/downloads/' + item.id + '-' + lang + '.' + (preview ? 'jpg' : item.format)
+
+// Only these hand-authored multilingual files have counterparts. Keep other URLs
+// unchanged, even when an editor has attached a similarly named external file.
+export function localDownload(path: string, language: string, fallback: 'en' | 'fr') {
+  if (!path.startsWith('/downloads/')) return path
+  const lang = language.split('-')[0].toLowerCase()
+  const target = ['ar', 'en', 'fr'].includes(lang) ? lang : fallback
+  const asset = /^\/downloads\/([a-z-]+)-(?:en|fr|ar)\.(docx|pdf|jpg)$/.exec(path)
+  if (asset) {
+    const file = downloads.find(({ id }) => id === asset[1])
+    if (file && (asset[2] === file.format || asset[2] === 'jpg'))
+      return downloadPath(file, target, asset[2] === 'jpg')
+  }
+  return path
+}

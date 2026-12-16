@@ -1,7 +1,11 @@
+import { signIn } from './demo'
 import { expect, test } from '@playwright/test'
 import { defaultLocales, localeFormats, regionalDefaults } from '../src/site/localeConfig'
 import { validLocales } from '../scripts/valid-locales.mjs'
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('locale rules preserve the original price, separate precision and validate the whole publication', () => {
   const c = {
     ...regionalDefaults('pt-BR'),

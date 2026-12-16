@@ -1,4 +1,5 @@
 import { icons } from './icons'
+import { localDownload } from './resources'
 import { imageURL, pageHref, templates, type PageConfig, type PageBlock, type Layout } from './pages'
 import './pageBlocks.css'
 
@@ -61,8 +62,11 @@ function customBlock(section: PageBlock) {
   const url = pageHref(href, lang)
   if (url && (local.action || en.action)) {
     const cta = element('a', 'btn pbx-action', local.action || en.action)
-    cta.href = url
-    addIcon(cta, 'arrow')
+    cta.href = localDownload(url, document.documentElement.lang, lang)
+    const bundled = url.startsWith('/downloads/')
+    if (bundled) cta.download = ''
+    if (section.kind === 'download' && !bundled) cta.rel = 'noreferrer'
+    addIcon(cta, bundled ? 'cloud' : 'arrow')
     body.append(cta)
   }
   inner.append(body)

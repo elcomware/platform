@@ -4,7 +4,7 @@ export type Translation = { en: string; fr: string }
 export type PageCopy = { marker: string; title: string; text: string; action: string; alt: string }
 export type PageBlock = {
   id: string
-  kind: 'built-in' | 'text' | 'feature' | 'callout'
+  kind: 'built-in' | 'text' | 'feature' | 'callout' | 'download'
   visible: boolean
   en: PageCopy
   fr: PageCopy
@@ -114,6 +114,14 @@ const detail = (
       edit: id,
     })
   }
+  if (group === 'insights')
+    parts.push({
+      id: 'resources',
+      name: 'Related resources',
+      selector: '.related-resources',
+      title: 'h2',
+      text: '.description',
+    })
   parts.push({ id: 'related', name: 'Related pages', selector: '.related' })
   return { id: group + '-' + id, path: group + '/' + id, en, fr, container: '[data-detail]', parts }
 }
@@ -135,12 +143,80 @@ export const templates: Template[] = [
       { id: 'band', name: 'Service shortcuts', selector: '.fr-band', edit: 'cms' },
       { id: 'story', name: 'Our story', selector: '#story', edit: 'story' },
       homeSection('services', 'Our services', 'cms'),
-      homeSection('work', 'Featured projects', 'cms'),
-      { ...homeSection('process', 'How we work'), text: '.fr-scenario' },
-      { ...homeSection('pricing', 'Project planner', 'offers'), text: '.fr-note' },
       homeSection('journal', 'Latest articles', 'cms'),
     ],
     '#front .front',
+  ),
+  template(
+    'pricing',
+    'Offers & pricing',
+    'Offres et tarifs',
+    [intro, { id: 'pricing', name: 'Offer planner', selector: '#front', edit: 'offers' }],
+    '.fr-planner',
+  ),
+  template(
+    'resources',
+    'Resource library',
+    'Bibliothèque de ressources',
+    [
+      intro,
+      {
+        id: 'publication',
+        name: 'Publication',
+        selector: '#publications',
+        marker: '.eyebrow',
+        title: 'h2',
+        text: '.description',
+      },
+      {
+        id: 'letterhead',
+        name: 'Letterhead',
+        selector: '#letterhead',
+        title: 'h2',
+        text: '.description',
+      },
+      {
+        id: 'profile',
+        name: 'Identity profile',
+        selector: '#identity-profile',
+        title: 'h2',
+        text: '.description',
+      },
+      {
+        id: 'journal',
+        name: 'Journal link',
+        selector: '.library-journal',
+        title: 'h2',
+        text: '.description',
+      },
+    ],
+    '.resource-library',
+  ),
+  template(
+    'discover',
+    'Identity discovery',
+    'Diagnostic d’identité',
+    [
+      {
+        ...intro,
+        id: 'wizard',
+        name: 'Identity questionnaire',
+        selector: '.discovery',
+        title: '#discover-title',
+      },
+    ],
+    '#main',
+  ),
+  template(
+    'letterhead',
+    'Letterhead designer',
+    'Créateur de papier à en-tête',
+    [
+      intro,
+      { id: 'editor', name: 'Designer', selector: '.lh-editor', title: 'h2' },
+      { id: 'next', name: 'Next steps', selector: '.lh-next', title: 'h2', text: 'p' },
+    ],
+    '.letterhead',
   ),
   template('services', 'Services', 'Services', [
     intro,
@@ -202,8 +278,8 @@ export const templates: Template[] = [
         name: 'Project form',
         selector: '.enquiry',
         title: '#brief-title',
-        marker: '.brief-intro > .eyebrow',
-        text: '.brief-intro > .lead',
+        marker: '.short-hero .eyebrow',
+        text: '.short-hero .summary',
       },
     ],
     '#main',
@@ -273,8 +349,17 @@ export function layouts(config?: PageConfig): Layout[] {
   }))
   for (const layout of config?.items ?? []) {
     const i = builtIn.findIndex((p) => p.id === layout.id)
-    if (i !== -1) builtIn[i] = layout
-    else if (layout.slug) builtIn.push(layout)
+    if (i !== -1) {
+      // Keep published edits and their order when a template gains or retires sections.
+      const current = builtIn[i].blocks
+      const keep = layout.blocks.filter(
+        (b) => b.kind !== 'built-in' || current.some((c) => c.id === b.id),
+      )
+      for (const [index, entry] of current.entries()) {
+        if (!keep.some((b) => b.id === entry.id)) keep.splice(index, 0, entry)
+      }
+      builtIn[i] = { ...layout, blocks: keep }
+    } else if (layout.slug) builtIn.push(layout)
   }
   return builtIn
 }

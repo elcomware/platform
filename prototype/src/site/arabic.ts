@@ -1,3 +1,6 @@
+import { arabicResources } from './arabicResources'
+import { arabicLetterhead } from './arabicLetterhead'
+import { arabicDiscovery } from './arabicDiscovery'
 import { arabicBrief } from './arabicBrief'
 import { arabicFront } from './arabicFront'
 import { arabicCatalog } from './arabicCatalog'
@@ -136,6 +139,9 @@ const labels: Record<string, string> = {
 }
 export const arabic: Record<string, string> = {
   ...labels,
+  ...arabicResources,
+  ...arabicLetterhead,
+  ...arabicDiscovery,
   ...arabicBrief,
   ...arabicFront,
   ...arabicCatalog,

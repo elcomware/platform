@@ -40,32 +40,87 @@ function Pic({ name, alt = '', priority = false }: { name: string; alt?: string;
     />
   )
 }
-export function Front({ lang }: { lang: Lang }) {
+
+type FrontProps = { lang: Lang; view?: 'home' | 'pricing' }
+const serviceIcons = ['compass', 'layers', 'rocket']
+function catalogue(content: PublicEntry[]) {
+  const group = (kind: PublicEntry['kind']) => content.filter((e) => e.kind === kind && e.published)
+  const services = ['identity', 'technology', 'environment'].flatMap((id) =>
+    group('service').filter((item) => item.id === id),
+  )
+  return { services, offers: group('offer') }
+}
+
+export function Front({ lang, view = 'home' }: FrontProps) {
+  const [content, setContent] = useState(entries)
+  const [offline, setOffline] = useState(false)
+  useEffect(() => {
+    document.getElementById('front')?.setAttribute('data-hydrated', 'true')
+    document.dispatchEvent(new Event('ew:hydrated'))
+    let stop = false,
+      version = 0
+    async function refresh() {
+      if (document.hidden) return
+      try {
+        const r = await fetch('/api/public', { cache: 'no-store' })
+        if (!r.ok) throw Error()
+        const data = await r.json()
+        if (!stop && data.rev > version) {
+          version = data.rev
+          setContent(data.entries)
+        }
+        if (!stop) setOffline(false)
+      } catch {
+        if (!stop) setOffline(true)
+      }
+    }
+
+    refresh()
+    window.addEventListener('focus', refresh)
+    const interval = window.setInterval(refresh, 6000)
+    return () => {
+      stop = true
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+  return (
+    <div className="front">
+      {offline && (
+        <div className="fr-offline">
+          {lang === 'en'
+            ? 'Showing the saved preview. Live updates will resume when connected.'
+            : 'Aperçu enregistré. Mise à jour à la reconnexion.'}
+        </div>
+      )}
+      {view === 'pricing' ? (
+        <Planner lang={lang} content={content} />
+      ) : (
+        <Home lang={lang} content={content} />
+      )}
+    </div>
+  )
+}
+
+type PageProps = { lang: Lang; content: PublicEntry[] }
+
+function Home({ lang, content }: PageProps) {
   const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
   const root = '/' + lang + '/'
-  const [content, setContent] = useState(entries)
   const [slide, setSlide] = useState(0)
-  const [priceGroup, setPriceGroup] = useState(0)
-  const [selected, setSelected] = useState<string[]>([])
   const [focus, setFocus] = useState('')
-  const [offline, setOffline] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const get = (id: string) =>
     content.find((e) => e.id === id)?.published ?? entries.find((e) => e.id === id)!.published!
-  const group = (kind: PublicEntry['kind']) => content.filter((e) => e.kind === kind && e.published)
+  const { services, offers } = catalogue(content)
   const home = get('home'),
-    story = get('story'),
-    services = ['identity', 'technology', 'environment'].flatMap((id) =>
-      group('service').filter((item) => item.id === id),
-    ),
-    work = group('work'),
-    offers = group('offer'),
-    notes = group('article')
-  const opened = content.find((e) => e.id === focus)
-  const chosen = offers.filter((e) => selected.includes(e.id))
-  const plan = chosen.reduce((n, e) => n + e.published!.price, 0)
+    story = get('story')
+  const notes = content
+    .filter((e) => e.kind === 'article' && e.published)
+    .sort((a, b) => (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0))
+    .slice(0, 4)
+  const opened = content.find((e) => e.id === focus && e.published)
   const brief = (service = 'unsure') => root + 'contact/?service=' + service
-  const serviceIcons = ['compass', 'layers', 'rocket']
   const areas = [
     t('Purpose, language & identity', 'Mission, langage et identité'),
     t('Websites, software & spaces', 'Sites, logiciels et espaces'),
@@ -80,129 +135,48 @@ export function Front({ lang }: { lang: Lang }) {
     ],
     ...services.map(({ published: p }, i) => [areas[i], p![lang].summary, p!.image, p![lang].title]),
   ]
-  const stages = [
-    [
-      t('Listen at reception', 'Observer l’accueil'),
-      t(
-        'We sit with the admissions team and follow one family’s application. Which questions are hard to answer? Where does someone copy information by hand?',
-        'Avec l’équipe des admissions, nous suivons le dossier d’une famille. Quelles questions posent problème ? Où faut-il recopier les données ?',
-      ),
-      t('A map of the steps to simplify.', 'Un schéma des étapes à simplifier.'),
-    ],
-    [
-      t('Test the whole visit', 'Tester tout le parcours'),
-      t(
-        'A parent tries the form on a phone. A receptionist finds the same record at a mock counter. We adjust the words, the screen and the reach to the scanner.',
-        'Un parent remplit le formulaire sur son téléphone. À un comptoir d’essai, une réceptionniste retrouve le dossier. Nous ajustons les mots, l’écran et la position du scanner.',
-      ),
-      t('A tested form and reception layout.', 'Un formulaire et un aménagement testés.'),
-    ],
-    [
-      t('Open for admissions', 'Ouvrir les inscriptions'),
-      t(
-        'We set up the desk, launch the form and run through a busy morning with the team. Staff practise correcting a record and updating next term’s dates.',
-        'Nous installons le comptoir, activons le formulaire et simulons une matinée chargée avec l’équipe. Le personnel apprend à corriger un dossier et à modifier les dates.',
-      ),
-      t('A working system and a staff guide.', 'Un service opérationnel et un guide pratique.'),
-    ],
-  ]
-  const categories: Record<string, [string, string]> = {
-    identity: [t('Brand identity', 'Identité visuelle'), 'palette'],
-    website: [t('Websites', 'Sites web'), 'monitor'],
-    technology: [t('Software', 'Logiciels'), 'code'],
-    environment: [t('Spaces', 'Espaces'), 'armchair'],
-  }
-  const menu = services
-    .map(({ id, published }, i) => ({
-      name: published![lang].title,
-      icon: published!.icon || serviceIcons[i],
-      id,
-      items: offers.filter((item) => item.published?.service === id),
-    }))
-    .filter((group) => group.items.length)
-  const additional = offers.filter(
-    (item) => !services.some((service) => service.id === item.published?.service),
-  )
-  if (additional.length)
-    menu.push({
-      name: t('Other offers', 'Autres offres'),
-      icon: 'grid',
-      id: 'unsure',
-      items: additional,
-    })
-  const activeGroup = menu[priceGroup] ?? menu[0]
-  const oneService = new Set(chosen.map((x) => x.published!.service)).size === 1
-  // Share selected catalogue IDs across refresh and language changes. The brief stays private.
-  function rememberSelection(ids: string[], group: string) {
-    const url = new URL(location.href)
-    url.hash = 'pricing'
-    url.searchParams.set('service', group)
-    if (ids.length) url.searchParams.set('offers', ids.join(','))
-    else url.searchParams.delete('offers')
-    history.replaceState(history.state, '', url)
-  }
-  function toggle(id: string) {
-    const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]
-    setSelected(next)
-    rememberSelection(next, activeGroup.id)
+
+  const examples: Record<string, string> = {
+    identity: t(
+      'We sit with the admissions team and follow one family’s application. Which questions are hard to answer? Where does someone copy information by hand?',
+      'Avec l’équipe des admissions, nous suivons le dossier d’une famille. Quelles questions posent problème ? Où faut-il recopier les données ?',
+    ),
+    technology: t(
+      'A parent tries the form on a phone. A receptionist finds the same record at a mock counter. We adjust the words, the screen and the reach to the scanner.',
+      'Un parent remplit le formulaire sur son téléphone. À un comptoir d’essai, une réceptionniste retrouve le dossier. Nous ajustons les mots, l’écran et la position du scanner.',
+    ),
+    environment: t(
+      'We set up the desk, launch the form and run through a busy morning with the team. Staff practise correcting a record and updating next term’s dates.',
+      'Nous installons le comptoir, activons le formulaire et simulons une matinée chargée avec l’équipe. Le personnel apprend à corriger un dossier et à modifier les dates.',
+    ),
   }
   useEffect(() => {
-    if (location.hash === '#pricing') {
-      const params = new URLSearchParams(location.search)
-      const saved = (params.get('offers') ?? '').split(',')
-      setSelected(offers.filter((o) => saved.includes(o.id)).map((o) => o.id))
-      const branch = menu.findIndex((m) => m.id === params.get('service'))
-      if (branch !== -1) setPriceGroup(branch)
-    }
-    document.getElementById('front')?.setAttribute('data-hydrated', 'true')
-    document.dispatchEvent(new Event('ew:hydrated'))
-    let stop = false,
-      version = 0
-    async function refresh() {
-      if (document.hidden) return
-      try {
-        const r = await fetch('/api/public', { cache: 'no-store' })
-        if (!r.ok) throw Error()
-        const data = await r.json()
-        if (!stop && !version && location.hash === '#pricing') {
-          const ids = (new URLSearchParams(location.search).get('offers') ?? '').split(',')
-          setSelected(
-            data.entries
-              .filter((entry: PublicEntry) => entry.kind === 'offer' && ids.includes(entry.id))
-              .map((item: PublicEntry) => item.id),
-          )
-        }
-        if (!stop && data.rev > version) {
-          version = data.rev
-          setContent(data.entries)
-        }
-        if (!stop) setOffline(false)
-      } catch {
-        if (!stop) setOffline(true)
-      }
-    }
     function hash() {
+      // Keep shared links and existing CMS menus working after the homepage was shortened.
+      if (location.hash === '#pricing' || location.hash === '#work') {
+        const destination = new URL(root + location.hash.slice(1) + '/', location.origin)
+        const query = new URLSearchParams(location.search)
+        for (const name of ['locale', 'service', 'offers', 'category']) {
+          const value = query.get(name)
+          if (value && /^[A-Za-z0-9,_-]{1,700}$/.test(value)) destination.searchParams.set(name, value)
+        }
+        location.replace(destination)
+        return
+      }
+      if (location.hash === '#process') {
+        location.replace('#services')
+        return
+      }
       setFocus(location.hash.startsWith('#item-') ? location.hash.slice(6) : '')
     }
     hash()
-    refresh()
     window.addEventListener('hashchange', hash)
-    window.addEventListener('focus', refresh)
-    const interval = window.setInterval(refresh, 6000)
-    return () => {
-      stop = true
-      window.clearInterval(interval)
-      window.removeEventListener('focus', refresh)
-      window.removeEventListener('hashchange', hash)
-    }
-  }, [])
+    return () => window.removeEventListener('hashchange', hash)
+  }, [root])
   useEffect(() => {
     if (opened && dialog.current && !dialog.current.open) dialog.current.showModal()
     if (!opened) dialog.current?.close()
   }, [opened])
-  function open(id: string) {
-    location.hash = 'item-' + encodeURIComponent(id)
-  }
   function close() {
     if (location.hash.startsWith('#item-'))
       history.replaceState(null, '', location.pathname + location.search)
@@ -220,16 +194,9 @@ export function Front({ lang }: { lang: Lang }) {
   const headline = headlines[slide]
   const heroText = headline.trim().split(/\s+/),
     finalWord = heroText.pop()
+
   return (
-    <div className="front">
-      {offline && (
-        <div className="fr-offline">
-          {t(
-            'Showing the saved preview. Live updates will resume when connected.',
-            'Aperçu enregistré. Mise à jour à la reconnexion.',
-          )}
-        </div>
-      )}
+    <>
       <section className={'fr-cover fr-scene-' + slide} aria-label={t('Our studio', 'Le studio')}>
         <div className={'fr-art art-' + map[slide][2]} key={map[slide][2]}>
           <Pic name={map[slide][2]} priority alt="" />
@@ -247,7 +214,7 @@ export function Front({ lang }: { lang: Lang }) {
               </a>
               <a
                 className="fr-explore"
-                href={slide ? root + 'services/' + services[slide - 1]?.id + '/' : '#work'}
+                href={slide ? root + 'services/' + services[slide - 1]?.id + '/' : root + 'work/'}
               >
                 {slide ? t('Explore service', 'Le service') : t('Explore our work', 'Nos projets')}
               </a>
@@ -345,15 +312,29 @@ export function Front({ lang }: { lang: Lang }) {
         <div className="wrap fr-section">
           <p className="eyebrow">{t('Our services', 'Nos services')}</p>
           <div className="fr-line">
-            <h2>{t('Where would you like to start?', 'Par où souhaitez-vous commencer ?')}</h2>
-            <a className="text-link" href={root + 'services/'}>
-              {t('All services', 'Tous nos services')} <MoveRight size={18} />
-            </a>
+            <h2>{t('How we work', 'Notre méthode')}</h2>
+            <div className="fr-more">
+              <a className="text-link" href={root + 'services/'}>
+                {t('All services', 'Tous nos services')} <MoveRight size={18} />
+              </a>
+              <a className="text-link" href={root + 'pricing/'}>
+                {t('Offers & pricing', 'Offres et tarifs')} <MoveRight size={18} />
+              </a>
+            </div>
           </div>
           <div className="fr-disciplines">
             {illustratedService?.published && (
-              <figure key={illustratedService.id}>
-                <Pic name={illustratedService.published.image} />
+              <figure>
+                <Pic key={illustratedService.id} name={illustratedService.published.image} />
+                <figcaption aria-live="polite" aria-atomic="true">
+                  <Glyph name="building" size={22} />
+                  <div>
+                    <strong>
+                      {t('A school opens admissions.', 'Une école ouvre ses inscriptions.')}
+                    </strong>
+                    <p>{examples[illustratedService.id]}</p>
+                  </div>
+                </figcaption>
               </figure>
             )}
             <div>
@@ -368,6 +349,9 @@ export function Front({ lang }: { lang: Lang }) {
                         aria-controls={'fr-service-' + id}
                         onClick={() => setDiscipline(expanded ? -1 : i)}
                       >
+                        <span className="fr-stage" aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
                         <Glyph name={p!.icon || serviceIcons[i]} size={27} />
                         {p![lang].title}
                         {expanded ? <Minus /> : <Plus />}
@@ -398,203 +382,6 @@ export function Front({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
-      {!!work.length && (
-        <section className="fr-night" id="work">
-          <div className="wrap fr-section">
-            <p className="eyebrow">{t('Selected concepts', 'Sélection de concepts')}</p>
-            <div className="fr-line">
-              <h2>{t('Explore our work.', 'Découvrez nos projets.')}</h2>
-              <a href={root + 'work/'} className="text-link">
-                {t('View all work', 'Tous les projets')} <MoveRight size={18} />
-              </a>
-            </div>
-            <div className="fr-grid">
-              {work.map(({ id, published: p }) => {
-                const standard = entries.find((item) => item.kind === 'work' && item.id === id)
-                const category = p!.category ?? standard?.published?.category ?? p!.service
-                const [label, icon] = categories[category] ?? [t('Project', 'Projet'), 'briefcase']
-                return (
-                  <article key={id}>
-                    <a href={standard ? root + 'work/' + id + '/' : '#item-' + encodeURIComponent(id)}>
-                      <div className="fr-frame">
-                        <Pic name={p!.image} />
-                      </div>
-                      <div className="fr-card-copy">
-                        <div className="fr-kind">
-                          <Glyph name={p!.icon || icon} size={18} /> {label}
-                        </div>
-                        <h3>
-                          {p![lang].title} <ArrowUpRight size={23} />
-                        </h3>
-                        <p>{p![lang].summary}</p>
-                      </div>
-                    </a>
-                  </article>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-      <section id="process" className="wrap fr-section fr-process">
-        <p className="eyebrow">{t('How we work', 'Notre méthode')}</p>
-        <div className="fr-line">
-          <h2>{t('A school opens admissions.', 'Une école ouvre ses inscriptions.')}</h2>
-          <p className="fr-scenario">
-            {t(
-              'Follow one example from a family’s first form to a desk that works for staff and parents.',
-              'Suivez un cas concret, du premier formulaire au comptoir adapté aux familles et au personnel.',
-            )}
-          </p>
-        </div>
-        <ol className="fr-timeline">
-          {stages.map(([heading, info, outcome], i) => (
-            <li className="fr-step" key={heading}>
-              <div className="fr-position">
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                {services[i]?.published?.[lang].title}
-              </div>
-              <h3>{heading}</h3>
-              <p>{info}</p>
-              <div className="fr-result">
-                <Glyph name="check" size={18} />
-                {outcome}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      {!!offers.length && (
-        <section className="fr-tint" id="pricing">
-          <div className="fr-section wrap">
-            <p className="eyebrow">{t('Offers & pricing', 'Offres et tarifs')}</p>
-            <div className="fr-line">
-              <h2>{t('Plan your project.', 'Préparez votre projet.')}</h2>
-              <p className="fr-note">
-                {t(
-                  'Combine offers across services for an estimate. These are sample prices. We confirm the scope and quote with you before work begins.',
-                  'Combinez les offres pour obtenir une estimation. Les tarifs sont indicatifs. Nous validons ensemble les prestations et le devis avant le début du projet.',
-                )}
-              </p>
-            </div>
-            <div
-              className="fr-pricing-nav"
-              role="group"
-              aria-label={t('Compare services', 'Comparer les services')}
-            >
-              {menu.map(({ id, name, icon, items }, i) => {
-                const count = items.filter((o) => selected.includes(o.id)).length
-                return (
-                  <button
-                    key={id}
-                    aria-pressed={activeGroup.id === id}
-                    aria-controls={'fr-pricing-' + id}
-                    onClick={() => {
-                      setPriceGroup(i)
-                      rememberSelection(selected, id)
-                    }}
-                  >
-                    <Glyph name={icon} size={21} />
-                    <span>{name}</span>
-                    {!!count && <b>{count}</b>}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="fr-cards">
-              {menu.map(({ id: groupId, items }) => (
-                <div
-                  key={groupId}
-                  className={'fr-offers' + (activeGroup.id === groupId ? ' is-current' : '')}
-                  id={'fr-pricing-' + groupId}
-                >
-                  {items.map(({ id, published: p }) => {
-                    const added = selected.includes(id)
-                    return (
-                      <button key={id} type="button" aria-pressed={added} onClick={() => toggle(id)}>
-                        <div className="fr-pick">
-                          <Glyph name={p!.icon || 'panels'} size={31} />
-                          <span>{added ? <Check size={20} /> : <Plus size={20} />}</span>
-                        </div>
-                        <strong>{p![lang].title}</strong>
-                        <p>{p![lang].summary}</p>
-                        <ul>
-                          {p![lang].body
-                            .split('\n')
-                            .filter(Boolean)
-                            .map((line, i) => (
-                              <li key={i}>
-                                <Check size={16} />
-                                {line}
-                              </li>
-                            ))}
-                        </ul>
-                        <div className="fr-cost">
-                          <small>{t('From', 'À partir de')}</small>
-                          <b>
-                            <span data-money={p!.price}>{money(p!.price)}</span>
-                          </b>
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              ))}
-              <div className={'fr-summary' + (chosen.length ? ' has-selection' : '')}>
-                {!!chosen.length && (
-                  <div className="fr-selection">
-                    {chosen.map(({ id, published: p }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => toggle(id)}
-                        title={t('Remove', 'Retirer')}
-                      >
-                        <span className="sr-only">{t('Remove', 'Retirer')} </span>
-                        {p![lang].title}
-                        <X size={15} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="fr-line fr-total">
-                  <div role="status">
-                    <ClipboardList size={24} />
-                    {chosen.length ? (
-                      <div>
-                        <span>{t('Indicative total', 'Total indicatif')}</span>
-                        <strong>
-                          <span data-money={plan}>{money(plan)}</span>
-                        </strong>
-                      </div>
-                    ) : (
-                      t(
-                        'Need a different scope? Tell us what has to change.',
-                        'Un besoin différent ? Parlez-nous de vos priorités.',
-                      )
-                    )}
-                  </div>
-                  <a
-                    className="btn"
-                    href={
-                      chosen.length
-                        ? brief(oneService ? chosen[0].published!.service : 'unsure') +
-                          '&offers=' +
-                          encodeURIComponent(chosen.map((x) => x.id).join(','))
-                        : root + 'contact/'
-                    }
-                  >
-                    {chosen.length
-                      ? t('Prepare my brief', 'Préparer ma demande')
-                      : t('Request a quote', 'Demander un devis')}
-                    <MoveRight size={19} />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
       {!!notes.length && (
         <section id="journal">
           <div className="wrap fr-section">
@@ -605,17 +392,43 @@ export function Front({ lang }: { lang: Lang }) {
                 {t('All articles', 'Tous les articles')} <MoveRight size={18} />
               </a>
             </div>
-            {notes.map(({ id, published: p }) => (
-              <button key={id} className="fr-article" onClick={() => open(id)}>
-                <Pic name={p!.image} />
-                <strong>
-                  <Glyph name={p!.icon || 'book'} size={20} />
-                  {p![lang].title}
-                </strong>
-                <p>{p![lang].summary}</p>
-                <Plus />
-              </button>
-            ))}
+
+            <div
+              className="fr-journal"
+              style={{ '--related': Math.max(1, notes.length - 1) } as React.CSSProperties}
+            >
+              {notes.map(({ id, published: p, updated }, i) => {
+                const standard = entries.some((entry) => entry.kind === 'article' && entry.id === id)
+                return (
+                  <a
+                    key={id}
+                    className={i === 0 ? 'fr-article fr-feature' : 'fr-article fr-brief'}
+                    href={standard ? root + 'insights/' + id + '/' : '#item-' + encodeURIComponent(id)}
+                  >
+                    <Pic name={p!.image} />
+                    <div>
+                      <span className="fr-meta">
+                        <Glyph name={p!.icon || 'book'} size={17} />
+                        {i === 0 && <strong>{t('Latest article', 'À la une')}</strong>}
+                        {Number.isFinite(Date.parse(updated)) && (
+                          <time dateTime={updated} data-date={updated}>
+                            {updated.slice(0, 10)}
+                          </time>
+                        )}
+                      </span>
+                      <h3>{p![lang].title}</h3>
+                      {i === 0 && <p>{p![lang].summary}</p>}
+                    </div>
+                    <ArrowUpRight size={21} />
+                  </a>
+                )
+              })}
+              <a href={root + 'resources/'} className="fr-resources">
+                <Glyph name="folder" size={22} />
+                {t('Free templates & guides', 'Modèles et guides gratuits')}
+                <MoveRight size={20} />
+              </a>
+            </div>
           </div>
         </section>
       )}
@@ -647,13 +460,206 @@ export function Front({ lang }: { lang: Lang }) {
                   <span data-money={opened.published.price}>{money(opened.published.price)}</span>
                 </p>
               )}
-              <a className="btn" href={brief(opened.published.service)}>
-                {t('Discuss a project', 'Parler d’un projet')}
-              </a>
+              <div className="fr-more">
+                <a className="btn" href={brief(opened.published.service)}>
+                  {t('Discuss a project', 'Parler d’un projet')}
+                </a>
+                {opened.kind === 'article' && (
+                  <a href={root + 'resources/'} className="text-link">
+                    {t('Free templates & guides', 'Modèles et guides gratuits')}
+                    <MoveRight size={18} />
+                  </a>
+                )}
+              </div>
             </div>
           </>
         )}
       </dialog>
-    </div>
+    </>
+  )
+}
+
+function Planner({ lang, content }: PageProps) {
+  const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
+  const root = '/' + lang + '/'
+  const brief = (service = 'unsure') => root + 'contact/?service=' + service
+  const { services, offers } = catalogue(content)
+  const [priceGroup, setPriceGroup] = useState('')
+  const [selected, setSelected] = useState<string[]>([])
+  const chosen = offers.filter((e) => selected.includes(e.id))
+  const plan = chosen.reduce((n, e) => n + e.published!.price, 0)
+  const menu = services
+    .map(({ id, published }, i) => ({
+      name: published![lang].title,
+      icon: published!.icon || serviceIcons[i],
+      id,
+      items: offers.filter((item) => item.published?.service === id),
+    }))
+    .filter((group) => group.items.length)
+  const additional = offers.filter(
+    (item) => !services.some((service) => service.id === item.published?.service),
+  )
+  if (additional.length)
+    menu.push({
+      name: t('Other offers', 'Autres offres'),
+      icon: 'grid',
+      id: 'unsure',
+      items: additional,
+    })
+  const activeGroup = menu.find((group) => group.id === priceGroup) ?? menu[0]
+  const oneService = new Set(chosen.map((x) => x.published!.service)).size === 1
+  // Share selected catalogue IDs across refresh and language changes. The brief stays private.
+  function rememberSelection(ids: string[], group: string) {
+    const url = new URL(location.href)
+    url.hash = 'pricing'
+    url.searchParams.set('service', group)
+    if (ids.length) url.searchParams.set('offers', ids.join(','))
+    else url.searchParams.delete('offers')
+    history.replaceState(history.state, '', url)
+  }
+  function toggle(id: string) {
+    const next = chosen.filter((x) => x.id !== id).map((x) => x.id)
+    if (!selected.includes(id)) next.push(id)
+    setSelected(next)
+    rememberSelection(next, activeGroup.id)
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const ids = (params.get('offers') ?? '').split(',').filter((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id))
+    setSelected(ids)
+    setPriceGroup(params.get('service') ?? '')
+  }, [])
+  if (!offers.length)
+    return (
+      <section id="pricing" className="wrap fr-section">
+        <a className="btn" href={root + 'contact/'}>
+          {t('Request a quote', 'Demander un devis')}
+        </a>
+      </section>
+    )
+  return (
+    <section className="fr-tint" id="pricing">
+      <div className="fr-section wrap">
+        <div
+          className="fr-pricing-nav"
+          role="group"
+          aria-label={t('Compare services', 'Comparer les services')}
+        >
+          {menu.map(({ id, name, icon, items }) => {
+            const count = items.filter((o) => selected.includes(o.id)).length
+            return (
+              <button
+                key={id}
+                aria-pressed={activeGroup.id === id}
+                aria-controls={'fr-pricing-' + id}
+                onClick={() => {
+                  setPriceGroup(id)
+                  rememberSelection(
+                    chosen.map((item) => item.id),
+                    id,
+                  )
+                }}
+              >
+                <Glyph name={icon} size={21} />
+                <span>{name}</span>
+                {!!count && <b>{count}</b>}
+              </button>
+            )
+          })}
+        </div>
+        <div className="fr-cards">
+          {menu.map(({ id: groupId, items }) => (
+            <div
+              key={groupId}
+              className={'fr-offers' + (activeGroup.id === groupId ? ' is-current' : '')}
+              id={'fr-pricing-' + groupId}
+            >
+              {items.map(({ id, published: p }) => {
+                const added = selected.includes(id)
+                return (
+                  <button key={id} type="button" aria-pressed={added} onClick={() => toggle(id)}>
+                    <div className="fr-pick">
+                      <Glyph name={p!.icon || 'panels'} size={31} />
+                      <span>{added ? <Check size={20} /> : <Plus size={20} />}</span>
+                    </div>
+                    <strong>{p![lang].title}</strong>
+                    <p>{p![lang].summary}</p>
+                    <ul>
+                      {p![lang].body
+                        .split('\n')
+                        .filter(Boolean)
+                        .map((line, i) => (
+                          <li key={i}>
+                            <Check size={16} />
+                            {line}
+                          </li>
+                        ))}
+                    </ul>
+                    <div className="fr-cost">
+                      <small>{t('From', 'À partir de')}</small>
+                      <b>
+                        <span data-money={p!.price}>{money(p!.price)}</span>
+                      </b>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+          <div className={'fr-summary' + (chosen.length ? ' has-selection' : '')}>
+            {!!chosen.length && (
+              <div className="fr-selection">
+                {chosen.map(({ id, published: p }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => toggle(id)}
+                    title={t('Remove', 'Retirer')}
+                  >
+                    <span className="sr-only">{t('Remove', 'Retirer')} </span>
+                    {p![lang].title}
+                    <X size={15} />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="fr-line fr-total">
+              <div role="status">
+                <ClipboardList size={24} />
+                {chosen.length ? (
+                  <div>
+                    <span>{t('Indicative total', 'Total indicatif')}</span>
+                    <strong>
+                      <span data-money={plan}>{money(plan)}</span>
+                    </strong>
+                  </div>
+                ) : (
+                  t(
+                    'Need a different scope? Tell us what has to change.',
+                    'Un besoin différent ? Parlez-nous de vos priorités.',
+                  )
+                )}
+              </div>
+              <a
+                className="btn"
+                href={
+                  chosen.length
+                    ? brief(oneService ? chosen[0].published!.service : 'unsure') +
+                      '&offers=' +
+                      encodeURIComponent(chosen.map((x) => x.id).join(','))
+                    : root + 'contact/'
+                }
+              >
+                {chosen.length
+                  ? t('Prepare my brief', 'Préparer ma demande')
+                  : t('Request a quote', 'Demander un devis')}
+                <MoveRight size={19} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }

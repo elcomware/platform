@@ -1,3 +1,4 @@
+import { DocumentContact } from './ContactFields'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -1237,6 +1238,7 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
         Estimated total <strong>{money(total(q))}</strong>
       </div>
       {q.notes && <p className="sales-prose">{q.notes}</p>}
+      <DocumentContact state={state} />
       <small>Demo estimate only. This document does not create a commercial commitment.</small>
     </section>
   )

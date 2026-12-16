@@ -353,3 +353,29 @@
     flex-wrap: wrap;
   }
 }
+.mn-builder .mn-contact {
+  margin: 0 0 1rem;
+  padding: 0.95rem 1.2rem;
+}
+.mn-contact summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.mn-contact summary::after {
+  content: '+';
+  margin-inline-start: auto;
+  font-size: 1.25rem;
+}
+.mn-contact[open] summary::after {
+  content: '−';
+}
+.mn-contact p {
+  font-size: 0.9rem;
+  margin-block: 1rem;
+}
+.mn-sample address {
+  overflow-wrap: anywhere;
+}

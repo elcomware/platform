@@ -16,7 +16,22 @@ export type MenuColumn = Translation & {
   links: MenuLink[]
 }
 export type MenuGroup = Omit<MenuLink, 'desc'> & { columns: MenuColumn[] }
+export const publicContact = {
+  organisation: 'Elcomware',
+  address: '[Street address]\n[PO Box] · Lomé, Togo',
+  phone: '+228 XX XX XX XX',
+  email: 'contact@elcomware.example',
+  linkedin: '[LinkedIn]',
+  github: 'https://github.com/elcomware',
+  whatsapp: '[WhatsApp]',
+  facebook: '',
+  instagram: '[Instagram]',
+  youtube: '',
+  x: '',
+}
+export type PublicContact = typeof publicContact
 export type MenuConfig = {
+  contact?: PublicContact
   header: MenuGroup[]
   footer: MenuGroup[]
   tagline: Translation
@@ -35,7 +50,11 @@ export function menuHref(href: string, lang: Lang): string {
     const path = new URL(href, 'https://elcomware.invalid').pathname
     if (!path.startsWith(href.slice(0, href.indexOf('/', 1) + 1)) || path !== href.split(/[?#]/)[0])
       return '#'
-    return href.replace(/^\/(en|fr)\//, '/' + lang + '/')
+    const route = href.replace(/^\/(en|fr)\//, '/' + lang + '/')
+    return route.replace(
+      /^(\/(?:en|fr)\/)#(work|pricing|process)$/,
+      (_, base, key) => base + (key === 'process' ? '#services' : key + '/'),
+    )
   } catch {
     return '#'
   }
@@ -254,7 +273,7 @@ const about = group('about', 'About us', 'À propos', 'people', '/en/about/', [
       'How we work',
       'Notre méthode',
       'compass',
-      '/en/#process',
+      '/en/#services',
       'Discover, Develop and Deploy.',
       'Découvrir, Développer et Déployer.',
     ),
@@ -280,6 +299,54 @@ const about = group('about', 'About us', 'À propos', 'people', '/en/about/', [
     ),
   ]),
 ])
+const journal = group('journal', 'Resources', 'Ressources', 'book', '/en/resources/', [
+  column('reading', 'Studio journal', 'Journal du studio', 'pen', '/en/insights/', [
+    link(
+      'posts',
+      'All articles',
+      'Tous les articles',
+      'booklet',
+      '/en/insights/',
+      'Advice on identity, software and spaces.',
+      'Des conseils en identité, logiciels et espaces.',
+    ),
+    link(
+      'guides',
+      'Publications',
+      'Publications',
+      'book',
+      '/en/resources/#publications',
+      'Download our practical guides.',
+      'Téléchargez nos guides pratiques.',
+    ),
+  ]),
+  column('files', 'Free templates', 'Modèles gratuits', 'folder', '/en/resources/#templates', [
+    link('paper', 'Letterhead', 'Papier à en-tête', 'file', '/en/resources/#letterhead'),
+    link('profile', 'Identity profile', 'Profil de marque', 'plans', '/en/resources/#identity-profile'),
+  ]),
+  column('guided', 'Online tools', 'Outils en ligne', 'tool', '/en/discover/', [
+    link(
+      'identity-check',
+      'Identity discovery',
+      'Diagnostic d’identité',
+      'compass',
+      '/en/discover/',
+      'Get an initial proposal for your organisation.',
+      'Obtenez une première proposition adaptée.',
+    ),
+    link(
+      'designer',
+      'Letterhead designer',
+      'Créateur de papier à en-tête',
+      'palette',
+      '/en/letterhead/',
+      'Create and print a letterhead.',
+      'Créez et imprimez votre papier à en-tête.',
+    ),
+  ]),
+])
+const planner = link('estimate', 'Offers & pricing', 'Offres et tarifs', 'finance', '/en/pricing/')
+services.columns[3].links.push(planner)
 const workspace = group('workspace', 'Workspace', 'Espaces', 'grid', '/office/', [
   column('access', 'Access', 'Accès', 'grid', '/office/', [
     link(
@@ -306,25 +373,33 @@ function directory(id: string, en: string, fr: string, icon: string, href: strin
   return group(id, en, fr, icon, href, [column(id + '-links', en, fr, icon, href, links)])
 }
 export const defaultMenus: MenuConfig = {
-  header: [
-    services,
-    work,
-    about,
-    group('journal', 'Journal', 'Journal', 'pen', '/en/insights/'),
-    workspace,
-  ],
+  contact: publicContact,
+  header: [services, work, about, journal, workspace],
   footer: [
     directory('foot-services', 'Services', 'Services', 'layers', '/en/services/', [
       link('foot-discover', 'Discover', 'Découvrir', 'compass', discover),
       link('foot-develop', 'Develop', 'Développer', 'layers', develop),
       link('foot-deploy', 'Deploy', 'Déployer', 'rocket', deploy),
+      { ...planner, id: 'foot-planner' },
       link('foot-products', 'Our products', 'Nos produits', 'grid', '/en/products/'),
     ]),
     directory('foot-studio', 'Studio', 'Studio', 'building', '/en/about/', [
       link('foot-about', 'About us', 'À propos', 'people', '/en/about/'),
       link('foot-work', 'Explore our work', 'Nos projets', 'folder', '/en/work/'),
-      link('foot-journal', 'Journal', 'Journal', 'pen', '/en/insights/'),
-      link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/#process'),
+      link('foot-journal', 'Studio journal', 'Journal du studio', 'pen', '/en/insights/'),
+      link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/#services'),
+    ]),
+    directory('foot-resources', 'Resources', 'Ressources', 'book', '/en/resources/', [
+      link('foot-guides', 'Publications', 'Publications', 'booklet', '/en/resources/#publications'),
+      link('foot-files', 'Free templates', 'Modèles gratuits', 'folder', '/en/resources/#templates'),
+      link('foot-quiz', 'Identity discovery', 'Diagnostic d’identité', 'compass', '/en/discover/'),
+      link(
+        'foot-paper',
+        'Letterhead designer',
+        'Créateur de papier à en-tête',
+        'palette',
+        '/en/letterhead/',
+      ),
     ]),
     directory('foot-access', 'Get in touch', 'Nous contacter', 'mail', '/en/contact/', [
       link('foot-contact', 'Start a project', 'Parler d’un projet', 'mail', '/en/contact/'),

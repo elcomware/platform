@@ -1,0 +1,22 @@
+---
+import PublicHome from './PublicHome.astro'
+import ShortHero from './ShortHero.astro'
+interface Props {
+  lang: 'en' | 'fr'
+}
+const { lang } = Astro.props
+const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
+---
+
+<div class="fr-planner">
+  <ShortHero
+    icon="briefcase"
+    eyebrow={t('Offers & pricing', 'Offres et tarifs')}
+    title={t('Plan your project.', 'Préparez votre projet.')}
+    description={t(
+      'Combine offers across services for an estimate. These are sample prices. We confirm the scope and quote with you before work begins.',
+      'Combinez les offres pour obtenir une estimation. Les tarifs sont indicatifs. Nous validons ensemble les prestations et le devis avant le début du projet.',
+    )}
+  />
+  <PublicHome {lang} view="pricing" />
+</div>

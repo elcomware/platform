@@ -1,4 +1,8 @@
 ---
+import Pricing from '../components/Pricing.astro'
+import Resources from '../components/Resources.astro'
+import Discover from '../components/Discover.astro'
+import Letterhead from '../components/Letterhead.astro'
 import PublicHome from '../components/PublicHome.astro'
 import Site from '../layouts/Site.astro'
 import Home from '../components/Home.astro'
@@ -18,6 +22,10 @@ export const getStaticPaths = (() => {
     const paths = [
       '',
       ...concepts,
+      'pricing',
+      'resources',
+      'discover',
+      'letterhead',
       'contact',
       'page',
       'privacy',
@@ -50,11 +58,15 @@ const names: Record<string, string> = {
   'concepts/work': t('Portfolio concept', 'Concept Projets'),
   'concepts/institution': t('Institution concept', 'Concept Institution'),
   page: t('Studio page', 'Page du studio'),
+  pricing: t('Offers & pricing', 'Offres et tarifs'),
+  resources: t('Resource library', 'Bibliothèque de ressources'),
+  discover: t('Identity discovery', 'Diagnostic d’identité'),
+  letterhead: t('Letterhead designer', 'Créateur de papier à en-tête'),
   contact: t('Project brief', 'Demande de projet'),
   privacy: t('Privacy', 'Confidentialité'),
   services: 'Services',
   work: t('Our work', 'Nos projets'),
-  insights: t('Insights', 'Conseils'),
+  insights: t('Studio journal', 'Journal du studio'),
   about: t('About', 'À propos'),
   products: t('Products', 'Produits'),
   sectors: t('Sectors', 'Secteurs'),
@@ -78,6 +90,14 @@ const description =
     <div id="page-host">
       <h1>{t('Page unavailable', 'Page indisponible')}</h1>
     </div>
+  ) : path === 'pricing' ? (
+    <Pricing {lang} />
+  ) : path === 'resources' ? (
+    <Resources {lang} />
+  ) : path === 'discover' ? (
+    <Discover {lang} />
+  ) : path === 'letterhead' ? (
+    <Letterhead {lang} />
   ) : path === 'contact' ? (
     <Brief {lang} />
   ) : !path ? (

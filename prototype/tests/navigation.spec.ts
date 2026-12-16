@@ -1,4 +1,8 @@
+import { signIn } from './demo'
 import { expect, test } from '@playwright/test'
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('services menu groups offers and products without prices and preserves keyboard focus', async ({
   page,
 }) => {
@@ -9,7 +13,7 @@ test('services menu groups offers and products without prices and preserves keyb
   await expect(nav.getByText('BookSmith', { exact: true })).toBeVisible()
   await expect(nav.locator('[data-group=services] .nav-heading')).toHaveCount(4)
   await expect(nav.locator('[data-group=services] a[href*="#offer-"]')).toHaveCount(9)
-  await expect(page.locator('header')).not.toContainText(/FCFA|XOF|₣/)
+  await expect(page.locator('header.mast')).not.toContainText(/FCFA|XOF|₣/)
   await expect(nav.locator('[data-group=services] .nav-heading')).toContainText([
     'Discover',
     'Develop',
@@ -65,6 +69,7 @@ test('all public menus share the same surface in both themes, including workspac
       '.primary [data-group=services]',
       '.primary [data-group=about]',
       '.primary [data-group=work]',
+      '.primary [data-group=journal]',
       '.access details',
       '.ew-language',
     ]) {

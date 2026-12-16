@@ -1,3 +1,4 @@
+import { contactIssue } from './contact.mjs'
 import { validLocales } from './valid-locales.mjs'
 import { validPages, publicPages } from './valid-pages.mjs'
 
@@ -32,7 +33,12 @@ export function validMenus(v, live = true) {
     item(c) && (c.hidden === undefined || typeof c.hidden === 'boolean') && list(c.links, 50, link)
   const group = (g) => link(g) && list(g.columns, 12, col)
   return (
-    v && pair(v.tagline, 200) && link(v.cta) && list(v.header, 16, group) && list(v.footer, 16, group)
+    v &&
+    (v.contact === undefined || !contactIssue(v.contact)) &&
+    pair(v.tagline, 200) &&
+    link(v.cta) &&
+    list(v.header, 16, group) &&
+    list(v.footer, 16, group)
   )
 }
 export function validSite(s) {

@@ -30,7 +30,7 @@ function validBlock(b) {
   return (
     b &&
     word(b.id) &&
-    ['built-in', 'feature', 'text', 'callout'].includes(b.kind) &&
+    ['built-in', 'feature', 'text', 'callout', 'download'].includes(b.kind) &&
     typeof b.visible === 'boolean' &&
     text(b.en) &&
     text(b.fr) &&
@@ -39,7 +39,11 @@ function validBlock(b) {
     ['none', 'grid', 'lines', 'dots'].includes(b.pattern) &&
     ['ink', 'paper', 'soft', 'gold'].includes(b.tone) &&
     typeof b.flipped === 'boolean' &&
-    link(b.href)
+    link(b.href) &&
+    (b.kind !== 'download' ||
+      !b.href.trim() ||
+      /^https:\/\//i.test(b.href.trim()) ||
+      /^\/downloads\/[a-z0-9-]+\.(?:pdf|docx)$/i.test(b.href.trim()))
   )
 }
 function unique(rows, max, test) {

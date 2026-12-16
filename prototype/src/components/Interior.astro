@@ -1,5 +1,7 @@
 ---
 import Glyph from './Symbol.astro'
+import ShortHero from './ShortHero.astro'
+import { downloads, downloadPath } from '../site/resources'
 import LibrarySample from './LibrarySample.astro'
 import { money } from '../office/model'
 import { entries } from '../office/content'
@@ -73,8 +75,8 @@ const headings: Record<string, [string, string, string]> = {
     ),
   ],
   insights: [
-    t('Journal', 'Journal'),
-    t('Field notes', 'Notes de terrain'),
+    t('Articles', 'Articles'),
+    t('Studio journal', 'Journal du studio'),
     t(
       'Short exercises to try with your team before you commission a redesign, change software or order equipment.',
       'Des exercices à essayer en équipe avant de revoir votre identité, de changer de logiciel ou de commander du matériel.',
@@ -209,12 +211,30 @@ const privacyNotes = [
   ],
 ]
 const heading = headings[section]
+const headingIcons: Record<string, string> = {
+  services: 'layers',
+  work: 'briefcase',
+  insights: 'book',
+  sectors: 'building',
+  products: 'tool',
+  about: 'people',
+  privacy: 'shield',
+}
+const updated = (id: string) => entries.find((e) => e.id === id)!.updated
+const displayDate = (id: string) =>
+  new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-TG', {
+    dateStyle: 'long',
+    timeZone: 'Africa/Lome',
+  }).format(new Date(updated(id)))
+const articles = [...insights].sort((a, b) => updated(b.id).localeCompare(updated(a.id)))
+const letterhead = insight?.id === 'brand-guide'
+const attachment = letterhead ? downloads[1] : downloads[2]
 const detail = service ?? project ?? insight
 const backLabel = service
   ? t('All services', 'Tous les services')
   : project
     ? t('Back to projects', 'Retour aux projets')
-    : t('All guides', 'Tous les guides')
+    : t('All articles', 'Tous les articles')
 const start = t('Start a project', 'Présenter un projet')
 const concept = t('Design concept', 'Étude fictive')
 const offersFor = (serviceId: string) =>
@@ -237,24 +257,19 @@ const asset = (id: string) => {
   data-routes={JSON.stringify(routes)}
 >
   {!detail && heading && (
-    <header class:list={['overview', { paired: ['about', 'products', 'sectors'].includes(path) }]}>
-      <div>
-        <p class="eyebrow">{heading[0]}</p>
-        <h1>{heading[1]}</h1>
-      </div>
-      <p class="summary">{heading[2]}</p>
-      {['about', 'products', 'sectors'].includes(path) && (
-        <div class="frame">
-          <img
-            src={asset(path === 'about' ? 'story' : path === 'products' ? 'console' : 'school')}
-            alt=""
-            fetchpriority="high"
-            width="1024"
-            height="1024"
-          />
-        </div>
+    <ShortHero
+      eyebrow={heading[0]}
+      title={heading[1]}
+      description={heading[2]}
+      icon={headingIcons[section]}
+    >
+      {path === 'insights' && (
+        <a class="journal-link" href={href('resources')}>
+          <Glyph name="folder" size={18} />
+          {t('Find publications and free templates', 'Accéder aux publications et modèles gratuits')}
+        </a>
       )}
-    </header>
+    </ShortHero>
   )}
 
   {path === 'services' && (
@@ -293,7 +308,7 @@ const asset = (id: string) => {
 
   {path === 'services' && (
     <div class="service-index-next">
-      <a class="btn" href={'/' + lang + '/#pricing'}>
+      <a class="btn" href={href('pricing')}>
         {t('Compare prices and plan my project', 'Comparer les tarifs et préparer mon projet')}
       </a>
       <a class="text-link" href={href('products')}>
@@ -357,9 +372,9 @@ const asset = (id: string) => {
   )}
 
   {path === 'insights' && (
-    <section aria-label={t('Guide library', 'Liste des guides')} data-insights data-list="article">
+    <section aria-label={t('Journal articles', 'Articles du journal')} data-insights data-list="article">
       <div class="search-tools" hidden>
-        <label for="find-guide">{t('Search guides', 'Rechercher un guide')}</label>
+        <label for="find-guide">{t('Search articles', 'Rechercher un article')}</label>
         <div class="query">
           <svg
             aria-hidden="true"
@@ -379,9 +394,14 @@ const asset = (id: string) => {
             placeholder={t('Try “desk” or “letter”', 'Essayez « bureau » ou « lettre »')}
           />
         </div>
-        <p role="status" class="count" data-total data-label={t('Guides found', 'Guides trouvés')}></p>
+        <p
+          role="status"
+          class="count"
+          data-total
+          data-label={t('Articles found', 'Articles trouvés')}
+        ></p>
       </div>
-      {insights.map((item) => (
+      {articles.map((item) => (
         <a
           class="reading"
           href={href('insights/' + item.id)}
@@ -398,15 +418,18 @@ const asset = (id: string) => {
                 <Glyph name={icon(item.id)} size={22} />
               </span>
               <span data-label-topic>{topics[insightTopic[item.id]]}</span>
+              <time datetime={updated(item.id)} data-date={updated(item.id)}>
+                {displayDate(item.id)}
+              </time>
             </p>
             <h2>{item.title}</h2>
             <p>{item.intro}</p>
-            <span class="go">{t('Read guide', 'Lire le guide')}</span>
+            <span class="go">{t('Read article', 'Lire l’article')}</span>
           </div>
         </a>
       ))}
       <div data-empty hidden>
-        <h2>{t('No guides found', 'Aucun guide trouvé')}</h2>
+        <h2>{t('No articles found', 'Aucun article trouvé')}</h2>
         <p>
           {t(
             'Try a shorter search or clear the filter.',
@@ -474,6 +497,9 @@ const asset = (id: string) => {
           <Glyph name={story.icon} size={32} />
         </span>
         <h2>{story[lang].title}</h2>
+        <div class="frame">
+          <img src={asset('story')} alt="" width="1024" height="1024" />
+        </div>
       </div>
       <div>
         <p>{story[lang].summary}</p>
@@ -559,6 +585,11 @@ const asset = (id: string) => {
             </p>
             <h1>{detail.title}</h1>
             <p class="summary">{detail.intro}</p>
+            {insight && (
+              <time datetime={updated(insight.id)} data-date={updated(insight.id)}>
+                {displayDate(insight.id)}
+              </time>
+            )}
             {!insight && (
               <div class="service-actions">
                 {service && (
@@ -620,7 +651,7 @@ const asset = (id: string) => {
                   ),
               )}
             </div>
-            <a class="go" href={'/' + lang + '/#pricing'}>
+            <a class="go" href={href('pricing')}>
               {t('Combine offers and estimate my budget', 'Combiner des offres et estimer mon budget')}
             </a>
           </section>
@@ -687,6 +718,54 @@ const asset = (id: string) => {
             </section>
           </>
         )}
+        {insight && (
+          <aside class="related-resources">
+            <div>
+              <h2>
+                {letterhead
+                  ? t('Try it on your next letter', 'Testez votre prochain courrier')
+                  : t('Prepare a brief together', 'Préparez votre demande en équipe')}
+              </h2>
+              <p class="description">
+                {letterhead
+                  ? t(
+                      'Start with an editable letterhead or design one online. The guide includes a checklist for the first printout.',
+                      'Partez du modèle modifiable ou créez un en-tête en ligne. Le guide vous aide à vérifier votre premier tirage.',
+                    )
+                  : t(
+                      'Use the worksheet to agree on who will use the solution and what they need. Then turn your answers into a project proposal.',
+                      'Identifiez les utilisateurs de la solution et leurs besoins à l’aide de la fiche. Transformez ensuite vos réponses en proposition de projet.',
+                    )}
+              </p>
+            </div>
+            <div class="resources-links">
+              <a href={downloadPath(attachment, lang)} download>
+                <Glyph name="cloud" size={19} />
+                <span>
+                  {attachment[lang].action} <small lang="en">DOCX</small>
+                </span>
+              </a>
+              {letterhead && (
+                <a href={downloadPath(downloads[0], lang)} download>
+                  <Glyph name="booklet" size={19} />
+                  <span>
+                    {downloads[0][lang].action} <small lang="en">PDF</small>
+                  </span>
+                </a>
+              )}
+              <a href={href(letterhead ? 'letterhead' : 'discover')}>
+                <Glyph name={letterhead ? 'pen' : 'compass'} size={19} />
+                {letterhead
+                  ? t('Design online', 'Créer en ligne')
+                  : t('Take the questionnaire', 'Faire le questionnaire')}
+              </a>
+              <a href={href('resources')}>
+                <Glyph name="folder" size={19} />
+                {t('All free resources', 'Toutes les ressources gratuites')}
+              </a>
+            </div>
+          </aside>
+        )}
         <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
           {!service && relatedService && (
             <a data-related="service" href={href('services/' + relatedId)}>
@@ -702,7 +781,7 @@ const asset = (id: string) => {
           )}
           {!insight && relatedInsight && (
             <a data-related="article" href={href('insights/' + relatedInsight.id)}>
-              <span class="eyebrow">Guide</span>
+              <span class="eyebrow">Article</span>
               <span class="go">{relatedInsight.title}</span>
             </a>
           )}
@@ -723,7 +802,7 @@ const asset = (id: string) => {
     --spread: clamp(2rem, 6.8vw, 7.5rem);
     --section: clamp(2.5rem, 5.2vw, 6rem);
     --type: 'Manrope', Inter, sans-serif;
-    padding-block: var(--section) clamp(4rem, 8vw, 8rem);
+    padding-block: 0 clamp(4rem, 8vw, 8rem);
     overflow-wrap: anywhere;
     color: var(--ink);
   }
@@ -792,45 +871,35 @@ const asset = (id: string) => {
     object-fit: cover;
     display: block;
   }
-  .overview,
   .paired {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
-    align-items: end;
-    gap: var(--spread);
-    margin-bottom: var(--section);
-  }
-  .overview:not(.paired) h1 {
-    max-width: 14ch;
-  }
-  .paired {
     align-items: center;
-    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: var(--spread);
+    margin-bottom: clamp(1.8rem, 3vw, 3.6rem);
+    position: relative;
+    isolation: isolate;
+  }
+  .paired::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(120deg, transparent 0 21px, var(--line) 21px 22px);
+    mask-image: radial-gradient(ellipse 40% 90% at 66% 44%, #000, transparent);
+    opacity: 0.48;
+    pointer-events: none;
   }
   .paired h1 {
-    font-size: clamp(2.25rem, 4.55vw, 4.95rem);
+    font-size: clamp(2rem, 3.75vw, 3.65rem);
     max-width: 18ch;
   }
   .paired .summary {
     margin-top: 1.65rem;
   }
   .paired .frame {
-    aspect-ratio: 1.14;
-    max-height: 40rem;
-  }
-  .overview.paired {
-    row-gap: 0;
-    grid-template-rows: 1fr 1fr;
-  }
-  .overview.paired > div:first-child {
-    align-self: end;
-  }
-  .overview.paired > .summary {
-    align-self: start;
-  }
-  .overview.paired .frame {
-    grid-column: 2;
-    grid-row: 1/3;
+    aspect-ratio: 1.8;
+    max-height: 21rem;
   }
   .paired .frame::before,
   .paired .frame::after {
@@ -1187,21 +1256,10 @@ const asset = (id: string) => {
     .inside {
       --spread: clamp(1.55rem, 4.3vw, 3.4rem);
     }
-    .paired .frame,
     .tiles[data-list='service'] .tile .frame,
     .single-match .tile .frame,
     .reading .frame {
       aspect-ratio: 1;
-    }
-    .overview:not(.paired) {
-      grid-template-columns: 1fr;
-      gap: 1.35rem;
-    }
-    .overview:not(.paired) h1 {
-      max-width: 100%;
-    }
-    .overview.paired {
-      grid-template-rows: auto auto;
     }
     .stage dl {
       display: block;
@@ -1250,18 +1308,6 @@ const asset = (id: string) => {
     }
     .tile .eyebrow {
       align-self: flex-start;
-    }
-    .paired .summary,
-    .overview.paired .summary {
-      margin-top: 1.25rem;
-    }
-    .paired .frame {
-      aspect-ratio: 1.5;
-    }
-    .overview.paired .frame {
-      grid-column: auto;
-      grid-row: auto;
-      margin-top: 1.65rem;
     }
     .inside .tiles[data-list='service'] .tile .frame,
     .inside [data-work-index] .tile .frame,
@@ -1341,13 +1387,14 @@ const asset = (id: string) => {
     margin: 0;
   }
   .inside .paired p.summary {
-    margin-top: 1.3rem;
+    margin-top: 1rem;
+    font-size: clamp(1rem, 1.12vw, 1.14rem);
   }
   .inside :is(.paired, .tile) .frame img:is([src$='/kit.webp'], [src$='/console.webp']) {
     object-position: 50% 18%;
   }
   .inside [data-detail] .frame:has(img:is([src$='/kit.webp'], [src$='/console.webp'])) {
-    aspect-ratio: 1;
+    aspect-ratio: 1.65;
   }
   .inside [data-detail] .frame:has(img:is([src$='/kit.webp'], [src$='/console.webp'])):after {
     display: none;
@@ -1388,26 +1435,6 @@ const asset = (id: string) => {
   }
   .inside .filters button :global(svg) {
     flex: none;
-  }
-  .inside .overview {
-    position: relative;
-    isolation: isolate;
-  }
-  .inside .overview:not(.paired)::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--section)) 0 calc(-0.75 * var(--section));
-    z-index: -1;
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(to right, var(--line) 1px, transparent 1px);
-    background-size: 38px 38px;
-    mask-image: radial-gradient(ellipse 50% 86% at 50% 17%, #000, transparent);
-    opacity: 0.52;
-    pointer-events: none;
-  }
-  .inside .overview .eyebrow {
-    margin-block-end: clamp(1rem, 2.4vw, 2.2rem);
   }
   .tiles[data-list='work'] .tile .frame {
     isolation: isolate;
@@ -1648,5 +1675,94 @@ const asset = (id: string) => {
   }
   .inside .frame > img:not([src*='/identity-']) + :global(.library-sample) {
     display: none;
+  }
+
+  .inside .return {
+    margin-bottom: clamp(1.1rem, 2vw, 2rem);
+  }
+  .inside .paired .eyebrow {
+    margin-bottom: 0.85rem;
+  }
+  .story-title .frame {
+    margin-top: 1.7rem;
+    aspect-ratio: 1.7;
+  }
+  .inside time {
+    display: inline-block;
+    font: 500 0.9rem/1.5 var(--elcomware-font-ui);
+    letter-spacing: 0;
+    color: var(--muted);
+    text-transform: none;
+  }
+  .reading .eyebrow {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+  }
+  .reading .eyebrow time {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 0.9rem;
+  }
+  .paired time {
+    margin-top: 1rem;
+  }
+  .journal-link,
+  .resources-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 560;
+    line-height: 1.35;
+    min-height: 44px;
+    width: fit-content;
+  }
+  .journal-link {
+    margin-top: 0.75rem;
+    color: var(--accent);
+  }
+  .resources-links a:hover,
+  .journal-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.35rem;
+  }
+  .journal-link :global(svg),
+  .resources-links :global(svg) {
+    flex: none;
+    color: var(--accent);
+  }
+  .related-resources {
+    border-inline-start: 3px solid var(--accent);
+    padding: clamp(1.15rem, 3vw, 3rem);
+    margin-block: 1.5rem clamp(2rem, 4vw, 4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    background: var(--soft);
+    align-items: center;
+    gap: 0.9rem var(--spread);
+  }
+  .related-resources .description {
+    margin-top: 0.85rem !important;
+  }
+  .resources-links {
+    display: grid;
+    align-content: start;
+  }
+  .resources-links small {
+    margin-inline-start: 0.4rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 46rem) {
+    .related-resources {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .inside .paired .frame {
+      aspect-ratio: 1.95;
+    }
+    .inside .paired h1 {
+      font-size: clamp(1.9rem, 7.8vw, 2.55rem);
+    }
   }
 </style>

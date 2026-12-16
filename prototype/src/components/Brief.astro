@@ -1,5 +1,6 @@
 ---
 import Glyph from './Symbol.astro'
+import ShortHero from './ShortHero.astro'
 interface Props {
   lang: 'en' | 'fr'
 }
@@ -76,165 +77,176 @@ const fields = [
 ]
 ---
 
-<section class="wrap enquiry" aria-labelledby="brief-title">
-  <div class="brief-intro">
-    <p class="eyebrow">{t('Project brief', 'Cahier des charges')}</p>
-    <h1 id="brief-title">{t('What would you change?', 'Que souhaitez-vous changer ?')}</h1>
-    <p class="lead">
-      {t(
+<section class="enquiry" aria-labelledby="brief-title">
+  <div class="wrap brief-intro">
+    <ShortHero
+      titleId="brief-title"
+      icon="mail"
+      eyebrow={t('Project brief', 'Cahier des charges')}
+      title={t('What would you change?', 'Que souhaitez-vous changer ?')}
+      description={t(
         'Tell us about a moment in the working day that slows your team down. What would a better experience look like?',
         'Racontez-nous un moment de la journée qui ralentit votre équipe. Comment aimeriez-vous que cela se passe ?',
       )}
-    </p>
-    <div class="brief-plate">
-      <img src="/images/kit.webp" width="1024" height="1024" alt="" />
-    </div>
-    <p class="demo-note" id="brief-note">
-      <strong>{t('Private demonstration', 'Démonstration privée')}</strong>
-      {t(
-        'Use fictional details. This brief stays in the demo CRM and inbox until reset. No external messages are sent.',
-        'Utilisez des données fictives. La demande reste dans le CRM et la messagerie jusqu’à la réinitialisation. Aucun envoi externe.',
-      )}
-      <a href={'/' + lang + '/privacy/'}>
-        {t('How we use this information', 'Utilisation des données')}
-      </a>
-    </p>
+    />
   </div>
-
-  <form
-    id="brief-form"
-    aria-labelledby="brief-title"
-    aria-describedby="brief-note"
-    autocomplete="off"
-    novalidate
-    data-lang={lang}
-    data-required={t('Please fill in this field.', 'Veuillez renseigner ce champ.')}
-    data-select={t('Please select an option.', 'Veuillez choisir une option.')}
-    data-email={t('Email address', 'Adresse e-mail')}
-    data-telephone={t('Phone number', 'Numéro de téléphone')}
-    data-invalid-email={t(
-      'Enter an email address such as alex@example.org.',
-      'Saisissez une adresse e-mail comme alex@example.org.',
-    )}
-    data-invalid-phone={t(
-      'Enter a phone number with 7 to 15 digits.',
-      'Saisissez un numéro de 7 à 15 chiffres.',
-    )}
-    data-retry={t('Try again', 'Réessayer')}
-    data-submit={t('Submit test brief', 'Envoyer la demande test')}
-  >
-    <noscript>
-      {t('Enable JavaScript to try the form.', 'Activez JavaScript pour tester le formulaire.')}
-    </noscript>
-    <div class="brief-progress" hidden>
-      <label for="completion">{t('Required fields', 'Champs obligatoires')}</label>
-      <progress id="completion" value="0" max="7"></progress>
-      <span id="completed-count"></span>
-    </div>
-    <fieldset disabled>
-      <section class="requested-items" hidden>
-        <strong>{t('Selected offers', 'Offres sélectionnées')}</strong>
-        <div id="brief-items"></div>
-      </section>
-      <div class="brief-grid">
-        {fields.map((field) => (
-          <Fragment>
-            {field.id === 'service' && (
-              <h2 class="wide">
-                <Glyph name="compass" size={24} />
-                {t('Project scope', 'Votre projet')}
-              </h2>
-            )}
-            {field.id === 'name' && (
-              <h2 class="wide">
-                <Glyph name="mail" size={24} />
-                {t('Contact details', 'Vos coordonnées')}
-              </h2>
-            )}
-            <div class:list={['field', { wide: field.id === 'objective' }]}>
-              <label for={field.id}>
-                <span>{field.label}</span>
-                {field.optional && <small> ({t('optional', 'facultatif')})</small>}
-              </label>
-              {field.options ? (
-                <select id={field.id} name={field.id} required aria-describedby={field.id + '-error'}>
-                  {field.id !== 'preferred' && (
-                    <option value="">
-                      {field.id === 'service'
-                        ? t('Choose a service', 'Choisir un service')
-                        : field.id === 'goal'
-                          ? t('Choose a project type', 'Préciser le projet')
-                          : t('Choose a timeframe', 'Préciser le délai')}
-                    </option>
-                  )}
-                  {field.options.map(([value, label]) => (
-                    <option value={value}>{label}</option>
-                  ))}
-                </select>
-              ) : field.id === 'objective' ? (
-                <textarea
-                  id={field.id}
-                  name={field.id}
-                  required
-                  rows="3"
-                  maxlength="2500"
-                  placeholder={field.hint}
-                  aria-describedby={field.id + '-error'}
-                ></textarea>
-              ) : (
-                <input
-                  id={field.id}
-                  name={field.id}
-                  required={!field.optional}
-                  type={field.id === 'contact-detail' ? 'email' : 'text'}
-                  maxlength="254"
-                  placeholder={field.hint}
-                  aria-describedby={field.id + '-error'}
-                />
-              )}
-              <span class="error-message" id={field.id + '-error'}></span>
-            </div>
-          </Fragment>
-        ))}
+  <div class="wrap enquiry-grid">
+    <div class="brief-aside">
+      <div class="brief-plate">
+        <img src="/images/kit.webp" width="1024" height="1024" alt="" />
       </div>
-      <div class="submit-row">
-        <button type="submit" class="btn" id="brief-submit">
-          {t('Submit test brief', 'Envoyer la demande test')}
-        </button>
-        <label class="test-failure">
-          <input type="checkbox" id="simulate-error" />
-          {t('Test a failed delivery', 'Tester un échec d’envoi')}
-        </label>
-      </div>
-    </fieldset>
-    <div id="brief-result" hidden>
-      <div id="brief-error" hidden>
-        <p tabindex="-1" role="alert">
-          {t(
-            'The brief could not be saved. Your answers are still here. Please try again.',
-            'Enregistrement impossible. Vos réponses sont toujours visibles. Réessayez pour terminer la démonstration.',
-          )}
-        </p>
-      </div>
-      <div id="brief-success" hidden>
-        <p tabindex="-1" role="status">
-          {t(
-            'Your brief is in the demo inbox. Follow the enquiry in the workspace or save a copy.',
-            'Votre demande a été enregistrée dans le CRM de démonstration. Suivez son traitement ou téléchargez une copie.',
-          )}
-        </p>
-        <a id="view-lead" class="btn" style="margin:1rem 1rem 0 0" href="/office/#crm">
-          {t('View enquiry in CRM', 'Voir dans le CRM')}
+      <p class="demo-note" id="brief-note">
+        <strong>{t('Private demonstration', 'Démonstration privée')}</strong>
+        {t(
+          'Use fictional details. This brief stays in the demo CRM and inbox until reset. No external messages are sent.',
+          'Utilisez des données fictives. La demande reste dans le CRM et la messagerie jusqu’à la réinitialisation. Aucun envoi externe.',
+        )}
+        <a href={'/' + lang + '/privacy/'}>
+          {t('How we use this information', 'Utilisation des données')}
         </a>
-        <button type="button" id="brief-download">
-          {t('Download brief (.txt)', 'Télécharger ma demande (.txt)')}
-        </button>
-      </div>
+      </p>
+      <a href={'/' + lang + '/discover/'} class="brief-discovery text-link">
+        <Glyph name="compass" size={19} />
+        {t('Try the identity questionnaire', 'Essayer le diagnostic d’identité')}
+      </a>
     </div>
-  </form>
+
+    <form
+      id="brief-form"
+      aria-labelledby="brief-title"
+      aria-describedby="brief-note"
+      autocomplete="off"
+      novalidate
+      data-lang={lang}
+      data-required={t('Please fill in this field.', 'Veuillez renseigner ce champ.')}
+      data-select={t('Please select an option.', 'Veuillez choisir une option.')}
+      data-email={t('Email address', 'Adresse e-mail')}
+      data-telephone={t('Phone number', 'Numéro de téléphone')}
+      data-invalid-email={t(
+        'Enter an email address such as alex@example.org.',
+        'Saisissez une adresse e-mail comme alex@example.org.',
+      )}
+      data-invalid-phone={t(
+        'Enter a phone number with 7 to 15 digits.',
+        'Saisissez un numéro de 7 à 15 chiffres.',
+      )}
+      data-retry={t('Try again', 'Réessayer')}
+      data-submit={t('Submit test brief', 'Envoyer la demande test')}
+    >
+      <noscript>
+        {t('Enable JavaScript to try the form.', 'Activez JavaScript pour tester le formulaire.')}
+      </noscript>
+      <div class="brief-progress" hidden>
+        <label for="completion">{t('Required fields', 'Champs obligatoires')}</label>
+        <progress id="completion" value="0" max="7"></progress>
+        <span id="completed-count"></span>
+      </div>
+      <fieldset disabled>
+        <section class="requested-items" hidden>
+          <strong>{t('Selected offers', 'Offres sélectionnées')}</strong>
+          <div id="brief-items"></div>
+        </section>
+        <div class="brief-grid">
+          {fields.map((field) => (
+            <Fragment>
+              {field.id === 'service' && (
+                <h2 class="wide">
+                  <Glyph name="compass" size={24} />
+                  {t('Project scope', 'Votre projet')}
+                </h2>
+              )}
+              {field.id === 'name' && (
+                <h2 class="wide">
+                  <Glyph name="mail" size={24} />
+                  {t('Contact details', 'Vos coordonnées')}
+                </h2>
+              )}
+              <div class:list={['field', { wide: field.id === 'objective' }]}>
+                <label for={field.id}>
+                  <span>{field.label}</span>
+                  {field.optional && <small> ({t('optional', 'facultatif')})</small>}
+                </label>
+                {field.options ? (
+                  <select id={field.id} name={field.id} required aria-describedby={field.id + '-error'}>
+                    {field.id !== 'preferred' && (
+                      <option value="">
+                        {field.id === 'service'
+                          ? t('Choose a service', 'Choisir un service')
+                          : field.id === 'goal'
+                            ? t('Choose a project type', 'Préciser le projet')
+                            : t('Choose a timeframe', 'Préciser le délai')}
+                      </option>
+                    )}
+                    {field.options.map(([value, label]) => (
+                      <option value={value}>{label}</option>
+                    ))}
+                  </select>
+                ) : field.id === 'objective' ? (
+                  <textarea
+                    id={field.id}
+                    name={field.id}
+                    required
+                    rows="3"
+                    maxlength="2500"
+                    placeholder={field.hint}
+                    aria-describedby={field.id + '-error'}
+                  ></textarea>
+                ) : (
+                  <input
+                    id={field.id}
+                    name={field.id}
+                    required={!field.optional}
+                    type={field.id === 'contact-detail' ? 'email' : 'text'}
+                    maxlength="254"
+                    placeholder={field.hint}
+                    aria-describedby={field.id + '-error'}
+                  />
+                )}
+                <span class="error-message" id={field.id + '-error'}></span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+        <div class="submit-row">
+          <button type="submit" class="btn" id="brief-submit">
+            {t('Submit test brief', 'Envoyer la demande test')}
+          </button>
+          <label class="test-failure">
+            <input type="checkbox" id="simulate-error" />
+            {t('Test a failed delivery', 'Tester un échec d’envoi')}
+          </label>
+        </div>
+      </fieldset>
+      <div id="brief-result" hidden>
+        <div id="brief-error" hidden>
+          <p tabindex="-1" role="alert">
+            {t(
+              'The brief could not be saved. Your answers are still here. Please try again.',
+              'Enregistrement impossible. Vos réponses sont toujours visibles. Réessayez pour terminer la démonstration.',
+            )}
+          </p>
+        </div>
+        <div id="brief-success" hidden>
+          <p tabindex="-1" role="status">
+            {t(
+              'Your brief is in the demo inbox. Follow the enquiry in the workspace or save a copy.',
+              'Votre demande a été enregistrée dans le CRM de démonstration. Suivez son traitement ou téléchargez une copie.',
+            )}
+          </p>
+          <a id="view-lead" class="btn" style="margin:1rem 1rem 0 0" href="/office/#crm">
+            {t('View enquiry in CRM', 'Voir dans le CRM')}
+          </a>
+          <button type="button" id="brief-download">
+            {t('Download brief (.txt)', 'Télécharger ma demande (.txt)')}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
 </section>
 
 <script>
+  import { takeDiscovery } from '../site/discoveryBrief'
   const form = document.querySelector<HTMLFormElement>('#brief-form')
   if (form) {
     type Field = HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement
@@ -313,6 +325,14 @@ const fields = [
     const budget = pick<HTMLInputElement>('#budget')
     const service = pick<HTMLSelectElement>('#service')
     const field = pick<HTMLTextAreaElement>('#objective')
+    const discovery = takeDiscovery()
+    if (discovery) {
+      field.value = discovery
+      field.rows = 6
+      // Offer selection and locale formatting must not overwrite the personalised scope.
+      field.dataset.touched = 'true'
+      document.querySelector<HTMLElement>('.brief-discovery')!.hidden = true
+    }
     function showSelection() {
       selection.hidden = !chosen.length
       const lang = copy.lang === 'fr' ? 'fr' : 'en'
@@ -494,37 +514,32 @@ const fields = [
     color: var(--accent);
   }
 
-  .enquiry {
+  .enquiry-grid {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     align-items: start;
     gap: clamp(2rem, 7.5vw, 8.75rem);
-    padding-block: clamp(2.7rem, 5vw, 5.7rem) clamp(4rem, 8vw, 8rem);
+    padding-block: 0.7rem clamp(4rem, 8vw, 8rem);
     color: var(--ink);
   }
-  .enquiry :is(h1, h2) {
+  .enquiry h2 {
     font-family: 'Manrope', Inter, sans-serif;
     font-weight: 550;
     text-wrap: balance;
   }
-  .brief-intro h1 {
-    max-width: 14ch;
-    margin: 1.45rem 0 1.3rem;
-    font-size: clamp(2.85rem, 4.85vw, 5.45rem);
-    letter-spacing: -0.057em;
-    line-height: 1.05;
+  .brief-discovery {
+    margin-top: 1rem;
+    gap: 0.5rem;
   }
-  .lead {
-    line-height: 1.65;
-    max-width: 41ch;
-    font-size: clamp(1rem, 1.27vw, 1.24rem);
-    color: var(--muted);
+  .brief-discovery :global(svg) {
+    flex-shrink: 0;
+    color: var(--accent);
   }
   .brief-plate {
     position: relative;
     aspect-ratio: 2.08;
     overflow: hidden;
-    margin: clamp(1.7rem, 3vw, 3rem) 0 1.6rem;
+    margin-block-end: 1.6rem;
     background: var(--soft);
   }
   .brief-plate img {
@@ -742,27 +757,19 @@ const fields = [
     font-size: 0.95rem;
   }
   @media (max-width: 67rem) {
-    .enquiry {
+    .enquiry-grid {
       grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
       gap: clamp(1.4rem, 4vw, 3rem);
-    }
-    .brief-intro h1 {
-      font-size: clamp(2rem, 4.45vw, 3rem);
     }
     .brief-plate {
       aspect-ratio: 1.25;
     }
   }
   @media (max-width: 56rem) {
-    .enquiry {
+    .enquiry-grid {
       grid-template-columns: 100%;
-      gap: 2.7rem;
+      gap: 1.6rem;
     }
-    .brief-intro h1 {
-      font-size: clamp(2.6rem, 7.3vw, 4.2rem);
-      max-width: 18ch;
-    }
-    .lead,
     .demo-note {
       max-width: 56ch;
     }
@@ -770,7 +777,6 @@ const fields = [
       display: none;
     }
     .demo-note {
-      margin-top: 1.4rem;
       padding-inline-start: 1.2rem;
       border-inline-start: 1px solid var(--accent);
     }

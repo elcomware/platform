@@ -1,4 +1,5 @@
 import { upgradeTeam, visibleState, authorisedState, allowed } from './roles.mjs'
+import { portalState, portalUpdate } from './portal.mjs'
 import { upgrade, validSite, publicSite } from './site.mjs'
 
 // Shared by the loopback server and the private preview Worker. The host controls access.
@@ -8,6 +9,8 @@ const encoder = new TextEncoder()
 const routes = new Map([
   ['/api/state', ['GET', 'PUT']],
   ['/api/public', ['GET']],
+  ['/api/demo-team', ['GET']],
+  ['/api/portal', ['GET', 'PUT']],
   ['/api/brief', ['POST']],
   ['/api/reset', ['POST']],
 ])
@@ -61,6 +64,8 @@ function validState(s) {
       (e) =>
         ['home', 'story', 'service', 'offer', 'work', 'article'].includes(e.kind) &&
         strings(e, 'updated') &&
+        (e.publishedAt === undefined ||
+          (typeof e.publishedAt === 'string' && Number.isFinite(Date.parse(e.publishedAt)))) &&
         content(e.draft) &&
         (e.published === null || content(e.published)) &&
         list(e.history, (item) => strings(item, 'at') && content(item.content)),
@@ -152,10 +157,10 @@ function publicEntries(entries) {
   const language = ({ title, summary, body }) => ({ title, summary, body })
   return entries
     .filter((item) => item.published)
-    .map(({ id, kind, published, updated }) => ({
+    .map(({ id, kind, published, updated, publishedAt }) => ({
       id,
       kind,
-      updated,
+      updated: publishedAt ?? updated,
       published: {
         en: language(published.en),
         fr: language(published.fr),
@@ -369,11 +374,15 @@ export async function api(request, store, seed) {
     const methods = routes.get(pathname)
     if (!methods) return error(404, 'Unknown endpoint.')
     if (!methods.includes(request.method)) return error(405, 'Method not allowed.')
+    const portal = pathname === '/api/portal'
     const demoMember = request.headers.get('X-Demo-Member')
     const denied = () => error(403, 'This action is unavailable for the selected demo member.')
     if (request.method === 'GET') {
       const current = await load(store, seed)
       if (!current) return conflict()
+      if (pathname === '/api/demo-team')
+        return json({ members: current.state.members.map(({ id, role, name }) => ({ id, role, name })) })
+      if (portal) return json({ rev: current.rev, state: portalState(current.state) })
       if (pathname === '/api/public')
         return json({
           rev: current.rev,
@@ -384,7 +393,7 @@ export async function api(request, store, seed) {
       if (!member) return denied()
       return json({ rev: current.rev, state: visibleState(current.state, member) })
     }
-    const body = await parse(request, pathname === '/api/state' ? MAX_STATE + 2048 : 24_000)
+    const body = await parse(request, portal || pathname === '/api/state' ? MAX_STATE + 2048 : 24_000)
     if (body instanceof Response) return body
     if (pathname === '/api/brief') {
       const brief = briefFields(body)
@@ -396,19 +405,21 @@ export async function api(request, store, seed) {
     const current = await load(store, seed)
     if (!current || current.rev !== rev) return conflict()
     const member = current.state.members.find((m) => m.id === demoMember)
-    if (!member) return denied()
+    if (!portal && !member) return denied()
     const reset = pathname === '/api/reset'
     if (reset && !allowed(member.role, 'settings')) return denied()
     const state = reset ? structuredClone(seed) : body.state
-    if (!validState(state)) return error(400, 'Invalid workspace data.')
-    const changed = reset
-      ? state
-      : authorisedState(
-          current.state,
-          state,
-          member,
-          typeof body.note === 'string' ? body.note.slice(0, 180) : '',
-        )
+    if (!portal && !validState(state)) return error(400, 'Invalid workspace data.')
+    const changed = portal
+      ? portalUpdate(current.state, state)
+      : reset
+        ? state
+        : authorisedState(
+            current.state,
+            state,
+            member,
+            typeof body.note === 'string' ? body.note.slice(0, 180) : '',
+          )
     if (!changed) return denied()
     if (!reset) {
       providerEvents(current.state, changed)
@@ -417,7 +428,7 @@ export async function api(request, store, seed) {
     if (!validState(changed)) return error(400, 'Invalid workspace data.')
     if (tooLarge(changed)) return error(413, 'Demo workspace is full.')
     if (!(await store.write(rev, changed))) return conflict()
-    return json({ rev: rev + 1, state: visibleState(changed, member) })
+    return json({ rev: rev + 1, state: portal ? portalState(changed) : visibleState(changed, member) })
   } catch {
     return error(503, 'Workspace unavailable. Please try again.')
   }

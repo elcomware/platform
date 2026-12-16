@@ -169,7 +169,7 @@ export function CMS(props: PanelProps) {
                 <Plus size={17} />
                 {readCopy(keyFor(member, 'new-offer')) ? 'Resume offer' : 'New offer'}
               </button>
-              <a href="/en/#pricing" target="_blank" rel="noreferrer" className="cms-button">
+              <a href="/en/pricing/" target="_blank" rel="noreferrer" className="cms-button">
                 <ExternalLink size={16} /> View offers
               </a>
             </>
@@ -438,6 +438,13 @@ function Editor({
       kind,
       updated,
       draft,
+      // A saved draft must not move an unchanged article to the top of the public journal.
+      publishedAt:
+        action === 'publish'
+          ? updated
+          : action === 'draft' && live
+            ? (item?.publishedAt ?? item?.updated)
+            : undefined,
       history: archive ? [{ at: updated, content: live }, ...history].slice(0, 8) : history,
       published: action === 'publish' ? draft : action === 'hide' ? null : (live ?? null),
     }

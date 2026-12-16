@@ -1,5 +1,9 @@
+import { signIn } from './demo'
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 test('staff selection scopes dashboards, navigation, search and direct links', async ({ page }) => {
   await page.goto('/office/#overview')
   const switcher = page.getByLabel('View as team member')

@@ -89,7 +89,7 @@ const providers = ['HubSpot', 'Slack', 'WhatsApp', 'GitHub', 'Asana']
 const siteFields = ['menus', 'pages', 'locales']
 const forCampaigns = (entry) => entry.kind !== 'offer'
 const isOffer = (entry) => entry.kind === 'offer'
-function equal(a, b) {
+export function equal(a, b) {
   if (a === b) return true
   if (
     !a ||
@@ -147,6 +147,15 @@ export function visibleState(state, member) {
     integrations: has('integrations') ? state.integrations : {},
   }
   if (role === marketing) for (const key of siteFields) if (state[key]) view[key] = state[key]
+  const contact = state.menus?.published?.contact
+  if (contact && (role === sales || role === revenue)) {
+    // Commercial documents use only these read-only, published fields.
+    view.documentContact = Object.fromEntries(
+      ['organisation', 'address', 'phone', 'email']
+        .filter((key) => typeof contact[key] === 'string')
+        .map((key) => [key, contact[key]]),
+    )
+  }
   return view
 }
 
