@@ -61,6 +61,7 @@
   gap: 0.6rem;
   cursor: pointer;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   border-radius: 4px;
   font-weight: 560;
   font-size: 0.87rem;
@@ -180,6 +181,7 @@
   width: 100%;
   background: var(--soft);
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   color: var(--ink);
   border-radius: 3px;
   padding: 0.6rem 0.75rem;
@@ -210,6 +212,7 @@
   top: calc(var(--bar) + 14px);
   border-radius: 5px;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   padding: 1.1rem clamp(1rem, 2.2vw, 2rem);
   background:
     radial-gradient(color-mix(in srgb, var(--muted) 15%, transparent) 0.75px, transparent 0.8px) center /
@@ -371,6 +374,7 @@
 .lh-next {
   padding-block: clamp(40px, 5vw, 72px);
   border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
   background: var(--soft);
 }
 .lh-next .wrap {
@@ -386,6 +390,7 @@
 }
 .lh-links a {
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--cut-bottom);
   padding: 0.8rem 0;
   font-size: 0.96rem;
 }
@@ -401,6 +406,7 @@
     backdrop-filter: blur(18px);
     padding-block: 0.5rem;
     border-bottom: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   .lh-editor .lh-actions {
     display: grid;
@@ -486,6 +492,7 @@
     background: white !important;
     position: static !important;
     border: none !important;
+    box-shadow: none !important;
   }
   .lh-paper {
     width: 210mm;

@@ -41,6 +41,7 @@
   border-radius: 7px;
   border: 1px solid var(--dp-line);
   gap: 2px;
+  box-shadow: var(--cut-frame);
 }
 .dp-plan .dp-filters button {
   min-height: 34px;
@@ -73,6 +74,7 @@
   min-width: 0;
   padding: 0.7rem var(--db-pad);
   border-top: 1px solid var(--dp-line);
+  box-shadow: var(--cut-top);
 }
 .dp-item:hover strong,
 .dp-item:focus-visible strong {
@@ -120,6 +122,7 @@
   border-top: 1px solid var(--dp-line);
   padding: 1.3rem var(--db-pad);
   color: var(--db-sub);
+  box-shadow: var(--cut-top);
 }
 .dp-rows > p svg {
   color: #7ed5af;
@@ -128,6 +131,7 @@
   min-height: 2.8rem;
   flex-wrap: wrap;
   border-top: 1px solid var(--dp-line);
+  box-shadow: var(--cut-top);
 }
 .dp-plan footer button {
   min-height: 40px;

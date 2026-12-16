@@ -521,6 +521,7 @@ const fields = [
   .offer-unavailable,
   .requested-items {
     border: 1px solid var(--line);
+    box-shadow: var(--cut-frame);
     background: var(--soft);
     padding: 18px 20px;
     margin-bottom: 24px;
@@ -538,6 +539,7 @@ const fields = [
   }
   #brief-estimate {
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
     margin-top: 10px;
   }
   .requested-items:not(:has(#brief-estimate[open])) :global(.line-price) {
@@ -555,6 +557,7 @@ const fields = [
     gap: 6px 16px;
     flex-wrap: wrap;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
     font-size: 0.91rem;
     line-height: 1.4;
     padding-top: 10px;
@@ -590,6 +593,7 @@ const fields = [
   .brief-discovery {
     margin-top: 1rem;
     border-block: 1px solid var(--line);
+    box-shadow: var(--cut-block);
     font-size: 0.94rem;
   }
   .brief-discovery summary {
@@ -606,6 +610,7 @@ const fields = [
     gap: 0.7rem;
     min-height: 46px;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .brief-discovery a:hover {
     color: var(--accent);
@@ -617,6 +622,7 @@ const fields = [
     gap: 0.45rem 1rem;
     justify-content: space-between;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
     margin-top: 10px;
     padding-top: 15px;
     font-weight: 620;
@@ -773,6 +779,7 @@ const fields = [
   .brief-grid h2:not(:first-child) {
     padding-top: 1.8rem;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .field label {
     display: block;
@@ -796,6 +803,7 @@ const fields = [
     background-color: var(--soft);
     color: var(--ink);
     border: 1px solid color-mix(in srgb, var(--ink) 9%, var(--line));
+    box-shadow: var(--cut-frame);
     border-radius: 3px;
     transition: border-color 0.16s;
   }

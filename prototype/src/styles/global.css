@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './brand.css';
+@import './cuts.css';
 
 @font-face {
   font-family: Inter;
@@ -194,6 +195,7 @@ svg.icon {
   background: none;
   color: inherit;
   border: 1px solid currentColor;
+  box-shadow: var(--cut-frame);
   outline-width: 0;
 }
 .btn.outline:focus-visible {
@@ -204,6 +206,7 @@ svg.icon {
   color: var(--paper);
 }
 .text-link {
+  box-shadow: var(--cut-bottom);
   border-bottom: 1px solid var(--accent);
   min-height: 42px;
   justify-content: flex-start;

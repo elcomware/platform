@@ -90,6 +90,7 @@
   min-height: 38px;
   padding: 0.56rem 0.72rem;
   max-width: 100%;
+  box-shadow: var(--cut-frame);
 }
 .dl select:not([multiple]) {
   appearance: none;
@@ -161,7 +162,9 @@
   background: #18202b;
   border: 1px solid var(--dl-line);
   border-radius: 9px;
-  box-shadow: 0 1px 2px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 2px #060a1240;
 }
 .dl .dl-btn,
 .dl .dl-icon {
@@ -180,6 +183,7 @@
   border-radius: 6px;
   border: 1px solid #3b4859;
   text-align: center;
+  box-shadow: var(--cut-frame);
 }
 .dl .dl-btn:hover,
 .dl .dl-icon:hover {
@@ -192,6 +196,7 @@
   min-height: 34px;
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
 }
 .dl .dl-main {
   background: #e6b962;
@@ -234,6 +239,7 @@
   background: var(--dl-line);
   border: 0;
   margin: 0;
+  box-shadow: var(--cut-hairline-h);
 }
 .dl-avatar {
   display: inline-grid;
@@ -302,7 +308,9 @@
   border: 0;
   border-radius: 14px;
   color: var(--dl-fg);
-  box-shadow: 0 26px 90px #03071299;
+  box-shadow:
+    var(--cut-frame),
+    0 26px 90px #03071299;
   overscroll-behavior: contain;
   overflow-y: auto;
 }
@@ -331,6 +339,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
+  box-shadow: var(--cut-top);
 }
 .dl .dl-error {
   color: #f6a697;
@@ -345,6 +354,7 @@
   border-radius: 6px;
   cursor: pointer;
   overflow-wrap: anywhere;
+  box-shadow: var(--cut-frame);
 }
 .dl-check input {
   margin-top: 3px;
@@ -383,6 +393,7 @@
 .dl-project-line + .dl-project-line,
 .dl-task-row + .dl-task-row {
   border-top: 1px solid var(--dl-line);
+  box-shadow: var(--cut-top);
 }
 .dl-project-line:not(.dl-caption):hover,
 .dl-task-row:hover {
@@ -446,6 +457,7 @@
   border-radius: 9px;
   padding: 4px;
   gap: 4px;
+  box-shadow: var(--cut-frame);
 }
 .dl .dl-switch button,
 .dl .dl-nav button {
@@ -472,6 +484,7 @@
 .dl-nav {
   border-bottom: 1px solid #3b4859;
   gap: clamp(0px, 1.5cqw, 20px);
+  box-shadow: var(--cut-bottom);
 }
 .dl .dl-nav button {
   padding: 10px 7px;
@@ -538,7 +551,9 @@
   background: #141f25;
 }
 .dl-lane.dl-drop {
-  box-shadow: inset 0 0 0 2px #e6b962;
+  box-shadow:
+    inset 0 0 0 2px #e6b962,
+    var(--cut-frame);
 }
 .dl-lane h3 {
   font-size: 0.875rem;
@@ -573,7 +588,9 @@
 .dl-task {
   background: #18202b;
   border-radius: 6px;
-  box-shadow: 0 1px 4px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 4px #060a1240;
   border: 1px solid var(--rule, #303b48);
   padding: clamp(11px, 1.15cqw, 16px);
   display: grid;
@@ -758,6 +775,7 @@
   border: 1px solid var(--dl-line);
   border-radius: 9px;
   overflow: hidden;
+  box-shadow: var(--cut-frame);
 }
 .dl .dl-path button {
   display: grid;
@@ -765,6 +783,9 @@
   gap: 14px;
   padding: 16px;
   border-right: 1px solid var(--dl-line);
+  --dl-column-edge: var(--cut-right);
+  --dl-row-edge: 0 0 transparent;
+  box-shadow: var(--dl-selected, 0 0 transparent), var(--dl-row-edge), var(--dl-column-edge);
 }
 .dl-path .dl-inline {
   font-weight: 550;
@@ -782,15 +803,16 @@
   flex: none;
   width: 100%;
 }
-.dl-path button:last-child {
+.dl .dl-path button:last-child {
   border-right: 0;
+  --dl-column-edge: 0 0 transparent;
 }
 .dl-path button:hover {
   background: #202b39;
 }
-.dl-path button[aria-pressed='true'] {
+.dl .dl-path button[aria-pressed='true'] {
   background: #212b36;
-  box-shadow: inset 0 -2px var(--dl-gold);
+  --dl-selected: inset 0 -2px var(--dl-gold);
 }
 .dl .dl-path button:focus-visible {
   outline-offset: -3px;
@@ -876,6 +898,7 @@
   border: 1px solid #263140;
   border-radius: 8px;
   padding: 8px;
+  box-shadow: var(--cut-frame);
 }
 .dl .dl-lane h3 {
   font-weight: 550;
@@ -925,9 +948,11 @@
   }
   .dl .dl-path button:nth-child(even) {
     border-right: 0;
+    --dl-column-edge: 0 0 transparent;
   }
   .dl .dl-path button:nth-child(-n + 2) {
     border-bottom: 1px solid var(--dl-line);
+    --dl-row-edge: var(--cut-bottom);
   }
 }
 @container (max-width:520px) {
@@ -1048,6 +1073,7 @@
   background: #111821;
   padding: 12px 14px;
   overflow-wrap: anywhere;
+  box-shadow: var(--cut-frame);
 }
 .dl .dl-load b {
   color: var(--dl-gold);
@@ -1067,6 +1093,7 @@
   align-items: stretch;
   border-bottom: 1px solid var(--dl-line);
   gap: 4px;
+  box-shadow: var(--cut-bottom);
 }
 .dl .dl-triage button {
   display: inline-flex;
@@ -1103,6 +1130,7 @@
   }
   .dl .dl-triage {
     border: none;
+    box-shadow: none;
   }
   .dl .dl-triage button,
   .dl .dl-views button {

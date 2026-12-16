@@ -1,3 +1,5 @@
+@import '../styles/cuts.css';
+
 @font-face {
   font-family: Inter;
   src: url('/fonts/inter.woff2') format('woff2');
@@ -75,6 +77,7 @@ a {
   border-right: 1px solid var(--rule);
   color: #c2cbd8;
   z-index: 21;
+  box-shadow: var(--cut-right);
 }
 .ws-nav nav {
   overflow-y: auto;
@@ -148,6 +151,7 @@ a {
   border-top: 1px solid #ffffff0d;
   margin-top: 8px;
   padding-top: 5px;
+  box-shadow: var(--cut-top);
 }
 .ws-group-toggle {
   display: flex;
@@ -189,6 +193,7 @@ a {
   background: #171e28;
   border-bottom: 1px solid var(--rule);
   min-height: var(--ws-header);
+  box-shadow: var(--cut-bottom);
 }
 .ws-logo {
   padding: 0 15px;
@@ -260,6 +265,7 @@ a {
   height: 36px;
   color: #9fabbc;
   gap: 8px;
+  box-shadow: var(--cut-frame);
 }
 .ws-search:focus-within {
   border-color: #e6b962;
@@ -284,6 +290,7 @@ a {
   padding: 1px 5px;
   white-space: nowrap;
   border-radius: 3px;
+  box-shadow: var(--cut-frame);
 }
 .ws-search > div {
   position: absolute;
@@ -296,7 +303,9 @@ a {
   background: #1a232e;
   color: #eceff4;
   border: 1px solid #3e4b5c;
-  box-shadow: 0 18px 45px #0007;
+  box-shadow:
+    var(--cut-frame),
+    0 18px 45px #0007;
   border-radius: 7px;
   padding: 7px;
 }
@@ -318,6 +327,7 @@ a {
   border: 1px solid #414d5c;
   border-radius: 4px;
   padding: 2px 7px;
+  box-shadow: var(--cut-frame);
 }
 .ws-alert {
   position: relative;
@@ -382,6 +392,7 @@ a {
   border-bottom: 1px solid var(--rule);
   margin-bottom: 20px;
   padding-bottom: 16px;
+  box-shadow: var(--cut-bottom);
 }
 .ws-heading h1 {
   font-size: clamp(1.41rem, 2vw, 1.9rem);
@@ -409,7 +420,9 @@ a {
   padding: 13px 18px;
   color: white;
   border: 1px solid #506170;
-  box-shadow: 0 6px 26px #0005;
+  box-shadow:
+    var(--cut-frame),
+    0 6px 26px #0005;
   background: #223040;
   border-radius: 8px;
 }
@@ -467,6 +480,7 @@ a {
   border-radius: 10px;
   border: 1px solid var(--rule);
   background: var(--ws-panel);
+  box-shadow: var(--cut-frame);
 }
 .ws-prefs h2 {
   font-size: 1.14rem;
@@ -481,6 +495,7 @@ a {
   justify-content: space-between;
   padding: 12px 0;
   border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
 }
 .ws-prefs form {
   display: flex;
@@ -496,6 +511,7 @@ a {
   border: 1px solid #445165;
   background: #121922;
   border-radius: 5px;
+  box-shadow: var(--cut-frame);
 }
 @media (min-width: 961px) {
   .ws-compact {
@@ -521,6 +537,7 @@ a {
     padding: 0;
     margin: 8px;
     border-top: 1px solid #414754;
+    box-shadow: var(--cut-top);
   }
 }
 @media (max-width: 1200px) {
@@ -545,7 +562,9 @@ a {
     position: fixed;
     left: 0;
     width: min(284px, 89vw);
-    box-shadow: 0 15px 50px #0008;
+    box-shadow:
+      var(--cut-right),
+      0 15px 50px #0008;
   }
   .ws-header .ws-collapse {
     display: none;
@@ -651,6 +670,7 @@ a {
   border: 1px solid var(--rule);
   background: linear-gradient(115deg, #1a222e, #171f2a 80%);
   overflow-wrap: anywhere;
+  box-shadow: var(--cut-frame);
 }
 .ra-panel :is(h2, h3),
 .ra-denied h1 {
@@ -705,6 +725,7 @@ a {
 .ra-panel > a {
   border-top: 1px solid var(--rule);
   padding: 0.92rem 0;
+  box-shadow: var(--cut-top);
 }
 .ra-progress:first-of-type,
 .ra-panel > header + a,
@@ -777,6 +798,7 @@ a {
   color: #eef1f6;
   border-radius: 5px;
   font-size: 0.85rem;
+  box-shadow: var(--cut-frame);
 }
 .ra-task input::placeholder {
   color: #98a5b7;
@@ -810,6 +832,7 @@ a {
 }
 .ra-matrix details {
   border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
 }
 .ra-matrix summary {
   padding: 0.9rem 0;

@@ -49,6 +49,7 @@
   padding: 3px;
   border-radius: 7px;
   background: #121923;
+  box-shadow: var(--cut-frame);
 }
 .eco > header a {
   display: flex;
@@ -89,6 +90,7 @@
   align-items: stretch;
   gap: 0.8rem;
   box-shadow:
+    var(--cut-frame),
     inset 0 1px #fff2,
     0 5px 18px #0001;
 }
@@ -167,11 +169,13 @@
   left: 0;
   border-left: 1px solid var(--trace);
   border-bottom-left-radius: 8px;
+  box-shadow: var(--cut-bottom), var(--cut-left);
 }
 .eco-pipe span:nth-child(2) {
   right: 0;
   border-right: 1px solid var(--trace);
   border-bottom-right-radius: 8px;
+  box-shadow: var(--cut-bottom), var(--cut-right);
 }
 .eco-pipe span:nth-child(3) {
   left: 50%;
@@ -179,6 +183,7 @@
   width: 1px;
   border: none;
   background: var(--trace);
+  box-shadow: var(--cut-hairline-v);
 }
 .eco-pipe span:before {
   content: '';
@@ -204,7 +209,9 @@
 .eco-core {
   background: linear-gradient(112deg, #202b39, #171f2a 80%);
   border-color: #766748;
-  box-shadow: 0 4px 24px #0002;
+  box-shadow:
+    var(--cut-frame),
+    0 4px 24px #0002;
   gap: 1.1rem;
 }
 .eco-core .eco-title span {
@@ -217,6 +224,7 @@
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   border-block: 1px solid var(--edge);
+  box-shadow: var(--cut-block);
 }
 .eco-modules a {
   display: flex;
@@ -229,9 +237,13 @@
   border-right: 1px solid var(--edge);
   overflow-wrap: normal;
   text-align: center;
+  --eco-column-edge: var(--cut-right);
+  --eco-row-edge: 0 0 transparent;
+  box-shadow: var(--eco-row-edge), var(--eco-column-edge);
 }
 .eco-modules a:last-child {
   border: 0;
+  --eco-column-edge: 0 0 transparent;
 }
 .eco-modules svg {
   width: 23px;
@@ -255,6 +267,7 @@
   border-top: 1px solid var(--edge);
   padding-top: 0.8rem;
   margin-top: auto;
+  box-shadow: var(--cut-top);
 }
 .eco-storage > div {
   display: grid;
@@ -326,16 +339,19 @@
   margin-left: auto;
   max-width: 100%;
   min-width: 0;
+  box-shadow: var(--cut-frame);
 }
 .eco-path {
   display: grid;
   grid-template-columns: minmax(235px, 29%) 1fr;
   border-top: 1px solid var(--edge);
+  box-shadow: var(--cut-top);
 }
 .eco-path nav {
   background: #141c26;
   border-right: 1px solid var(--edge);
   padding: 0.6rem;
+  box-shadow: var(--cut-right);
 }
 .eco-path nav button {
   display: grid;
@@ -359,6 +375,7 @@
   padding: 9px;
   border: 1px solid #404e5e;
   background: var(--node);
+  box-shadow: var(--cut-frame);
 }
 .eco-path nav button:not(:last-child):after {
   content: '';
@@ -368,6 +385,7 @@
   position: absolute;
   left: calc(0.65rem + 19px);
   top: calc(50% + 19px);
+  box-shadow: var(--cut-hairline-v);
 }
 .eco-path nav button[aria-current] {
   color: var(--gold);
@@ -408,6 +426,7 @@
   padding: 1.2rem 0;
   border-block: 1px solid var(--edge);
   margin: 0.5rem 0;
+  box-shadow: var(--cut-block);
 }
 .eco-focus dt {
   color: var(--muted);
@@ -440,6 +459,7 @@
   border-radius: 6px;
   padding: 0.58rem 1rem;
   font-weight: 550;
+  box-shadow: var(--cut-frame);
 }
 .eco-advance button:last-child {
   color: #171b20;
@@ -463,9 +483,11 @@
   }
   .eco-modules a:nth-child(3n) {
     border-right: none;
+    --eco-column-edge: 0 0 transparent;
   }
   .eco-modules a:nth-child(n + 4) {
     border-top: 1px solid var(--edge);
+    --eco-row-edge: var(--cut-top);
   }
   .eco-title > span {
     width: 100%;
@@ -496,6 +518,7 @@
     width: 1px;
     height: 23px;
     background: #87724e;
+    box-shadow: var(--cut-hairline-v);
   }
   .eco-pipe span:not(:last-child) {
     display: none;
@@ -521,6 +544,7 @@
     grid-template-columns: repeat(2, 1fr);
     border-bottom: 1px solid var(--edge);
     border-right: none;
+    box-shadow: var(--cut-bottom);
   }
   .eco-path nav button {
     font-size: 0.86rem;
@@ -534,6 +558,7 @@
     border: 0;
     padding: 0;
     background: none;
+    box-shadow: none;
   }
   .eco-path nav button:after {
     display: none;
@@ -586,5 +611,6 @@
   }
   .eco-path nav button svg {
     display: none;
+    box-shadow: var(--cut-frame);
   }
 }

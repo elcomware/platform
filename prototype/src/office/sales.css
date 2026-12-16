@@ -138,7 +138,9 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;
-  box-shadow: 0 1px 2px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 2px #060a1240;
 }
 .sales-root .sales-btn:hover,
 .sales-root .sales-icon:hover,
@@ -217,6 +219,7 @@
   font-family: inherit;
   max-width: 100%;
   color-scheme: dark;
+  box-shadow: var(--cut-frame);
 }
 .sales-root select {
   appearance: none;
@@ -256,6 +259,7 @@
   background: #18202b;
   border-radius: 9px;
   padding: clamp(16px, 2.25cqw, 28px);
+  box-shadow: var(--cut-frame);
 }
 .sales-notice {
   background: #2d2923;
@@ -306,7 +310,9 @@
   min-height: 310px;
 }
 .sales-lane[data-over='true'] {
-  box-shadow: inset 0 0 0 2px #e6b962;
+  box-shadow:
+    inset 0 0 0 2px #e6b962,
+    var(--cut-frame);
   background: #383127;
 }
 .sales-root .sales-lane h3 {
@@ -358,14 +364,18 @@
   font-size: 0.85rem;
   background: #18202b;
   border: 1px solid #dbe0e6;
-  box-shadow: 0 1px 4px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 4px #060a1240;
   border-radius: 9px;
   padding: 15px;
   width: 100%;
 }
 .sales-root .sales-card:hover {
   border-color: #56677b;
-  box-shadow: 0 3px 10px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 3px 10px #060a1240;
 }
 .sales-card strong {
   font-size: 1rem;
@@ -430,6 +440,7 @@
   margin-top: 7px;
   padding-top: 10px;
   border-top: 1px solid #232e3c;
+  box-shadow: var(--cut-top);
 }
 .sales-cardbottom > span:first-child {
   display: inline-flex;
@@ -454,9 +465,11 @@
   padding: 16px 19px;
   border-bottom: 1px solid var(--rule, #303b48);
   font-size: 0.89rem;
+  box-shadow: var(--cut-bottom);
 }
 .sales-root .sales-tr:last-child {
   border: 0;
+  box-shadow: none;
 }
 .sales-root .sales-tr:hover,
 .sales-root .sales-choices button:hover,
@@ -517,6 +530,7 @@
   border-top: 1px solid var(--sales-line);
   padding-top: 14px;
   display: grid;
+  box-shadow: var(--cut-top);
 }
 .sales-note {
   gap: 10px;
@@ -529,10 +543,12 @@
   position: relative;
   padding: 0 0 18px 20px;
   border-left: 1px solid #3b4859;
+  box-shadow: var(--cut-left);
 }
 .sales-timeline article:last-child {
   border-color: transparent;
   padding-bottom: 0;
+  box-shadow: none;
 }
 .sales-timeline article::before {
   content: '';
@@ -564,7 +580,9 @@
   padding: 24px;
   border: none;
   border-radius: 14px;
-  box-shadow: 0 20px 60px #03071299;
+  box-shadow:
+    var(--cut-frame),
+    0 20px 60px #03071299;
   color-scheme: dark;
 }
 .sales-dialog::backdrop {
@@ -586,6 +604,7 @@
   padding: 16px 7px;
   border-bottom: 1px solid var(--sales-line);
   gap: 10px;
+  box-shadow: var(--cut-bottom);
 }
 .sales-root .sales-quotes button > span:first-of-type {
   flex: 1;
@@ -603,11 +622,13 @@
 }
 .sales-root .sales-quotes button:last-child {
   border-bottom: none;
+  box-shadow: none;
 }
 .sales-root .sales-quotehead {
   grid-template-columns: 2fr 1fr;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--sales-line);
+  box-shadow: var(--cut-bottom);
 }
 .sales-root .sales-item {
   grid-template-columns: minmax(0, 1fr) minmax(72px, 0.21fr) minmax(132px, 0.38fr) auto;
@@ -618,6 +639,7 @@
   border-top: 1px solid #3b4859;
   padding-top: 16px;
   font-weight: 600;
+  box-shadow: var(--cut-top);
 }
 .sales-amount strong {
   font-size: 1.25rem;
@@ -647,6 +669,7 @@
 .sales-paper .sales-line {
   padding-top: 14px;
   border-top: 1px solid var(--sales-line);
+  box-shadow: var(--cut-top);
 }
 .sales-paper .sales-line b {
   white-space: nowrap;
@@ -717,6 +740,7 @@
   border: 1px solid #253040;
   border-radius: 9px;
   padding: 0 9px 12px;
+  box-shadow: var(--cut-frame);
 }
 .sales-lane h3 span {
   margin-left: auto;
@@ -740,7 +764,9 @@
 }
 .sales-root .sales-card:hover {
   border-color: #837055;
-  box-shadow: 0 4px 10px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 4px 10px #060a1240;
 }
 .sales-card strong {
   font-weight: 600;
@@ -773,6 +799,7 @@
   border: 1px solid var(--sales-line);
   border-radius: 9px;
   overflow: hidden;
+  box-shadow: var(--cut-frame);
 }
 .sales-root .sales-breakdown button {
   display: grid;
@@ -781,6 +808,9 @@
   padding: 16px;
   background: #18202b;
   border-right: 1px solid var(--sales-line);
+  --sales-column-edge: var(--cut-right);
+  --sales-row-edge: 0 0 transparent;
+  box-shadow: var(--sales-selected, 0 0 transparent), var(--sales-row-edge), var(--sales-column-edge);
 }
 .sales-root .sales-breakdown button > span {
   display: flex;
@@ -795,13 +825,14 @@
 }
 .sales-root .sales-breakdown button:last-child {
   border-right: 0;
+  --sales-column-edge: 0 0 transparent;
 }
 .sales-root .sales-breakdown button:hover {
   background: #202b39;
 }
 .sales-root .sales-breakdown button[aria-pressed='true'] {
   background: #212b36;
-  box-shadow: inset 0 -2px var(--sales-accent);
+  --sales-selected: inset 0 -2px var(--sales-accent);
 }
 .sales-breakdown button:focus-visible {
   outline-offset: -3px;
@@ -845,9 +876,11 @@
   }
   .sales-root .sales-breakdown button:nth-child(even) {
     border-right: none;
+    --sales-column-edge: 0 0 transparent;
   }
   .sales-root .sales-breakdown button:nth-child(-n + 2) {
     border-bottom: 1px solid var(--sales-line);
+    --sales-row-edge: var(--cut-bottom);
   }
 }
 @container (max-width:940px) {
@@ -961,6 +994,7 @@
     display: block;
     padding: 0;
     border: 0;
+    box-shadow: none;
   }
   .sales-print .sales-paper > * {
     margin-bottom: 18px;
@@ -974,6 +1008,7 @@
   border-block: 1px solid #ffffff1f;
   margin-block: 16px;
   padding-block: 16px;
+  box-shadow: var(--cut-block);
 }
 .sales-request p {
   display: flex;

@@ -72,6 +72,7 @@
   border-right: 1px solid var(--lc-border);
   padding-right: 13px;
   color: #dbe5ed;
+  box-shadow: var(--cut-right);
 }
 .lc-state:before {
   content: '';
@@ -92,6 +93,7 @@
   border-radius: 5px;
   background: #1b2430;
   font-weight: 510;
+  box-shadow: var(--cut-frame);
 }
 .lc :is(.lc-outline, .lc-rows button):hover:not(:disabled) {
   background: #263141;
@@ -115,11 +117,13 @@
   border: 1px solid var(--rule);
   border-radius: 7px;
   overflow: hidden;
+  box-shadow: var(--cut-frame);
 }
 .lc-cardtop {
   min-height: 58px;
   padding: 14px var(--lc-inset);
   border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
 }
 .lc-cardtop > span,
 .lc-listmeta,
@@ -168,6 +172,7 @@
   padding: 10px var(--lc-inset);
   border-bottom: 1px solid var(--rule);
   background: #121a23;
+  box-shadow: var(--cut-bottom);
 }
 .lc .lc-tabs {
   gap: 2px;
@@ -232,6 +237,7 @@
   background: var(--lc-field);
   border: 1px solid var(--lc-border);
   border-radius: 4px;
+  box-shadow: var(--cut-frame);
 }
 .lc :is(input, select):disabled {
   opacity: 0.62;
@@ -262,6 +268,7 @@
   cursor: pointer;
   padding: 13px 0;
   border-block: 1px solid var(--rule);
+  box-shadow: var(--cut-block);
 }
 .lc code {
   font-size: 0.81rem;
@@ -290,6 +297,7 @@
 .lc-sample dl {
   margin: 17px 0 21px;
   border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
 }
 .lc-sample dl > div {
   padding: 11px 0;
@@ -298,6 +306,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px;
+  box-shadow: var(--cut-bottom);
 }
 .lc-sample dt {
   color: var(--quiet);
@@ -331,6 +340,7 @@
   border-top: 1px solid var(--rule);
   padding-top: 15px;
   color: #dadfe7;
+  box-shadow: var(--cut-top);
 }
 .lc-open,
 .lc-preview > p {
@@ -350,6 +360,7 @@
   border: 1px solid #71543e;
   border-radius: 4px;
   margin-bottom: 14px;
+  box-shadow: var(--cut-frame);
 }
 .lc-card > .lc-problem {
   margin: 12px;
@@ -373,6 +384,7 @@
 .lc-listmeta {
   padding-block: 14px;
   border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
 }
 .lc .lc-phrase button {
   margin-top: 8px;

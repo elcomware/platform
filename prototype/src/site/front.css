@@ -126,7 +126,9 @@
   padding-inline: 1.8rem;
   background: linear-gradient(110deg, #f4d497, #e4b869);
   border: 1px solid #e8c380;
-  box-shadow: 0 2px 5px #0002;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 5px #0002;
 }
 .fr-links .btn:hover {
   filter: brightness(1.08);
@@ -134,6 +136,7 @@
 .fr-explore {
   border-bottom: 1px solid #dcbc7b;
   padding: 0.4rem 0.1rem;
+  box-shadow: var(--cut-bottom);
 }
 .fr-explore:hover {
   color: #f3d599;
@@ -199,6 +202,7 @@
   place-items: center;
   background: #12141759;
   backdrop-filter: blur(10px);
+  box-shadow: var(--cut-frame);
 }
 .fr-switch button:hover {
   background: #fff2;
@@ -218,6 +222,7 @@
   background: var(--soft);
   border-bottom: 1px solid var(--line);
   border-top: 1px solid #ffffff12;
+  box-shadow: var(--cut-block);
 }
 .fr-band > div {
   display: grid;
@@ -240,6 +245,7 @@
 }
 .fr-band a + a {
   border-inline-start: 1px solid var(--line);
+  box-shadow: var(--cut-start);
 }
 .fr-band a strong {
   font:
@@ -335,6 +341,7 @@
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
   align-items: start;
+  box-shadow: var(--cut-bottom);
 }
 :is(.fr-story, .fr-disciplines) figcaption svg {
   color: var(--accent);
@@ -368,6 +375,10 @@
   isolation: isolate;
   position: relative;
 }
+.front #services {
+  border-block: 1px solid var(--line);
+  box-shadow: var(--cut-block);
+}
 .front #services:before,
 .front #pricing:before {
   content: '';
@@ -395,9 +406,11 @@
 }
 .fr-disciplines article {
   border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
 }
 .fr-disciplines article:last-child {
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--cut-block);
 }
 .fr-disciplines h3 button {
   display: flex;
@@ -445,7 +458,8 @@
   font-weight: 500;
 }
 .fr-catalog li + li {
-  border-top: 1px dotted var(--line);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
 }
 .fr-catalog svg:last-child {
   color: inherit;
@@ -493,6 +507,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   margin-top: 0;
   margin-bottom: 1.8rem;
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--cut-bottom);
 }
 .fr-pricing-nav button {
   min-width: 0;
@@ -540,11 +555,14 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   transition:
     border-color 0.2s,
     background-color 0.2s;
+  box-shadow: var(--cut-frame);
 }
 .fr-option[data-selected='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 5%, var(--paper));
-  box-shadow: inset 0 2px var(--accent);
+  box-shadow:
+    var(--cut-frame),
+    inset 0 2px var(--accent);
 }
 .fr-option > svg,
 .fr-option h3 a svg {
@@ -589,6 +607,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   font-weight: 580;
   border: 1px solid var(--line);
   border-radius: 3px;
+  box-shadow: var(--cut-frame);
 }
 .fr-option button:hover {
   border-color: var(--accent);
@@ -604,6 +623,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   width: 36px;
   height: 36px;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
 }
 .fr-offers ul {
   display: grid;
@@ -633,6 +653,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   font-size: 0.92rem;
   line-height: 1.35;
   font-weight: 560;
+  box-shadow: var(--cut-frame);
 }
 .fr-show-estimate:hover,
 .fr-show-estimate[aria-expanded='true'] {
@@ -650,6 +671,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   color: #faf8f3;
   border: 1px solid #333940;
   border-radius: 4px;
+  box-shadow: var(--cut-frame);
 }
 .fr-selection {
   display: flex;
@@ -658,6 +680,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   padding-bottom: 1.25rem;
   margin-bottom: 1.35rem;
   border-bottom: 1px solid #34383d;
+  box-shadow: var(--cut-bottom);
 }
 .fr-selection button {
   display: flex;
@@ -668,6 +691,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   border-radius: 3px;
   font-size: 0.84rem;
   text-align: start;
+  box-shadow: var(--cut-frame);
 }
 .fr-selection button svg {
   color: var(--gold);
@@ -783,6 +807,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   border-radius: 50%;
   background: #090b1066;
   color: white;
+  box-shadow: var(--cut-frame);
 }
 .fr-feature h3 {
   font-size: clamp(1.53rem, 2.28vw, 2.45rem);
@@ -802,6 +827,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   grid-template-columns: clamp(88px, 8.6vw, 132px) minmax(0, 1fr) 22px;
   border-top: 1px solid var(--line);
   padding-block: clamp(1.1rem, 1.6vw, 1.7rem);
+  box-shadow: var(--cut-top);
 }
 .fr-brief img {
   aspect-ratio: 1.24;
@@ -815,6 +841,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   gap: 1rem;
   padding-block: 1.15rem;
   font-size: 0.95rem;
+  box-shadow: var(--cut-block);
 }
 .fr-resources svg,
 .fr-resources:hover {
@@ -840,6 +867,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   color: var(--ink);
   background: var(--paper);
   padding: 0;
+  box-shadow: var(--cut-frame);
 }
 .fr-dialog::backdrop {
   background: #06080bcc;
@@ -1094,6 +1122,7 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   .fr-band a + a {
     border-inline-start: 0;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .fr-band .fr-action {
     display: block;
@@ -1272,7 +1301,9 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
     position: sticky;
     bottom: calc(64px + env(safe-area-inset-bottom) + 0.65rem);
     z-index: 1;
-    box-shadow: 0 5px 24px #06070a22;
+    box-shadow:
+      var(--cut-frame),
+      0 5px 24px #06070a22;
     max-height: min(42dvh, 18rem);
     overflow: auto;
   }

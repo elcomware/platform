@@ -476,9 +476,11 @@ const questions = [
   }
   aside ol {
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   aside li {
     border-bottom: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   aside button {
     display: flex;
@@ -572,6 +574,7 @@ const questions = [
   .choices label {
     background-color: var(--soft);
     border: 1px solid var(--line);
+    box-shadow: var(--cut-frame);
     border-radius: 4px;
     display: flex;
     align-items: center;
@@ -678,6 +681,7 @@ const questions = [
   [data-quote-body] {
     padding-block: 0.75rem 1.25rem;
     border-block-start: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .brief-hint {
     margin-top: 0.6rem;
@@ -703,6 +707,7 @@ const questions = [
     align-items: flex-start;
     cursor: pointer;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   #discovery-offers :global(a) {
     display: inline-flex;
@@ -743,6 +748,7 @@ const questions = [
     justify-content: space-between;
     padding-block-start: 1.25rem;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
     color: var(--accent);
   }
   [data-restart] {
@@ -766,10 +772,12 @@ const questions = [
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       border: 0;
+      box-shadow: none;
       column-gap: 0.5rem;
     }
     aside li {
       border: none;
+      box-shadow: none;
     }
     aside button {
       padding-block: 0.4rem;
@@ -875,6 +883,7 @@ const questions = [
     border-radius: 4px;
     padding: 0.74rem 1rem;
     border: 1px solid color-mix(in srgb, var(--muted) 50%, var(--line));
+    box-shadow: var(--cut-frame);
     font-size: 1rem;
     font-weight: 400;
     color: var(--ink);
@@ -943,6 +952,7 @@ const questions = [
     padding-block: 0.65rem 0.9rem;
     margin: 0;
     border-bottom: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   article ol :global(li strong) {
     display: block;
@@ -957,6 +967,7 @@ const questions = [
     font-weight: 530;
     padding-block: 1rem;
     border-bottom: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   .next-tools a:hover {
     color: var(--accent);
@@ -1105,6 +1116,12 @@ const questions = [
     #discovery-offers :global(label),
     .total {
       break-inside: avoid;
+    }
+    [data-quote-body],
+    #discovery-offers :global(label),
+    .total,
+    article ol :global(li) {
+      box-shadow: none;
     }
     article ol :global(li) {
       padding-block: 2mm;

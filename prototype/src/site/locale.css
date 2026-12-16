@@ -33,7 +33,9 @@
   background: var(--nav-panel, var(--paper));
   border: 1px solid var(--nav-line, var(--line));
   border-radius: 5px;
-  box-shadow: 0 16px 40px #0004;
+  box-shadow:
+    var(--cut-frame),
+    0 16px 40px #0004;
 }
 .ew-language a {
   display: flex;

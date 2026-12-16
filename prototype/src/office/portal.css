@@ -89,6 +89,7 @@
   background: #232e3c;
   color: var(--cpfg);
   transition: background 0.15s;
+  box-shadow: var(--cut-frame);
 }
 .ewcp .cp-btn:hover {
   background: #303c4a;
@@ -124,6 +125,7 @@
   font-size: 0.93rem;
   max-width: 100%;
   min-width: 0;
+  box-shadow: var(--cut-frame);
 }
 .ewcp :is(input, textarea) {
   width: 100%;
@@ -158,6 +160,7 @@
 .cp-portal > header {
   background: #161e29;
   border-bottom: 1px solid var(--cpline);
+  box-shadow: var(--cut-bottom);
 }
 .cp-portal > header > .cp-wrap {
   min-height: 76px;
@@ -179,6 +182,7 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  box-shadow: none;
 }
 .ewcp .cp-picker option {
   background: var(--cpface);
@@ -208,6 +212,7 @@
   color: #d5dce5;
   border-right: 1px solid var(--cpline);
   padding-right: 16px;
+  box-shadow: var(--cut-right);
 }
 .cp-mast {
   display: flex;
@@ -236,6 +241,7 @@
   gap: clamp(16px, 3vw, 40px);
   margin-bottom: 26px;
   overflow: auto;
+  box-shadow: var(--cut-bottom);
 }
 .ewcp .cp-nav button {
   padding: 14px 0;
@@ -281,6 +287,7 @@
   background: var(--cpface);
   border: 1px solid var(--cpline);
   border-radius: 10px;
+  box-shadow: var(--cut-frame);
 }
 .ewcp .cp-details {
   padding: clamp(18px, 2.3vw, 28px);
@@ -318,6 +325,7 @@
   height: 1px;
   top: 15px;
   width: 50%;
+  box-shadow: var(--cut-hairline-h);
 }
 .cp-journey li:before {
   left: 0;
@@ -423,6 +431,7 @@
 .cp-invoice {
   padding-top: 18px;
   border-top: 1px solid var(--cpline);
+  box-shadow: var(--cut-top);
 }
 .ewcp :is(.cp-file small, .cp-activity time) {
   margin-top: 4px;
@@ -485,6 +494,7 @@
   border-top: 1px solid var(--cpline);
   width: 100%;
   gap: 10px;
+  box-shadow: var(--cut-top);
 }
 .cp-choice:last-child {
   border-radius: 0 0 10px 10px;
@@ -493,7 +503,9 @@
   width: 100%;
 }
 .cp-choice[aria-pressed='true'] {
-  box-shadow: inset 3px 0 0 var(--cpaccent);
+  box-shadow:
+    inset 3px 0 0 var(--cpaccent),
+    var(--cut-top);
   background: #e6b96209;
 }
 .cp-choice:hover {
@@ -512,6 +524,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   padding: 18px 0;
   border-top: 1px solid var(--cpline);
+  box-shadow: var(--cut-top);
 }
 .cp-thread article:last-child {
   padding-bottom: 0;
@@ -525,6 +538,7 @@
   border-top: 1px solid var(--cpline);
   padding-top: 16px;
   gap: 14px;
+  box-shadow: var(--cut-top);
 }
 .cp-actions {
   justify-content: flex-end;
@@ -641,6 +655,7 @@
   }
   .cp-note span:first-child {
     border-right: none;
+    box-shadow: none;
   }
   .cp-doc {
     width: 34px;

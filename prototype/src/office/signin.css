@@ -16,6 +16,7 @@
     linear-gradient(180deg, #090f18bd, #090f1800 28%, #090f180e 45%, #090f18db 80%, #090f18fc),
     url('/images/studio-1536.webp') 48% center / cover;
   border-right: 1px solid #ffffff15;
+  box-shadow: var(--cut-right);
 }
 .ew-signin-studio img {
   display: block;
@@ -82,6 +83,7 @@
   width: 24px;
   height: 1px;
   background: currentColor;
+  box-shadow: var(--cut-hairline-h);
 }
 .ew-signin h1 {
   color: #f7f9fd;
@@ -102,6 +104,7 @@
   border: 1px solid #33404e;
   background: #18202b;
   border-radius: 10px;
+  box-shadow: var(--cut-frame);
 }
 .ew-signin label {
   display: grid;
@@ -116,6 +119,7 @@
 }
 .ew-signin label + label {
   border-top: 1px solid #303b48;
+  box-shadow: var(--cut-top);
 }
 .ew-signin label:first-child {
   border-radius: 9px 9px 0 0;
@@ -154,7 +158,9 @@
 }
 .ew-signin label:has(:checked) {
   background: #e6b96212;
-  box-shadow: 0 0 0 1px #e6b9629c;
+  box-shadow:
+    0 0 0 1px #e6b9629c,
+    var(--cut-frame);
   position: relative;
 }
 .ew-signin label:has(:checked) :is(strong, svg) {
@@ -202,6 +208,7 @@
     border-right: none;
     min-height: 72px;
     justify-content: center;
+    box-shadow: var(--cut-bottom);
   }
   .ew-signin-studio img {
     width: min(38vw, 154px);

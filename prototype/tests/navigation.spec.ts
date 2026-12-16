@@ -118,3 +118,36 @@ test('the homepage closes with a project invitation and keeps contact details in
     await expect(page.locator('.st-workspace')).toBeVisible()
   }
 })
+
+test('recessed dividers retain both edges on cards, stacked offers, menus and the workspace', async ({
+  page,
+}) => {
+  const edge = (selector: string, pseudo: string | null = null) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node, pseudo) => getComputedStyle(node, pseudo).boxShadow, pseudo)
+  await page.goto('/en/services/environment/#offer-environment')
+  const scope = '#offer-environment .offer-scope > div:nth-child(2)'
+  await expect(page.locator(scope)).toBeVisible()
+  const header = await edge('.mast')
+  expect(header).toContain('inset')
+  const dark = await edge('#offer-environment')
+  expect(dark).toContain('inset')
+  expect(await edge('.footer-credit')).toContain('inset')
+  await page.locator('#theme').click()
+  const light = await edge('#offer-environment')
+  expect(light).toContain('inset')
+  expect(light).not.toBe(dark)
+  await page.locator('.primary [data-group=services] summary').first().click()
+  expect(await edge('.primary [data-group=services] .nav-col + .nav-col')).toContain('inset')
+  await page.keyboard.press('Escape')
+  expect(await edge(scope, '::before')).toContain('-1px 0px')
+  await page.setViewportSize({ width: 375, height: 820 })
+  expect(await edge(scope, '::before')).toContain('0px -1px')
+  expect(await page.locator('body').evaluate((node) => node.scrollWidth <= innerWidth)).toBe(true)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/office/')
+  await expect(page.locator('.ws-header')).toBeVisible()
+  expect(await edge('.ws-header')).toContain('inset')
+})

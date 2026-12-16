@@ -140,7 +140,9 @@
   border-radius: 6px;
   background: #18202b;
   border: 1px solid #3b4859;
-  box-shadow: 0 1px 2px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 2px #060a1240;
 }
 .cms-area .cms-button:not(:disabled):hover {
   background: #202b39;
@@ -167,7 +169,9 @@
   border: 1px solid var(--cms-line);
   border-radius: 9px;
   background: #18202b;
-  box-shadow: 0 2px 3px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 3px #060a1240;
 }
 .cms-area .cms-toolbar {
   display: flex;
@@ -187,6 +191,7 @@
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--cms-ink);
+  box-shadow: var(--cut-frame);
 }
 .cms-area .cms-search {
   flex: 1 1 185px;
@@ -241,6 +246,7 @@
   text-align: left;
   border-top: 1px solid var(--rule, #303b48);
   line-height: 1.4;
+  box-shadow: var(--cut-top);
 }
 .cms-area .cms-row-head {
   font-size: 0.82rem;
@@ -306,6 +312,7 @@
 .cms-area .cms-count {
   padding: 15px 22px;
   border-top: 1px solid var(--cms-line);
+  box-shadow: var(--cut-top);
 }
 .cms-area .cms-help {
   margin: 16px 0;
@@ -441,6 +448,7 @@
   border: 1px solid var(--cms-line);
   border-radius: 6px;
   overflow: hidden;
+  box-shadow: var(--cut-frame);
 }
 .cms-area .cms-sheet img {
   display: block;
@@ -506,6 +514,7 @@
 .cms-area .cms-history > div {
   border-top: 1px solid var(--cms-line);
   padding-top: 12px;
+  box-shadow: var(--cut-top);
 }
 .cms-area .cms-unpublish .cms-actions {
   margin-top: 10px;
@@ -516,7 +525,9 @@
   z-index: 3;
   margin-top: 18px;
   padding: 14px 18px;
-  box-shadow: 0 2px 14px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 14px #060a1240;
 }
 .cms-area .cms-alert {
   display: block;
@@ -557,6 +568,7 @@
 .cms-summary span + span {
   border-left: 1px solid #415067;
   padding-left: 10px;
+  box-shadow: var(--cut-left);
 }
 .cms-area .cms-row-head {
   color: #afbdcd;
@@ -613,6 +625,7 @@
   padding: 3px;
   gap: 2px;
   background: #111821;
+  box-shadow: var(--cut-frame);
 }
 .cms-view button {
   color: var(--cms-dim);
@@ -647,6 +660,7 @@
   border-radius: 7px;
   background: #141b25;
   align-content: start;
+  box-shadow: var(--cut-frame);
 }
 .cms-grid-view .cms-item {
   align-self: start;
@@ -715,7 +729,9 @@
 .cms-area .cms-savebar {
   background: #202b39;
   border-color: #405063;
-  box-shadow: 0 9px 28px #05091066;
+  box-shadow:
+    var(--cut-frame),
+    0 9px 28px #05091066;
 }
 .cms-area .cms-pictures {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -888,6 +904,7 @@
   border: 1px solid #ffffff20;
   border-radius: 6px;
   padding: 0 12px;
+  box-shadow: var(--cut-frame);
 }
 .cms-symbols summary {
   cursor: pointer;
@@ -938,6 +955,7 @@
   padding: 0 0 20px;
   border: 0;
   border-bottom: 1px solid var(--cms-line);
+  box-shadow: var(--cut-bottom);
 }
 .cms-area .cms-scope-fields legend {
   width: 100%;
@@ -945,6 +963,7 @@
   font-size: 1rem;
   font-weight: 600;
   border-top: 1px solid var(--cms-line);
+  box-shadow: var(--cut-top);
 }
 .cms-area .cms-scope-fields label span,
 .cms-area .cms-scope-preview dt {
@@ -966,6 +985,7 @@
   border-top: 1px solid var(--cms-line);
   padding-top: 12px;
   margin: 14px 0 0;
+  box-shadow: var(--cut-top);
 }
 .cms-area .cms-scope-preview dd {
   margin: 5px 0 0;

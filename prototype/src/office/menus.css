@@ -50,6 +50,7 @@
 .mn-structure .mn-top {
   padding: 17px 18px;
   border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
 }
 .mn-structure {
   position: sticky;
@@ -95,6 +96,7 @@
   inset-block: -2px;
   inset-inline-start: -6px;
   border-inline-start: 1px solid #384353;
+  box-shadow: var(--cut-start);
 }
 .mn-tree button[data-depth='2']::after {
   content: '';
@@ -103,6 +105,7 @@
   width: 8px;
   inset-block-start: 50%;
   border-block-start: 1px solid #384353;
+  box-shadow: var(--cut-top);
 }
 .mn-tree span {
   flex: 1;
@@ -139,6 +142,7 @@
   padding-bottom: 15px;
   border-bottom: 1px solid var(--rule);
   gap: 12px;
+  box-shadow: var(--cut-bottom);
 }
 .mn-builder .mn-show {
   border: 1px solid #49596a;
@@ -147,6 +151,7 @@
   font-size: 0.84rem;
   min-height: 39px;
   color: #c5cfde;
+  box-shadow: var(--cut-frame);
 }
 .mn-builder .mn-show[aria-pressed='true'] {
   color: #a4ddc0;
@@ -188,6 +193,7 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #455566 transparent;
+  box-shadow: var(--cut-frame);
 }
 .mn-icons button {
   display: grid;
@@ -204,6 +210,7 @@
 .mn-edit-commands {
   padding-top: 15px;
   border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
 }
 .mn-edit-commands .cms-link:hover {
   color: #f4a993;
@@ -223,6 +230,7 @@
   border: 1px solid #344354;
   border-radius: 7px;
   background: linear-gradient(120deg, #18212b, #111920);
+  box-shadow: var(--cut-frame);
 }
 .mn-ribbon,
 .mn-cta {
@@ -230,6 +238,7 @@
   flex-wrap: wrap;
   border-bottom: 1px solid #344354;
   padding-block: 0 20px;
+  box-shadow: var(--cut-bottom);
 }
 .mn-ribbon img {
   width: 48px;

@@ -50,6 +50,7 @@ const { eyebrow, title, description, titleId, icon = 'compass' } = Astro.props
     margin-bottom: clamp(1.35rem, 2.2vw, 2.1rem);
     border-bottom: 1px solid var(--line);
     overflow: clip;
+    box-shadow: var(--cut-bottom);
   }
   .short-hero:before {
     content: '';
@@ -61,14 +62,16 @@ const { eyebrow, title, description, titleId, icon = 'compass' } = Astro.props
       repeating-linear-gradient(
         60deg,
         transparent 0 28px,
-        var(--line) 28.5px 29.5px,
-        transparent 30px 58px
+        var(--cut-shade) 28.5px 29.5px,
+        var(--cut-light) 29.5px 30.5px,
+        transparent 31px 58px
       ),
       repeating-linear-gradient(
         120deg,
         transparent 0 28px,
-        var(--line) 28.5px 29.5px,
-        transparent 30px 58px
+        var(--cut-shade) 28.5px 29.5px,
+        var(--cut-light) 29.5px 30.5px,
+        transparent 31px 58px
       );
     mask-image: linear-gradient(90deg, transparent 55%, #0009 98%);
   }

@@ -58,6 +58,7 @@
   font-weight: 415;
   padding: 0.68rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--paper));
+  box-shadow: var(--cut-frame);
   color: var(--ink);
   border-radius: 4px;
   background: var(--paper);
@@ -83,6 +84,7 @@
   margin-top: 1.75rem;
   padding: 1rem var(--st-pad) var(--st-pad);
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   border-radius: 6px;
 }
 .st-editor legend {
@@ -109,6 +111,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   background: var(--soft);
   border-radius: 4px;
   width: 44px;
@@ -142,6 +145,7 @@
   background: var(--soft);
   margin-top: 1rem;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   border-radius: 4px;
   font-weight: 590;
 }
@@ -165,6 +169,7 @@
 .st-editor .st-targets label {
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   border-radius: 5px;
 }
 .st-targets label:has(input:checked) {
@@ -184,6 +189,7 @@
 .st-checks label + label,
 #st-catalog > div + div {
   border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
 }
 .st-checks label:has(input:checked) {
   color: var(--muted);
@@ -201,6 +207,7 @@
   padding: var(--st-pad);
   background: var(--soft);
   border: 1px solid var(--line);
+  box-shadow: var(--cut-frame);
   border-radius: 6px;
 }
 .st-summary {
@@ -274,6 +281,7 @@
 .st-summary .st-small {
   padding-block-start: 1rem;
   border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
 }
 .st-actions {
   display: flex;
@@ -315,6 +323,7 @@
 }
 #st-services {
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--cut-bottom);
   padding-bottom: 0.6rem;
 }
 #st-services[open] {
@@ -401,6 +410,7 @@
   gap: 0.4rem;
   flex-wrap: wrap;
   border-top: 1px solid var(--line);
+  box-shadow: var(--cut-top);
   padding-top: 0.9rem;
   font-weight: 600;
 }

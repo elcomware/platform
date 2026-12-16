@@ -97,6 +97,7 @@
   border-radius: 6px;
   padding: 9px 14px;
   background: #18202b;
+  box-shadow: var(--cut-frame);
 }
 .comm-root .comm-button:not(:disabled):hover {
   border-color: var(--comm-gold);
@@ -120,18 +121,22 @@
   border-radius: 9px;
   background: #18202b;
   overflow: hidden;
-  box-shadow: 0 2px 6px #060a1240;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 6px #060a1240;
 }
 .comm-root .comm-list {
   border-right: 1px solid var(--comm-stroke);
   display: flex;
   flex-direction: column;
+  box-shadow: var(--cut-right);
 }
 .comm-root .comm-tools {
   padding: 18px;
   display: grid;
   gap: 14px;
   border-bottom: 1px solid var(--comm-stroke);
+  box-shadow: var(--cut-bottom);
 }
 .comm-root .comm-filter,
 .comm-state {
@@ -142,6 +147,7 @@
   font-size: 0.82rem;
   color: var(--comm-sub);
   font-weight: 400;
+  box-shadow: var(--cut-frame);
 }
 .comm-root .comm-filter[aria-pressed='true'] {
   background: #e6b962;
@@ -158,6 +164,7 @@
   padding: 0 10px;
   min-height: 38px;
   color: var(--comm-sub);
+  box-shadow: var(--cut-frame);
 }
 .comm-search:focus-within {
   outline: 2px solid #e6b962;
@@ -190,6 +197,7 @@
   text-align: left;
   border-radius: 0;
   background: #18202b;
+  box-shadow: var(--cut-bottom);
 }
 .comm-root .comm-choice:focus-visible {
   outline-offset: -4px;
@@ -199,7 +207,9 @@
   color: var(--comm-ink);
 }
 .comm-root .comm-choice[aria-current] {
-  box-shadow: inset 3px 0 0 var(--comm-gold);
+  box-shadow:
+    inset 3px 0 0 var(--comm-gold),
+    var(--cut-bottom);
   background: #2a2c30;
 }
 .comm-title {
@@ -282,6 +292,7 @@
   gap: 10px;
   border-bottom: 1px solid var(--comm-stroke);
   background: #18202b;
+  box-shadow: var(--cut-bottom);
 }
 .comm-header .comm-row > div {
   flex: 1 1 220px;
@@ -323,6 +334,7 @@
   border-bottom: 1px solid var(--comm-stroke);
   font-size: 0.88rem;
   overflow-wrap: anywhere;
+  box-shadow: var(--cut-bottom);
 }
 .comm-brief summary {
   display: list-item;
@@ -369,6 +381,7 @@
   padding: 12px 16px;
   white-space: pre-wrap;
   line-height: 1.6;
+  box-shadow: var(--cut-frame);
 }
 .comm-outgoing .comm-bubble {
   border-color: #1f3047;
@@ -381,6 +394,7 @@
   gap: 9px;
   padding: 16px 24px 20px;
   border-top: 1px solid var(--comm-stroke);
+  box-shadow: var(--cut-top);
 }
 .comm-compose label {
   font-size: 0.88rem;
@@ -395,6 +409,7 @@
   resize: vertical;
   min-height: 80px;
   max-height: 300px;
+  box-shadow: var(--cut-frame);
 }
 .comm-compose .comm-row small {
   flex: 1 1 195px;
@@ -409,10 +424,12 @@
   border-radius: 9px;
   line-height: 1.55;
   color: #f4d18e;
+  box-shadow: var(--cut-frame);
 }
 .comm-root .comm-providers h2 {
   padding: 20px;
   border-bottom: 1px solid var(--comm-stroke);
+  box-shadow: var(--cut-bottom);
 }
 .comm-symbol {
   border-radius: 10px;
@@ -437,6 +454,7 @@
 .comm-state {
   border: 0;
   background: #232e3c;
+  box-shadow: none;
 }
 .comm-state.comm-on {
   color: #83d5b7;
@@ -463,6 +481,7 @@
   display: grid;
   gap: 12px;
   background: #202b39;
+  box-shadow: var(--cut-frame);
 }
 .comm-context {
   font-size: 0.85rem;
@@ -475,6 +494,7 @@
   border-top: 1px solid var(--comm-stroke);
   margin-top: 10px;
   padding-top: 22px;
+  box-shadow: var(--cut-top);
 }
 .comm-log ol {
   padding: 0;
@@ -486,6 +506,7 @@
   gap: 10px;
   border-top: 1px solid #131b25;
   padding: 14px 0;
+  box-shadow: var(--cut-top);
 }
 .comm-log .comm-button {
   justify-self: start;
@@ -583,6 +604,7 @@
   border: 1px solid #3a4656;
   background: #151c26;
   align-content: start;
+  box-shadow: var(--cut-frame);
 }
 .comm-flow > div + div:before {
   content: '';
@@ -592,6 +614,7 @@
   left: -16px;
   top: 50%;
   background: #92784e;
+  box-shadow: var(--cut-hairline-h);
 }
 .comm-flow b {
   grid-column: 1/-1;
@@ -616,7 +639,9 @@
   background: #111821;
 }
 .comm-root .comm-stream .comm-bubble {
-  box-shadow: 0 1px 4px #0408112e;
+  box-shadow:
+    var(--cut-frame),
+    0 1px 4px #0408112e;
   border-radius: 8px 8px 8px 2px;
 }
 .comm-root .comm-stream .comm-outgoing .comm-bubble {
@@ -652,6 +677,7 @@
     width: 1px;
     left: 18px;
     top: -10px;
+    box-shadow: var(--cut-hairline-v);
   }
   .comm-flow b {
     grid-column: 3;
@@ -665,6 +691,7 @@
   }
   .comm-root .comm-list {
     border-right: none;
+    box-shadow: none;
   }
   .comm-root .comm-conversation .comm-list,
   .comm-root .comm-browse .comm-detail {
@@ -695,6 +722,7 @@
   }
   .comm-providers {
     border-bottom: 1px solid var(--comm-stroke);
+    box-shadow: var(--cut-bottom);
   }
   .comm-root .comm-providers {
     display: grid;

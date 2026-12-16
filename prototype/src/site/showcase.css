@@ -4,6 +4,7 @@
 }
 .sc-home {
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--cut-bottom);
 }
 .sc-library {
   margin-bottom: var(--sc-gap);
@@ -86,9 +87,11 @@
   padding-block: 1.15rem;
   min-block-size: 6.2rem;
   border-block-end: 1px solid var(--line);
+  box-shadow: var(--cut-bottom);
 }
 .sc-row:last-child {
   border-block-end: 0;
+  box-shadow: none;
 }
 .sc-sample {
   width: 100%;
@@ -101,6 +104,7 @@
     radial-gradient(#ffffff16 0.75px, transparent 1px) 0 0 / 8px 8px,
     linear-gradient(145deg, #343941, #181c21);
   border: 1px solid #ffffff12;
+  box-shadow: var(--cut-frame);
 }
 .sc-row h3 {
   font-size: clamp(1.15rem, 1.65vw, 1.65rem);
@@ -162,9 +166,11 @@
   }
   .sc-row:first-child {
     border-block-start: 1px solid var(--line);
+    box-shadow: var(--cut-block);
   }
   .sc-row:last-child {
     border-block-end: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   .sc-shelf {
     margin-top: 1.4rem;

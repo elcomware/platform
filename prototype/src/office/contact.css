@@ -2,6 +2,7 @@
   border-bottom: 1px solid var(--rule);
   padding-block-end: 28px;
   margin-block-end: 32px;
+  box-shadow: var(--cut-bottom);
 }
 .ew-contact-settings h2,
 .ew-contact-actions,
@@ -49,6 +50,7 @@
   color: #f2f5f9;
   font-weight: 430;
   line-height: 1.5;
+  box-shadow: var(--cut-frame);
 }
 .ew-contact-grid textarea {
   min-height: 132px;
@@ -91,6 +93,7 @@
 }
 .ew-contact-actions button:not(.ws-action) {
   border: 1px solid #435268;
+  box-shadow: var(--cut-frame);
 }
 .ew-contact-actions button:not(.ws-action):enabled:hover {
   background: #263446;
@@ -107,6 +110,7 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
   break-inside: avoid;
+  box-shadow: var(--cut-top);
 }
 .ew-document-contact strong {
   color: #152333;

@@ -1088,6 +1088,7 @@ const asset = (id: string) => {
     letter-spacing: -0.01em;
     border-bottom: 1px solid var(--accent);
     padding-bottom: 0.22rem;
+    box-shadow: var(--cut-bottom);
   }
   .inside .return {
     margin-bottom: 2.5rem;
@@ -1119,6 +1120,7 @@ const asset = (id: string) => {
     gap: var(--spread);
     padding-block: clamp(2rem, 4vw, 4.6rem);
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .single-match .tile:not([hidden]) {
     display: grid;
@@ -1154,6 +1156,7 @@ const asset = (id: string) => {
   .filters {
     margin-bottom: 2.25rem;
     border-bottom: 1px solid var(--line);
+    box-shadow: var(--cut-bottom);
   }
   .filters button {
     font-size: 0.97rem;
@@ -1213,6 +1216,7 @@ const asset = (id: string) => {
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 3px;
+    box-shadow: var(--cut-frame);
   }
   .query svg {
     flex: none;
@@ -1259,6 +1263,7 @@ const asset = (id: string) => {
   .inside [data-empty] {
     padding: 2.45rem 0;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .inside p.notice {
     max-width: 100%;
@@ -1266,6 +1271,7 @@ const asset = (id: string) => {
     margin-bottom: 1.8rem;
     border-inline-start: 1px solid var(--accent);
     padding-inline-start: 1.15rem;
+    box-shadow: var(--cut-start);
   }
   .row li {
     display: flex;
@@ -1279,6 +1285,7 @@ const asset = (id: string) => {
     flex-shrink: 0;
     background: var(--accent);
     transform: translateY(-0.3em);
+    box-shadow: var(--cut-hairline-h);
   }
   .row li + li {
     margin-top: 1rem;
@@ -1294,6 +1301,7 @@ const asset = (id: string) => {
     margin-top: 1.7rem;
     padding-top: 1.3rem;
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .stage dl dt {
     grid-row: 1;
@@ -1316,6 +1324,7 @@ const asset = (id: string) => {
     position: relative;
     padding-block: clamp(2rem, 5vw, 4.7rem);
     border-top: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .method h2 {
     font-size: clamp(2rem, 3.8vw, 3.95rem);
@@ -1356,6 +1365,7 @@ const asset = (id: string) => {
     margin-top: 1.5rem;
     border-top: 1px solid var(--line);
     padding-top: 2.6rem;
+    box-shadow: var(--cut-top);
   }
   .related a {
     min-width: 0;
@@ -1365,6 +1375,7 @@ const asset = (id: string) => {
     border: 0;
     font: 550 clamp(1.3rem, 2.1vw, 2.1rem)/1.3 var(--type);
     letter-spacing: -0.04em;
+    box-shadow: none;
   }
   .related .eyebrow {
     display: flex;
@@ -1372,6 +1383,7 @@ const asset = (id: string) => {
   .related a + a {
     border-inline-start: 1px solid var(--line);
     padding-inline-start: 2rem;
+    box-shadow: var(--cut-start);
   }
   @media (max-width: 62rem) {
     .inside {
@@ -1448,6 +1460,7 @@ const asset = (id: string) => {
     .related a + a {
       border: 0;
       padding: 0;
+      box-shadow: none;
     }
     .inside .return {
       margin-bottom: 1.65rem;
@@ -1468,6 +1481,7 @@ const asset = (id: string) => {
     display: flex;
     flex-direction: column;
     transition: border-color 0.18s ease;
+    box-shadow: var(--cut-frame);
   }
   .service-choice:is(:hover, :focus-visible) {
     border-color: var(--accent);
@@ -1548,6 +1562,7 @@ const asset = (id: string) => {
     padding-top: 2rem;
     display: grid;
     gap: 2.5rem;
+    box-shadow: var(--cut-top);
   }
   .service-actions {
     display: flex;
@@ -1625,6 +1640,7 @@ const asset = (id: string) => {
     padding-block: clamp(2.4rem, 4vw, 4.5rem) var(--section);
     border-top: 1px solid var(--line);
     margin-block-start: clamp(2.4rem, 4vw, 4.5rem);
+    box-shadow: var(--cut-top);
   }
   .catalog-heading {
     display: grid;
@@ -1651,6 +1667,7 @@ const asset = (id: string) => {
     border: 1px solid var(--line);
     position: relative;
     scroll-margin-block-start: 0.6rem;
+    box-shadow: var(--cut-frame);
   }
   .packages [data-package]:is(:hover, :focus-within, [open]) {
     border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
@@ -1721,11 +1738,24 @@ const asset = (id: string) => {
     margin-inline: var(--pad);
     border-top: 1px solid var(--line);
     padding-bottom: var(--pad);
+    box-shadow: var(--cut-top);
   }
   .offer-scope {
     display: grid;
     gap: 1.4rem;
     padding-block: var(--pad);
+  }
+  .offer-scope > div:not([hidden]) ~ div:not([hidden]) {
+    position: relative;
+  }
+  .offer-scope > div:not([hidden]) ~ div:not([hidden])::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -0.7rem;
+    height: 1px;
+    background-color: var(--line);
+    box-shadow: var(--cut-hairline-h);
   }
   .offer-scope dt {
     font-size: 1rem;
@@ -1742,9 +1772,11 @@ const asset = (id: string) => {
   }
   .inclusions {
     border-block-start: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .offer-scope[hidden] + .inclusions {
     border: 0;
+    box-shadow: none;
   }
   .inclusions summary {
     padding: 0.9rem 0;
@@ -1769,6 +1801,7 @@ const asset = (id: string) => {
     height: 1px;
     margin-top: 0.7rem;
     background: var(--accent);
+    box-shadow: var(--cut-hairline-h);
   }
   .offer-next {
     display: flex;
@@ -1778,6 +1811,7 @@ const asset = (id: string) => {
     gap: 1rem;
     border-top: 1px solid var(--line);
     padding-block-start: var(--pad);
+    box-shadow: var(--cut-top);
   }
   .package-price {
     color: var(--muted);
@@ -1833,8 +1867,17 @@ const asset = (id: string) => {
       justify-self: end;
     }
     .offer-scope {
-      grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-      gap: clamp(1.4rem, 3vw, 3.3rem);
+      --scope-gap: clamp(1.4rem, 3vw, 3.3rem);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: var(--scope-gap);
+    }
+    .offer-scope > div:not([hidden]) ~ div:not([hidden])::before {
+      inset-block: 0;
+      inset-inline: calc(var(--scope-gap) / -2) auto;
+      width: 1px;
+      height: auto;
+      box-shadow: var(--cut-hairline-v);
     }
     .inclusions summary {
       justify-content: start;
@@ -1882,6 +1925,7 @@ const asset = (id: string) => {
   .reading .eyebrow time {
     border-inline-start: 1px solid var(--line);
     padding-inline-start: 0.9rem;
+    box-shadow: var(--cut-start);
   }
   .paired time {
     margin-top: 1rem;
@@ -1921,6 +1965,7 @@ const asset = (id: string) => {
     background: var(--soft);
     align-items: center;
     gap: 0.9rem var(--spread);
+    box-shadow: var(--cut-start);
   }
   .related-resources .description {
     margin-top: 0.85rem !important;
@@ -1971,6 +2016,7 @@ const asset = (id: string) => {
     font-weight: 580;
     line-height: 1.45;
     border: 1px solid var(--line);
+    box-shadow: var(--cut-frame);
   }
   .tool-link :global(svg) {
     color: var(--accent);
@@ -2128,6 +2174,7 @@ const asset = (id: string) => {
   }
   .resources-links a + a {
     border-block-start: 1px solid var(--line);
+    box-shadow: var(--cut-top);
   }
   .inside .reading {
     gap: 1.1rem;
@@ -2185,6 +2232,7 @@ const asset = (id: string) => {
       padding: 0;
       flex-basis: 100%;
       font-size: 0.82rem;
+      box-shadow: none;
     }
     .inside .filters {
       display: grid;
@@ -2192,6 +2240,7 @@ const asset = (id: string) => {
       gap: 0.4rem;
       border: 0;
       margin-bottom: 1.5rem;
+      box-shadow: none;
     }
     .inside .filters button {
       min-width: 0;
@@ -2200,6 +2249,7 @@ const asset = (id: string) => {
       border: 1px solid var(--line);
       margin: 0;
       font-size: 0.84rem;
+      box-shadow: var(--cut-frame);
     }
     .inside .filters button:first-child {
       grid-column: 1/-1;
