@@ -4,7 +4,13 @@ Building customised solutions that help people work better.
 
 Elcomware designs identities, software and workspaces for institutions. This repository contains the English and French website prototype, its design assets, and the [ordered 12-sprint backlog](docs/Scrum-Plan.md). Studio is the working homepage. The other two directions remain available for review.
 
+[Browse the three designs](docs/review/README.md) · [Read the delivery record](docs/Delivery.md) · [Plan the WordPress handoff](docs/WordPress.md)
+
+![Studio homepage proposal](docs/review/studio-1440.jpg)
+
 ## Run on Windows with VS Code
+
+The separately prepared review ZIP includes a built copy. Extract it, run `Start-Preview.cmd` with Node.js 24 installed, then open [the local comparison](http://127.0.0.1:4328/concepts/). The launcher serves the static build on this computer. Press Ctrl+C before running tests. Rebuild with `npm run build` after changing source files. A Git checkout contains the source and requires the installation steps below.
 
 Use Node.js 24, npm and Git. Run the following in Command Prompt from your development directory. If you already extracted the source ZIP, open its folder and begin at `cd prototype`.
 

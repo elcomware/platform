@@ -1,5 +1,9 @@
 # Elcomware • Product plan and ordered Scrum backlog
 
+**16 December 2026** · [Sprint 1–4 delivery](Delivery.md) · [Design review](Design-Review.md) · [Next release steps](Roadmap.md)
+
+A tick below means the implementation and automated or visual checks are recorded. E06, E16 and E18 remain open for owner selection, language review and acceptance of the WordPress references. No production release has been authorised.
+
 ## Product goal
 
 An institutional decision-maker can understand Elcomware’s offer in English or French, assess credible work and request a discovery conversation. A staff member can publish content, follow the enquiry and eventually hand a signed project to the delivery team without losing context.
@@ -30,36 +34,36 @@ Follow README.md. Verify a clean install, live edit, build, preview and Git chec
 
 ### Sprint 1 — Choose a homepage direction
 A visitor can identify the three services and start a project enquiry in any concept.
-- [ ] E01 M 3 • Define the principal visitor journeys and page map. Test a school enquiry and an NGO redesign request from the home page to a short brief.
-- [ ] E02 M 3 • Build shared typography, colour variables, logo variants and visible focus states. Demonstrate both backgrounds, mobile menu and long French labels.
-- [ ] E03 M 3 • Create /concepts/studio/ with a cinematic studio image, service navigation and a direct enquiry action. Provide a static fallback.
-- [ ] E04 M 3 • Create /concepts/work/ with a portfolio-led layout. Open an example and reach the relevant service.
-- [ ] E05 M 3 • Create /concepts/institution/ with a needs-led layout. A buyer can choose launch or upgrade and see a relevant path.
+- [x] E01 M 3 • Define the principal visitor journeys and page map. Test a school enquiry and an NGO redesign request from the home page to a short brief.
+- [x] E02 M 3 • Build shared typography, colour variables, logo variants and visible focus states. Demonstrate both backgrounds, mobile menu and long French labels.
+- [x] E03 M 3 • Create /concepts/studio/ with a cinematic studio image, service navigation and a direct enquiry action. Provide a static fallback.
+- [x] E04 M 3 • Create /concepts/work/ with a portfolio-led layout. Open an example and reach the relevant service.
+- [x] E05 M 3 • Create /concepts/institution/ with a needs-led layout. A buyer can choose launch or upgrade and see a relevant path.
 - [ ] E06 M 2 • Present all three with the same core content at 390 and 1440 px. Score each 1–5 on clarity, trust, brand fit, mobile usability and enquiry ease. Record the Product Owner’s selection and reasons.
 
 Suggested order for days 1–2 is E01–02, days 3–7 E03–05, days 8–9 testing and day 10 review. If no direction is accepted, refine the leading option before expanding templates.
 
 ### Sprint 2 — Make the selected design reusable
 Depends on the homepage decision. A visitor can navigate the selected design across devices.
-- [ ] E07 M 5 • Turn the chosen design into shared header, footer, navigation, hero and enquiry components. Every navigation target opens an implemented page or working prototype section.
-- [ ] E08 M 3 • Add EN/FR routes and a language switch that preserves page context. Localise menus and calls to action.
-- [ ] E09 M 3 • Add keyboard navigation, skip link, reduced motion and responsive images. Confirm no horizontal scrolling from 320 to 1440 px.
-- [ ] E10 S 3 • Offer light and dark themes. Preserve the choice across navigation and check logo contrast.
+- [x] E07 M 5 • Turn the chosen design into shared header, footer, navigation, hero and enquiry components. Every navigation target opens an implemented page or working prototype section.
+- [x] E08 M 3 • Add EN/FR routes and a language switch that preserves page context. Localise menus and calls to action.
+- [x] E09 M 3 • Add keyboard navigation, skip link, reduced motion and responsive images. Confirm no horizontal scrolling from 320 to 1440 px.
+- [x] E10 S 3 • Offer light and dark themes. Preserve the choice across navigation and check logo contrast.
 
 ### Sprint 3 — Explain the work and show proof
 Depends on shared layouts. Buyers can connect each offer with a credible example.
-- [ ] E11 M 5 • Deliver Identity, Technology and Environment pages. Each describes a problem, deliverables, approach and next action.
-- [ ] E12 M 5 • Build work index and detail templates. Filter by service, open a case and return. Record permission status. Label all concepts clearly.
-- [ ] E13 M 3 • Explain the company and Discover → Develop → Deploy. Show the client's responsibilities and handover at each step.
-- [ ] E14 S 3 • Add product and sector pages where usable content exists. Confirm release status and avoid unsupported client claims.
+- [x] E11 M 5 • Deliver Identity, Technology and Environment pages. Each describes a problem, deliverables, approach and next action.
+- [x] E12 M 5 • Build work index and detail templates. Filter by service, open a case and return. Record permission status. Label all concepts clearly.
+- [x] E13 M 3 • Explain the company and Discover → Develop → Deploy. Show the client's responsibilities and handover at each step.
+- [x] E14 S 3 • Add product and sector pages where usable content exists. Confirm release status and avoid unsupported client claims.
 
 ### Sprint 4 — Validate the complete enquiry journey
 Depends on services and work pages. A buyer can complete a bilingual prototype brief.
-- [ ] E15 M 5 • Prototype contact and project briefs with service, objective, timeframe, optional budget and preferred contact. Show accessible errors, retry and simulated success. Transmit no real data.
+- [x] E15 M 5 • Prototype contact and project briefs with service, objective, timeframe, optional budget and preferred contact. Show accessible errors, retry and simulated success. Transmit no real data.
 - [ ] E16 M 3 • Complete EN/FR copy review, privacy information, footer links, 404 and missing-translation behaviour. Check long names and accented text.
-- [ ] E17 M 3 • Record Playwright checks for language switching, navigation and forms. Review 360, 768 and 1440 px screenshots, keyboard use and low-bandwidth behaviour.
+- [x] E17 M 3 • Record Playwright checks for language switching, navigation and forms. Review 360, 768 and 1440 px screenshots, keyboard use and low-bandwidth behaviour.
 - [ ] E18 M 3 • Map every approved component to a WordPress template, block, pattern or field. Freeze reference screenshots and record owner approval.
-- [ ] E19 S 3 • Add insights list and article template with empty state and reading navigation.
+- [x] E19 S 3 • Add insights list and article template with empty state and reading navigation.
 
 Prototype review gate — a reviewer completes both test journeys unaided. Address blocking issues before converting layouts. Archive approved visual references in Git.
 

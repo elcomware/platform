@@ -1,6 +1,20 @@
 # Design review · E06 and E18
 
-**Decision pending.** Studio is the working direction for the full prototype. The Product Owner can select or combine directions after reviewing real pages. No scores or endorsements have been assumed.
+**Decision pending.** Studio is the working direction for the full prototype. The Product Owner can select or combine directions after reviewing real pages. The following preliminary assessment is separate from the owner and buyer review.
+
+## Preliminary design assessment
+
+These are design judgements based on the [captured pages](review/README.md) and working paths, not participant scores. Each cell gives phone / desktop on a scale of 1–5, with 5 strongest.
+
+| Criterion | Studio | Work | Institution |
+| --- | --- | --- | --- |
+| Clarity | 5 / 5 | 3 / 4 | 4 / 4 |
+| Trust | 4 / 4 | 4 / 4 | 4 / 4 |
+| Brand fit | 5 / 5 | 4 / 5 | 4 / 4 |
+| Mobile usability or desktop navigation | 4 / 5 | 4 / 5 | 5 / 5 |
+| Enquiry ease | 5 / 5 | 4 / 4 | 5 / 5 |
+
+**Recommendation.** Keep Studio as the first page during review. Its opening sentence names the three services, the primary action is visible on the phone and the image places the work in a human context. The redirection to individual services is less immediate on the smallest screens. Work is strongest for scanning examples on desktop, but a phone shows only one full project initially. Institution helps buyers who can already name their goal. Consider adding its two choices to the Studio enquiry path if the walkthrough shows uncertainty. None receives a top trust score while the examples are illustrative.
 
 ## Compare the three designs
 
