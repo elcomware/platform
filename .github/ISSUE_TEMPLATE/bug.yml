@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible problem using fictional data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Share sensitive findings privately with the repository owner. Remove private data, tokens and personal details from evidence.
+  - type: input
+    id: location
+    attributes:
+      label: Affected route or component
+      placeholder: /fr/contact/
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Revision, browser, operating system and viewport
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the language, input method and any relevant theme setting.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behaviour
+      description: Explain who is affected and whether there is a workaround.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitised evidence and related story
+      description: Add a screenshot or short test result and the backlog ID if known.

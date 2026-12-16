@@ -1,0 +1,40 @@
+name: Sprint story
+description: Turn a backlog item into a testable user outcome.
+title: "[E##] "
+body:
+  - type: markdown
+    attributes:
+      value: Replace E## with the backlog ID. Use only public links and fictional examples.
+  - type: input
+    id: plan
+    attributes:
+      label: Sprint, owner, priority and points
+      placeholder: Sprint 4 / GitHub assignee / M / 3
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User and desired outcome
+      description: Who needs this, what can they do and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance tests
+      description: Describe the starting state, action and observable result. Include a failure or recovery case.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and risks
+      description: List related issues, required assets, decisions and blockers. Write none if clear.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence for review
+      description: Add test results, the pull request link, sanitised screenshots and unresolved risks before closing.
