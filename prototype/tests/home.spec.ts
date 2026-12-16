@@ -40,26 +40,24 @@ test('the homepage offers independent services, examples and free tools without 
 
 test('the journal features the newest article, limits the sidebar and opens custom posts', async ({
   page,
+  request,
 }) => {
   // Simulate a future publication without modifying the shared catalogue.
-  await page.route('**/api/public', async (route) => {
-    const response = await route.fetch()
-    const data = await response.json()
-    const sample = data.entries.find((item: PublicEntry) => item.kind === 'article')
-    for (let i = 1; i <= 3; i++) {
-      const published = {
-        ...sample.published,
-        en: { ...sample.published.en, title: 'New article ' + i },
-      }
-      data.entries.push({
-        ...sample,
-        published,
-        id: 'post-' + i,
-        updated: '2099-01-0' + i + 'T12:00:00Z',
-      })
+  const data = await (await request.get('/api/public')).json()
+  const sample = data.entries.find((item: PublicEntry) => item.kind === 'article')
+  for (let i = 1; i <= 3; i++) {
+    const published = {
+      ...sample.published,
+      en: { ...sample.published.en, title: 'New article ' + i },
     }
-    await route.fulfill({ response, json: data })
-  })
+    data.entries.push({
+      ...sample,
+      published,
+      id: 'post-' + i,
+      updated: '2099-01-0' + i + 'T12:00:00Z',
+    })
+  }
+  await page.route('**/api/public', (route) => route.fulfill({ json: data }))
   await page.goto('/en/')
   const latest = page.locator('#journal .fr-feature')
   await expect(latest.locator('h3')).toHaveText('New article 3')

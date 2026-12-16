@@ -867,7 +867,14 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   white-space: pre-line;
   margin: 1rem 0;
 }
+.front:has(.fr-offline) {
+  position: relative;
+}
 .fr-offline {
+  position: absolute;
+  inset: 5.7rem 6% auto;
+  z-index: 2;
+  font-size: 0.88rem;
   background: #ffe8bb;
   color: #211708;
   text-align: center;

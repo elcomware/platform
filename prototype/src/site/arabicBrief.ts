@@ -1,4 +1,8 @@
 export const arabicBrief: Record<string, string> = {
+  'Cost estimate': 'التكلفة التقديرية',
+  'We couldn’t load every service you chose. Your notes are still here.':
+    'تعذر تحميل جميع الخدمات التي اخترتها. ما زالت ملاحظاتك محفوظة هنا.',
+  'Continue without these services': 'المتابعة دون هذه الخدمات',
   'Selected offers': 'العروض المختارة',
   Service: 'الخدمة',
   'Discover · Purpose, messaging & identity': 'الاكتشاف · الغاية والرسائل والهوية',

@@ -139,13 +139,30 @@ const fields = [
         <span id="completed-count"></span>
       </div>
       <fieldset disabled>
+        <div class="offer-unavailable" hidden role="status">
+          <p>
+            {t(
+              'We couldn’t load every service you chose. Your notes are still here.',
+              'Certaines prestations n’ont pas pu être chargées. Vos notes sont conservées.',
+            )}
+          </p>
+          <button type="button" id="retry-offers">
+            {t('Try again', 'Réessayer')}
+          </button>
+          <button type="button" id="skip-offers">
+            {t('Continue without these services', 'Continuer sans ces prestations')}
+          </button>
+        </div>
         <section class="requested-items" hidden>
           <strong>{t('Selected offers', 'Offres sélectionnées')}</strong>
           <div id="brief-items"></div>
-          <div class="brief-sum">
-            <span>{t('Estimated total', 'Total estimé')}</span>
-            <bdi id="offer-total"></bdi>
-          </div>
+          <details id="brief-estimate">
+            <summary id="estimate-label">{t('Cost estimate', 'Estimation du coût')}</summary>
+            <div class="brief-sum">
+              <span>{t('Estimated total', 'Total estimé')}</span>
+              <bdi id="offer-total"></bdi>
+            </div>
+          </details>
         </section>
         <div class="brief-grid">
           {fields.map((field) => (
@@ -314,7 +331,7 @@ const fields = [
       return !message
     }
     let requestId = crypto.randomUUID()
-    const requested = params.get('offers')?.split(',') ?? []
+    const requested = [...new Set(params.get('offers')?.split(',').filter(Boolean) ?? [])]
     type Offer = {
       id: string
       kind: string
@@ -323,7 +340,6 @@ const fields = [
     let chosen: Offer[] = []
     const list = pick('#brief-items')
     const selection = pick('.requested-items')
-    const budget = pick<HTMLInputElement>('#budget')
     const service = pick<HTMLSelectElement>('#service')
     const field = pick<HTMLTextAreaElement>('#objective')
     const discovery = takeDiscovery()
@@ -343,6 +359,7 @@ const fields = [
         const name = document.createElement('span')
         name.textContent = item.published[lang].title
         const price = document.createElement('span')
+        price.className = 'line-price'
         price.dataset.money = String(item.published.price)
         price.textContent = item.published.price.toLocaleString('fr-FR') + ' FCFA'
         const remove = document.createElement('button')
@@ -377,24 +394,45 @@ const fields = [
       const totalLabel = pick('#offer-total')
       totalLabel.dataset.money = String(total)
       totalLabel.textContent = total.toLocaleString('fr-FR') + ' FCFA'
-      if (!budget.dataset.touched) {
-        if (chosen.length) budget.dataset.xof = String(total)
-        else delete budget.dataset.xof
-        budget.value = chosen.length ? total.toLocaleString('fr-FR') + ' FCFA' : ''
-      }
-      window.dispatchEvent(new CustomEvent('ew:budget'))
+      window.dispatchEvent(new CustomEvent('ew:offers'))
       updateProgress()
     }
+    const unavailable = pick('.offer-unavailable')
+    const retryOffers = pick<HTMLButtonElement>('#retry-offers')
+    const skipOffers = pick<HTMLButtonElement>('#skip-offers')
+    async function loadOffers() {
+      submit.disabled = retryOffers.disabled = skipOffers.disabled = true
+      try {
+        const response = await fetch('/api/public', { signal: AbortSignal.timeout(12000) })
+        if (!response.ok) throw Error()
+        const { entries }: { entries: Offer[] } = await response.json()
+        const found = entries.filter((item) => item.kind === 'offer' && requested.includes(item.id))
+        if (found.length !== requested.length) throw Error()
+        chosen = found
+        showSelection()
+        unavailable.hidden = true
+        submit.disabled = false
+      } catch {
+        unavailable.hidden = false
+      } finally {
+        retryOffers.disabled = skipOffers.disabled = false
+      }
+    }
     if (requested.length) {
-      void fetch('/api/public')
-        .then((r) => r.json())
-        .then(({ entries }: { entries: Offer[] }) => {
-          chosen = entries.filter((item) => item.kind === 'offer' && requested.includes(item.id))
-          if (chosen.length) showSelection()
-        })
-        .catch(() => {
-          /* An offline visitor can still write a brief. */
-        })
+      void loadOffers()
+      retryOffers.addEventListener('click', async () => {
+        await loadOffers()
+        if (unavailable.hidden) pick('summary#estimate-label').focus()
+        else retryOffers.focus()
+      })
+      skipOffers.addEventListener('click', () => {
+        const url = new URL(location.href)
+        url.searchParams.delete('offers')
+        history.replaceState(null, '', url)
+        unavailable.hidden = true
+        submit.disabled = false
+        service.focus()
+      })
     }
     function clearResult() {
       result.hidden = true
@@ -403,7 +441,6 @@ const fields = [
     }
     form.addEventListener('input', (event) => {
       if (event.target === field) field.dataset.touched = 'true'
-      if (event.target === budget) budget.dataset.touched = 'true'
       updateProgress()
       requestId = crypto.randomUUID()
       clearResult()
@@ -413,6 +450,7 @@ const fields = [
     channel.addEventListener('change', updateContact)
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
+      if (submit.disabled) return
       clearResult()
       const invalid = fields.filter((field) => !validate(field))
       if (invalid.length) {
@@ -480,12 +518,30 @@ const fields = [
 </script>
 
 <style>
+  .offer-unavailable,
   .requested-items {
     border: 1px solid var(--line);
     background: var(--soft);
     padding: 18px 20px;
     margin-bottom: 24px;
     border-radius: 5px;
+  }
+  .offer-unavailable button,
+  #brief-estimate summary {
+    color: var(--accent);
+    font-size: 0.91rem;
+    font-weight: 570;
+    cursor: pointer;
+    padding-block: 12px;
+    margin-inline-end: 1rem;
+    min-height: 44px;
+  }
+  #brief-estimate {
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+  }
+  .requested-items:not(:has(#brief-estimate[open])) :global(.line-price) {
+    display: none;
   }
   .requested-items strong {
     font-size: 0.91rem;

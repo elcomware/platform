@@ -81,7 +81,7 @@ for (const lang of ['en', 'fr'] as const) {
     const download = await pending
     expect(download.suggestedFilename()).toBe(fr ? 'elcomware-demande.txt' : 'elcomware-brief.txt')
     const text = await readFile(await download.path(), 'utf8')
-    expect(text).toContain(fr ? 'Logiciels et processus' : 'Software & workflows')
+    expect(text).toContain(fr ? 'Sites, logiciels et espaces' : 'Websites, software & spaces')
     expect(text).toContain(fr ? 'Amélioration de l’existant' : 'Improve an existing setup')
     for (const value of [objective, 'Zoë Example', 'sample@example.org']) expect(text).toContain(value)
     expect(text).not.toContain('Budget')
@@ -90,3 +90,25 @@ for (const lang of ['en', 'fr'] as const) {
     await expect(page.locator('#view-lead')).toHaveAttribute('href', /office\/#crm\//)
   })
 }
+
+test('a delayed catalogue cannot silently drop a service or set the client budget', async ({ page }) => {
+  await page.route('**/api/public', (route) =>
+    route.fulfill({ status: 503, json: { error: 'Offline' } }),
+  )
+  await page.goto('/en/contact/?service=environment&offers=offer-environment')
+  await expect(page.locator('#retry-offers')).toBeVisible()
+  await expect(page.locator('#brief-submit')).toBeDisabled()
+  await page.locator('#objective').fill('Set up the existing counter in reception.')
+  await page.locator('#budget').fill('Discuss with our team')
+  await page.unroute('**/api/public')
+  await page.locator('#retry-offers').click()
+  await expect(page.locator('#brief-items')).toContainText('Installation & fit-out')
+  await expect(page.locator('#brief-submit')).toBeEnabled()
+  await expect(page.locator('#objective')).toHaveValue('Set up the existing counter in reception.')
+  await expect(page.locator('.requested-items [data-money]:visible')).toHaveCount(0)
+  await page.locator('#estimate-label').click()
+  await expect(page.locator('#offer-total')).toBeVisible()
+  await expect(page.locator('#budget')).toHaveValue('Discuss with our team')
+  await page.locator('#brief-items button').click()
+  await expect(page.locator('#budget')).toHaveValue('Discuss with our team')
+})

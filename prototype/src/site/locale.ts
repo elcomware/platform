@@ -96,11 +96,7 @@ function applyLocale(c: LocaleConfig) {
       })
       .join('')
   }
-  function applyBudget() {
-    const amount = document.querySelector<HTMLInputElement>('#budget[data-xof]')
-    if (amount && !amount.dataset.touched && Number.isFinite(Number(amount.dataset.xof))) {
-      amount.value = formats.money(Number(amount.dataset.xof))
-    }
+  function applyOfferTitles() {
     const objective = document.querySelector<HTMLTextAreaElement>('#objective[data-offers]')
     if (objective && !objective.dataset.touched && objective.dataset.offers) {
       const { prefix, titles } = JSON.parse(objective.dataset.offers) as {
@@ -112,10 +108,10 @@ function applyLocale(c: LocaleConfig) {
   }
   document.addEventListener('input', (e) => {
     const node = e.target
-    if (node instanceof HTMLElement && node.matches('#objective,#budget')) node.dataset.touched = 'true'
+    if (node instanceof HTMLElement && node.matches('#objective')) node.dataset.touched = 'true'
   })
-  window.addEventListener('ew:budget', applyBudget)
-  applyBudget()
+  window.addEventListener('ew:offers', applyOfferTitles)
+  applyOfferTitles()
   const ignored =
     'script,style,template,svg,noscript,[translate=no],[contenteditable],[data-locale-picker],#front:not([data-hydrated])'
   const formatter = '[data-money],[data-number],[data-percent],[data-date],[data-time]'

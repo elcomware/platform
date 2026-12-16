@@ -53,7 +53,9 @@ test('mobile language change retains the offer, renders Arabic and allows a retu
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('#brief-title')).toContainText('تغييره')
   await expect(page.locator('#objective')).toHaveAttribute('placeholder', /مدرستنا/)
-  await expect(page.locator('#budget')).toHaveValue(/[٠-٩]/)
+  await expect(page.locator('#budget')).toHaveValue('')
+  await page.locator('#estimate-label').click()
+  await expect(page.locator('#offer-total')).toHaveText(/[٠-٩]/)
   await expect(page.locator('#service')).toHaveValue('technology')
   await page.locator('#brief-submit').click()
   await expect(page.locator('#timeframe-error')).toContainText('يرجى')
@@ -65,7 +67,9 @@ test('mobile language change retains the offer, renders Arabic and allows a retu
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.locator('#goal')).toHaveValue('launch')
   await expect(page.locator('#service')).toHaveValue('technology')
-  await expect(page.locator('#budget')).toHaveValue(/FCFA|XOF|F\s*CFA/)
+  await expect(page.locator('#budget')).toHaveValue('')
+  await page.locator('#estimate-label').click()
+  await expect(page.locator('#offer-total')).toHaveText(/FCFA|XOF|F\s*CFA/)
 })
 
 test('an editor adds a locale, saves private draft phrases and publishes to the public selector', async ({
