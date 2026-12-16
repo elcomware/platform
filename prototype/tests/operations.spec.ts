@@ -115,3 +115,44 @@ test('an offer keeps draft pricing private until publish and restores the origin
   await saveUsing(page, 'Publish')
   expect(await publicPrice()).toBe(original)
 })
+
+test('a combined brief keeps the visitor’s final selection and item prices through to the draft proposal', async ({
+  page,
+  request,
+}) => {
+  const original = await workspace(request)
+  const offer = (id: string) => original.entries.find((e) => e.id === id)!.published!
+  await page.goto('/en/#pricing')
+  const planner = page.locator('#pricing')
+  const select = async (id: string) =>
+    planner
+      .locator('.fr-offers.is-current button')
+      .filter({ hasText: offer(id).en.title })
+      .click()
+  await select('offer-voice')
+  await planner.locator('.fr-pricing-nav button').filter({ hasText: 'Develop' }).click()
+  await select('offer-software')
+  await planner.locator('.fr-pricing-nav button').filter({ hasText: 'Deploy' }).click()
+  await select('offer-launch')
+  await planner.getByRole('link', { name: 'Prepare my brief' }).click()
+  await expect(page.locator('#brief-items > div')).toHaveCount(3)
+  await page.locator('#brief-items button').last().click()
+  await expect(page.locator('#brief-items > div')).toHaveCount(2)
+  await expect(page.locator('#objective')).not.toHaveValue(/Launch & migration/)
+  await expect(page.locator('#service')).toHaveValue('unsure')
+  await page.locator('#goal').selectOption('upgrade')
+  await page.locator('#timeframe').selectOption('quarter')
+  await page.locator('#name').fill('Fictional reviewer')
+  await page.locator('#contact-detail').fill('review@example.org')
+  await page.locator('#brief-submit').click()
+  await page.locator('#view-lead').click()
+  await page.getByRole('button', { name: 'Create proposal', exact: true }).click()
+  const lines = page.locator('.sales-item')
+  await expect(lines).toHaveCount(2)
+  for (const [i, id] of ['offer-voice', 'offer-software'].entries()) {
+    await expect(lines.nth(i).getByLabel('Deliverable', { exact: true })).toHaveValue(offer(id).en.title)
+    await expect(lines.nth(i).getByLabel('Unit price (FCFA)', { exact: true })).toHaveValue(
+      String(offer(id).price),
+    )
+  }
+})

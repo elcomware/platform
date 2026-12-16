@@ -969,3 +969,20 @@
     break-inside: avoid;
   }
 }
+
+.sales-request {
+  border-block: 1px solid #ffffff1f;
+  margin-block: 16px;
+  padding-block: 16px;
+}
+.sales-request p {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.sales-request strong {
+  color: #ebc781;
+  font-variant-numeric: tabular-nums;
+}

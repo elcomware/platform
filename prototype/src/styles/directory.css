@@ -628,3 +628,21 @@ html[dir='rtl'] .close-story:after {
 #page-host {
   padding: var(--space) var(--gutter);
 }
+
+@media (min-width: 1151px) {
+  .primary [data-group='services'] .nav-col {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .primary [data-group='services'] .panel-grid {
+    row-gap: 0;
+  }
+  .primary [data-group='services'] .nav-col:has(.nav-destination:nth-child(5)) {
+    display: block;
+  }
+  .primary .nav-heading img {
+    background: var(--nav-hover);
+  }
+}

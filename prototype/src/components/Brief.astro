@@ -132,6 +132,10 @@ const fields = [
       <span id="completed-count"></span>
     </div>
     <fieldset disabled>
+      <section class="requested-items" hidden>
+        <strong>{t('Selected offers', 'Offres sélectionnées')}</strong>
+        <div id="brief-items"></div>
+      </section>
       <div class="brief-grid">
         {fields.map((field) => (
           <Fragment>
@@ -298,36 +302,75 @@ const fields = [
     }
     let requestId = crypto.randomUUID()
     const requested = params.get('offers')?.split(',') ?? []
+    type Offer = {
+      id: string
+      kind: string
+      published: { price: number; service: string; en: { title: string }; fr: { title: string } }
+    }
+    let chosen: Offer[] = []
+    const list = pick('#brief-items')
+    const selection = pick('.requested-items')
+    const budget = pick<HTMLInputElement>('#budget')
+    const service = pick<HTMLSelectElement>('#service')
+    const field = pick<HTMLTextAreaElement>('#objective')
+    function showSelection() {
+      selection.hidden = !chosen.length
+      const lang = copy.lang === 'fr' ? 'fr' : 'en'
+      list.replaceChildren()
+      for (const item of chosen) {
+        const row = document.createElement('div')
+        const name = document.createElement('span')
+        name.textContent = item.published[lang].title
+        const price = document.createElement('span')
+        price.dataset.money = String(item.published.price)
+        price.textContent = item.published.price.toLocaleString('fr-FR') + ' FCFA'
+        const remove = document.createElement('button')
+        remove.type = 'button'
+        remove.textContent = lang === 'en' ? 'Remove' : 'Retirer'
+        remove.addEventListener('click', () => {
+          const index = chosen.indexOf(item)
+          chosen = chosen.filter((entry) => entry.id !== item.id)
+          const url = new URL(location.href)
+          if (chosen.length) {
+            const phases = new Set(chosen.map((entry) => entry.published.service))
+            service.value = phases.size === 1 ? chosen[0].published.service : 'unsure'
+            url.searchParams.set('offers', chosen.map((x) => x.id).join(','))
+            url.searchParams.set('service', service.value)
+          } else url.searchParams.delete('offers')
+          history.replaceState(null, '', url)
+          clearResult()
+          requestId = crypto.randomUUID()
+          showSelection()
+          ;(list.querySelectorAll('button')[Math.min(index, chosen.length - 1)] ?? service).focus()
+        })
+        row.append(name, price, remove)
+        list.append(row)
+      }
+      const titles = chosen.map((item) => item.published[lang].title)
+      if (!field.dataset.touched) {
+        if (chosen.length) field.dataset.offers = JSON.stringify({ prefix: '', titles })
+        else delete field.dataset.offers
+        field.value = titles.length ? titles.join(' + ') + '. ' : ''
+      }
+      if (!budget.dataset.touched) {
+        const total = chosen.reduce((sum, item) => sum + item.published.price, 0)
+        if (chosen.length) budget.dataset.xof = String(total)
+        else delete budget.dataset.xof
+        budget.value = chosen.length ? total.toLocaleString('fr-FR') + ' FCFA' : ''
+      }
+      window.dispatchEvent(new CustomEvent('ew:budget'))
+      updateProgress()
+    }
     if (requested.length) {
       void fetch('/api/public')
         .then((r) => r.json())
-        .then(({ entries }) => {
-          const selected = entries.filter(
-            (item: { kind: string; id: string }) => item.kind === 'offer' && requested.includes(item.id),
-          )
-          if (!selected.length) return
-          const field = pick<HTMLTextAreaElement>('#objective')
-          const budget = pick<HTMLInputElement>('#budget')
-          if (!field.value) {
-            const titles = selected.map(
-              (item: { published: Record<string, { title: string }> }) =>
-                item.published[copy.lang!].title,
-            )
-            field.dataset.offers = JSON.stringify({ prefix: '', titles })
-            field.value = titles.join(' + ') + '. '
-          }
-          if (!budget.value) {
-            const total = selected.reduce(
-              (sum: number, x: { published: { price: number } }) => sum + x.published.price,
-              0,
-            )
-            budget.dataset.xof = String(total)
-            budget.value = total.toLocaleString('fr-FR') + ' FCFA'
-          }
-          window.dispatchEvent(new CustomEvent('ew:budget'))
-          updateProgress()
+        .then(({ entries }: { entries: Offer[] }) => {
+          chosen = entries.filter((item) => item.kind === 'offer' && requested.includes(item.id))
+          if (chosen.length) showSelection()
         })
-        .catch(() => {})
+        .catch(() => {
+          /* An offline visitor can still write a brief. */
+        })
     }
     function clearResult() {
       result.hidden = true
@@ -335,11 +378,13 @@ const fields = [
       submit.textContent = copy.submit!
     }
     form.addEventListener('input', (event) => {
+      if (event.target === field) field.dataset.touched = 'true'
+      if (event.target === budget) budget.dataset.touched = 'true'
       updateProgress()
       requestId = crypto.randomUUID()
       clearResult()
-      const field = fields.find((item) => item === event.target)
-      if (field?.getAttribute('aria-invalid') === 'true') validate(field)
+      const edited = fields.find((item) => item === event.target)
+      if (edited?.getAttribute('aria-invalid') === 'true') validate(edited)
     })
     channel.addEventListener('change', updateContact)
     form.addEventListener('submit', async (event) => {
@@ -365,7 +410,7 @@ const fields = [
           const r = await fetch('/api/brief', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...data, id: requestId }),
+            body: JSON.stringify({ ...data, id: requestId, offerIds: chosen.map((o) => o.id) }),
           })
           if (!r.ok) throw Error()
           const { id } = await r.json()
@@ -411,6 +456,44 @@ const fields = [
 </script>
 
 <style>
+  .requested-items {
+    border: 1px solid var(--line);
+    background: var(--soft);
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    border-radius: 5px;
+  }
+  .requested-items strong {
+    font-size: 0.91rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  #brief-items :global(div) {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    font-size: 0.91rem;
+    line-height: 1.4;
+    padding-top: 10px;
+  }
+  #brief-items :global(span:first-child) {
+    flex: 1 1 150px;
+    font-weight: 560;
+  }
+  #brief-items :global(button) {
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding-block: 8px;
+  }
+  #brief-items :global(button:hover) {
+    color: var(--accent);
+  }
+
   .enquiry {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);

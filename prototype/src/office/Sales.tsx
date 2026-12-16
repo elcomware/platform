@@ -772,6 +772,17 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
               <Badge value={l.stage} />
             </div>
             <p className="sales-prose">{l.objective}</p>
+            {!!l.requestedOffers?.length && (
+              <div className="sales-request">
+                <h3>Selected offers</h3>
+                {l.requestedOffers.map((o) => (
+                  <p key={o.id}>
+                    <span>{o.label}</span>
+                    <strong>{money(o.price)}</strong>
+                  </p>
+                ))}
+              </div>
+            )}
             <dl className="sales-grid">
               <div>
                 <dt>Service</dt>
@@ -1035,7 +1046,9 @@ function proposalSeed(s: State, l: Lead): Quote {
     validUntil: offset(30),
     status: 'Draft',
     notes: '',
-    items: [{ label: offer?.en.title || serviceNames[l.service], qty: 1, price: offer?.price || 0 }],
+    items: l.requestedOffers?.length
+      ? l.requestedOffers.map((o) => ({ label: o.label, qty: 1, price: o.price }))
+      : [{ label: offer?.en.title || serviceNames[l.service], qty: 1, price: offer?.price || 0 }],
   }
 }
 

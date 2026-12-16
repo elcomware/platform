@@ -6,7 +6,11 @@ Use the [local setup](../README.md) and open the website and office in two tabs.
 
 ## 1. Understand the public offer
 
-Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Services & pricing**. Pick the task you recognise, review its starting price, then open the package details. For a website brief, choose **Connect our website to our daily work** and select **Include in my brief**. The offer should be carried over. To compare multiple options, choose **Compare prices & build a brief** instead. Studiora and BookSmith appear in the same menu as products in development.
+Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Our services**. Choose a starting point by task. **Discover** covers purpose, messaging and identity. **Develop** covers websites, software and ergonomic spaces. **Deploy** covers migration, installation and training. Studiora and BookSmith are listed separately as products in development.
+
+Under **Develop**, select **Websites** to open the offer, read the scope and sample price, then choose **Include in my brief**. To compare several packages, use [the planner](http://127.0.0.1:4328/en/#pricing) instead. Try one offer in each group. Remove one from the brief and check the recalculated total. The server takes a snapshot of each selected offer’s published name and price when you submit. The draft proposal uses those selections. All values are examples in XOF.
+
+Switch between [English](http://127.0.0.1:4328/en/), [French](http://127.0.0.1:4328/fr/) and [Arabic](http://127.0.0.1:4328/en/?locale=ar). Compare the side of the page on which the menu starts, the form labels, digits and money. Explore projects by brand identity, website, software or space. The examples use fictional organisations.
 
 On the homepage, switch between the studio and each service. Follow the school example from a printed letter to a screen and a shared counter.
 
@@ -32,7 +36,7 @@ The sample amounts are illustrative FCFA prices. A sales proposal can adjust qua
 
 ## 3. Submit a school brief
 
-Under pricing, select the identity kit and website offer. Confirm the planning total changes as you select and remove offers. Choose **Prepare my brief**. You can also open [the project form](http://127.0.0.1:4328/en/contact/) directly.
+Under pricing, select Visual identity under Discover and Websites under Develop. Confirm the planning total changes as you select and remove offers. Choose **Prepare my brief**. You can also open [the project form](http://127.0.0.1:4328/en/contact/) directly.
 
 | Field | Fictional example |
 | --- | --- |
@@ -50,7 +54,7 @@ Submit the brief once. In [CRM](http://127.0.0.1:4328/office/#crm), look for Exa
 
 1. Open the enquiry, assign a team member, move it to **Discovery** and set a follow-up date. Use “Observe one admissions appointment” as the next action. Choose **Save follow-up**.
 2. In the inbox, send a sample reply asking which steps take the most time. Use **Client preview** to answer as the school. Return to the team view and read the conversation.
-3. From the enquiry, choose **Create proposal**. Add the published offers, review quantities and prices, and set a future expiry date. Include a note about training staff.
+3. From the enquiry, choose **Create proposal**. Check the selected offers, review quantities and prices, and set a future expiry date. Include a note about training staff.
 4. Save a draft. Reopen it from [Proposals](http://127.0.0.1:4328/office/#proposals), choose **Share for review** and switch to **Client preview**.
 5. Choose **Accept and create project**. Confirm the enquiry is **Won** and open the project. You should see the accepted proposal, the enquiry and three starter tasks. A later return to that proposal should open the existing project.
 
@@ -86,7 +90,7 @@ Open [Ecosystem](http://127.0.0.1:4328/office/#ecosystem) for the proposed archi
 | Business | Create a draft invoice against the project, then issue it | The portal only displays issued or paid invoices. No money moves |
 | Business | Link a marketing campaign to a journal article | Advance its status inside the planner. No external message is sent |
 | Business | Inspect assignments in Team and download a report | Check the task totals and project status against the board |
-| Publishing | Revise and publish a price | Reopen the public menu, service page and estimate. All should use the published amount |
+| Publishing | Revise and publish a price | Verify that prices stay out of the header and that the published amount appears on the service page and estimate |
 
 ## 8. Inspect integrations and saved state
 

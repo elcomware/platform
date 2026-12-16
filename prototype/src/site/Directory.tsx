@@ -17,7 +17,17 @@ const covers: Record<string, string> = {
   'space-work': 'environment-640',
 }
 
-function Panel({ group, lang, slot }: { group: MenuGroup; lang: Lang; slot: Slot }) {
+function Panel({
+  group,
+  lang,
+  slot,
+  cta,
+}: {
+  group: MenuGroup
+  lang: Lang
+  slot: Slot
+  cta: MenuConfig['cta']
+}) {
   const href = (link: string) => menuHref(link, lang)
   const columns = group.columns.filter((c) => !c.hidden)
   const fr = lang === 'fr',
@@ -86,10 +96,10 @@ function Panel({ group, lang, slot }: { group: MenuGroup; lang: Lang; slot: Slot
                 <Glyph name={group.icon} size={17} />
                 {all[group.id] || group[lang]}
               </a>
-              {group.id !== 'about' && (
-                <a href={'/' + lang + '/contact/'}>
-                  <Glyph name="pen" size={17} />
-                  {fr ? 'Parler d’un projet' : 'Start a project'}
+              {group.id !== 'about' && !cta.hidden && (
+                <a href={href(cta.href)}>
+                  <Glyph name={cta.icon} size={17} />
+                  {cta[lang]}
                 </a>
               )}
             </div>
@@ -111,7 +121,7 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
     return (
       <>
         {links.map((group) => (
-          <Panel key={group.id} group={group} slot={slot} lang={lang} />
+          <Panel key={group.id} group={group} slot={slot} lang={lang} cta={config.cta} />
         ))}
         {slot === 'mobile' && !config.cta.hidden && (
           <a className="btn" href={href(config.cta.href)}>

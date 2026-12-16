@@ -4,17 +4,23 @@
 
 A school family enters an application online. At reception, a staff member retypes the same details, prints a form and crosses the room to get it signed. Elcomware looks at the whole experience, from the letter a family reads to the software and counter the team uses. Discover, Develop and Deploy connect identity, digital workflows and physical spaces.
 
-This repository contains a working prototype of the public website and the team workspace. A visitor can explore an example, combine offers and submit a brief. The team can follow up, price the work, open a project and share a version for client review. Editors can publish English and French content and see the result on the website.
+This repository contains a working prototype of the public website and the team workspace. A visitor can explore an example, combine offers and submit a brief. The team can follow up, price the work, open a project and share a version for client review. Editors can publish page layouts, menus, articles and offers. The visitor language selector includes English, French and right-to-left Arabic.
 
 [Try the complete workflow](docs/Prototype-Walkthrough.md) · [Review the scope](docs/Delivery.md) · [Read the 12-sprint plan](docs/Scrum-Plan.md)
 
 ## Explore the connected system
 
-The public menu groups services by the visitor’s goal. Each route connects an example starting price with its scope and the project brief. Products in development sit alongside these services. Use **Workspace** for the client portal or team dashboard.
+The public menu groups nine offers under **Discover**, **Develop** and **Deploy** alongside two products in development. Starting prices appear with the scope on service pages and in the project planner. Selected offers carry through to the brief, CRM and draft proposal. Use **Workspace** for the client portal or team dashboard.
 
 On the dashboard, select **Ecosystem** to explore the [system map](http://127.0.0.1:4328/office/#ecosystem) and [interactive client journey](http://127.0.0.1:4328/office/#ecosystem/journey). Select an enquiry to see its actual linked records. Start with Cedar Bridge Academy for a project with an open review. The [client portal](http://127.0.0.1:4328/office/#portal) lets you test the review and support experience.
 
 The map presents a production proposal for Next.js and Payload, a secure client portal, a Goravel / Gorazana / React platform, PostgreSQL and object storage. The running prototype uses Astro, React and a demo API. Provider connections, staff identities, client access, invoice decisions and campaign delivery are simulated. See the [delivery record](docs/Delivery.md) for scope.
+
+## Review the new editing tools
+
+Open **Publishing** in the sidebar. Use **Website CMS** for shared entries and their images and icons, **Page builder** for section layouts, **Menu builder** for header and footer links, and **Locale builder** for regional settings, translations and preview. Each tool separates private drafts from published changes. Languages added by an editor use English or French as the source until translated.
+
+To exercise role permissions, use the staff selector and follow the [seven-role walkthrough](docs/Delivery.md). The API enforces the selected profile’s record and write permissions in this private demo. The selector is for testing. Production must establish the member from a trusted login.
 
 ## Run on Windows
 

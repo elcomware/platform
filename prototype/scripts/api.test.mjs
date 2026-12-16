@@ -196,3 +196,27 @@ test('HubSpot simulation records one reference when a website submission retries
   assert.equal(events.length, 1)
   assert.equal(events[0].body, 'New enquiry · ' + brief.id)
 })
+
+test('a brief accepts only published offer ids and snapshots the server price', async () => {
+  const request = example()
+  const record = await (await request()).json()
+  const published = { ...live, price: 345000 }
+  record.state.entries.push({ ...page, kind: 'offer', id: 'offer-live', draft, published })
+  record.state.entries.push({ ...page, kind: 'offer', id: 'offer-hidden', draft, published: null })
+  assert.equal((await request('state', 'PUT', record)).status, 200)
+  assert.equal((await request('brief', 'POST', { ...brief, offerIds: ['offer-hidden'] })).status, 400)
+  assert.equal(
+    (
+      await request('brief', 'POST', {
+        ...brief,
+        offerIds: ['offer-live', 'offer-live'],
+        requestedOffers: [{ price: 1 }],
+      })
+    ).status,
+    200,
+  )
+  const data = await (await request()).json()
+  assert.deepEqual(data.state.leads[0].requestedOffers, [
+    { id: 'offer-live', label: 'Our work', price: 345000 },
+  ])
+})

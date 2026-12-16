@@ -28,6 +28,7 @@ export type View =
   | 'settings'
 export type Activity = { id: string; at: string; body: string; author: string }
 export type Lead = {
+  requestedOffers?: { id: string; label: string; price: number }[]
   id: string
   name: string
   organisation: string

@@ -164,6 +164,14 @@ export function Front({ lang }: { lang: Lang }) {
         const r = await fetch('/api/public', { cache: 'no-store' })
         if (!r.ok) throw Error()
         const data = await r.json()
+        if (!stop && !version && location.hash === '#pricing') {
+          const ids = (new URLSearchParams(location.search).get('offers') ?? '').split(',')
+          setSelected(
+            data.entries
+              .filter((entry: PublicEntry) => entry.kind === 'offer' && ids.includes(entry.id))
+              .map((item: PublicEntry) => item.id),
+          )
+        }
         if (!stop && data.rev > version) {
           version = data.rev
           setContent(data.entries)
@@ -443,7 +451,7 @@ export function Front({ lang }: { lang: Lang }) {
           {stages.map(([heading, info, outcome], i) => (
             <li className="fr-step" key={heading}>
               <div className="fr-position">
-                <span>0{i + 1}</span>
+                <span>{String(i + 1).padStart(2, '0')}</span>
                 {services[i]?.published?.[lang].title}
               </div>
               <h3>{heading}</h3>

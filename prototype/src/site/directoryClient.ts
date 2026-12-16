@@ -1,7 +1,8 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Directory, type DirectoryProps } from './Directory'
-import type { MenuConfig } from './menus'
+import { defaultMenus, type MenuConfig } from './menus'
+import type { PublicEntry } from '../office/content'
 import { initLocale } from './locale'
 import { applyPage } from './pageRuntime'
 
@@ -91,12 +92,41 @@ function render(config: MenuConfig) {
     createRoot(node).render(createElement(Directory, { slot, config, lang, path }))
   }
 }
+// Keep hand-picked menu labels. Hide withdrawn work and offers, and direct
+// reassigned offers to the service that now contains them.
+function catalogueNavigation(custom: MenuConfig | undefined, entries: PublicEntry[]) {
+  const config = structuredClone(custom ?? defaultMenus)
+  const active = new Map(entries.map((entry) => [entry.id, entry]))
+  let changed = false
+  for (const group of [...config.header, ...config.footer]) {
+    for (const column of group.columns) {
+      for (const link of column.links) {
+        const offer = link.href.match(/^\/(?:en|fr)\/services\/[a-z]+\/#(offer-[a-z0-9-]+)$/)
+        if (!offer) continue
+        const record = active.get(offer[1])?.published
+        if (!record || record.service === 'unsure') {
+          link.hidden = true
+          changed = true
+        } else if (!link.href.includes('/services/' + record.service + '/')) {
+          link.href = '/en/services/' + record.service + '/#' + offer[1]
+          changed = true
+        }
+      }
+      const project = column.href.match(/^\/(?:en|fr)\/work\/([a-z-]+)\/$/)
+      if (project && !active.has(project[1])) {
+        column.hidden = true
+        changed = true
+      }
+    }
+  }
+  if (custom || changed) render(config)
+}
 async function publish() {
   try {
     const result = await fetch('/api/public', { cache: 'no-store' })
     if (!result.ok) throw Error()
     const data = await result.json()
-    if (data.menus) render(data.menus)
+    catalogueNavigation(data.menus, data.entries)
     applyPage(data.pages)
     initLocale(data.locales)
   } catch {

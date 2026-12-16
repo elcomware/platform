@@ -22,6 +22,10 @@ The Windows shortcut `Start-Preview.cmd` at the repository root starts the same 
 | Detail pages and project brief | [Interior](src/components/Interior.astro) and [brief](src/components/Brief.astro) |
 | Workspace records and navigation types | [Shared model](src/office/model.ts) |
 | Drafts, offers and publishing | [CMS](src/office/CMS.tsx) |
+| Main and footer navigation | [Builder](src/office/Menus.tsx), [configuration](src/site/menus.ts), [rendering](src/site/Directory.tsx) |
+| Built-in and new page layouts | [Builder](src/office/Pages.tsx), [templates](src/site/pages.ts), [runtime](src/site/pageRuntime.ts) |
+| Regional settings and translations | [Builder](src/office/Locales.tsx), [formatting](src/site/localeConfig.ts), [runtime](src/site/locale.ts), [Arabic phrases](src/site/arabic.ts) |
+| Role permissions | [Staff profiles, record filtering and update rules](scripts/roles.mjs) |
 | Contacts, opportunities and proposals | [Sales](src/office/Sales.tsx) |
 | Team inbox and simulated integrations | [Communications](src/office/Communications.tsx) |
 | Projects, sprints, tasks and version reviews | [Delivery](src/office/Delivery.tsx) |
@@ -41,6 +45,10 @@ The hosted owner-only preview uses a separate D1 store. The demo has one workspa
 | `GET /api/state` | Returns the office state and current revision |
 | `PUT /api/state` | Validates a workspace update against its expected revision |
 | `POST /api/reset` | Replaces the current demo state with the initial records |
+
+Staff endpoints require an explicit `X-Demo-Member` header. The server looks up the saved role and filters records and changes. This selector is intentionally available to the owner for testing. Replace it with a trusted identity before any external release. No real users should be enrolled here.
+
+CMS source copy is English and French. Arabic and additional locales use phrase dictionaries with source-text fallback. Changing source phrases requires a translation review. Public layouts, language selection and custom navigation load published changes from the API after JavaScript starts. The static fallback retains the built-in content. The legacy concept comparison pages are kept out of public navigation and the layout editor.
 
 A stale workspace write returns HTTP 409. Preserve any unsaved text, reload the current records and reapply the change. Keep the local server on loopback. The API relies on the environment limiting access to this demo. Never expose the office endpoints directly to the internet.
 

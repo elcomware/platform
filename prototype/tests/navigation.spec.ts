@@ -53,3 +53,31 @@ test('staff navigation opens only the selected group and follows the destination
   await sidebar.getByRole('link', { name: 'Finance' }).click()
   await expect(page.getByRole('heading', { name: 'Invoice register' })).toBeVisible()
 })
+
+test('all public menus share the same surface in both themes, including workspace and language', async ({
+  page,
+}) => {
+  await page.goto('/en/')
+  for (const theme of ['dark', 'light']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    let surface = ''
+    for (const menu of [
+      '.primary [data-group=services]',
+      '.primary [data-group=about]',
+      '.primary [data-group=work]',
+      '.access details',
+      '.ew-language',
+    ]) {
+      const root = page.locator(menu)
+      await root.locator('summary').click()
+      const panel = root.locator(':scope > div')
+      await expect(panel).toBeVisible()
+      const color = await panel.evaluate((n) => getComputedStyle(n).backgroundColor)
+      surface ||= color
+      expect(color).toBe(surface)
+      await expect(page.locator('header details[open]')).toHaveCount(1)
+    }
+    await page.keyboard.press('Escape')
+    await page.locator('#theme').click()
+  }
+})

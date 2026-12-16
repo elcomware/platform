@@ -73,6 +73,8 @@ function validState(s) {
           'name organisation contact preferred objective budget timeframe goal source created owner nextAction followUp',
         ) &&
         service(l.service) &&
+        (l.requestedOffers === undefined ||
+          records(l.requestedOffers, (item) => strings(item, 'label') && price(item.price))) &&
         ['New', 'Discovery', 'Proposal', 'Won', 'Lost'].includes(l.stage) &&
         list(l.activities, activity),
     ) &&
@@ -195,6 +197,14 @@ function briefFields(body) {
     !['email', 'phone', 'whatsapp'].includes(b.preferred)
   )
     return null
+  if (body.offerIds !== undefined) {
+    if (
+      !list(body.offerIds, (id) => typeof id === 'string' && /^offer-[a-zA-Z0-9-]{1,80}$/.test(id)) ||
+      body.offerIds.length > 50
+    )
+      return null
+    b.offerIds = Array.from(new Set(body.offerIds))
+  }
   const validContact =
     b.preferred === 'email'
       ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.contact)
@@ -260,8 +270,18 @@ async function submit(store, seed, brief) {
       author: 'Website',
       body: 'New brief from ' + (brief.organisation || brief.name),
     }
+    // The browser sends IDs only. The CRM records the published scope and price
+    // at submission so a later catalogue revision cannot silently change a quote.
+    const { offerIds = [], ...fields } = brief
+    const requestedOffers = offerIds.flatMap((id) => {
+      const item = state.entries.find((row) => row.kind === 'offer' && row.id === id)?.published
+      return item ? [{ id, label: item.en.title, price: item.price }] : []
+    })
+    if (requestedOffers.length !== offerIds.length)
+      return error(400, 'Please refresh the available offers.')
     const lead = {
-      ...brief,
+      ...fields,
+      ...(requestedOffers.length ? { requestedOffers } : {}),
       source: 'Website',
       created: at,
       stage: 'New',

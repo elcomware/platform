@@ -1,9 +1,10 @@
 export const arabicBrief: Record<string, string> = {
+  'Selected offers': 'العروض المختارة',
   Service: 'الخدمة',
   'Discover · Purpose, messaging & identity': 'الاكتشاف · الغاية والرسائل والهوية',
   'Develop · Software & workflows, websites, spaces':
     'التطوير · البرمجيات وسير العمل والمواقع الإلكترونية ومساحات العمل',
-  'Deploy · Launch, installation & training': 'التنفيذ · الإطلاق والتركيب والتدريب',
+  'Deploy · Launch, installation & training': 'الإطلاق والتشغيل · إطلاق الأنظمة والتركيب والتدريب',
   'Several services or help choosing': 'نحتاج إلى عدة خدمات أو إلى مساعدة في الاختيار',
   'Project type': 'نوع المشروع',
   'Start something new': 'إطلاق مشروع جديد',
