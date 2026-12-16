@@ -14,7 +14,7 @@ test('the studio carousel supports both directions and passes the right service'
 
 test('school launch from the homepage to a locally validated English brief', async ({ page }) => {
   await page.goto('/en/')
-  await page.locator('main a[href="/en/services/identity/"]').click()
+  await page.locator('#services a[href="/en/services/identity/"]').click()
   await page.locator('main a[href="/en/work/school/"]').click()
   await page.locator('main a[href*="contact/?service=identity"]').first().click()
   await expect(page.locator('#service')).toHaveValue('identity')
@@ -33,7 +33,7 @@ test('school launch from the homepage to a locally validated English brief', asy
 
 test('French NGO journey preserves language, project and active filter on return', async ({ page }) => {
   await page.goto('/fr/')
-  await page.locator('main a[href="/fr/services/technology/"]').click()
+  await page.locator('#services a[href="/fr/services/technology/"]').click()
   await page.locator('main a[href="/fr/work/ngo/"]').click()
   await page.locator('a[hreflang=en]').click()
   await expect(page).toHaveURL('/en/work/ngo/')
