@@ -8,13 +8,13 @@ Use the [local setup](../README.md) and open the website and office in two tabs.
 
 Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Our services**. Choose a starting point by task. **Discover** covers purpose, messaging and identity. **Develop** covers websites, software and ergonomic spaces. **Deploy** covers migration, installation and training. Studiora and BookSmith are listed separately as products in development.
 
-Under **Develop**, select **Websites** to open the offer, read the scope and sample price, then choose **Include in my brief**. To compare several packages, use [the planner](http://127.0.0.1:4328/en/#pricing) instead. Try one offer in each group. Remove one from the brief and check the recalculated total. The server takes a snapshot of each selected offer’s published name and price when you submit. The draft proposal uses those selections. All values are examples in XOF.
+Under **Develop**, select **Websites** to open the offer, read the scope and sample price, then choose **Include in my brief**. To compare several packages, use [the planner](http://127.0.0.1:4328/en/pricing/) instead. Try one offer in each group. Remove one from the brief and check the recalculated total. The server takes a snapshot of each selected offer’s published name and price when you submit. The draft proposal uses those selections. All values are examples in XOF.
 
 Switch between [English](http://127.0.0.1:4328/en/), [French](http://127.0.0.1:4328/fr/) and [Arabic](http://127.0.0.1:4328/en/?locale=ar). Compare the side of the page on which the menu starts, the form labels, digits and money. Explore projects by brand identity, website, software or space. The examples use fictional organisations.
 
 On the homepage, switch between the studio and each service. Follow the school example from a printed letter to a screen and a shared counter.
 
-Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and comfort of visitors, what staff do every day and what the school can maintain. Try each step in [the delivery process](http://127.0.0.1:4328/en/#process).
+Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and comfort of visitors, what staff do every day and what the school can maintain. Try each step in [the delivery process](http://127.0.0.1:4328/en/#services).
 
 | Step | Ask the school | Expected handover |
 | --- | --- | --- |
@@ -22,15 +22,23 @@ Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and 
 | Develop | Can a family and a receptionist complete the application using the proposed materials? | Tested first version, cost and schedule |
 | Deploy | Can staff run a complete admissions day and update next term’s dates? | Working setup, editable materials and support plan |
 
-Open a [showcase](http://127.0.0.1:4328/en/#work) and a [Studio journal article](http://127.0.0.1:4328/en/#journal). The examples are fictional. The company story illustrates its purpose without attributing events to an unverified founder.
+Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article](http://127.0.0.1:4328/en/#journal). The examples are fictional. The company story illustrates its purpose without attributing events to an unverified founder.
+
+### Try the free tools
+
+1. Open [the journal](http://127.0.0.1:4328/en/insights/), read **Can your team use the brand guide?**, then download the letterhead guide or Word template. Find the same files and the identity worksheet in [Resources](http://127.0.0.1:4328/en/resources/). Switch to Arabic to try the right-to-left editions.
+2. In [Letterhead designer](http://127.0.0.1:4328/en/letterhead/), enter a fictional organisation, choose a layout and add a local PNG, JPEG or WebP. Use your browser’s print dialog to save an A4 PDF. The logo and letter stay on the device.
+3. In [Identity discovery](http://127.0.0.1:4328/en/discover/), select a new organisation and the people it serves. Choose different explanations of its purpose, then select letterheads and a website. Review the suggested steps. Remove an offer and check the estimate. Choose **Download plan** or **Use this plan in my brief**. The latter passes the summary once into the form. Only submitting the form creates a CRM record.
 
 ## 2. Publish a change and verify the result
 
-1. Open [the office](http://127.0.0.1:4328/office/#overview) in the second tab. Go to [the content editor](http://127.0.0.1:4328/office/#cms), open the homepage entry and edit its English summary. Switch to French and edit the counterpart.
+1. Open [the office](http://127.0.0.1:4328/office/#overview) in the second tab. Choose **Executive Director** and **Sign in to demo**. Go to [the content editor](http://127.0.0.1:4328/office/#cms), open the homepage entry and edit its English summary. Switch to French and edit the counterpart.
 2. Choose **Save draft**. Return to the visitor tab. The earlier public copy should remain. Preview your changes in the editor.
 3. Choose **Publish**. Return to both language versions of the homepage and check the new text. Allow a few seconds for the public view to refresh. If needed, reload the page.
 4. Open **Previous versions** in the editor. Restoring an earlier publication loads it into the editor. Publish again to make the restored copy visible.
-5. In [Offers](http://127.0.0.1:4328/office/#offers), change a sample amount, check the scope in each language and publish it. Verify the new amount under [pricing](http://127.0.0.1:4328/en/#pricing).
+5. In [Offers](http://127.0.0.1:4328/office/#offers), change a sample amount, check the scope in each language and publish it. Verify the new amount under [pricing](http://127.0.0.1:4328/en/pricing/).
+6. In **Page builder**, open the journal article or Resources page. Choose **Add publication or template**. Choose a bundled document or a public HTTPS link, supply the titles and descriptions, and preview in both languages. The library accepts links to additional files. It does not store uploads.
+7. Open [Settings](http://127.0.0.1:4328/office/#settings). In **Organisation & contact details**, replace a placeholder with fictional information. Choose **Save contact draft**. Confirm the change is available in **Menu builder** and has yet to appear on the public pages. Choose **Publish contact details** in Settings to update the top bar, footer and business documents. Verify that unrelated menu edits remain in draft. Clearing a field removes it from the site after publication.
 
 The sample amounts are illustrative FCFA prices. A sales proposal can adjust quantities and scope after discovery.
 

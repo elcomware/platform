@@ -25,6 +25,10 @@ The Windows shortcut `Start-Preview.cmd` at the repository root starts the same 
 | Main and footer navigation | [Builder](src/office/Menus.tsx), [configuration](src/site/menus.ts), [rendering](src/site/Directory.tsx) |
 | Built-in and new page layouts | [Builder](src/office/Pages.tsx), [templates](src/site/pages.ts), [runtime](src/site/pageRuntime.ts) |
 | Regional settings and translations | [Builder](src/office/Locales.tsx), [formatting](src/site/localeConfig.ts), [runtime](src/site/locale.ts), [Arabic phrases](src/site/arabic.ts) |
+| Guided identity plan and handoff | [Questions](src/components/Discover.astro), [plan](src/site/discovery.ts), [one-time transfer](src/site/discoveryBrief.ts) |
+| Resources and document design | [Library](src/components/Resources.astro), [downloads](public/downloads/), [designer](src/components/Letterhead.astro) |
+| Organisation contact settings | [Shared editor](src/office/ContactFields.tsx), [validation](scripts/contact.mjs), [public details](src/site/Contact.tsx) |
+| Team and client entry points | [Demo sign-in](src/office/SignIn.tsx), [client projection](scripts/portal.mjs) |
 | Role permissions | [Staff profiles, record filtering and update rules](scripts/roles.mjs) |
 | Contacts, opportunities and proposals | [Sales](src/office/Sales.tsx) |
 | Team inbox and simulated integrations | [Communications](src/office/Communications.tsx) |

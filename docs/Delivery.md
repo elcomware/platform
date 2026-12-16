@@ -37,7 +37,7 @@ The page builder works with predefined sections and supported block types. Site 
 
 ## Staff access and safety
 
-The demo opens as Amavi Lawson. Use the name and role in the workspace header to change profiles. On a phone, tap the initials. [Settings](http://127.0.0.1:4328/office/#settings) lets the director inspect role permissions and assign a role to another member. Each member can update the status of assigned work and record blockers.
+Open **Team workspace**, select a demo role, then choose **Sign in to demo**. A direct link to a team page also asks for a role. The selection lasts in the current tab until sign-out. The client preview has a separate endpoint that returns only records shared with that preview. Use the name and role in the workspace header to change profiles. On a phone, tap the initials. [Settings](http://127.0.0.1:4328/office/#settings) lets the director inspect role permissions and assign a role to another member. Each member can update the status of assigned work and record blockers.
 
 | Role | Example member | What to try |
 | --- | --- | --- |
