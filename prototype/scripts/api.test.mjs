@@ -7,7 +7,7 @@ const live = { en: copy, fr: copy, image: 'studio', price: 0, service: 'identity
 const draft = { ...live, en: { ...copy, body: 'Future copy' } }
 const page = { id: 'one', kind: 'work', draft, published: live, history: [], updated: '2026-01-01' }
 const seed = {
-  members: [{ id: 'a', name: 'A', role: 'Account manager' }],
+  members: [{ id: 'a', name: 'A', role: 'Executive Director' }],
   entries: [page, { ...page, id: 'two', published: null }],
   leads: [],
   projects: [],
@@ -45,7 +45,7 @@ function example() {
       new Request('https://studio.test/api/' + path, {
         method,
         body: data === undefined ? undefined : JSON.stringify(data),
-        headers: { 'content-type': 'application/json', ...headers },
+        headers: { 'content-type': 'application/json', 'X-Demo-Member': 'a', ...headers },
       }),
       store,
       seed,

@@ -1,3 +1,4 @@
+import { allowed } from '../../scripts/roles.mjs'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -212,7 +213,8 @@ function ProjectSelect({
     </label>
   )
 }
-function Documents({ state: s, update, id, go }: PanelProps) {
+function Documents({ state: s, member, update, id, go }: PanelProps) {
+  const hasProposals = allowed(s.members.find((m) => m.id === member)!.role, 'proposals')
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState(s.projects.find((p) => p.id === id)?.id || ''),
     [adding, setAdding] = useState(false)
@@ -360,33 +362,35 @@ function Documents({ state: s, update, id, go }: PanelProps) {
           )
         })}
       </Panel>
-      <Panel
-        title="Commercial documents"
-        tools={
-          <button className="op-link" onClick={() => go('proposals')}>
-            All proposals
-          </button>
-        }
-      >
-        {s.quotes.map((q) => (
-          <div className="op-row" key={q.id}>
-            <div className="op-detail">
-              <ReceiptText />
-              <div>
-                <button className="op-link" onClick={() => go('proposals', q.id)}>
-                  {q.title}
-                </button>
-                <small>
-                  {s.leads.find((l) => l.id === q.leadId)?.organisation} · {date(q.created)}
-                </small>
+      {hasProposals && (
+        <Panel
+          title="Commercial documents"
+          tools={
+            <button className="op-link" onClick={() => go('proposals')}>
+              All proposals
+            </button>
+          }
+        >
+          {s.quotes.map((q) => (
+            <div className="op-row" key={q.id}>
+              <div className="op-detail">
+                <ReceiptText />
+                <div>
+                  <button className="op-link" onClick={() => go('proposals', q.id)}>
+                    {q.title}
+                  </button>
+                  <small>
+                    {s.leads.find((l) => l.id === q.leadId)?.organisation} · {date(q.created)}
+                  </small>
+                </div>
               </div>
+              <Tag>{q.status}</Tag>
+              <strong>{money(value(q))}</strong>
             </div>
-            <Tag>{q.status}</Tag>
-            <strong>{money(value(q))}</strong>
-          </div>
-        ))}
-        {!s.quotes.length && <p className="op-empty">Saved proposals will appear here.</p>}
-      </Panel>
+          ))}
+          {!s.quotes.length && <p className="op-empty">Saved proposals will appear here.</p>}
+        </Panel>
+      )}
       {adding && (
         <Editor
           title="Add document version"
@@ -1012,7 +1016,8 @@ function exportCSV(rows: (string | number)[][]) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
-function Reports({ state: s, go }: PanelProps) {
+function Reports({ state: s, member, go }: PanelProps) {
+  const hasBoard = allowed(s.members.find((m) => m.id === member)!.role, 'board')
   const won = s.leads.filter((l) => l.stage === 'Won').length
   const invoices = s.invoices || []
   const totals = s.projects.map((p) => {
@@ -1077,8 +1082,8 @@ function Reports({ state: s, go }: PanelProps) {
         <Panel
           title="Delivery by task"
           tools={
-            <button className="op-link" onClick={() => go('board')}>
-              Sprint board
+            <button className="op-link" onClick={() => go(hasBoard ? 'board' : 'projects')}>
+              {hasBoard ? 'Sprint board' : 'Project progress'}
             </button>
           }
         >

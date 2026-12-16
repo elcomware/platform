@@ -1,16 +1,33 @@
+import { icons } from '../site/icons'
 import type { PublicEntry } from '../office/content'
 import type { Content, Lang, Service } from '../office/model'
 
 type Live = PublicEntry & { published: Content }
-const photoNames = new Set(['environment', 'school'])
-const studioPhotos = new Map([
-  ['identity', 'kit'],
-  ['technology', 'console'],
-  ['studio', 'atelier'],
-  ['kit', 'kit'],
-  ['console', 'console'],
-  ['atelier', 'atelier'],
-])
+const photoNames = new Set(['studio', 'identity', 'technology', 'environment', 'school'])
+const studioPhotos = new Set(['kit', 'console', 'atelier'])
+function applyIcon(element: Element, name: string | undefined) {
+  const d = name && Object.hasOwn(icons, name) ? icons[name] : icons.layers
+  const target = element.querySelector('[data-glyph] path')
+  if (target && target.getAttribute('d') !== d) target.setAttribute('d', d)
+}
+
+function setMoney(element: HTMLElement, amount: number) {
+  if (element.dataset.money === String(amount)) return
+  element.textContent = new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
+  element.dataset.money = String(amount)
+}
+
+function setRows(container: HTMLElement, lines: string[]) {
+  const children = container.querySelectorAll('li')
+  const template = children[0]
+  const rows = lines.map((line, i) => {
+    const child = children[i] ?? template?.cloneNode(true) ?? document.createElement('li')
+    child.textContent = line
+    return child
+  })
+  container.replaceChildren(...rows)
+}
+
 const normalise = (value: string) =>
   value
     .toLowerCase()
@@ -27,9 +44,8 @@ const splitParagraphs = (value: string) => paragraphs(value.replace(/\r\n?/g, '\
 function photo(root: Element, name: string) {
   const img = root.querySelector('img')
   if (!img) return
-  const flat = studioPhotos.get(name)
-  if (flat) {
-    const path = '/images/' + flat + '.webp'
+  if (studioPhotos.has(name)) {
+    const path = '/images/' + name + '.webp'
     if (img.getAttribute('src') !== path) {
       img.removeAttribute('srcset')
       img.src = path
@@ -125,15 +141,19 @@ function renderSections(story: HTMLElement, body: string) {
 export function initInterior(root: HTMLElement) {
   const path = root.dataset.interior!
   if (['products', 'privacy'].includes(path)) return
-  const lang: Lang = document.documentElement.lang === 'fr' ? 'fr' : 'en'
-  const topics = JSON.parse(root.dataset.topics!) as Record<Service, string>
+  const lang: Lang = location.pathname.startsWith('/fr/') ? 'fr' : 'en'
+  const topics = JSON.parse(root.dataset.topics!) as Record<Service | 'website', string>
   const concept = root.dataset.concept!
   const home = '/' + lang + '/'
   const portfolio = root.querySelector<HTMLElement>('[data-work-index]')
   const library = root.querySelector<HTMLElement>('[data-insights]')
   const apply = portfolio ? bindWork(portfolio) : library ? bindSearch(library) : () => {}
   const article = root.querySelector<HTMLElement>('[data-detail]')
+  const intro = article?.querySelector<HTMLElement>('header.paired')
   const list = root.querySelector<HTMLElement>('[data-list]')
+  const packList = article?.querySelector<HTMLElement>('[data-packages]')
+  const sample = packList?.querySelector<HTMLElement>('[data-package]')?.cloneNode(true) as
+    HTMLElement | undefined
   const template = list?.querySelector<HTMLAnchorElement>('[data-entry]')?.cloneNode(true) as
     HTMLAnchorElement | undefined
   const originals = new Map(
@@ -168,25 +188,24 @@ export function initInterior(root: HTMLElement) {
       card.setAttribute('href', link(item))
       card.querySelector('h2')!.textContent = copy.title
       card.querySelector('h2 + p')!.textContent = copy.summary
-      const label = card.querySelector('.eyebrow')!
-      const price = card.querySelector('[data-index-price]')
+      applyIcon(card, published.icon)
+      const label = card.querySelector('[data-label-topic]')
+      const price = card.querySelector<HTMLElement>('[data-index-price]')
       if (kind === 'service' && price) {
-        const offer = items.find((x) => x.kind === 'offer' && x.published.service === id)
-        price.textContent = offer
-          ? (lang === 'en' ? 'Example from ' : 'Exemple dès ') +
-            new Intl.NumberFormat('fr-FR').format(offer.published.price) +
-            ' FCFA'
-          : lang === 'en'
-            ? 'Request a quote'
-            : 'Sur devis'
+        const offers = items.filter((x) => x.kind === 'offer' && x.published.service === id)
+        price.hidden = !offers.length
+        if (offers.length)
+          setMoney(
+            price.querySelector<HTMLElement>('[data-money]')!,
+            Math.min(...offers.map((x) => x.published.price)),
+          )
       }
       if (kind === 'work') {
         card.dataset.project = id
-        card.dataset.service = published.service
-        const sector = originals.get(id)?.dataset.sector
-        label.textContent = concept + ' / ' + (sector || topics[published.service])
+        card.dataset.service = published.category ?? (id === 'library' ? 'website' : published.service)
+        if (label) label.textContent = topics[card.dataset.service as keyof typeof topics]
       } else if (kind === 'article') {
-        label.textContent = topics[published.service]
+        if (label) label.textContent = topics[published.service]
         card.dataset.article = id
         card.dataset.body = copy.body
       }
@@ -198,7 +217,7 @@ export function initInterior(root: HTMLElement) {
   }
 
   function refreshDetail(items: Live[]) {
-    if (!article) return
+    if (!article || !intro) return
     const current = items.find((item) => item.id === article.dataset.detail)
     const unavailable = root.querySelector<HTMLElement>('[data-unavailable]')!
     unavailable.hidden = !!current
@@ -209,52 +228,87 @@ export function initInterior(root: HTMLElement) {
     if (description) description.content = copy?.summary ?? ''
     if (!current || !copy) return
     const { service, image } = current.published
-    article.querySelector('h1')!.textContent = copy.title
-    article.querySelector('.summary')!.textContent = copy.summary
-    photo(article, image)
-    const brief = article.querySelector<HTMLAnchorElement>('header .btn')
+    intro.querySelector('h1')!.textContent = copy.title
+    intro.querySelector('.summary')!.textContent = copy.summary
+    photo(intro, image)
+    applyIcon(intro, current.published.icon)
+    const label = intro.querySelector('[data-label-topic]')
+    if (label && current.kind === 'work')
+      label.textContent =
+        topics[current.published.category ?? (current.id === 'library' ? 'website' : service)]
+    const brief = article.querySelector<HTMLAnchorElement>('[data-contact-action]')
     if (brief) brief.setAttribute('href', home + 'contact/?service=' + service)
     const story = article.querySelector<HTMLElement>('.story')
     if (story) {
-      article.querySelector('header .eyebrow')!.textContent = 'Guide · ' + topics[service]
+      if (label) label.textContent = topics[service]
       renderSections(story, copy.body)
     } else {
       const parts = splitParagraphs(copy.body)
+      const bullets = parts.findIndex((part) => part.startsWith('- '))
+      const scope = article.querySelector<HTMLElement>('[data-scope]')
+      if (scope) {
+        scope.closest('section')!.hidden = bullets === -1
+        if (bullets >= 0)
+          setRows(
+            scope,
+            parts
+              .splice(bullets, 1)[0]
+              .split('\n')
+              .map((line) => line.replace(/^-\s+/, '').trim())
+              .filter(Boolean),
+          )
+      }
       const fields = article.querySelectorAll<HTMLElement>('[data-part]')
-      fields.forEach((field, i) => {
+      fields.forEach((field) => {
+        const i = Number(field.dataset.part)
         const value = i === fields.length - 1 ? parts.slice(i).join('\n\n') : parts[i]
         field.closest('section')!.hidden = !value
         field.textContent = value ?? ''
       })
     }
     const example = article.querySelector<HTMLElement>('[data-example]')
-    if (example) {
-      const offer = items.find((item) => item.kind === 'offer' && item.published.service === service)
-      example.hidden = !offer
-      const quick = article.querySelector<HTMLElement>('[data-quick-fee]')
-      if (quick) {
-        quick.hidden = !offer
-        if (offer)
-          quick.textContent =
-            (lang === 'en' ? 'From ' : 'Dès ') +
-            new Intl.NumberFormat('fr-FR').format(offer.published.price) +
-            (lang === 'en' ? ' FCFA · See scope' : ' FCFA · Détail')
-      }
-      if (offer) {
-        const entry = offer.published[lang]
-        example.querySelector('h2')!.textContent = entry.title
-        example.querySelector('strong')!.textContent =
-          new Intl.NumberFormat('fr-FR').format(offer.published.price) + ' FCFA'
-        example.querySelector('[data-offer-summary]')!.textContent = entry.summary
-        example.querySelector('[data-inclusions]')!.textContent = entry.body
-        example.querySelector<HTMLAnchorElement>('.btn')!.href =
-          home + 'contact/?service=' + service + '&offers=' + encodeURIComponent(offer.id)
-      }
+    if (example && packList && sample) {
+      const offers = items.filter((item) => item.kind === 'offer' && item.published.service === service)
+      example.hidden = !offers.length
+      const quick = article.querySelector<HTMLElement>('[data-options]')
+      if (quick) quick.hidden = !offers.length
+      const cards = new Map(
+        [...packList.querySelectorAll<HTMLElement>('[data-package]')].map((el) => [el.id, el]),
+      )
+      const present = new Set(offers.map((offer) => offer.id))
+      cards.forEach((card, id) => {
+        if (!present.has(id)) card.remove()
+      })
+      offers.forEach((offer, i) => {
+        const card = cards.get(offer.id) ?? (sample.cloneNode(true) as HTMLElement)
+        card.id = offer.id
+        const copy = offer.published[lang]
+        applyIcon(card, offer.published.icon)
+        card.querySelector('[data-ordinal]')!.textContent = String(i + 1).padStart(2, '0')
+        card.querySelector('h3')!.textContent = copy.title
+        setMoney(card.querySelector<HTMLElement>('[data-money]')!, offer.published.price)
+        card.querySelector('[data-offer-summary]')!.textContent = copy.summary
+        setRows(
+          card.querySelector<HTMLElement>('[data-inclusions]')!,
+          copy.body
+            .split('\n')
+            .map((x) => x.trim())
+            .filter(Boolean),
+        )
+        card
+          .querySelector<HTMLAnchorElement>('.btn')!
+          .setAttribute(
+            'href',
+            home + 'contact/?service=' + service + '&offers=' + encodeURIComponent(offer.id),
+          )
+        if (packList.children[i] !== card) packList.insertBefore(card, packList.children[i] ?? null)
+      })
     }
     article.querySelectorAll<HTMLAnchorElement>('[data-related]').forEach((a) => {
-      const other = items.find(
+      const matches = items.filter(
         (item) => item.kind === a.dataset.related && item.published.service === service,
       )
+      const other = matches.find((item) => item.id === 'ngo') ?? matches[0]
       a.hidden = !other
       if (!other) return
       a.setAttribute('href', link(other))
@@ -270,6 +324,7 @@ export function initInterior(root: HTMLElement) {
       const current = items.find((item) => item.kind === 'story')?.published
       story.hidden = !current
       if (current) {
+        applyIcon(story, current.icon)
         story.querySelector('h2')!.textContent = current[lang].title
         story.querySelector('p')!.textContent = current[lang].summary
         story.querySelector('.copy')!.textContent = current[lang].body

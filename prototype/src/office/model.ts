@@ -19,6 +19,9 @@ export type View =
   | 'mine'
   | 'client'
   | 'cms'
+  | 'pages'
+  | 'menus'
+  | 'locales'
   | 'offers'
   | 'inbox'
   | 'integrations'
@@ -92,7 +95,15 @@ export type Task = {
 }
 export type EntryKind = 'home' | 'story' | 'service' | 'offer' | 'work' | 'article'
 export type Copy = { title: string; summary: string; body: string }
-export type Content = { en: Copy; fr: Copy; image: string; price: number; service: Service }
+export type Content = {
+  icon?: string
+  category?: 'identity' | 'website' | 'technology' | 'environment'
+  en: Copy
+  fr: Copy
+  image: string
+  price: number
+  service: Service
+}
 export type Entry = {
   id: string
   kind: EntryKind
@@ -135,7 +146,11 @@ export type Campaign = {
   status: 'Planned' | 'Ready' | 'Complete'
   due: string
 }
+type Publication<T> = { draft: T; published: T }
 export type State = {
+  pages?: Publication<import('../site/pages').PageConfig>
+  menus?: Publication<import('../site/menus').MenuConfig>
+  locales?: Publication<import('../site/localeConfig').LocaleConfig[]>
   invoices?: Invoice[]
   tickets?: Ticket[]
   campaigns?: Campaign[]
@@ -162,8 +177,8 @@ export const today = () => new Date().toISOString().slice(0, 10)
 export const now = () => new Date().toISOString()
 export const money = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'
 export const serviceNames: Record<Service, string> = {
-  identity: 'Brand & identity',
-  technology: 'Software & workflows',
-  environment: 'Hardware & spaces',
+  identity: 'Discover',
+  technology: 'Develop',
+  environment: 'Deploy',
   unsure: 'Combined brief',
 }

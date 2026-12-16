@@ -1,4 +1,5 @@
 ---
+import Glyph from './Symbol.astro'
 interface Props {
   lang: 'en' | 'fr'
 }
@@ -9,10 +10,22 @@ const fields = [
     id: 'service',
     label: t('Service', 'Service'),
     options: [
-      ['identity', t('Brand identity', 'Identité de marque')],
-      ['technology', t('Software & workflows', 'Logiciels et processus')],
-      ['environment', t('Equipment & spaces', 'Équipements et espaces')],
-      ['unsure', t('Help me choose', 'À définir ensemble')],
+      [
+        'identity',
+        t('Discover · Purpose, messaging & identity', 'Découvrir · Mission, messages et identité'),
+      ],
+      [
+        'technology',
+        t(
+          'Develop · Software & workflows, websites, spaces',
+          'Développer · Logiciels et processus, sites, espaces',
+        ),
+      ],
+      [
+        'environment',
+        t('Deploy · Launch, installation & training', 'Déployer · Lancement, installation et formation'),
+      ],
+      ['unsure', t('Several services or help choosing', 'Plusieurs services ou à définir ensemble')],
     ],
   },
   {
@@ -98,7 +111,7 @@ const fields = [
     data-required={t('Please fill in this field.', 'Veuillez renseigner ce champ.')}
     data-select={t('Please select an option.', 'Veuillez choisir une option.')}
     data-email={t('Email address', 'Adresse e-mail')}
-    data-number={t('Phone number', 'Numéro de téléphone')}
+    data-telephone={t('Phone number', 'Numéro de téléphone')}
     data-invalid-email={t(
       'Enter an email address such as alex@example.org.',
       'Saisissez une adresse e-mail comme alex@example.org.',
@@ -122,8 +135,18 @@ const fields = [
       <div class="brief-grid">
         {fields.map((field) => (
           <Fragment>
-            {field.id === 'service' && <h2 class="wide">{t('Project scope', 'Votre projet')}</h2>}
-            {field.id === 'name' && <h2 class="wide">{t('Contact details', 'Vos coordonnées')}</h2>}
+            {field.id === 'service' && (
+              <h2 class="wide">
+                <Glyph name="compass" size={24} />
+                {t('Project scope', 'Votre projet')}
+              </h2>
+            )}
+            {field.id === 'name' && (
+              <h2 class="wide">
+                <Glyph name="mail" size={24} />
+                {t('Contact details', 'Vos coordonnées')}
+              </h2>
+            )}
             <div class:list={['field', { wide: field.id === 'objective' }]}>
               <label for={field.id}>
                 <span>{field.label}</span>
@@ -238,7 +261,14 @@ const fields = [
       }).length
       pick('#completed-count').textContent = meter.value + ' / ' + meter.max
     }
-    function validContact(value: string) {
+    // Keep the visitor's original input on screen. The CRM accepts international
+    // numbers with ASCII digits, including those entered on Arabic keyboards.
+    const contactValue = (value: string) =>
+      contact.type === 'tel'
+        ? value.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+        : value
+    function validContact(raw: string) {
+      const value = contactValue(raw)
       return contact.type === 'email'
         ? contact.validity.valid && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
         : /^\+?[\d\s().-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ''))
@@ -249,7 +279,7 @@ const fields = [
       if (contact.type !== next) contact.value = ''
       contact.type = next
       contact.placeholder = email ? 'alex@example.org' : '+228 …'
-      contactLabel.textContent = email ? copy.email! : copy.number!
+      contactLabel.textContent = email ? copy.email! : copy.telephone!
       contact.removeAttribute('aria-invalid')
       pick('#contact-detail-error').textContent = ''
       updateProgress()
@@ -278,19 +308,23 @@ const fields = [
           if (!selected.length) return
           const field = pick<HTMLTextAreaElement>('#objective')
           const budget = pick<HTMLInputElement>('#budget')
-          if (!field.value)
-            field.value =
-              selected
-                .map(
-                  (item: { published: Record<string, { title: string }> }) =>
-                    item.published[copy.lang!].title,
-                )
-                .join(' + ') + '. '
-          if (!budget.value)
-            budget.value =
-              selected
-                .reduce((sum: number, x: { published: { price: number } }) => sum + x.published.price, 0)
-                .toLocaleString('fr-FR') + ' FCFA'
+          if (!field.value) {
+            const titles = selected.map(
+              (item: { published: Record<string, { title: string }> }) =>
+                item.published[copy.lang!].title,
+            )
+            field.dataset.offers = JSON.stringify({ prefix: '', titles })
+            field.value = titles.join(' + ') + '. '
+          }
+          if (!budget.value) {
+            const total = selected.reduce(
+              (sum: number, x: { published: { price: number } }) => sum + x.published.price,
+              0,
+            )
+            budget.dataset.xof = String(total)
+            budget.value = total.toLocaleString('fr-FR') + ' FCFA'
+          }
+          window.dispatchEvent(new CustomEvent('ew:budget'))
           updateProgress()
         })
         .catch(() => {})
@@ -320,7 +354,9 @@ const fields = [
       simulate.checked = false
       if (!failed) {
         const data = Object.fromEntries(
-          fields.map((field) => [field.id === 'contact-detail' ? 'contact' : field.id, field.value]),
+          fields.map((field) =>
+            field === contact ? ['contact', contactValue(field.value)] : [field.id, field.value],
+          ),
         )
         const controls = pick<HTMLFieldSetElement>('fieldset')
         controls.disabled = true
@@ -493,7 +529,14 @@ const fields = [
   .wide {
     grid-column: 1/-1;
   }
+  .brief-grid h2 :global(svg) {
+    color: var(--accent);
+    flex: none;
+  }
   .brief-grid h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     font-size: clamp(1.45rem, 2vw, 2rem);
     line-height: 1.25;
     letter-spacing: -0.035em;
@@ -534,7 +577,7 @@ const fields = [
   .field select {
     cursor: pointer;
     appearance: none;
-    padding-right: 2.4rem;
+    padding-inline-end: 2.4rem;
     text-overflow: ellipsis;
     background-image:
       linear-gradient(45deg, transparent 45%, var(--muted) 46% 60%, transparent 61%),
@@ -544,6 +587,11 @@ const fields = [
       right 21px top 53%,
       right 15px top 53%;
     background-size: 7px 7px;
+  }
+  :global([dir='rtl']) .field select {
+    background-position:
+      left 15px top 53%,
+      left 21px top 53%;
   }
   .field select:invalid,
   .field :is(input, textarea)::placeholder {
@@ -640,8 +688,8 @@ const fields = [
     }
     .demo-note {
       margin-top: 1.4rem;
-      padding-left: 1.2rem;
-      border-left: 1px solid var(--accent);
+      padding-inline-start: 1.2rem;
+      border-inline-start: 1px solid var(--accent);
     }
   }
   @media (max-width: 38rem) {

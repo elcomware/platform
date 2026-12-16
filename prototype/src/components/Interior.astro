@@ -1,4 +1,6 @@
 ---
+import Glyph from './Symbol.astro'
+import LibrarySample from './LibrarySample.astro'
 import { money } from '../office/model'
 import { entries } from '../office/content'
 import { editorial, type ServiceId } from '../data/editorial'
@@ -25,33 +27,48 @@ const project = work.find((item) => section === 'work' && item.id === slug)
 const insight = insights.find((item) => section === 'insights' && item.id === slug)
 const topics = {
   identity: t('Brand identity', 'Identité visuelle'),
+  website: t('Websites', 'Sites web'),
   technology: t('Software', 'Logiciels'),
   environment: t('Workspaces', 'Espaces de travail'),
   unsure: t('Across services', 'Plusieurs services'),
 }
+const categories = ['identity', 'website', 'technology', 'environment'] as const
+const filterIcons = {
+  identity: 'palette',
+  website: 'monitor',
+  technology: 'code',
+  environment: 'armchair',
+}
+const category = (item: (typeof work)[number]) => (item.id === 'library' ? 'website' : item.service)
+const serviceMarkers = {
+  identity: t('Purpose and identity', 'Mission et identité'),
+  technology: t('Design and engineering', 'Conception et ingénierie'),
+  environment: t('Launch and support', 'Lancement et assistance'),
+}
+const icon = (id: string) => entries.find((e) => e.id === id)?.published?.icon
 const insightTopic = {
   'brand-guide': 'identity',
   handoffs: 'technology',
   'shared-desk': 'environment',
 } as const
 const relatedId = service?.id ?? project?.service ?? (insight && insightTopic[insight.id])
-const relatedProject = work.find((item) => item.service === relatedId)
+const relatedProject = work.find((item) => item.service === relatedId && item.id !== 'library')
 const relatedInsight = insights.find((item) => insightTopic[item.id] === relatedId)
 const relatedService = services.find((item) => item.id === relatedId)
 const headings: Record<string, [string, string, string]> = {
   services: [
     t('Services', 'Services'),
-    t('What we build', 'Nos savoir-faire'),
+    t('Where do you need help?', 'Quel est votre besoin ?'),
     t(
-      'The letter your visitors receive. The software your team opens each morning. The counter where they meet. We design all three to work together.',
-      'La lettre que reçoit un visiteur, le logiciel que votre équipe ouvre chaque matin, le comptoir où ils se rencontrent. Nous les concevons ensemble.',
+      'Start with the question you face today. Clarify what your organisation stands for, build a solution or put one into everyday use. Each service can stand alone.',
+      'Partez de votre besoin actuel. Précisez votre mission, créez une solution ou mettez-la en service. Chaque prestation peut être choisie séparément.',
     ),
   ],
   work: [
     t('Our work', 'Nos projets'),
-    t('Design studies', 'Études de conception'),
+    t('Explore our work', 'Découvrez nos projets'),
     t(
-      'A school, a grant programme and a reception desk. These fictional briefs show how we would test an idea with the people who use it.',
+      'Choose an example to see the brief, the proposed design and how we would test it. These four projects illustrate our approach using fictional organisations.',
       'Une école, un programme de subventions et un accueil. Ces projets fictifs montrent comment tester une idée avec ses utilisateurs.',
     ),
   ],
@@ -144,6 +161,10 @@ const stages = [
   },
 ]
 const sectorNeeds = {
+  library: t(
+    'Make it simple to check opening hours, pick a session and reserve a place on a phone.',
+    'Facilitez la recherche des horaires et la réservation d’une place sur téléphone.',
+  ),
   school: t(
     'Help families find the right dates and documents, whether they visit the school office or read a message on a phone.',
     'Aidez les familles à repérer les dates et les pièces à fournir, au secrétariat comme sur leur téléphone.',
@@ -196,13 +217,14 @@ const backLabel = service
     : t('All guides', 'Tous les guides')
 const start = t('Start a project', 'Présenter un projet')
 const concept = t('Design concept', 'Étude fictive')
-const example =
-  service && entries.find((entry) => entry.kind === 'offer' && entry.published?.service === service.id)
+const offersFor = (serviceId: string) =>
+  entries.filter((entry) => entry.kind === 'offer' && entry.published?.service === serviceId)
+const startingPrice = (serviceId: string) =>
+  Math.min(...offersFor(serviceId).map((item) => item.published!.price))
+const packages = service ? offersFor(service.id) : []
 const asset = (id: string) => {
   const key = entries.find((entry) => entry.id === id)?.published?.image ?? id
-  if (['kit', 'identity'].includes(key)) return '/images/kit.webp'
-  if (['technology', 'console'].includes(key)) return '/images/console.webp'
-  if (['studio', 'atelier'].includes(key)) return '/images/atelier.webp'
+  if (['kit', 'console', 'atelier'].includes(key)) return '/images/' + key + '.webp'
   return '/images/' + key + '-1024.webp'
 }
 ---
@@ -249,19 +271,20 @@ const asset = (id: string) => {
             />
           </div>
           <p class="eyebrow">
-            {number(i)} &nbsp; / &nbsp; {topics[item.id]}
+            <span class="glyph" data-glyph>
+              <Glyph name={icon(item.id)} size={26} />
+            </span>
+            <span class="sequence">{number(i)}</span>
+            <span>{serviceMarkers[item.id]}</span>
           </p>
           <h2>{item.title}</h2>
           <p>{item.intro}</p>
           <div class="service-route">
+            <span class="go">{t('View options and pricing', 'Prestations et tarifs')}</span>
             <span data-index-price>
-              {t('Example from ', 'Exemple dès ')}
-              {money(
-                entries.find((x) => x.kind === 'offer' && x.published?.service === item.id)!.published!
-                  .price,
-              )}
+              <span>{t('From', 'Dès')}</span>
+              <span data-money={startingPrice(item.id)}>{money(startingPrice(item.id))}</span>
             </span>
-            <span class="go">{t('View scope and pricing', 'Prestations et tarifs')}</span>
           </div>
         </a>
       ))}
@@ -283,15 +306,15 @@ const asset = (id: string) => {
       <div
         class="filters"
         role="group"
-        aria-label={t('Filter by service', 'Filtrer par service')}
+        aria-label={t('Filter by project type', 'Filtrer par type de projet')}
         hidden
       >
         <button type="button" data-filter="all" aria-pressed="true">
-          {t('All projects', 'Tous les projets')}
+          <Glyph name="grid" size={18} /> {t('All projects', 'Tous les projets')}
         </button>
-        {services.map((item) => (
-          <button type="button" data-filter={item.id} aria-pressed="false">
-            {topics[item.id]}
+        {categories.map((key) => (
+          <button type="button" data-filter={key} aria-pressed="false">
+            <Glyph name={filterIcons[key]} size={18} /> {topics[key]}
           </button>
         ))}
       </div>
@@ -309,13 +332,17 @@ const asset = (id: string) => {
             data-project={item.id}
             data-entry={item.id}
             data-sector={item.sector}
-            data-service={item.service}
+            data-service={category(item)}
           >
             <div class="frame">
               <img src={asset(item.id)} alt="" width="1024" height="1024" />
+              {item.id === 'library' && <LibrarySample {lang} />}
             </div>
             <p class="eyebrow">
-              {concept} &nbsp; / &nbsp; {item.sector}
+              <span class="glyph" data-glyph>
+                <Glyph name={icon(item.id)} size={21} />
+              </span>
+              <span data-label-topic>{topics[category(item)]}</span>
             </p>
             <h2>{item.title}</h2>
             <p>{item.intro}</p>
@@ -366,7 +393,12 @@ const asset = (id: string) => {
             <img src={asset(item.id)} alt="" width="1024" height="1024" loading="lazy" />
           </div>
           <div>
-            <p class="eyebrow">{topics[insightTopic[item.id]]}</p>
+            <p class="eyebrow">
+              <span class="glyph" data-glyph>
+                <Glyph name={icon(item.id)} size={22} />
+              </span>
+              <span data-label-topic>{topics[insightTopic[item.id]]}</span>
+            </p>
             <h2>{item.title}</h2>
             <p>{item.intro}</p>
             <span class="go">{t('Read guide', 'Lire le guide')}</span>
@@ -411,6 +443,9 @@ const asset = (id: string) => {
       <section class="product" id={name.toLowerCase()}>
         <div>
           <p class="eyebrow">
+            <span class="glyph">
+              <Glyph name={name === 'Studiora' ? 'panels' : 'book'} size={24} />
+            </span>
             {name === 'Studiora' ? t('Web design', 'Création web') : t('Publishing', 'Édition')}
           </p>
           <h2>{name}</h2>
@@ -434,7 +469,12 @@ const asset = (id: string) => {
 
   {path === 'about' && (
     <section class="row" data-story>
-      <h2>{story[lang].title}</h2>
+      <div class="story-title">
+        <span class="glyph" data-glyph>
+          <Glyph name={story.icon} size={32} />
+        </span>
+        <h2>{story[lang].title}</h2>
+      </div>
       <div>
         <p>{story[lang].summary}</p>
         <p class="copy">{story[lang].body}</p>
@@ -453,9 +493,15 @@ const asset = (id: string) => {
       <section class="row stage">
         <div>
           <p class="eyebrow">
+            <span class="glyph">
+              <Glyph name={icon(services[i].id)} size={24} />
+            </span>
             {t('Stage', 'Étape')} {number(i)}
           </p>
           <h2>{stage.title}</h2>
+          <a class="go" href={href('services/' + services[i].id)}>
+            {t('Explore options', 'Voir les prestations')}
+          </a>
         </div>
         <div>
           <p>{stage.action}</p>
@@ -494,38 +540,91 @@ const asset = (id: string) => {
         </a>
       </section>
       <article data-detail={detail.id}>
-        <a class="return" data-return-work={project?.service} href={href(section)}>
+        <a class="return" data-return-work={project && category(project)} href={href(section)}>
           {backLabel}
         </a>
         <header class="paired">
           <div>
             <p class="eyebrow">
-              {project
-                ? concept + ' · ' + project.sector
-                : insight
-                  ? 'Guide · ' + topics[relatedId]
-                  : 'Service'}
+              <span class="glyph" data-glyph>
+                <Glyph name={icon(detail.id)} size={27} />
+              </span>
+              <span data-label-topic>
+                {project
+                  ? topics[category(project)]
+                  : insight
+                    ? topics[relatedId]
+                    : serviceMarkers[relatedId]}
+              </span>
             </p>
             <h1>{detail.title}</h1>
             <p class="summary">{detail.intro}</p>
             {!insight && (
               <div class="service-actions">
-                <a class="btn" href={brief(relatedId)}>
-                  {start}
-                </a>
                 {service && (
-                  <a class="go" data-quick-fee href="#package" hidden={!example?.published}>
-                    {t('From ', 'Dès ')}
-                    {money(example?.published?.price ?? 0)} · {t('See scope', 'Détail')}
+                  <a class="btn" data-options href="#package" hidden={!packages.length}>
+                    {t('Explore options', 'Voir les prestations')} <Glyph name="layers" size={18} />
                   </a>
                 )}
+                <a class={service ? 'go' : 'btn'} data-contact-action href={brief(relatedId)}>
+                  {start}
+                </a>
               </div>
             )}
           </div>
           <div class="frame">
             <img src={asset(detail.id)} alt="" width="1024" height="1024" fetchpriority="high" />
+            {detail.id === 'library' && <LibrarySample {lang} />}
           </div>
         </header>
+        {service && (
+          <section class="catalog" id="package" data-example hidden={!packages.length}>
+            <div class="catalog-heading">
+              <h2>{t('Choose a starting point', 'Choisissez une prestation')}</h2>
+              <p>
+                {t(
+                  'Prices are illustrative. We confirm the scope and cost with you before work starts.',
+                  'Ces tarifs sont indicatifs. Nous convenons avec vous du périmètre et du coût avant de commencer.',
+                )}
+              </p>
+            </div>
+            <div class="packages" data-packages>
+              {packages.map(
+                ({ id, published }, i) =>
+                  published && (
+                    <section id={id} data-package tabindex="-1">
+                      <div class="package-mark">
+                        <span class="glyph" data-glyph>
+                          <Glyph name={published.icon} size={30} />
+                        </span>
+                        <span class="sequence" data-ordinal>
+                          {number(i)}
+                        </span>
+                      </div>
+                      <h3>{published[lang].title}</h3>
+                      <p data-offer-summary>{published[lang].summary}</p>
+                      <ul data-inclusions>
+                        {published[lang].body.split('\n').map((line) => (
+                          <li>{line}</li>
+                        ))}
+                      </ul>
+                      <div class="package-price">
+                        <span>{t('From', 'Dès')}</span>
+                        <strong data-money={published.price}>{money(published.price)}</strong>
+                      </div>
+                      <a class="btn" href={brief(service.id) + '&offers=' + encodeURIComponent(id)}>
+                        {t('Include in my brief', 'Ajouter à ma demande')}{' '}
+                        <Glyph name="arrow" size={18} />
+                      </a>
+                    </section>
+                  ),
+              )}
+            </div>
+            <a class="go" href={'/' + lang + '/#pricing'}>
+              {t('Combine offers and estimate my budget', 'Combiner des offres et estimer mon budget')}
+            </a>
+          </section>
+        )}
         {project && (
           <p class="notice">
             {t(
@@ -550,7 +649,7 @@ const asset = (id: string) => {
           </div>
         ) : (
           <>
-            <section class="row">
+            <section class="row" data-block="context">
               <h2>
                 {service ? t('Where we start', 'Le point de départ') : t('The challenge', 'Le défi')}
               </h2>
@@ -559,24 +658,24 @@ const asset = (id: string) => {
               </p>
             </section>
             {project && (
-              <section class="row">
+              <section class="row" data-block="approach">
                 <h2>{t('The approach', 'La démarche')}</h2>
                 <p class="copy" data-part="1">
                   {project.approach}
                 </p>
               </section>
             )}
-            <section class="row">
+            <section class="row" data-block="scope">
               <h2>
                 {service ? t('What we deliver', 'Les livrables') : t('The proposal', 'La proposition')}
               </h2>
-              <ul>
+              <ul data-scope>
                 {(service?.deliverables ?? project?.details)?.map((item) => (
                   <li>{item}</li>
                 ))}
               </ul>
             </section>
-            <section class="row">
+            <section class="row" data-block="hand-off">
               <h2>
                 {service
                   ? t('Handover', 'La prise en main')
@@ -587,36 +686,6 @@ const asset = (id: string) => {
               </p>
             </section>
           </>
-        )}
-        {service && (
-          <section class="row service-offer" id="package" data-example hidden={!example?.published}>
-            <div>
-              <p class="eyebrow">{t('Sample package', 'Exemple de formule')}</p>
-              <h2>{example?.published?.[lang].title}</h2>
-              <strong>{money(example?.published?.price ?? 0)}</strong>
-              <p>
-                {t(
-                  'Illustrative price. We confirm your quote after discovery.',
-                  'Tarif indicatif. Nous confirmons le devis après la découverte.',
-                )}
-              </p>
-            </div>
-            <div>
-              <p data-offer-summary>{example?.published?.[lang].summary}</p>
-              <p class="copy" data-inclusions>
-                {example?.published?.[lang].body}
-              </p>
-              <a
-                class="btn"
-                href={brief(service.id) + '&offers=' + encodeURIComponent(example?.id ?? '')}
-              >
-                {t('Include in my brief', 'Ajouter à ma demande')}
-              </a>
-              <a class="go" href={'/' + lang + '/#pricing'}>
-                {t('Compare offers', 'Comparer les offres')}
-              </a>
-            </div>
-          </section>
         )}
         <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
           {!service && relatedService && (
@@ -990,8 +1059,8 @@ const asset = (id: string) => {
     max-width: 100%;
     font-size: 0.95rem;
     margin-bottom: 1.8rem;
-    border-left: 1px solid var(--accent);
-    padding-left: 1.15rem;
+    border-inline-start: 1px solid var(--accent);
+    padding-inline-start: 1.15rem;
   }
   .row li {
     display: flex;
@@ -1060,7 +1129,7 @@ const asset = (id: string) => {
       repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 0.5rem) 0 center/100% 35%
         no-repeat;
   }
-  .product span {
+  .product > div:last-child > span {
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
@@ -1068,7 +1137,7 @@ const asset = (id: string) => {
     font-size: 0.95rem;
     margin-top: 1.2rem;
   }
-  .product span::before {
+  .product > div:last-child > span::before {
     content: '';
     width: 0.45rem;
     height: 0.45rem;
@@ -1089,35 +1158,6 @@ const asset = (id: string) => {
   .story section p {
     line-height: 1.8;
     max-width: 57ch;
-  }
-  .service-offer {
-    padding-inline: clamp(1.5rem, 4vw, 4rem);
-    background: var(--soft);
-    border-top-color: var(--accent);
-    margin-bottom: 3rem;
-  }
-  .service-offer strong {
-    display: block;
-    color: var(--accent);
-    font-weight: 500;
-    font-size: clamp(1.55rem, 2.6vw, 2.8rem);
-    font-family: var(--type);
-    letter-spacing: -0.04em;
-    margin: 1rem 0 0.4rem;
-  }
-  .service-offer strong + p {
-    font-size: 0.96rem;
-  }
-  .service-offer [data-offer-summary] {
-    color: var(--ink);
-    font-weight: 550;
-    margin-bottom: 0.95rem;
-  }
-  .service-offer [data-inclusions] {
-    line-height: 1.85;
-  }
-  .service-offer .btn {
-    margin-right: 1.4rem;
   }
   .related {
     display: grid;
@@ -1177,11 +1217,6 @@ const asset = (id: string) => {
     }
     .search-tools p.count {
       margin: 0;
-    }
-    .service-offer .btn {
-      margin-right: 0;
-      display: flex;
-      width: fit-content;
     }
   }
   @media (max-width: 46rem) {
@@ -1264,9 +1299,6 @@ const asset = (id: string) => {
       font-size: 0.76rem;
       margin-bottom: 0.8rem;
     }
-    .service-offer {
-      padding: 1.5rem;
-    }
     .story .ordinal {
       font-size: 1.6rem;
     }
@@ -1318,6 +1350,303 @@ const asset = (id: string) => {
     aspect-ratio: 1;
   }
   .inside [data-detail] .frame:has(img:is([src$='/kit.webp'], [src$='/console.webp'])):after {
+    display: none;
+  }
+  .inside .eyebrow:has(.glyph)::before {
+    display: none;
+  }
+  .inside .glyph {
+    display: inline-flex;
+    color: var(--accent);
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .inside .story-title .glyph {
+    margin-block-end: 1.5rem;
+  }
+  .inside .sequence {
+    display: inline-block;
+    font-size: 0.825rem;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .tile .sequence {
+    border-inline-end: 1px solid var(--line);
+    padding-inline-end: 0.8rem;
+  }
+  .inside .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-align: start;
+  }
+  .inside .filters button[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  .inside .filters button :global(svg) {
+    flex: none;
+  }
+  .inside .overview {
+    position: relative;
+    isolation: isolate;
+  }
+  .inside .overview:not(.paired)::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--section)) 0 calc(-0.75 * var(--section));
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(ellipse 50% 86% at 50% 17%, #000, transparent);
+    opacity: 0.52;
+    pointer-events: none;
+  }
+  .inside .overview .eyebrow {
+    margin-block-end: clamp(1rem, 2.4vw, 2.2rem);
+  }
+  .tiles[data-list='work'] .tile .frame {
+    isolation: isolate;
+  }
+  .tiles[data-list='work'] .tile .frame::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    width: 8%;
+    height: 4px;
+    background: var(--gold);
+    transition: width 0.45s ease;
+  }
+  .tiles[data-list='work'] .tile:is(:hover, :focus-visible) .frame::after {
+    width: 100%;
+  }
+  .inside .catalog {
+    padding-block: clamp(2.4rem, 4vw, 4.5rem) var(--section);
+    border-top: 1px solid var(--line);
+    margin-block-start: clamp(2.4rem, 4vw, 4.5rem);
+  }
+  .catalog-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem var(--spread);
+    margin-block-end: 2rem;
+  }
+  .inside .catalog-heading h2 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 3.25vw, 3.75rem);
+  }
+  .inside .catalog-heading p {
+    max-width: 48ch;
+    font-size: 1rem;
+  }
+  .packages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.6rem);
+    align-items: stretch;
+  }
+  .packages > section {
+    padding: clamp(1.2rem, 2.2vw, 2.4rem);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background-color: var(--soft);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    transition: border-color 0.22s ease;
+    scroll-margin-block-start: 1.3rem;
+  }
+  .packages > section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(120deg, var(--line) 0 1px, transparent 1px 11px);
+    mask-image: linear-gradient(25deg, transparent 71%, #000);
+    opacity: 0.65;
+    z-index: -1;
+  }
+  .packages > section::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: -1px;
+    inset-block-start: -1px;
+    width: calc(2rem + 5%);
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .packages > section:is(:hover, :focus-within, :target) {
+    border-color: color-mix(in srgb, var(--line), var(--accent) 45%);
+  }
+  .packages > section:is(:focus-within, :target) {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .packages > section:is(:hover, :focus-within, :target)::after {
+    width: calc(100% + 2px);
+  }
+  .package-mark {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    align-items: center;
+    margin-block-end: clamp(1.4rem, 2.4vw, 2.4rem);
+  }
+  .inside .packages h3 {
+    font-size: clamp(1.4rem, 1.8vw, 2rem);
+    line-height: 1.2;
+    font-weight: 625;
+    letter-spacing: -0.03em;
+  }
+  .inside .packages p {
+    margin-block: 0.9rem 1.4rem;
+    font-size: clamp(0.95rem, 1.06vw, 1.05rem);
+    line-height: 1.6;
+  }
+  .inside .packages ul {
+    border-block-start: 1px solid var(--line);
+    padding-block: 1.35rem 2rem;
+  }
+  .inside .packages li {
+    display: flex;
+    gap: 0.8rem;
+    font-size: 0.945rem;
+    line-height: 1.58;
+    color: var(--ink);
+  }
+  .inside .packages li + li {
+    margin-block-start: 0.75rem;
+  }
+  .inside .packages li::before {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 6px;
+    border: solid var(--accent);
+    border-width: 0 0 1.5px 1.5px;
+    transform: rotate(-45deg);
+    margin-block-start: 0.5rem;
+  }
+  .package-price {
+    margin-block-start: auto;
+    color: var(--muted);
+    font-size: 0.94rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+  }
+  .package-price strong {
+    color: var(--ink);
+    font-family: var(--type);
+    font-size: clamp(1.25rem, 1.7vw, 1.8rem);
+    font-weight: 585;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+  }
+  .inside .packages .btn {
+    margin-block-start: 1.25rem;
+    padding-inline: 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--accent), transparent 45%);
+    background: transparent;
+    color: var(--accent);
+    justify-content: space-between;
+    text-align: start;
+  }
+  .inside .packages .btn :global(svg) {
+    flex-shrink: 0;
+  }
+  :global([dir='rtl']) .packages .btn :global(svg) {
+    transform: scaleX(-1);
+  }
+  .inside .packages .btn:is(:hover, :focus-visible),
+  .inside .packages section:target .btn {
+    color: #141210;
+    background: var(--gold);
+  }
+  .inside .catalog .go {
+    margin-block-start: 2rem;
+  }
+  .inside .row[data-block] h2 {
+    position: relative;
+    padding-inline-start: 1.5rem;
+  }
+  .inside .row[data-block] h2::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.18em;
+    width: 3px;
+    height: 0.88em;
+    transform: skew(-14deg);
+    background: var(--accent);
+  }
+  @media (min-width: 64.01rem) {
+    @supports (grid-template-rows: subgrid) {
+      .inside .packages > section {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+    }
+  }
+  @media (max-width: 64rem) {
+    .packages,
+    .catalog-heading {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .packages > section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 2rem;
+      padding: clamp(1.4rem, 3vw, 2rem);
+    }
+    .inside .packages ul {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      padding-block: 0 1.5rem;
+      border: 0;
+    }
+    .inside .packages .btn {
+      margin-block-start: 0;
+      align-self: end;
+    }
+    .package-price {
+      align-self: center;
+      margin: 0;
+    }
+  }
+  @media (max-width: 42rem) {
+    .packages > section {
+      display: flex;
+    }
+    .inside .packages .btn {
+      width: 100%;
+      margin-block-start: 1.2rem;
+    }
+    .inside .packages ul {
+      padding-block-start: 1rem;
+      border-top: 1px solid var(--line);
+    }
+    .package-price {
+      align-self: flex-start;
+    }
+    .inside .filters button {
+      gap: 0.4rem;
+      font-size: 0.87rem;
+    }
+  }
+  .inside .frame > img:not([src*='/identity-']) + :global(.library-sample) {
     display: none;
   }
 </style>

@@ -1,13 +1,21 @@
 import { expect, test } from '@playwright/test'
-test('services menu brings goals, pricing and products together and preserves keyboard focus', async ({
+test('services menu groups offers and products without prices and preserves keyboard focus', async ({
   page,
 }) => {
   await page.goto('/en/')
   const nav = page.locator('.mast .primary')
-  const services = nav.locator('summary').filter({ hasText: 'Services & pricing' })
+  const services = nav.locator('summary').filter({ hasText: 'Our services' })
   await services.click()
   await expect(nav.getByText('BookSmith', { exact: true })).toBeVisible()
-  await expect(nav.locator('[data-cost="identity"]')).toContainText('FCFA')
+  await expect(nav.locator('[data-group=services] .nav-heading')).toHaveCount(4)
+  await expect(nav.locator('[data-group=services] a[href*="#offer-"]')).toHaveCount(9)
+  await expect(page.locator('header')).not.toContainText(/FCFA|XOF|₣/)
+  await expect(nav.locator('[data-group=services] .nav-heading')).toContainText([
+    'Discover',
+    'Develop',
+    'Deploy',
+    'products',
+  ])
   await expect(nav.getByText('Sectors', { exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(services).toBeFocused()
@@ -21,15 +29,15 @@ test('mobile French submenus lead to a service with its price and matching brief
   await page.goto('/fr/')
   const nav = page.locator('#mobile-nav')
   await page.locator('#menu-toggle').click()
-  await nav.locator('summary').filter({ hasText: 'Projets' }).click()
-  await nav.locator('summary').filter({ hasText: 'Services et tarifs' }).click()
+  await nav.locator('summary').filter({ hasText: 'Nos projets' }).click()
+  await nav.locator('summary').filter({ hasText: 'Nos services' }).click()
   await expect(nav.locator('details[open]')).toHaveCount(1)
-  const cost = nav.locator('[data-cost="technology"]')
-  await expect(cost).toBeVisible()
-  await cost.click()
-  await expect(page).toHaveURL('/fr/services/technology/')
-  await expect(page.locator('[data-example]')).toContainText('FCFA')
-  await page.locator('[data-example] a[href*="offers="]').click()
+  const offer = nav.locator('[data-nav-id="websites"]')
+  await expect(offer).toBeVisible()
+  await offer.click()
+  await expect(page).toHaveURL('/fr/services/technology/#offer-technology')
+  await expect(page.locator('#offer-technology')).toContainText(/FCFA|XOF|F\s*CFA/)
+  await page.locator('#offer-technology a[href*="offers="]').click()
   await expect(page.locator('#service')).toHaveValue('technology')
 })
 

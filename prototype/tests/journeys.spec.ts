@@ -36,6 +36,7 @@ test('theme changes, survives reload and can be switched back', async ({ page })
 test('language links preserve the project in both directions', async ({ page }) => {
   await page.goto('/en/work/ngo/')
   for (const lang of ['fr', 'en'] as const) {
+    await page.locator('[data-locale-picker] summary').click()
     await page.locator(`a[hreflang="${lang}"]:visible`).first().click()
     await expect(page).toHaveURL(`/${lang}/work/ngo/`)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)

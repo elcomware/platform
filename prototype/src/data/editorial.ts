@@ -10,7 +10,7 @@ export interface Service {
 }
 
 export interface Work {
-  id: 'school' | 'ngo' | 'reception'
+  id: 'school' | 'library' | 'ngo' | 'reception'
   service: ServiceId
   title: string
   sector: string
@@ -39,48 +39,47 @@ export const editorial = {
     services: [
       {
         id: 'identity',
-        title: 'Brand & identity systems',
+        title: 'Discover',
         intro:
-          'Give every team a consistent way to represent your institution, from the first email to the annual report.',
+          'Define what your organisation does, who it serves and how people should recognise it in words, colour and design.',
         problem:
-          'When staff start each publication from an old file, logos drift, dates linger and even a routine update needs a designer. We start with the documents your team uses most.',
+          'Ask three colleagues to describe your organisation. If their answers sound like three different organisations, we sit down with your team and the people you serve to find what they have in common.',
         deliverables: [
-          'A visual identity with logo variations for print, screens and small spaces',
-          'Editable templates for letters, presentations and publications',
-          'A practical guide to typography, colour, imagery and layout',
+          'A statement of purpose grounded in the work your team actually does',
+          'A shared way to introduce your services to staff, partners and the public',
+          'A visual language for your logo, colours, typography and everyday documents',
         ],
         handover:
-          'Your team creates a real document with us, then takes away the templates, source files and a guide to keeping them current.',
+          'Together we try the new identity on a live task, such as preparing a letter or explaining a service. Your team takes away the approved language, design files and guidance for the work you selected.',
       },
       {
         id: 'technology',
-        title: 'Software & digital workflows',
-        intro:
-          'Connect what visitors do on your website with the decisions your team makes behind the scenes.',
+        title: 'Develop',
+        intro: 'Build the website, software or physical workspace your team needs to do its work well.',
         problem:
-          'An enquiry may pass through an inbox, a spreadsheet and a colleague’s phone before someone can act. We follow one request from start to finish and identify where the work stalls.',
+          'A family completes a form online. A receptionist types it again. We follow that request from the screen to the front desk, then design the parts that need to change.',
         deliverables: [
-          'A website or application shaped around the tasks people need to complete',
-          'Forms, review queues and permissions for each role',
-          'Connections to the tools your team already uses',
+          'An editable website organised around visitors’ questions and next steps',
+          'A digital workflow with clear responsibilities and access for each role',
+          'A measured room plan and equipment choices suited to people of different ages and abilities',
         ],
         handover:
-          'Staff run through everyday tasks and exceptions in a test environment. Administrators receive the code, setup notes and a maintenance plan.',
+          'Your staff try a working version before sign-off. Depending on the brief, you receive the website, application code or measured plans, along with instructions for the people who will maintain them.',
       },
       {
         id: 'environment',
-        title: 'Ergonomic hardware & spaces',
+        title: 'Deploy',
         intro:
-          'Choose furniture, equipment and layouts around the people who share a space and the tasks they perform.',
+          'Move to a new system, install a space or train your team to run it confidently from day one.',
         problem:
-          'A counter that works well for one person may leave the next reaching for the printer or turning away from visitors. We observe the work across shifts before drawing a layout.',
+          'Who opens the office on Monday, restores access if someone is locked out or adjusts the equipment between shifts? We rehearse an ordinary working day and agree who handles each step.',
         deliverables: [
-          'A measured layout showing movement, access and sightlines',
-          'Equipment and furniture options matched to users and budget',
-          'An installation plan covering power, cabling and setup',
+          'A launch sequence with data checks, named owners and a fallback plan',
+          'Installed equipment checked in place with staff and visitors',
+          'Practical training, a handover record and an agreed support period',
         ],
         handover:
-          'We check the installation with the people who use it and leave a short guide to adjustments, equipment care and support.',
+          'Your team completes a real task independently. We agree which remaining issues need attention, who will resolve them and how to contact support.',
       },
     ],
     work: [
@@ -101,6 +100,24 @@ export const editorial = {
           'An editable letter with a dedicated field for the next appointment',
         ],
         test: 'Ask a parent to identify the deadline and the documents to bring, then ask a staff member to prepare the next term’s pack without design help.',
+      },
+      {
+        id: 'library',
+        service: 'technology',
+        title: 'A library open on any screen',
+        sector: 'Public libraries',
+        intro:
+          'A mobile website concept for families who need branch hours, directions and a place at a reading session.',
+        challenge:
+          'A parent who sees a poster on a Friday evening needs to know whether the right branch opens on Saturday, accepts children of that age and still has places.',
+        approach:
+          'Put opening hours beside the branch name. Give each session its own page with the age range, remaining places and a short reservation form.',
+        details: [
+          'A branch page with today’s opening hours and accessible entrances',
+          'A calendar filtered by age, location and date',
+          'An editor view where staff can change a session or close bookings',
+        ],
+        test: 'Ask a parent on a phone to find a Saturday session for a seven-year-old. Then ask library staff to cancel the session and check that the update is visible everywhere.',
       },
       {
         id: 'ngo',
@@ -205,48 +222,48 @@ export const editorial = {
     services: [
       {
         id: 'identity',
-        title: 'Marque et identité visuelle',
+        title: 'Découvrir',
         intro:
-          'Donnez à vos équipes des repères communs pour représenter votre institution, du premier courriel au rapport annuel.',
+          'Précisez votre raison d’être, vos publics et ce qui rend votre organisation reconnaissable dans ses mots, ses couleurs et ses supports.',
         problem:
-          'Quand chaque publication repart d’un ancien fichier, les logos changent de place et les dates périmées passent inaperçues. Nous commençons par les documents que vos équipes utilisent le plus.',
+          'Demandez à trois collègues de présenter votre organisation. Si leurs réponses semblent décrire trois structures différentes, nous écoutons votre équipe et vos publics pour trouver ce qui les réunit.',
         deliverables: [
-          'Une identité visuelle et des déclinaisons du logo pour le papier, les écrans et les petits formats',
-          'Des modèles modifiables de courriers, de présentations et de publications',
-          'Un guide pratique des polices, des couleurs, des images et de la mise en page',
+          'Une raison d’être ancrée dans le travail quotidien de votre équipe',
+          'Des mots communs pour présenter vos services au personnel, aux partenaires et au public',
+          'Une identité visuelle pour votre logo, vos couleurs, vos polices et vos documents courants',
         ],
         handover:
-          'Votre équipe réalise un document avec nous. Elle repart avec les modèles, les fichiers sources et un guide de mise à jour.',
+          'Nous testons ensemble la nouvelle identité sur un cas concret, par exemple un courrier ou la présentation d’un service. Votre équipe reçoit les textes, les fichiers et les consignes correspondant à la prestation choisie.',
       },
       {
         id: 'technology',
-        title: 'Logiciels et processus numériques',
+        title: 'Développer',
         intro:
-          'Reliez les démarches de vos visiteurs sur le site aux décisions que prennent vos équipes en interne.',
+          'Créez le site, le logiciel ou l’espace de travail dont votre équipe a besoin au quotidien.',
         problem:
-          'Une demande passe parfois par une messagerie, un tableur et le téléphone d’un collègue avant d’être traitée. Nous suivons son parcours pour repérer les étapes où elle reste en attente.',
+          'Une famille remplit un formulaire en ligne. À l’accueil, un collègue saisit les mêmes informations. Nous suivons la demande de l’écran au comptoir pour concevoir ce qui doit changer.',
         deliverables: [
-          'Un site ou une application conçu autour des tâches à accomplir',
-          'Des formulaires, des listes de dossiers et des droits d’accès adaptés à chaque rôle',
-          'Des connexions aux outils que votre équipe utilise déjà',
+          'Un site modifiable qui répond aux questions des visiteurs et facilite leurs démarches',
+          'Un circuit numérique avec des responsabilités et des droits d’accès adaptés à chaque rôle',
+          'Un plan coté et des équipements adaptés à des personnes d’âges et de capacités différents',
         ],
         handover:
-          'Le personnel s’exerce sur des cas courants et des situations inhabituelles dans un environnement de test. Les administrateurs reçoivent le code, les consignes de configuration et un plan de maintenance.',
+          'Votre équipe essaie une version fonctionnelle avant validation. Selon le projet, vous recevez le site, le code de l’application ou les plans cotés, avec les consignes d’entretien et de mise à jour.',
       },
       {
         id: 'environment',
-        title: 'Équipements et espaces ergonomiques',
+        title: 'Déployer',
         intro:
-          'Choisissez le mobilier, les équipements et l’aménagement en fonction des personnes qui partagent les lieux et de leurs activités.',
+          'Passez à un nouveau système, installez vos équipements ou formez votre équipe aux gestes du premier jour.',
         problem:
-          'Un comptoir adapté à une personne peut obliger sa collègue à se pencher vers l’imprimante ou à tourner le dos aux visiteurs. Nous observons les équipes à différents moments de la journée avant de dessiner le plan.',
+          'Qui ouvre le bureau lundi, rétablit un accès bloqué ou ajuste les équipements entre deux équipes ? Nous simulons une journée habituelle pour attribuer chaque responsabilité.',
         deliverables: [
-          'Un plan coté précisant les circulations, les accès et les champs de vision',
-          'Une sélection de matériel et de mobilier adaptée aux utilisateurs et au budget',
-          'Un plan d’installation couvrant l’alimentation électrique, le câblage et les réglages',
+          'Un calendrier de lancement avec contrôle des données, responsables et solution de repli',
+          'Un équipement installé et vérifié sur place avec le personnel et les visiteurs',
+          'Une formation pratique, un dossier de passation et une période d’assistance convenue',
         ],
         handover:
-          'Nous vérifions l’installation avec les utilisateurs et leur remettons un guide des réglages, de l’entretien et des contacts utiles.',
+          'Votre équipe réalise une tâche réelle en autonomie. Nous identifions les questions en suspens, les personnes qui les traiteront et les moyens de joindre l’assistance.',
       },
     ],
     work: [
@@ -267,6 +284,24 @@ export const editorial = {
           'Un courrier modifiable avec un emplacement pour le prochain rendez-vous',
         ],
         test: 'Demander à un parent de retrouver la date limite et les pièces à apporter, puis à un membre du personnel de préparer le prochain dossier sans aide graphique.',
+      },
+      {
+        id: 'library',
+        service: 'technology',
+        title: 'Une bibliothèque à portée de main',
+        sector: 'Bibliothèques',
+        intro:
+          'Un projet de site mobile pour trouver les horaires, préparer sa visite et réserver une place à un atelier de lecture.',
+        challenge:
+          'Un parent découvre une affiche le vendredi soir. Il veut savoir si la bonne bibliothèque ouvre le samedi, accueille son enfant et dispose encore de places.',
+        approach:
+          'Afficher les horaires à côté du nom de la bibliothèque. Consacrer une page à chaque atelier avec la tranche d’âge, les places restantes et un formulaire de réservation court.',
+        details: [
+          'Une page par établissement avec les horaires du jour et les entrées accessibles',
+          'Un agenda par âge, lieu et date',
+          'Un espace où le personnel peut modifier un atelier ou fermer les inscriptions',
+        ],
+        test: 'Demander à un parent de trouver sur son téléphone un atelier du samedi pour un enfant de sept ans. Faire annuler la séance par le personnel et vérifier que la mise à jour apparaît partout.',
       },
       {
         id: 'ngo',

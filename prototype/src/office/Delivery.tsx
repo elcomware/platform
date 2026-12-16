@@ -1492,6 +1492,7 @@ function MessagePanel({ state, update, project }: Selected) {
 }
 function Portal(props: Selected) {
   const { project, go } = props
+  const hasConversation = props.state.leads.some((lead) => lead.id === project.leadId)
   const visible = project.clientAccess ? project.versions.filter((v) => v.shared) : []
   return (
     <>
@@ -1531,7 +1532,7 @@ function Portal(props: Selected) {
               </span>
             </div>
           </header>
-          <div className={project.leadId ? 'dl-columns' : 'dl-stack'}>
+          <div className={hasConversation ? 'dl-columns' : 'dl-stack'}>
             <div className="dl-stack">
               <h3>Files & decisions</h3>
               {visible.map((v) => (
@@ -1545,7 +1546,7 @@ function Portal(props: Selected) {
                 </div>
               )}
             </div>
-            {project.leadId && <MessagePanel {...props} />}
+            {hasConversation && <MessagePanel {...props} />}
           </div>
         </>
       )}

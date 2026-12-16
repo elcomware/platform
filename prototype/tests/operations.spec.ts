@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import type { State } from '../src/office/model'
 
 async function workspace(request: APIRequestContext): Promise<State> {
-  const response = await request.get('/api/state')
+  const response = await request.get('/api/state', { headers: { 'X-Demo-Member': 'm1' } })
   expect(response.ok()).toBeTruthy()
   return (await response.json()).state
 }

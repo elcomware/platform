@@ -1,0 +1,24 @@
+---
+import { icons } from '../site/icons'
+interface Props {
+  name?: string
+  size?: number
+  class?: string
+}
+const { name, size = 22, class: cls } = Astro.props
+---
+
+<svg
+  class={cls}
+  aria-hidden="true"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.65"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d={icons[name || ''] ?? icons.layers}></path>
+</svg>

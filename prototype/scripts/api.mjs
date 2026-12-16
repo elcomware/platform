@@ -1,3 +1,6 @@
+import { upgradeTeam, visibleState, authorisedState, allowed } from './roles.mjs'
+import { upgrade, validSite, publicSite } from './site.mjs'
+
 // Shared by the loopback server and the private preview Worker. The host controls access.
 // This demo has one workspace. store.write(rev, state) must be atomic and increment rev.
 const MAX_STATE = 1_500_000
@@ -29,7 +32,14 @@ const price = (n) => Number.isFinite(n) && n >= 0
 const service = (v) => ['identity', 'technology', 'environment', 'unsure'].includes(v)
 const copy = (v) => strings(v, 'title summary body')
 const content = (v) =>
-  strings(v, 'image') && service(v.service) && price(v.price) && copy(v.en) && copy(v.fr)
+  strings(v, 'image') &&
+  (v.icon === undefined || typeof v.icon === 'string') &&
+  (v.category === undefined ||
+    ['identity', 'website', 'technology', 'environment'].includes(v.category)) &&
+  service(v.service) &&
+  price(v.price) &&
+  copy(v.en) &&
+  copy(v.fr)
 const activity = (v) => strings(v, 'id at body author')
 
 function records(rows, check) {
@@ -43,6 +53,7 @@ function records(rows, check) {
 function validState(s) {
   return (
     object(s) &&
+    validSite(s) &&
     records(s.members, (m) => strings(m, 'name role')) &&
     s.members.length > 0 &&
     records(
@@ -147,6 +158,8 @@ function publicEntries(entries) {
         en: language(published.en),
         fr: language(published.fr),
         image: published.image,
+        icon: published.icon,
+        category: published.category,
         price: published.price,
         service: published.service,
       },
@@ -222,6 +235,8 @@ async function load(store, seed) {
           ),
         )
     }
+    upgradeTeam(s, seed)
+    upgrade(s, seed)
     return current
   }
   const initial = structuredClone(seed)
@@ -331,19 +346,25 @@ export async function api(request, store, seed) {
       (source && source !== origin && site !== 'same-origin')
     )
       return error(403, 'Same-origin requests only.')
-    const allowed = routes.get(pathname)
-    if (!allowed) return error(404, 'Unknown endpoint.')
-    if (!allowed.includes(request.method)) return error(405, 'Method not allowed.')
+    const methods = routes.get(pathname)
+    if (!methods) return error(404, 'Unknown endpoint.')
+    if (!methods.includes(request.method)) return error(405, 'Method not allowed.')
+    const demoMember = request.headers.get('X-Demo-Member')
+    const denied = () => error(403, 'This action is unavailable for the selected demo member.')
     if (request.method === 'GET') {
       const current = await load(store, seed)
       if (!current) return conflict()
-      return json(
-        pathname === '/api/public'
-          ? { rev: current.rev, entries: publicEntries(current.state.entries) }
-          : current,
-      )
+      if (pathname === '/api/public')
+        return json({
+          rev: current.rev,
+          entries: publicEntries(current.state.entries),
+          ...publicSite(current.state),
+        })
+      const member = current.state.members.find((m) => m.id === demoMember)
+      if (!member) return denied()
+      return json({ rev: current.rev, state: visibleState(current.state, member) })
     }
-    const body = await parse(request, pathname === '/api/state' ? MAX_STATE + 256 : 24_000)
+    const body = await parse(request, pathname === '/api/state' ? MAX_STATE + 2048 : 24_000)
     if (body instanceof Response) return body
     if (pathname === '/api/brief') {
       const brief = briefFields(body)
@@ -352,12 +373,54 @@ export async function api(request, store, seed) {
     }
     const { rev } = body
     if (!Number.isSafeInteger(rev) || rev < 1) return error(400, 'A valid revision is required.')
-    const state = pathname === '/api/reset' ? structuredClone(seed) : body.state
+    const current = await load(store, seed)
+    if (!current || current.rev !== rev) return conflict()
+    const member = current.state.members.find((m) => m.id === demoMember)
+    if (!member) return denied()
+    const reset = pathname === '/api/reset'
+    if (reset && !allowed(member.role, 'settings')) return denied()
+    const state = reset ? structuredClone(seed) : body.state
     if (!validState(state)) return error(400, 'Invalid workspace data.')
-    if (tooLarge(state)) return error(413, 'Demo workspace is full.')
-    if (!(await store.write(rev, state))) return conflict()
-    return json({ rev: rev + 1, state })
+    const changed = reset
+      ? state
+      : authorisedState(
+          current.state,
+          state,
+          member,
+          typeof body.note === 'string' ? body.note.slice(0, 180) : '',
+        )
+    if (!changed) return denied()
+    if (!reset) {
+      providerEvents(current.state, changed)
+      changed.events = changed.events.slice(0, 250)
+    }
+    if (!validState(changed)) return error(400, 'Invalid workspace data.')
+    if (tooLarge(changed)) return error(413, 'Demo workspace is full.')
+    if (!(await store.write(rev, changed))) return conflict()
+    return json({ rev: rev + 1, state: visibleState(changed, member) })
   } catch {
     return error(503, 'Workspace unavailable. Please try again.')
   }
+}
+
+function providerEvents(old, s) {
+  const emit = (author, body) =>
+    s.events.unshift({ id: crypto.randomUUID(), author, body, at: new Date().toISOString() })
+  if (s.integrations.asana)
+    for (const p of s.projects)
+      if (!old.projects.some((x) => x.id === p.id)) emit('Asana', 'Project created · ' + p.name)
+  if (s.integrations.hubspot)
+    for (const l of s.leads)
+      if (!old.leads.some((x) => x.id === l.id)) emit('HubSpot', 'New enquiry · ' + l.id)
+  if (s.integrations.slack)
+    for (const l of s.leads)
+      if (!old.leads.some((x) => x.id === l.id)) emit('Slack', 'New enquiry · ' + l.id)
+  if (s.integrations.github)
+    for (const t of s.tasks)
+      if (t.status === 'Done' && !old.tasks.some((x) => x.id === t.id && x.status === 'Done'))
+        emit('GitHub', 'Completed · ' + t.title)
+  if (s.integrations.whatsapp)
+    for (const m of s.messages)
+      if (m.from === 'team' && !old.messages.some((x) => x.id === m.id))
+        emit('WhatsApp', 'Team reply · ' + m.id)
 }

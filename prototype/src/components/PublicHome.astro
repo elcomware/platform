@@ -9,7 +9,7 @@ interface Props {
 const { lang } = Astro.props
 ---
 
-<div id="front" set:html={renderToString(React.createElement(Front, { lang }))} />
+<div id="front" data-source={lang} set:html={renderToString(React.createElement(Front, { lang }))} />
 <script>
   import React from 'react'
   import { hydrateRoot } from 'react-dom/client'
@@ -18,6 +18,6 @@ const { lang } = Astro.props
   if (target)
     hydrateRoot(
       target,
-      React.createElement(Front, { lang: document.documentElement.lang === 'fr' ? 'fr' : 'en' }),
+      React.createElement(Front, { lang: target.dataset.source === 'fr' ? 'fr' : 'en' }),
     )
 </script>

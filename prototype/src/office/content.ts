@@ -2,6 +2,29 @@ import { editorial } from '../data/editorial.ts'
 import type { Entry, Service, Copy, Content } from './model.ts'
 export type PublicEntry = Pick<Entry, 'id' | 'kind' | 'published' | 'updated'>
 export const entries: PublicEntry[] = []
+const entryIcons: Record<string, string> = {
+  home: 'home',
+  story: 'people',
+  identity: 'compass',
+  technology: 'layers',
+  environment: 'rocket',
+  'offer-purpose': 'target',
+  'offer-voice': 'messages',
+  'offer-identity': 'palette',
+  'offer-technology': 'monitor',
+  'offer-software': 'code',
+  'offer-spaces': 'armchair',
+  'offer-launch': 'cloud',
+  'offer-environment': 'wrench',
+  'offer-training': 'graduation',
+  school: 'palette',
+  library: 'monitor',
+  ngo: 'code',
+  reception: 'armchair',
+  'brand-guide': 'book',
+  handoffs: 'messages',
+  'shared-desk': 'armchair',
+}
 function add(
   id: string,
   kind: Entry['kind'],
@@ -11,7 +34,9 @@ function add(
   service: Service = 'unsure',
   price = 0,
 ) {
-  const published: Content = { en, fr, image, service, price }
+  const published: Content = { en, fr, image, service, price, icon: entryIcons[id] }
+  if (kind === 'work' && service !== 'unsure')
+    published.category = id === 'library' ? 'website' : service
   entries.push({ id, kind, published, updated: '2026-12-16T10:00:00Z' })
 }
 add(
@@ -44,29 +69,67 @@ add(
     summary: 'Un nouveau logiciel peut laisser une équipe faire deux fois le même travail.',
     body: 'Une famille remplit une demande en ligne. À l’accueil, une personne recopie les données dans un tableau, imprime un formulaire et traverse le bureau pour une signature. Chaque outil fonctionne. C’est l’équipe qui supporte la double saisie.\n\nElcomware est une entreprise de design et de technologie basée au Togo. Nous observons le travail sur place. Qui utilise chaque outil ? Quel âge ont les utilisateurs ? Qu’est-ce qui les gêne et quel budget pouvez-vous consacrer à l’entretien ?\n\nPour une nouvelle institution comme pour une structure existante, nous concevons les solutions autour de vos équipes et de votre identité.',
   },
-  'studio',
+  'school',
 )
 for (const [i, s] of editorial.en.services.entries()) {
   const copy = (l: 'en' | 'fr') => {
     const x = editorial[l].services[i]
-    return { title: x.title, summary: x.intro, body: x.problem + '\n\n' + x.handover }
+    return {
+      title: x.title,
+      summary: x.intro,
+      body: [x.problem, x.deliverables.map((line) => '- ' + line).join('\n'), x.handover].join('\n\n'),
+    }
   }
-  add(s.id, 'service', copy('en'), copy('fr'), s.id, s.id)
+  add(s.id, 'service', copy('en'), copy('fr'), ['kit', 'console', 'environment'][i], s.id)
 }
+add(
+  'offer-purpose',
+  'offer',
+  {
+    title: 'Purpose & positioning',
+    summary: 'Bring your leadership and frontline teams together around a clear reason for the work.',
+    body: 'One facilitated discovery workshop\nA map of the people you serve and their needs\nA one-page purpose and positioning statement',
+  },
+  {
+    title: 'Mission et positionnement',
+    summary: 'Réunissez la direction et les équipes de terrain autour d’une mission commune.',
+    body: 'Un atelier de découverte animé\nUne cartographie des publics et de leurs besoins\nUne page sur votre raison d’être et votre positionnement',
+  },
+  'studio',
+  'identity',
+  180000,
+)
+add(
+  'offer-voice',
+  'offer',
+  {
+    title: 'Naming & messaging',
+    summary: 'Find the words to introduce your organisation and explain what each service does.',
+    body: 'Review of your current names and messages\nA short introduction and three service descriptions\nTone of voice guide with examples',
+  },
+  {
+    title: 'Nom et messages',
+    summary: 'Trouvez les mots pour présenter votre organisation et expliquer chaque service.',
+    body: 'Revue de vos noms et messages actuels\nUne présentation courte et trois fiches de service\nUn guide de ton avec exemples',
+  },
+  'identity',
+  'identity',
+  225000,
+)
 add(
   'offer-identity',
   'offer',
   {
-    title: 'Identity starter kit',
-    summary: 'For a team opening its doors or refreshing its image.',
-    body: 'Logo variations and colours\nLetterhead and presentation template\nPractical brand guide and handover',
+    title: 'Visual identity',
+    summary: 'Make your organisation recognisable in print, on screen and in everyday correspondence.',
+    body: 'Logo variations and a colour palette\nType, photography and layout guidelines\nEditable letterhead and presentation templates',
   },
   {
-    title: 'Kit d’identité',
-    summary: 'Pour une équipe qui débute ou revoit son image.',
-    body: 'Déclinaisons du logo et couleurs\nPapier à en-tête et présentation\nGuide pratique et prise en main',
+    title: 'Identité visuelle',
+    summary: 'Rendez votre organisation reconnaissable sur papier, à l’écran et dans vos courriers.',
+    body: 'Déclinaisons du logo et palette de couleurs\nGuide des polices, photos et mises en page\nModèles de courrier et de présentation modifiables',
   },
-  'identity',
+  'kit',
   'identity',
   350000,
 )
@@ -74,42 +137,125 @@ add(
   'offer-technology',
   'offer',
   {
-    title: 'Website & enquiry flow',
-    summary: 'For a team moving requests out of scattered inboxes.',
-    body: 'Five editable website pages\nEnquiry form and tracking board\nEditor training and handover',
+    title: 'Websites',
+    summary: 'Help people find what they need, make an enquiry and reach the right colleague.',
+    body: 'Five responsive pages with an editor\nEnquiry form and tracking board\nTesting on mobile and desktop',
   },
   {
-    title: 'Site et suivi des demandes',
-    summary: 'Pour centraliser les demandes de votre équipe.',
-    body: 'Cinq pages modifiables\nFormulaire et suivi des demandes\nFormation et prise en main',
+    title: 'Sites web',
+    summary: 'Aidez vos visiteurs à trouver la bonne information et à joindre la bonne personne.',
+    body: 'Cinq pages adaptatives avec éditeur\nFormulaire de demande et tableau de suivi\nTests sur téléphone et ordinateur',
   },
   'technology',
   'technology',
   850000,
 )
 add(
+  'offer-software',
+  'offer',
+  {
+    title: 'Software & workflows',
+    summary: 'Turn a repeated manual process into a shared application with clear responsibilities.',
+    body: 'One workflow from intake to approval\nRole-based views and a progress dashboard\nA working pilot with test records',
+  },
+  {
+    title: 'Logiciels et processus',
+    summary:
+      'Transformez une tâche manuelle récurrente en application partagée aux responsabilités claires.',
+    body: 'Un circuit du dépôt à la validation\nVues par rôle et tableau de suivi\nUn pilote fonctionnel avec des dossiers fictifs',
+  },
+  'console',
+  'technology',
+  1250000,
+)
+add(
+  'offer-spaces',
+  'offer',
+  {
+    title: 'Ergonomic spaces',
+    summary: 'Design a reception desk, classroom or office around the people who share it.',
+    body: 'One room assessment and measured layout\nFurniture and equipment shortlist\nFull-scale layout trial, excluding purchases',
+  },
+  {
+    title: 'Espaces ergonomiques',
+    summary: 'Concevez un accueil, une salle de classe ou un bureau adapté à ses utilisateurs.',
+    body: 'Diagnostic et plan coté d’une pièce\nSélection de mobilier et de matériel\nEssai à taille réelle, hors achats',
+  },
+  'environment',
+  'technology',
+  250000,
+)
+add(
+  'offer-launch',
+  'offer',
+  {
+    title: 'Launch & migration',
+    summary:
+      'Move an existing site or application into service without losing track of important records.',
+    body: 'Backup and test migration for one site\nLaunch checklist and rollback procedure\nAccess and data checks after launch',
+  },
+  {
+    title: 'Mise en ligne et migration',
+    summary: 'Mettez un site ou une application en service en gardant la trace de vos dossiers.',
+    body: 'Sauvegarde et migration test d’un site\nListe de contrôle et procédure de retour arrière\nVérification des accès et données après lancement',
+  },
+  'technology',
+  'environment',
+  300000,
+)
+add(
   'offer-environment',
   'offer',
   {
-    title: 'Workspace assessment',
-    summary: 'For a shared office, reception or learning space.',
-    body: 'One room assessment\nLayout and equipment shortlist\nInstallation plan, excluding purchases',
+    title: 'Installation & fit-out',
+    summary: 'Set up an approved room layout and check it with each person who works there.',
+    body: 'Installation of one workstation with client-supplied equipment\nCable management and personal adjustments\nOn-site checks and a signed equipment record',
   },
   {
-    title: 'Diagnostic des espaces',
-    summary: 'Pour un bureau partagé, un accueil ou une salle de classe.',
-    body: 'Étude d’une pièce\nPlan et sélection d’équipements\nPlan d’installation, hors achats',
+    title: 'Installation et aménagement',
+    summary: 'Réalisez un aménagement validé et vérifiez-le avec chaque personne qui y travaille.',
+    body: 'Installation d’un poste avec le matériel fourni par le client\nGestion des câbles et réglages personnalisés\nContrôles sur place et inventaire signé',
   },
   'environment',
   'environment',
   150000,
 )
+add(
+  'offer-training',
+  'offer',
+  {
+    title: 'Training & support',
+    summary: 'Give colleagues a chance to practise the work and get help after handover.',
+    body: 'One practical team training session\nAn illustrated guide to routine tasks\nTwo weeks of follow-up support',
+  },
+  {
+    title: 'Formation et assistance',
+    summary: 'Permettez à chacun de s’exercer et de poser ses questions après la passation.',
+    body: 'Une séance pratique en équipe\nUn guide illustré des tâches courantes\nDeux semaines d’assistance après la formation',
+  },
+  'school',
+  'environment',
+  120000,
+)
 for (const [i, w] of editorial.en.work.entries()) {
   const copy = (l: 'en' | 'fr') => {
     const x = editorial[l].work[i]
-    return { title: x.title, summary: x.intro, body: [x.challenge, x.approach, x.test].join('\n\n') }
+    return {
+      title: x.title,
+      summary: x.intro,
+      body: [x.challenge, x.approach, x.details.map((line) => '- ' + line).join('\n'), x.test].join(
+        '\n\n',
+      ),
+    }
   }
-  add(w.id, 'work', copy('en'), copy('fr'), w.id === 'school' ? 'school' : w.service, w.service)
+  add(
+    w.id,
+    'work',
+    copy('en'),
+    copy('fr'),
+    ({ school: 'school', library: 'identity', ngo: 'console', reception: 'environment' } as const)[w.id],
+    w.service,
+  )
 }
 for (const [i, w] of editorial.en.insights.entries()) {
   const copy = (l: 'en' | 'fr') => {

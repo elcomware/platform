@@ -1,13 +1,8 @@
+import { demoTeam as members } from './roles.mjs'
 import { entries } from '../src/office/content.ts'
 import { writeFile } from 'node:fs/promises'
 const iso = (days = 0) => new Date(Date.now() + days * 86400000).toISOString()
 const date = (days) => iso(days).slice(0, 10)
-const members = [
-  { id: 'm1', name: 'Amavi Lawson', role: 'Project lead' },
-  { id: 'm2', name: 'Koffi Mensah', role: 'Engineer' },
-  { id: 'm3', name: 'Inès Kossi', role: 'Designer' },
-  { id: 'm4', name: 'Afi Johnson', role: 'Client relations' },
-]
 const leads = [
   [
     'School of the Coast',
@@ -151,6 +146,21 @@ const tasks = [
   description: '',
   points: [2, 3, 5][i % 3],
 }))
+for (const [index, [assignee, title]] of [
+  ['m5', 'Prepare the admissions handover checklist'],
+  ['m6', 'Check the delivery milestone against the proposal'],
+  ['m7', 'Review the public admissions instructions for clarity'],
+].entries()) {
+  tasks.push({
+    ...tasks[0],
+    id: 'role-task-' + assignee,
+    assignee,
+    title,
+    priority: 'Medium',
+    due: date(index + 3),
+    points: 2,
+  })
+}
 const state = {
   members,
   leads,

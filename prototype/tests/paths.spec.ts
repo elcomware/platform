@@ -40,8 +40,10 @@ test('French NGO journey preserves language, project and active filter on return
     .click()
   await page.locator('#services a[href="/fr/services/technology/"]').click()
   await page.locator('main a[href="/fr/work/ngo/"]').click()
+  await page.locator('[data-locale-picker] summary').click()
   await page.locator('a[hreflang=en]').click()
   await expect(page).toHaveURL('/en/work/ngo/')
+  await page.locator('[data-locale-picker] summary').click()
   await page.locator('a[hreflang=fr]').click()
   await page.locator('[data-return-work]').click()
   await page.locator('[data-filter=technology]').click()
@@ -96,6 +98,7 @@ test('no JavaScript leaves readable navigation and a static hero', async ({ brow
 test('the chosen institutional need follows the language switch', async ({ page }) => {
   await page.goto('/en/concepts/institution/')
   await page.locator('[data-goal="upgrade"]').click()
+  await page.locator('[data-locale-picker] summary').click()
   await page.locator('a[hreflang=fr]').click()
   await expect(page.locator('[data-goal="upgrade"]')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('#needs-link').click()

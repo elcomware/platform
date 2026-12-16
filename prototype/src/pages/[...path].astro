@@ -19,6 +19,7 @@ export const getStaticPaths = (() => {
       '',
       ...concepts,
       'contact',
+      'page',
       'privacy',
       'about',
       'products',
@@ -48,6 +49,7 @@ const names: Record<string, string> = {
   'concepts/studio': t('Studio concept', 'Concept Studio'),
   'concepts/work': t('Portfolio concept', 'Concept Projets'),
   'concepts/institution': t('Institution concept', 'Concept Institution'),
+  page: t('Studio page', 'Page du studio'),
   contact: t('Project brief', 'Demande de projet'),
   privacy: t('Privacy', 'Confidentialité'),
   services: 'Services',
@@ -72,7 +74,11 @@ const description =
 ---
 
 <Site {lang} {path} {title} {description}>
-  {path === 'contact' ? (
+  {path === 'page' ? (
+    <div id="page-host">
+      <h1>{t('Page unavailable', 'Page indisponible')}</h1>
+    </div>
+  ) : path === 'contact' ? (
     <Brief {lang} />
   ) : !path ? (
     <PublicHome {lang} />

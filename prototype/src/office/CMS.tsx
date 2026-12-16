@@ -22,6 +22,8 @@ import {
 } from 'lucide-react'
 import { money, now, serviceNames, uid } from './model'
 import type { Content, Copy, Entry, EntryKind, Lang, PanelProps, Service } from './model'
+import { Glyph } from '../site/Glyph'
+import { icons } from '../site/icons'
 import './cms.css'
 
 const names: Record<EntryKind, string> = {
@@ -51,6 +53,7 @@ const empty: Content = {
   image: 'studio',
   service: 'unsure',
   price: 0,
+  icon: 'layers',
 }
 const timestamp = (at: string) =>
   new Date(at).toLocaleString('en-GB', {
@@ -110,8 +113,8 @@ export function CMS(props: PanelProps) {
   const [visibility, setVisibility] = useState('all')
   const all = state.entries.filter((item) => (pricing ? item.kind === 'offer' : item.kind !== 'offer'))
   const entry = all.find((item) => item.id === id)
-  const creating = !pricing && (id === 'new-work' || id === 'new-article')
-  const newKind = id === 'new-work' ? 'work' : 'article'
+  const creating = pricing ? id === 'new-offer' : id === 'new-work' || id === 'new-article'
+  const newKind = pricing ? 'offer' : id === 'new-work' ? 'work' : 'article'
   if (id && (entry || creating))
     return <Editor key={id + '-' + member} {...props} item={entry} kind={entry?.kind ?? newKind} />
   const typeFilter = pricing ? 'all' : kind
@@ -157,9 +160,19 @@ export function CMS(props: PanelProps) {
         </div>
         <div className="cms-actions">
           {pricing ? (
-            <a href="/en/#pricing" target="_blank" rel="noreferrer" className="cms-button">
-              <ExternalLink size={16} /> View offers
-            </a>
+            <>
+              <button
+                type="button"
+                className="cms-button cms-primary"
+                onClick={() => go('offers', 'new-offer')}
+              >
+                <Plus size={17} />
+                {readCopy(keyFor(member, 'new-offer')) ? 'Resume offer' : 'New offer'}
+              </button>
+              <a href="/en/#pricing" target="_blank" rel="noreferrer" className="cms-button">
+                <ExternalLink size={16} /> View offers
+              </a>
+            </>
           ) : (
             <>
               <button type="button" className="cms-button" onClick={() => go('cms', 'new-work')}>
@@ -323,7 +336,13 @@ function Editor({
   update,
 }: PanelProps & { item?: Entry; kind: EntryKind }) {
   const key = keyFor(member, id)
-  const stored = item?.draft ?? empty
+  const stored: Content =
+    item?.draft ??
+    (kind === 'offer'
+      ? { ...empty, service: 'identity', icon: 'compass' }
+      : kind === 'work'
+        ? { ...empty, category: 'identity', icon: 'briefcase' }
+        : empty)
   const [initial] = useState(() => readCopy(key))
   const [draft, setDraft] = useState(initial?.content ?? stored)
   const [base, setBase] = useState(initial?.base ?? item?.updated ?? '')
@@ -534,6 +553,31 @@ function Editor({
                 onChange={(ev) => edit('body', ev.target.value)}
               />
             </label>
+            {['work', 'service'].includes(kind) && (
+              <p className="cms-note">
+                Separate paragraphs with a blank line. Start each deliverable with a hyphen and a space.
+              </p>
+            )}
+            {kind === 'work' && (
+              <label>
+                Portfolio category
+                <span className="cms-select">
+                  <select
+                    aria-label="Portfolio category"
+                    value={draft.category ?? 'identity'}
+                    onChange={(e) =>
+                      change({ ...draft, category: e.target.value as Content['category'] })
+                    }
+                  >
+                    <option value="identity">Brand identity</option>
+                    <option value="website">Websites</option>
+                    <option value="technology">Software</option>
+                    <option value="environment">Workspaces</option>
+                  </select>
+                  <ChevronDown size={16} />
+                </span>
+              </label>
+            )}
             {kind === 'offer' && (
               <label>
                 Starting fee in FCFA
@@ -549,7 +593,7 @@ function Editor({
                 <small>Illustrative amount, shared across languages.</small>
               </label>
             )}
-            {linked && kind !== 'offer' && (
+            {linked && (
               <label>
                 Related service
                 <span className="cms-select">
@@ -558,11 +602,13 @@ function Editor({
                     value={draft.service}
                     onChange={(ev) => change({ ...draft, service: ev.target.value as Service })}
                   >
-                    {Object.entries(serviceNames).map(([value, name]) => (
-                      <option value={value} key={value}>
-                        {name}
-                      </option>
-                    ))}
+                    {Object.entries(serviceNames)
+                      .filter(([id]) => kind !== 'offer' || id !== 'unsure')
+                      .map(([value, name]) => (
+                        <option value={value} key={value}>
+                          {name}
+                        </option>
+                      ))}
                   </select>
                   <ChevronDown size={16} />
                 </span>
@@ -573,6 +619,27 @@ function Editor({
                 Use a fictional design study. Leave out client names and identifying details.
               </p>
             )}
+            <details className="cms-symbols">
+              <summary>
+                <Glyph name={draft.icon} size={22} />
+                Content icon <strong>{draft.icon ?? 'layers'}</strong>
+                <ChevronDown size={16} />
+              </summary>
+              <div role="group" aria-label="Select an icon">
+                {Object.keys(icons).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-label={'Use icon ' + name}
+                    title={name}
+                    aria-pressed={draft.icon === name}
+                    onClick={() => change({ ...draft, icon: name })}
+                  >
+                    <Glyph name={name} size={20} />
+                  </button>
+                ))}
+              </div>
+            </details>
             <div className="cms-cover-label">
               <Images size={17} /> Cover image
             </div>
@@ -696,6 +763,7 @@ function Editor({
           <div className="cms-sheet">
             <img src={photo(selected.image)} alt="" />
             <article lang={lang}>
+              <Glyph name={selected.icon} size={24} className="cms-sample-glyph" />
               <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
               {kind === 'offer' && (
                 <strong className="cms-fee">
