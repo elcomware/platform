@@ -38,7 +38,11 @@ for (const [route, { html }] of pages) {
     const target = url.pathname
     const file = target.endsWith('/') ? target + 'index.html' : target
     assert.ok(files.has(file), 'Broken link from ' + route + ' to ' + link)
-    if (target === '/office/' && url.hash === '#crm') continue
+    if (
+      target === '/office/' &&
+      ['#crm', '#portal', '#ecosystem', '#ecosystem/journey', '#overview'].includes(url.hash)
+    )
+      continue
     if (url.hash)
       assert.ok(
         pages.get(target)?.ids.includes(url.hash.slice(1)),

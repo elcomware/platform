@@ -275,7 +275,7 @@ type Modal =
   | { mode: 'version'; project: Project; version?: Version }
 type Show = (modal: Modal) => void
 
-function EditForm({
+export function EditForm({
   modal,
   close,
   state,
@@ -594,16 +594,44 @@ function Directory({ state, show, go }: Desk) {
     <>
       <div className="dl-head">
         <div className="dl-stack-sm">
-          <h2>Project portfolio</h2>
-          <p className="dl-meta">
-            {state.projects.filter((p) => p.stage !== 'Complete').length} active projects ·{' '}
-            {state.tasks.filter((t) => t.blocked && t.status !== 'Done').length} blocked tasks
+          <p className="dl-summary">
+            <span>
+              <Folder size={17} />
+              <strong>{state.projects.filter((p) => p.stage !== 'Complete').length}</strong> active
+              projects
+            </span>
+            <span>
+              <TriangleAlert size={17} />
+              <strong>{state.tasks.filter((t) => t.blocked && t.status !== 'Done').length}</strong>{' '}
+              blocked tasks
+            </span>
           </p>
         </div>
         <button className="dl-btn dl-main" onClick={() => show({ mode: 'project' })}>
           <Plus size={17} />
           New project
         </button>
+      </div>
+      <div className="dl-path" role="group" aria-label="Filter projects by stage">
+        {phases.map((stage, index) => {
+          const Icon = [Search, Settings2, Flag, BadgeCheck][index]
+          const selected = state.projects.filter((p) => p.stage === stage)
+          const tasks = state.tasks.filter((t) => selected.some((p) => p.id === t.projectId))
+          return (
+            <button
+              key={stage}
+              onClick={() => setPhase(stage === phase ? '' : stage)}
+              aria-pressed={stage === phase}
+            >
+              <span className="dl-inline">
+                <Icon size={16} />
+                {stage}
+                <b>{selected.length}</b>
+              </span>
+              <Progress tasks={tasks} />
+            </button>
+          )
+        })}
       </div>
       <div className="dl-toolbar">
         <SearchInput text={text} setText={setText} label="Search projects or clients" />
@@ -787,8 +815,10 @@ function MyWork(props: Desk) {
     <>
       <div className="dl-head">
         <div className="dl-stack-sm">
-          <h2>{user?.name ?? 'My tasks'}</h2>
-          <p className="dl-meta">Assigned work, earliest due date first</p>
+          <div className="dl-owner">
+            <Person user={user} />
+            <Progress tasks={owned} />
+          </div>
         </div>
         {current ? (
           <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project: current })}>
@@ -807,6 +837,15 @@ function MyWork(props: Desk) {
           {['Open', 'Blocked', 'Done'].map((s) => (
             <button aria-pressed={scope === s} key={s} onClick={() => setScope(s)}>
               {s}
+              <span>
+                {
+                  owned.filter((t) =>
+                    s === 'Done'
+                      ? t.status === 'Done'
+                      : t.status !== 'Done' && (s === 'Open' || !!t.blocked),
+                  ).length
+                }
+              </span>
             </button>
           ))}
         </div>
@@ -914,7 +953,10 @@ function Board(props: Selected) {
           <div className="dl-inline">
             <Flag size={17} />
             <b>{project.sprint || 'Plan your first sprint'}</b>
-            <small>
+            <small className="dl-points">
+              <span aria-hidden="true">
+                <i style={{ width: (points ? (100 * completed) / points : 0) + '%' }} />
+              </span>
               {completed} / {points} points delivered
             </small>
           </div>
@@ -1458,9 +1500,16 @@ function Portal(props: Selected) {
           <Eye size={16} />
           Client preview · simulation
         </span>
-        <button className="dl-btn" onClick={() => go('projects', project.id)}>
-          Return to team view
-        </button>
+        <div className="dl-actions">
+          <button className="dl-btn" onClick={() => go('projects', project.id)}>
+            Return to team view
+          </button>
+          {project.clientAccess && (
+            <button className="dl-btn dl-main" onClick={() => go('portal', project.id)}>
+              <ExternalLink size={16} /> Open client portal
+            </button>
+          )}
+        </div>
       </div>
       {!project.clientAccess ? (
         <div className="dl-panel">

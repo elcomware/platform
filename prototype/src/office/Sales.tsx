@@ -20,6 +20,11 @@ import {
   Send,
   UsersRound,
   GripVertical,
+  Inbox,
+  Building2,
+  ChartNoAxesCombined,
+  Handshake,
+  BadgeDollarSign,
 } from 'lucide-react'
 import {
   money,
@@ -396,12 +401,37 @@ function Directory({ p }: { p: PanelProps }) {
     <>
       <div className="sales-head">
         <div>
-          <h2>{contacts ? 'Contact directory' : 'Sales pipeline'}</h2>
-          <p className="sales-help">
-            {contacts
-              ? records.length + ' contacts grouped by reply address'
-              : active.length + ' open enquiries · ' + money(pipelineValue) + ' in current proposals'}
-          </p>
+          <div className="sales-summary" aria-live="polite">
+            {contacts ? (
+              <>
+                <span>
+                  <UsersRound /> <strong>{records.length}</strong> contacts
+                </span>
+                <span>
+                  <Building2 />{' '}
+                  <strong>
+                    {
+                      new Set(records.map((l) => l.organisation.trim().toLowerCase()).filter(Boolean))
+                        .size
+                    }
+                  </strong>{' '}
+                  organisations
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  <Inbox /> <strong>{active.length}</strong> open
+                </span>
+                <span>
+                  <BadgeDollarSign /> <strong>{money(pipelineValue)}</strong> in proposals
+                </span>
+                <span>
+                  <Handshake /> <strong>{records.filter((l) => l.stage === 'Won').length}</strong> won
+                </span>
+              </>
+            )}
+          </div>
         </div>
         <button className="sales-btn sales-primary" onClick={() => setAdded(true)}>
           <Plus />
@@ -572,6 +602,7 @@ function Directory({ p }: { p: PanelProps }) {
                           {l.name !== title(l) ? ' · ' + l.source : ''}
                         </span>
                         <span className="sales-snippet">{l.objective}</span>
+                        {l.nextAction && open(l) && <span className="sales-next">{l.nextAction}</span>}
                         {(quote || l.budget) && (
                           <b>{quote ? money(total(quote)) : 'Budget · ' + l.budget}</b>
                         )}
@@ -900,15 +931,39 @@ function Proposals({ p }: { p: PanelProps }) {
     <>
       <div className="sales-head">
         <div>
-          <h2>Proposals</h2>
-          <p className="sales-help">
-            {shared.length} shared · {money(shared.reduce((v, q) => v + total(q), 0))} awaiting review
-          </p>
+          <div className="sales-summary">
+            <span>
+              <FileText />
+              <strong>{shared.length}</strong> shared
+            </span>
+            <span>
+              <ChartNoAxesCombined /> <strong>{money(shared.reduce((v, q) => v + total(q), 0))}</strong>{' '}
+              awaiting review
+            </span>
+          </div>
         </div>
         <button className="sales-btn sales-primary" onClick={() => setChoose(true)}>
           <Plus />
           New proposal
         </button>
+      </div>
+      <div className="sales-breakdown" role="group" aria-label="Filter by proposal status">
+        {['Draft', 'Shared', 'Accepted', 'Declined'].map((value) => {
+          const byStatus = state.quotes.filter((q) => q.status === value)
+          return (
+            <button
+              key={value}
+              aria-pressed={status === value}
+              onClick={() => setStatus(status === value ? '' : value)}
+            >
+              <span>
+                <Badge value={value} />
+                <small>{byStatus.length}</small>
+              </span>
+              <strong>{money(byStatus.reduce((n, q) => n + total(q), 0))}</strong>
+            </button>
+          )
+        })}
       </div>
       <div className="sales-toolbar">
         <label className="sales-search">
@@ -933,7 +988,7 @@ function Proposals({ p }: { p: PanelProps }) {
           ))}
         </select>
       </div>
-      <section className="sales-panel">
+      <section className="sales-panel sales-register">
         {quotes.length ? (
           <ProposalRows p={p} quotes={quotes} />
         ) : (

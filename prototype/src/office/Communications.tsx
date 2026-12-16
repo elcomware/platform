@@ -6,6 +6,9 @@ import {
   ContactRound,
   FlaskConical,
   GitBranch,
+  Waypoints,
+  Activity,
+  Radio,
   Inbox,
   Mail,
   MessageCircle,
@@ -47,6 +50,16 @@ const providers = [
     destination: '#enquiries',
     summary: 'Notify the sales team that a new brief needs an owner.',
     example: 'New enquiry · EW-1042 is ready for discovery.',
+  },
+  {
+    key: 'hubspot',
+    name: 'HubSpot',
+    Icon: Waypoints,
+    trigger: 'New enquiry',
+    destination: 'Contact pipeline',
+    summary:
+      'Prepare a CRM contact and deal from a new enquiry. The event log uses its reference to keep contact details private.',
+    example: 'New contact and deal · EW-1042',
   },
   {
     key: 'asana',
@@ -112,13 +125,19 @@ function Integrations({ state, update, id, go }: PanelProps) {
       <div className="comm-note">
         <FlaskConical size={19} />
         <p>
-          <strong>Integration sandbox.</strong> Try the workflow with sample records. Events stay in this
-          workspace. No accounts are connected and no requests go to these services.
+          <strong>Simulation mode.</strong> Events stay in this workspace. No external accounts are
+          connected.
         </p>
       </div>
       <div className="comm-shell">
         <nav className="comm-list comm-providers" aria-label="Integration previews">
-          <h2>Channels</h2>
+          <h2>
+            Channels{' '}
+            <small>
+              {providers.filter((item) => state.integrations[item.key]).length} of {providers.length}{' '}
+              enabled
+            </small>
+          </h2>
           {providers.map((item) => (
             <button
               key={item.key}
@@ -146,7 +165,12 @@ function Integrations({ state, update, id, go }: PanelProps) {
         </nav>
         <section className="comm-provider" aria-label={provider.name + ' simulation'}>
           <div className="comm-row">
-            <h2>{provider.name}</h2>
+            <h2>
+              <span className={'comm-symbol comm-' + provider.key}>
+                <provider.Icon size={20} />
+              </span>
+              {provider.name}
+            </h2>
             <button
               role="switch"
               aria-label={provider.name + ' simulation'}
@@ -160,10 +184,27 @@ function Integrations({ state, update, id, go }: PanelProps) {
             </button>
           </div>
           <p className="comm-muted">{provider.summary}</p>
+          <div className="comm-flow" aria-label="Integration workflow">
+            <div>
+              <Activity size={17} />
+              <small>Trigger</small>
+              <b>{provider.trigger}</b>
+            </div>
+            <div>
+              <Waypoints size={17} />
+              <small>Transport</small>
+              <b>Simulation</b>
+            </div>
+            <div>
+              <Radio size={17} />
+              <small>Destination</small>
+              <b>{provider.destination}</b>
+            </div>
+          </div>
           <div className="comm-example">
             <div className="comm-context">
               <span>Event preview</span>
-              <span>{provider.destination}</span>
+              <span>{provider.name}</span>
             </div>
             <p>{provider.example}</p>
           </div>
@@ -309,9 +350,15 @@ function SharedInbox({ state, update, go, id, member }: PanelProps) {
   return (
     <>
       <div className="comm-toolbar">
-        <p className="comm-muted" aria-live="polite">
-          {total} unread {total === 1 ? 'message' : 'messages'} across {list.length}{' '}
-          {list.length === 1 ? 'enquiry' : 'enquiries'}
+        <p className="comm-summary" aria-live="polite">
+          <span>
+            <Mail size={17} />
+            <strong>{total}</strong> unread
+          </span>
+          <span>
+            <MessagesSquare size={17} />
+            <strong>{list.length}</strong> {list.length === 1 ? 'conversation' : 'conversations'}
+          </span>
         </p>
         <button
           className="comm-button comm-primary"
@@ -537,7 +584,7 @@ function SharedInbox({ state, update, go, id, member }: PanelProps) {
                   }}
                 />
                 <div className="comm-row">
-                  <small>Demo only. No email, SMS or WhatsApp is sent.</small>
+                  <small>Demo only · Ctrl or ⌘ + Enter to send here</small>
                   <button
                     className="comm-button comm-primary"
                     type="submit"

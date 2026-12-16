@@ -159,6 +159,16 @@ const state = {
   entries: entries.map((item) => ({ ...item, draft: structuredClone(item.published), history: [] })),
   quotes: [
     {
+      id: 'q2',
+      leadId: 'l3',
+      title: 'Admissions portal implementation',
+      created: iso(-4),
+      validUntil: date(12),
+      status: 'Accepted',
+      notes: 'Includes discovery, prototype and implementation.',
+      items: [{ label: 'Admissions website and workflow', qty: 1, price: 850000 }],
+    },
+    {
       id: 'q1',
       leadId: 'l2',
       title: 'Welcome counter assessment',
@@ -187,6 +197,62 @@ const state = {
     },
     { id: 'e3', at: iso(-3), author: members[0].name, body: 'Prepared a workspace assessment proposal' },
   ],
-  integrations: { slack: false, asana: false, whatsapp: false, github: false },
+  invoices: [
+    {
+      id: 'INV-001',
+      projectId: 'p1',
+      title: 'Discovery and admissions mapping',
+      due: date(-5),
+      amount: 250000,
+      status: 'Paid',
+    },
+    {
+      id: 'INV-002',
+      projectId: 'p1',
+      title: 'Application workflow prototype',
+      due: date(12),
+      amount: 350000,
+      status: 'Issued',
+    },
+    {
+      id: 'INV-003',
+      projectId: 'p2',
+      title: 'Visual identity development',
+      due: date(20),
+      amount: 180000,
+      status: 'Draft',
+    },
+  ],
+  tickets: [
+    {
+      id: 'help1',
+      projectId: 'p1',
+      title: 'Update the admissions checklist',
+      body: 'Where can we change the list of documents for the next intake?',
+      at: iso(-1),
+      status: 'Open',
+      owner: 'm4',
+      replies: [],
+    },
+  ],
+  campaigns: [
+    {
+      id: 'launch1',
+      name: 'A consistent school identity',
+      articleId: 'brand-guide',
+      channel: 'LinkedIn',
+      due: date(2),
+      status: 'Ready',
+    },
+    {
+      id: 'launch2',
+      name: 'How teams share an enquiry',
+      articleId: 'handoffs',
+      channel: 'Email',
+      due: date(6),
+      status: 'Planned',
+    },
+  ],
+  integrations: { hubspot: false, slack: false, asana: false, whatsapp: false, github: false },
 }
 await writeFile(new URL('../dist/demo-seed.json', import.meta.url), JSON.stringify(state))

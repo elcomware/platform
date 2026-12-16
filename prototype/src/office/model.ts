@@ -3,6 +3,14 @@ export type Service = 'identity' | 'technology' | 'environment' | 'unsure'
 export type Member = { id: string; name: string; role: string }
 export type View =
   | 'overview'
+  | 'ecosystem'
+  | 'portal'
+  | 'team'
+  | 'finance'
+  | 'support'
+  | 'documents'
+  | 'marketing'
+  | 'reports'
   | 'crm'
   | 'contacts'
   | 'proposals'
@@ -101,7 +109,36 @@ export type Message = {
   from: 'client' | 'team'
   read: boolean
 }
+export type Invoice = {
+  id: string
+  projectId: string
+  amount: number
+  due: string
+  status: 'Draft' | 'Issued' | 'Paid'
+  title: string
+}
+export type Ticket = {
+  id: string
+  projectId: string
+  title: string
+  body: string
+  status: 'Open' | 'In progress' | 'Resolved'
+  at: string
+  owner: string
+  replies?: Activity[]
+}
+export type Campaign = {
+  id: string
+  name: string
+  articleId: string
+  channel: string
+  status: 'Planned' | 'Ready' | 'Complete'
+  due: string
+}
 export type State = {
+  invoices?: Invoice[]
+  tickets?: Ticket[]
+  campaigns?: Campaign[]
   entries: Entry[]
   members: Member[]
   leads: Lead[]

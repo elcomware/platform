@@ -105,6 +105,29 @@ function validState(s) {
         ['client', 'team'].includes(m.from) &&
         typeof m.read === 'boolean',
     ) &&
+    (s.invoices === undefined ||
+      records(
+        s.invoices,
+        (i) =>
+          strings(i, 'projectId due title') &&
+          price(i.amount) &&
+          ['Draft', 'Issued', 'Paid'].includes(i.status),
+      )) &&
+    (s.tickets === undefined ||
+      records(
+        s.tickets,
+        (t) =>
+          strings(t, 'projectId title body at owner') &&
+          ['Open', 'In progress', 'Resolved'].includes(t.status) &&
+          (t.replies === undefined || list(t.replies, activity)),
+      )) &&
+    (s.campaigns === undefined ||
+      records(
+        s.campaigns,
+        (c) =>
+          strings(c, 'name articleId channel due') &&
+          ['Planned', 'Ready', 'Complete'].includes(c.status),
+      )) &&
     list(s.events, activity) &&
     object(s.integrations) &&
     Object.values(s.integrations).every((v) => typeof v === 'boolean')
@@ -168,7 +191,22 @@ function briefFields(body) {
 
 async function load(store, seed) {
   const current = await store.read()
-  if (current) return current
+  if (current) {
+    // Upgrade an existing private preview without replacing any edits. Only link
+    // the additional examples to demo projects that are still present.
+    const s = current.state
+    for (const key of ['tickets', 'invoices', 'campaigns']) {
+      if (s[key] === undefined && seed[key])
+        s[key] = structuredClone(
+          seed[key].filter((row) =>
+            row.projectId
+              ? s.projects.some((p) => p.id === row.projectId)
+              : s.entries.some((e) => e.id === row.articleId),
+          ),
+        )
+    }
+    return current
+  }
   const initial = structuredClone(seed)
   if (await store.write(0, initial)) return { rev: 1, state: initial }
   return store.read()
@@ -214,6 +252,13 @@ async function submit(store, seed, brief) {
       messages: [...state.messages, message],
       events: [event, ...state.events],
     }
+    if (state.integrations.hubspot)
+      next.events.unshift({
+        id: crypto.randomUUID(),
+        at,
+        author: 'HubSpot',
+        body: 'New enquiry · ' + lead.id,
+      })
     if (state.integrations.slack) {
       next.events.unshift({
         id: crypto.randomUUID(),

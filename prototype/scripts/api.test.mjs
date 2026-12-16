@@ -143,3 +143,56 @@ test('Slack preview uses only a reference and is not repeated on retry', async (
   assert.equal(alerts.length, 1)
   assert.equal(alerts[0].body, 'New enquiry • ' + brief.id)
 })
+
+test('commercial and support data stay inside the workspace and malformed values are refused', async () => {
+  const request = example()
+  const snapshot = await (await request()).json()
+  snapshot.state.tickets = [
+    {
+      id: 't',
+      projectId: 'p',
+      title: 'Access',
+      body: 'Private request',
+      status: 'Open',
+      owner: 'a',
+      at: '2026-12-16',
+      replies: [],
+    },
+  ]
+  snapshot.state.campaigns = [
+    {
+      id: 'c',
+      name: 'Campaign',
+      articleId: 'one',
+      channel: 'Email',
+      due: '2026-12-20',
+      status: 'Ready',
+    },
+  ]
+  snapshot.state.invoices = [
+    { id: 'i', projectId: 'p', title: 'Service', amount: 50000, due: '2026-12-31', status: 'Draft' },
+  ]
+  const result = await request('state', 'PUT', snapshot)
+  assert.equal(result.status, 200)
+  const live = await (await request('public')).json()
+  assert.deepEqual(Object.keys(live).sort(), ['entries', 'rev'])
+  const next = await result.json()
+  next.state.invoices[0].amount = -1
+  assert.equal((await request('state', 'PUT', next)).status, 400)
+  next.state.invoices[0].amount = 50000
+  next.state.tickets[0].replies.push({ body: 1 })
+  assert.equal((await request('state', 'PUT', next)).status, 400)
+})
+
+test('HubSpot simulation records one reference when a website submission retries', async () => {
+  const request = example()
+  const snapshot = await (await request()).json()
+  snapshot.state.integrations.hubspot = true
+  await request('state', 'PUT', snapshot)
+  await request('brief', 'POST', brief)
+  await request('brief', 'POST', brief)
+  const { state } = await (await request()).json()
+  const events = state.events.filter((e) => e.author === 'HubSpot')
+  assert.equal(events.length, 1)
+  assert.equal(events[0].body, 'New enquiry · ' + brief.id)
+})

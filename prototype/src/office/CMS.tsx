@@ -11,6 +11,8 @@ import {
   Globe2,
   History,
   Images,
+  LayoutGrid,
+  Rows3,
   PencilLine,
   Plus,
   RotateCcw,
@@ -31,6 +33,9 @@ const names: Record<EntryKind, string> = {
   article: 'Article',
 }
 const photos: Record<string, string> = {
+  kit: 'Brand kit',
+  console: 'Console',
+  atelier: 'Atelier',
   school: 'School',
   studio: 'Studio',
   identity: 'Identity',
@@ -56,7 +61,9 @@ const timestamp = (at: string) =>
     minute: '2-digit',
   })
 const photo = (name: string) =>
-  '/images/' + (Object.hasOwn(photos, name) ? name : 'studio') + '-640.webp'
+  ['kit', 'console', 'atelier'].includes(name)
+    ? '/images/' + name + '.webp'
+    : '/images/' + (Object.hasOwn(photos, name) ? name : 'studio') + '-640.webp'
 const same = (a: Content | null, b: Content | null) => JSON.stringify(a) === JSON.stringify(b)
 const status = (item: Entry) =>
   !item.published ? 'Draft' : same(item.draft, item.published) ? 'Published' : 'Draft changes'
@@ -98,6 +105,7 @@ export function CMS(props: PanelProps) {
   const { state, view, id, member, go } = props
   const pricing = view === 'offers'
   const [query, setQuery] = useState('')
+  const [gallery, setGallery] = useState(pricing)
   const [kind, setKind] = useState('all')
   const [visibility, setVisibility] = useState('all')
   const all = state.entries.filter((item) => (pricing ? item.kind === 'offer' : item.kind !== 'offer'))
@@ -136,11 +144,15 @@ export function CMS(props: PanelProps) {
     <section className="cms-area" aria-label={pricing ? 'Offers' : 'Content manager'}>
       <div className="cms-head">
         <div>
-          <h2>{pricing ? 'Offers & pricing' : 'Website content'}</h2>
-          <p>
-            {pricing
-              ? 'Set the starting price and deliverables for each offer. All prices are illustrative.'
-              : 'Manage what visitors see in English and French.'}
+          <p className="cms-summary">
+            <Globe2 size={17} />
+            <span>
+              <b>{all.filter((item) => item.published).length}</b> live
+            </span>
+            <span>
+              <b>{all.filter((item) => status(item) !== 'Published').length}</b> with drafts
+            </span>
+            <span>{pricing ? 'Illustrative prices in FCFA' : 'English & French'}</span>
           </p>
         </div>
         <div className="cms-actions">
@@ -166,7 +178,7 @@ export function CMS(props: PanelProps) {
           )}
         </div>
       </div>
-      <div className="cms-panel">
+      <div className={'cms-panel cms-index' + (gallery ? ' cms-grid-view' : '')}>
         <div className="cms-toolbar">
           <label className="cms-search">
             <Search size={17} />
@@ -206,6 +218,26 @@ export function CMS(props: PanelProps) {
             </select>
             <ChevronDown size={16} />
           </label>
+          <div className="cms-view" role="group" aria-label="Layout">
+            <button
+              type="button"
+              title="List view"
+              aria-label="List view"
+              aria-pressed={!gallery}
+              onClick={() => setGallery(false)}
+            >
+              <Rows3 size={17} />
+            </button>
+            <button
+              type="button"
+              title="Gallery view"
+              aria-label="Gallery view"
+              aria-pressed={gallery}
+              onClick={() => setGallery(true)}
+            >
+              <LayoutGrid size={17} />
+            </button>
+          </div>
         </div>
         <div className="cms-row cms-row-head" aria-hidden="true">
           <span>{pricing ? 'Offer' : 'Title'}</span>
@@ -214,46 +246,49 @@ export function CMS(props: PanelProps) {
           <span>Last edited</span>
           <span></span>
         </div>
-        {filtered.map((item) => {
-          const working = readCopy(keyFor(member, item.id))
-          const live = item.published
-          return (
-            <button
-              className="cms-row cms-record"
-              type="button"
-              key={item.id}
-              onClick={() => go(view, item.id)}
-            >
-              <span className="cms-item">
-                <img src={photo(item.draft.image)} alt="" width="60" height="45" />
-                <span>
-                  <strong>{heading(item.draft)}</strong>
-                  <small lang="fr">{item.draft.fr.title.trim() || 'French title pending'}</small>
+        <div className="cms-records">
+          {filtered.map((item) => {
+            const working = readCopy(keyFor(member, item.id))
+            const live = item.published
+            return (
+              <button
+                className="cms-row cms-record"
+                type="button"
+                key={item.id}
+                onClick={() => go(view, item.id)}
+              >
+                <span className="cms-item">
+                  <img src={photo(item.draft.image)} alt="" width="60" height="45" loading="lazy" />
+                  <span>
+                    <strong>{heading(item.draft)}</strong>
+                    <small lang="fr">{item.draft.fr.title.trim() || 'French title pending'}</small>
+                    {gallery && <span className="cms-abstract">{item.draft.en.summary}</span>}
+                  </span>
                 </span>
-              </span>
-              <span className="cms-field-type">
-                {pricing ? (
-                  <>
-                    <strong>{money(item.draft.price)}</strong>
-                    {live && live.price !== item.draft.price && (
-                      <small>Live · {money(live.price)}</small>
-                    )}
-                  </>
-                ) : (
-                  names[item.kind]
-                )}
-              </span>
-              <span className="cms-stamp">
-                <span className={'cms-pill ' + (status(item) === 'Published' ? 'cms-live' : '')}>
-                  {status(item)}
+                <span className="cms-field-type">
+                  {pricing ? (
+                    <>
+                      <strong>{money(item.draft.price)}</strong>
+                      {live && live.price !== item.draft.price && (
+                        <small>Live · {money(live.price)}</small>
+                      )}
+                    </>
+                  ) : (
+                    names[item.kind]
+                  )}
                 </span>
-                {working && !same(working.content, item.draft) && <small>Unsaved edits</small>}
-              </span>
-              <time dateTime={item.updated}>{timestamp(item.updated)}</time>
-              <PencilLine className="cms-pencil" size={17} />
-            </button>
-          )
-        })}
+                <span className="cms-stamp">
+                  <span className={'cms-pill ' + (status(item) === 'Published' ? 'cms-live' : '')}>
+                    {status(item)}
+                  </span>
+                  {working && !same(working.content, item.draft) && <small>Unsaved edits</small>}
+                </span>
+                <time dateTime={item.updated}>{timestamp(item.updated)}</time>
+                <PencilLine className="cms-pencil" size={17} />
+              </button>
+            )
+          })}
+        </div>
         {filtered.length === 0 ? (
           <div className="cms-empty">
             <Search size={24} />
@@ -422,7 +457,7 @@ function Editor({
           {view === 'offers' ? 'Offers & pricing' : 'Website content'}
         </button>
         <span>/</span>
-        <span>{title}</span>
+        <span>{names[kind]}</span>
       </div>
       <div className="cms-head">
         <div>
