@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('the studio carousel supports both directions and passes the right service', async ({ page }) => {
-  await page.goto('/en/')
+  await page.goto('/en/concepts/studio/')
   await page.locator('[data-step="-1"]').click()
   await expect(page.locator('[data-index]')).toHaveText('04')
   await page.locator('[data-step="1"]').click()
@@ -81,7 +81,7 @@ test('no JavaScript leaves readable navigation and a static hero', async ({ brow
   })
   const page = await context.newPage()
   await page.goto('/en/')
-  await expect(page.locator('main h1')).toContainText('Helping people')
+  await expect(page.locator('main h1')).toContainText('Work should fit people')
   await expect(page.locator('[data-step="1"]')).toBeHidden()
   await page.locator('#mobile-nav a[href="/en/contact/"]').click()
   await expect(page.locator('#brief-submit')).toBeDisabled()

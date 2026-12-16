@@ -1,0 +1,1549 @@
+import { useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react'
+import {
+  BadgeCheck,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Circle,
+  CircleDashed,
+  CircleDot,
+  ClipboardCheck,
+  ExternalLink,
+  Eye,
+  FileText,
+  Flag,
+  Folder,
+  Inbox,
+  Kanban,
+  ListFilter,
+  LockKeyhole,
+  MessageSquare,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  Settings2,
+  ShieldCheck,
+  TriangleAlert,
+  UserRound,
+  UsersRound,
+  X,
+} from 'lucide-react'
+import {
+  now,
+  today,
+  uid,
+  type PanelProps,
+  type Task,
+  type Project,
+  type Version,
+  type Member,
+} from './model'
+import './delivery.css'
+
+const lanes: Task['status'][] = ['Backlog', 'To do', 'In progress', 'Review', 'Done']
+const phases: Project['stage'][] = ['Discover', 'Develop', 'Deploy', 'Complete']
+const priorities: Task['priority'][] = ['Low', 'Medium', 'High']
+const laneIcons = [CircleDashed, Circle, CircleDot, ClipboardCheck, CheckCircle2]
+const phaseTones = ['dl-blue', 'dl-warm', '', 'dl-green']
+const taskTones = ['', '', 'dl-blue', 'dl-warm', 'dl-green']
+const date = (iso: string, year = false) =>
+  iso
+    ? new Date(iso.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', {
+        timeZone: 'UTC',
+        day: 'numeric',
+        month: 'short',
+        ...(year ? { year: 'numeric' } : {}),
+      })
+    : 'No due date'
+const initials = (s: string) =>
+  s
+    .trim()
+    .split(/\s+/)
+    .map((i) => i[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+const input = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
+const safeLink = (url: string) => {
+  try {
+    const resolved = new URL(url, location.origin)
+    return ['https:', 'http:'].includes(resolved.protocol) &&
+      ((url.startsWith('/') && !url.startsWith('//') && resolved.origin === location.origin) ||
+        /^https?:\/\//i.test(url))
+      ? resolved.href
+      : null
+  } catch {
+    return null
+  }
+}
+function Person({ user }: { user?: Member }) {
+  return (
+    <span className="dl-inline">
+      <span className="dl-avatar" aria-hidden="true">
+        {user ? initials(user.name) : <UserRound size={15} />}
+      </span>
+      <span>{user?.name ?? 'Unassigned'}</span>
+    </span>
+  )
+}
+function Progress({ tasks }: { tasks: Task[] }) {
+  const done = tasks.filter((t) => t.status === 'Done').length
+  return (
+    <div className="dl-progress">
+      <div aria-hidden="true">
+        <i style={{ width: (tasks.length ? (100 * done) / tasks.length : 0) + '%' }} />
+      </div>
+      <small>
+        {done} of {tasks.length} done
+      </small>
+    </div>
+  )
+}
+function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="dl-empty">
+      <Folder size={25} />
+      <h3>{title}</h3>
+      {children}
+    </div>
+  )
+}
+function SearchInput({
+  text,
+  setText,
+  label,
+}: {
+  text: string
+  setText: (v: string) => void
+  label: string
+}) {
+  return (
+    <label className="dl-search">
+      <Search size={16} />
+      <input
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label={label}
+        placeholder={label}
+      />
+    </label>
+  )
+}
+function Phase({ stage }: { stage: Project['stage'] }) {
+  return <span className={'dl-badge ' + phaseTones[phases.indexOf(stage)]}>{stage}</span>
+}
+function Status({ version }: { version: Version }) {
+  return (
+    <span
+      className={
+        'dl-badge ' +
+        (version.status === 'Approved'
+          ? 'dl-green'
+          : version.status === 'Changes requested'
+            ? 'dl-red'
+            : 'dl-warm')
+      }
+    >
+      {version.status}
+    </span>
+  )
+}
+function PeopleOptions({ members }: { members: Member[] }) {
+  return (
+    <>
+      {members.map((m) => (
+        <option value={m.id} key={m.id}>
+          {m.name}
+        </option>
+      ))}
+    </>
+  )
+}
+function Field({
+  name,
+  value = '',
+  label,
+  required = false,
+  type = 'text',
+  max = 110,
+}: {
+  name: string
+  value?: string
+  label: string
+  required?: boolean
+  type?: string
+  max?: number
+}) {
+  return (
+    <label className="dl-field">
+      {label}
+      {type === 'textarea' ? (
+        <textarea defaultValue={value} rows={3} name={name} required={required} maxLength={max} />
+      ) : (
+        <input
+          type={type}
+          name={name}
+          defaultValue={value}
+          required={required}
+          maxLength={max}
+          pattern={required && type === 'text' ? '.*\\S.*' : undefined}
+        />
+      )}
+    </label>
+  )
+}
+interface DialogProps {
+  title: string
+  save: string
+  children: ReactNode
+  onClose: () => void
+  onSubmit: (data: FormData) => Promise<boolean | string>
+}
+function Editor({ title, save, children, onClose, onSubmit }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    const modal = ref.current!
+    modal.showModal()
+    return () => modal.close()
+  }, [])
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    setError('')
+    setBusy(true)
+    try {
+      const result = await onSubmit(new FormData(event.currentTarget))
+      if (result === true) onClose()
+      else setError(typeof result === 'string' ? result : 'We could not save the changes. Try again.')
+    } catch {
+      setError('We could not save the changes. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="dl-dialog"
+      aria-labelledby="dl-edit-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) onClose()
+      }}
+    >
+      <form onSubmit={submit} className="dl-body">
+        <header className="dl-row">
+          <h3 id="dl-edit-title">{title}</h3>
+          <button
+            type="button"
+            className="dl-icon"
+            aria-label="Close dialog"
+            disabled={busy}
+            onClick={onClose}
+          >
+            <X size={19} />
+          </button>
+        </header>
+        {children}
+        {error && (
+          <p className="dl-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dl-footer">
+          <button type="button" className="dl-btn" onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+          <button className="dl-btn dl-main" type="submit" disabled={busy}>
+            {busy ? 'Saving…' : save}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+type Controls = Pick<PanelProps, 'state' | 'update' | 'go' | 'member'>
+type Modal =
+  | { mode: 'project'; project?: Project }
+  | { mode: 'task'; task?: Task; project: Project; stage?: Task['status']; sprint?: string }
+  | { mode: 'sprint'; project: Project }
+  | { mode: 'version'; project: Project; version?: Version }
+type Show = (modal: Modal) => void
+
+function EditForm({
+  modal,
+  close,
+  state,
+  member,
+  go,
+  update,
+}: Controls & { modal: Modal; close: () => void }) {
+  const project = modal.project
+  if (modal.mode === 'project') {
+    const current = modal.project
+    return (
+      <Editor
+        title={current ? 'Edit project' : 'New project'}
+        save={current ? 'Save project' : 'Create project'}
+        onClose={close}
+        onSubmit={async (form) => {
+          const id = current?.id ?? uid()
+          const fields = {
+            name: input(form, 'name'),
+            client: input(form, 'client'),
+            owner: input(form, 'owner'),
+            due: input(form, 'due'),
+            stage: input(form, 'stage') as Project['stage'],
+            description: input(form, 'description'),
+          }
+          const saved = await update(
+            (d) => {
+              const found = d.projects.find((p) => p.id === id)
+              if (found) Object.assign(found, fields)
+              else if (!current)
+                d.projects.unshift({
+                  ...fields,
+                  id,
+                  leadId: '',
+                  sprint: 'Sprint 1',
+                  sprintGoal: '',
+                  clientAccess: false,
+                  versions: [],
+                })
+            },
+            current ? 'Project updated' : 'Project created',
+          )
+          if (saved && !current) go('projects', id)
+          return saved
+        }}
+      >
+        <Field label="Project name" name="name" value={current?.name} required />
+        <Field label="Client or organisation" name="client" value={current?.client} required />
+        <div className="dl-grid">
+          <label className="dl-field">
+            Project lead
+            <select name="owner" defaultValue={current?.owner ?? member} required>
+              <PeopleOptions members={state.members} />
+            </select>
+          </label>
+          <Field label="Delivery date" name="due" type="date" value={current?.due} />
+        </div>
+        <label className="dl-field">
+          Project stage
+          <select name="stage" defaultValue={current?.stage ?? phases[0]}>
+            {phases.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <Field
+          type="textarea"
+          name="description"
+          label="Scope and handover notes · internal"
+          max={3000}
+          value={current?.description}
+        />
+        {!current && (
+          <p className="dl-meta">
+            Client review starts closed. Share a version from the project overview when ready.
+          </p>
+        )}
+      </Editor>
+    )
+  }
+  if (!project) return null
+  if (modal.mode === 'task') {
+    const task = modal.task
+    const names = sprintNames(project, state.tasks)
+    return (
+      <Editor
+        title={task ? 'Edit task' : 'New task'}
+        save={task ? 'Save task' : 'Create task'}
+        onClose={close}
+        onSubmit={async (form) => {
+          const status = input(form, 'status') as Task['status']
+          const blocked = input(form, 'blocked')
+          if (blocked && status === 'Done') return 'Clear the blocker before completing this task.'
+          const fields: Task = {
+            id: task?.id ?? uid(),
+            projectId: project.id,
+            title: input(form, 'title'),
+            description: input(form, 'description'),
+            assignee: input(form, 'assignee'),
+            status,
+            due: input(form, 'due'),
+            sprint: input(form, 'sprint'),
+            blocked,
+            priority: input(form, 'priority') as Task['priority'],
+            points: Number(input(form, 'points')),
+          }
+          return update(
+            (d) => {
+              const found = d.tasks.find((t) => t.id === fields.id)
+              if (found) Object.assign(found, fields)
+              else if (!task) d.tasks.unshift(fields)
+            },
+            task ? 'Task updated' : 'Task added to ' + project.name,
+          )
+        }}
+      >
+        <p className="dl-meta">{project.name}</p>
+        <Field label="Task title" name="title" value={task?.title} required max={180} />
+        <Field
+          label="Description"
+          name="description"
+          type="textarea"
+          max={2400}
+          value={task?.description}
+        />
+        <div className="dl-grid">
+          <label className="dl-field">
+            Assignee
+            <select name="assignee" defaultValue={task?.assignee ?? member}>
+              <option value="">Unassigned</option>
+              <PeopleOptions members={state.members} />
+            </select>
+          </label>
+          <Field label="Due date" type="date" name="due" value={task?.due} />
+          <label className="dl-field">
+            Status
+            <select name="status" defaultValue={task?.status ?? modal.stage ?? 'To do'}>
+              {lanes.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <label className="dl-field">
+            Sprint
+            <input
+              name="sprint"
+              list="dl-sprints"
+              defaultValue={task?.sprint ?? modal.sprint ?? project.sprint}
+              maxLength={60}
+              placeholder="Unscheduled"
+            />
+            <datalist id="dl-sprints">
+              {names.map((n) => (
+                <option value={n} key={n} />
+              ))}
+            </datalist>
+          </label>
+          <label className="dl-field">
+            Priority
+            <select name="priority" defaultValue={task?.priority ?? 'Medium'}>
+              {priorities.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <label className="dl-field">
+            Story points
+            <input
+              name="points"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              required
+              defaultValue={task?.points ?? 1}
+            />
+          </label>
+        </div>
+        <Field label="Blocker · leave blank if clear" name="blocked" max={300} value={task?.blocked} />
+      </Editor>
+    )
+  }
+  if (modal.mode === 'sprint') {
+    const available = state.tasks.filter((t) => t.projectId === project.id && t.status !== 'Done')
+    return (
+      <Editor
+        title="Plan a sprint"
+        save="Set active sprint"
+        onClose={close}
+        onSubmit={async (form) => {
+          const name = input(form, 'name')
+          const picked = new Set(form.getAll('tasks'))
+          const saved = await update((d) => {
+            const p = d.projects.find((p) => p.id === project.id)!
+            p.sprint = name
+            p.sprintGoal = input(form, 'goal')
+            for (const t of d.tasks) {
+              if (t.projectId !== project.id || t.status === 'Done') continue
+              if (picked.has(t.id)) {
+                t.sprint = name
+                if (t.status === 'Backlog') t.status = 'To do'
+              } else if (t.sprint === name) {
+                t.sprint = ''
+                t.status = 'Backlog'
+              }
+            }
+          }, name + ' is now active')
+          if (saved) go('board', project.id)
+          return saved
+        }}
+      >
+        <Field name="name" value={project.sprint} label="Sprint name" required max={60} />
+        <Field name="goal" value={project.sprintGoal} type="textarea" label="Goal" max={450} required />
+        <div className="dl-stack-sm">
+          <h4>Open tasks</h4>
+          <p className="dl-meta">
+            Selected tasks move into this sprint. Removing a task from the named sprint returns it to the
+            backlog. Completed tasks stay in their original sprint.
+          </p>
+          {available.map((t) => (
+            <label key={t.id} className="dl-check">
+              <input
+                type="checkbox"
+                name="tasks"
+                value={t.id}
+                defaultChecked={t.sprint === project.sprint && t.status !== 'Backlog'}
+              />
+              <span>
+                {t.title}
+                <small>
+                  {t.sprint || 'Unscheduled'} · {t.status} · {t.points} pts
+                </small>
+              </span>
+            </label>
+          ))}
+          {!available.length && <small>Add tasks from the sprint board after saving.</small>}
+        </div>
+      </Editor>
+    )
+  }
+  const prior = modal.version
+  return (
+    <Editor
+      title={prior ? 'New revision' : 'Add a version'}
+      save="Save version"
+      onClose={close}
+      onSubmit={async (form) => {
+        const url = input(form, 'url')
+        if (url && !safeLink(url)) return 'Enter a full https:// link or a local path beginning with /.'
+        const shared = form.has('shared')
+        const description = input(form, 'description')
+        if (!description && !url) return 'Add a description or a link to the deliverable.'
+        const version: Version = {
+          id: uid(),
+          title: input(form, 'title'),
+          url,
+          description,
+          created: now(),
+          shared,
+          status: 'Pending',
+          comments: [],
+        }
+        return update(
+          (d) => {
+            const p = d.projects.find((p) => p.id === project.id)!
+            p.versions.unshift(version)
+            if (shared) p.clientAccess = true
+          },
+          shared ? 'Version shared in client preview' : 'Version saved privately',
+        )
+      }}
+    >
+      <Field name="title" label="Deliverable and version" value={prior?.title} required />
+      <Field name="url" label="Review link · optional" value={prior?.url} max={1200} />
+      <Field
+        name="description"
+        label="Client-facing description or handover instructions"
+        type="textarea"
+        value={prior?.description}
+        max={3000}
+      />
+      <label className="dl-check">
+        <input type="checkbox" name="shared" />
+        <span>
+          Share and enable client review
+          <small>
+            All versions marked as shared will be visible in this demo. No invitation will be sent.
+          </small>
+        </span>
+      </label>
+    </Editor>
+  )
+}
+
+function sprintNames(project: Project, tasks: Task[]) {
+  return [
+    ...new Set(
+      [project.sprint, ...tasks.filter((t) => t.projectId === project.id).map((t) => t.sprint)].filter(
+        Boolean,
+      ),
+    ),
+  ]
+}
+
+type Desk = PanelProps & { show: Show }
+type Selected = Desk & { project: Project }
+function Directory({ state, show, go }: Desk) {
+  const [phase, setPhase] = useState('')
+  const [text, setText] = useState('')
+  const projects = state.projects.filter(
+    (p) =>
+      (!phase || phase === p.stage) &&
+      (p.name + ' ' + p.client).toLowerCase().includes(text.trim().toLowerCase()),
+  )
+  return (
+    <>
+      <div className="dl-head">
+        <div className="dl-stack-sm">
+          <h2>Project portfolio</h2>
+          <p className="dl-meta">
+            {state.projects.filter((p) => p.stage !== 'Complete').length} active projects ·{' '}
+            {state.tasks.filter((t) => t.blocked && t.status !== 'Done').length} blocked tasks
+          </p>
+        </div>
+        <button className="dl-btn dl-main" onClick={() => show({ mode: 'project' })}>
+          <Plus size={17} />
+          New project
+        </button>
+      </div>
+      <div className="dl-toolbar">
+        <SearchInput text={text} setText={setText} label="Search projects or clients" />
+        <select aria-label="Project stage" value={phase} onChange={(e) => setPhase(e.target.value)}>
+          <option value="">All stages</option>
+          {phases.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </div>
+      <div className="dl-panel">
+        <div className="dl-project-line dl-caption" aria-hidden="true">
+          <span>Project & client</span>
+          <span>Stage</span>
+          <span>Lead</span>
+          <span>Progress</span>
+          <span>Delivery</span>
+        </div>
+        {projects.map((project) => (
+          <div className="dl-project-line" key={project.id}>
+            <button className="dl-inline dl-project-link" onClick={() => go('projects', project.id)}>
+              <span className="dl-folder">
+                <Folder size={19} />
+              </span>
+              <span>
+                <b>{project.name}</b>
+                <small>{project.client}</small>
+              </span>
+            </button>
+            <Phase stage={project.stage} />
+            <Person user={state.members.find((m) => m.id === project.owner)} />
+            <Progress tasks={state.tasks.filter((t) => t.projectId === project.id)} />
+            <span className="dl-inline dl-meta">
+              <CalendarDays size={15} />
+              {date(project.due, true)}
+            </span>
+            <button
+              className="dl-icon"
+              aria-label={'Sprint board for ' + project.name}
+              title="Sprint board"
+              onClick={() => go('board', project.id)}
+            >
+              <Kanban size={18} />
+            </button>
+          </div>
+        ))}
+        {!projects.length && (
+          <Empty title="No matching projects">
+            {state.projects.length ? (
+              <button
+                className="dl-link"
+                onClick={() => {
+                  setPhase('')
+                  setText('')
+                }}
+              >
+                Clear filters
+              </button>
+            ) : (
+              <p>Accept a proposal or create a project here to start planning.</p>
+            )}
+          </Empty>
+        )}
+      </div>
+    </>
+  )
+}
+
+function StatusControl({
+  task,
+  change,
+}: {
+  task: Task
+  change: (task: Task, status: Task['status']) => void
+}) {
+  return (
+    <select
+      className={'dl-task-status ' + taskTones[lanes.indexOf(task.status)]}
+      aria-label={'Status of ' + task.title}
+      value={task.status}
+      onChange={(e) => change(task, e.target.value as Task['status'])}
+    >
+      {lanes.map((s) => (
+        <option key={s} disabled={!!task.blocked && s === 'Done'}>
+          {s}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function TaskDate({ task }: { task: Task }) {
+  return (
+    <span
+      className={
+        'dl-inline dl-meta ' +
+        (task.due && task.due < today() && task.status !== 'Done' ? 'dl-late' : '')
+      }
+    >
+      <CalendarDays size={14} />
+      {date(task.due)}
+    </span>
+  )
+}
+
+function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; project?: Project }) {
+  const { go, show, state } = props
+  return (
+    <div className="dl-panel">
+      {tasks.map((t) => {
+        const p = project ?? state.projects.find((p) => p.id === t.projectId)
+        if (!p) return null
+        return (
+          <div key={t.id} className="dl-task-row">
+            <div className="dl-stack-sm">
+              <button
+                className="dl-task-link"
+                onClick={() => show({ mode: 'task', project: p, task: t })}
+              >
+                {t.title}
+              </button>
+              {project ? (
+                <small>
+                  {state.members.find((m) => m.id === t.assignee)?.name ?? 'Unassigned'} ·{' '}
+                  {t.sprint || 'Unscheduled'}
+                </small>
+              ) : (
+                <button className="dl-link" onClick={() => go('board', p.id)}>
+                  {p.name}
+                  <ChevronRight size={14} />
+                </button>
+              )}
+              {t.blocked && (
+                <span className="dl-inline dl-error">
+                  <TriangleAlert size={14} />
+                  {t.blocked}
+                </span>
+              )}
+            </div>
+            <TaskDate task={t} />
+            <StatusControl task={t} change={(task, s) => move(props, task, s)} />
+          </div>
+        )
+      })}
+      {!tasks.length && (
+        <Empty title="No tasks here yet">
+          <p>Try a different filter or create a task.</p>
+        </Empty>
+      )}
+    </div>
+  )
+}
+function move({ update }: Desk, t: Task, status: Task['status']) {
+  if (t.status === status || (t.blocked && status === 'Done')) return
+  void update((d) => {
+    const task = d.tasks.find((x) => x.id === t.id)!
+    task.status = status
+    if (status !== 'Backlog' && !task.sprint)
+      task.sprint = d.projects.find((p) => p.id === task.projectId)?.sprint ?? ''
+  }, 'Moved task to ' + status)
+}
+
+function MyWork(props: Desk) {
+  const { member, state, go, show } = props
+  const [scope, setScope] = useState('Open')
+  const [projectId, setProjectId] = useState('')
+  const projects = state.projects
+  const owned = state.tasks.filter(
+    (t) => t.assignee === member && (!projectId || t.projectId === projectId),
+  )
+  const tasks = owned
+    .filter((t) =>
+      scope === 'Done'
+        ? t.status === 'Done'
+        : t.status !== 'Done' && (scope !== 'Blocked' || !!t.blocked),
+    )
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
+  const user = state.members.find((m) => m.id === member)
+  const current = projects.find((p) => p.id === projectId)
+  return (
+    <>
+      <div className="dl-head">
+        <div className="dl-stack-sm">
+          <h2>{user?.name ?? 'My tasks'}</h2>
+          <p className="dl-meta">Assigned work, earliest due date first</p>
+        </div>
+        {current ? (
+          <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project: current })}>
+            <Plus size={17} />
+            New task
+          </button>
+        ) : (
+          <button className="dl-btn" onClick={() => go('projects')}>
+            <Folder size={16} />
+            Browse projects
+          </button>
+        )}
+      </div>
+      <div className="dl-toolbar">
+        <div className="dl-switch">
+          {['Open', 'Blocked', 'Done'].map((s) => (
+            <button aria-pressed={scope === s} key={s} onClick={() => setScope(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <select aria-label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+          <option value="">All projects</option>
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <TaskList tasks={tasks} props={props} />
+    </>
+  )
+}
+
+function SelectProject({ state, go, project, view }: Selected) {
+  return (
+    <div className="dl-toolbar">
+      <button className="dl-link" onClick={() => go('projects')}>
+        <Folder size={16} />
+        All projects
+      </button>
+      <select value={project.id} onChange={(e) => go(view, e.target.value)} aria-label="Switch project">
+        {state.projects.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+function ProjectNav(props: Selected) {
+  const { project, go, show, view } = props
+  return (
+    <>
+      <SelectProject {...props} />
+      <div className="dl-head">
+        <div className="dl-stack-sm">
+          <h2>{project.name}</h2>
+          <div className="dl-inline">
+            <span className="dl-meta">{project.client}</span>
+            <Phase stage={project.stage} />
+          </div>
+        </div>
+        <div className="dl-actions">
+          <button className="dl-btn" onClick={() => show({ mode: 'project', project })}>
+            <Pencil size={15} />
+            Edit project
+          </button>
+          <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project })}>
+            <Plus size={17} />
+            New task
+          </button>
+        </div>
+      </div>
+      <div className="dl-nav">
+        <button aria-pressed={view === 'projects'} onClick={() => go('projects', project.id)}>
+          Overview
+        </button>
+        <button aria-pressed={view === 'board'} onClick={() => go('board', project.id)}>
+          Sprint board
+        </button>
+        <button onClick={() => go('client', project.id)}>
+          <Eye size={16} />
+          Client preview
+        </button>
+      </div>
+    </>
+  )
+}
+
+function Board(props: Selected) {
+  const { project, state, show } = props
+  const [sprint, setSprint] = useState('*')
+  const [assignee, setAssignee] = useState('*')
+  const [query, setQuery] = useState('')
+  const [blocked, setBlocked] = useState(false)
+  const [dragging, setDragging] = useState('')
+  const [target, setTarget] = useState('')
+  const matches = state.tasks.filter(
+    (t) =>
+      t.projectId === project.id &&
+      (!blocked || !!t.blocked) &&
+      (sprint === '*' || sprint === t.sprint) &&
+      (assignee === '*' || assignee === t.assignee) &&
+      (t.title + ' ' + t.description).toLowerCase().includes(query.trim().toLowerCase()),
+  )
+  const current = state.tasks.filter((t) => t.projectId === project.id && t.sprint === project.sprint)
+  const points = current.reduce((n, t) => n + t.points, 0)
+  const completed = current.filter((t) => t.status === 'Done').reduce((n, t) => n + t.points, 0)
+  const clear = () => {
+    setSprint('*')
+    setAssignee('*')
+    setQuery('')
+    setBlocked(false)
+  }
+  return (
+    <>
+      <ProjectNav {...props} />
+      <div className="dl-panel dl-sprint">
+        <div className="dl-stack-sm">
+          <div className="dl-inline">
+            <Flag size={17} />
+            <b>{project.sprint || 'Plan your first sprint'}</b>
+            <small>
+              {completed} / {points} points delivered
+            </small>
+          </div>
+          <p>{project.sprintGoal || 'Set a goal and select the tasks to work on together.'}</p>
+        </div>
+        <button
+          className="dl-btn"
+          onClick={() => {
+            clear()
+            show({ mode: 'sprint', project })
+          }}
+        >
+          <Settings2 size={16} />
+          Plan sprint
+        </button>
+      </div>
+      <div className="dl-toolbar">
+        <div className="dl-actions">
+          <SearchInput text={query} setText={setQuery} label="Find a task" />
+          <select
+            aria-label="Filter by sprint"
+            value={sprint}
+            onChange={(e) => setSprint(e.target.value)}
+          >
+            <option value="*">All sprints</option>
+            <option value="">Unscheduled</option>
+            {sprintNames(project, state.tasks).map((s) => (
+              <option key={s} value={s}>
+                {s}
+                {s === project.sprint ? ' · active' : ''}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by assignee"
+            value={assignee}
+            onChange={(e) => setAssignee(e.target.value)}
+          >
+            <option value="*">Everyone</option>
+            <option value="">Unassigned</option>
+            <PeopleOptions members={state.members} />
+          </select>
+          <button className="dl-btn" aria-pressed={blocked} onClick={() => setBlocked(!blocked)}>
+            <ListFilter size={16} />
+            Blocked
+          </button>
+          {(sprint !== '*' || assignee !== '*' || blocked || query) && (
+            <button className="dl-link" onClick={clear}>
+              Clear
+            </button>
+          )}
+        </div>
+        <span className="dl-meta">{matches.length} tasks</span>
+      </div>
+      <div className="dl-board" aria-label="Task lanes">
+        {lanes.map((lane, index) => {
+          const Icon = laneIcons[index]
+          const items = matches.filter((t) => t.status === lane)
+          return (
+            <section
+              className={'dl-lane dl-lane-' + index + (target === lane ? ' dl-drop' : '')}
+              key={lane}
+              onDragOver={(e) => {
+                if (dragging) {
+                  e.preventDefault()
+                  setTarget(lane)
+                }
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                const t = matches.find((t) => t.id === dragging)
+                if (t) {
+                  if (t.blocked && lane === 'Done') show({ mode: 'task', task: t, project })
+                  else move(props, t, lane)
+                }
+                setTarget('')
+                setDragging('')
+              }}
+            >
+              <h3>
+                <Icon size={16} />
+                {lane}
+                <small>{items.length}</small>
+              </h3>
+              {items.map((t) => {
+                const owner = state.members.find((m) => m.id === t.assignee)
+                return (
+                  <article
+                    key={t.id}
+                    className="dl-task"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', t.id)
+                      setDragging(t.id)
+                    }}
+                    onDragEnd={() => {
+                      setDragging('')
+                      setTarget('')
+                    }}
+                  >
+                    <div className="dl-row">
+                      <span
+                        className={
+                          'dl-badge ' +
+                          (t.priority === 'High'
+                            ? 'dl-red'
+                            : t.priority === 'Low'
+                              ? 'dl-green'
+                              : 'dl-warm')
+                        }
+                      >
+                        {t.priority}
+                      </span>
+                      <small>{t.points} pts</small>
+                    </div>
+                    <button
+                      className="dl-task-link"
+                      onClick={() => show({ mode: 'task', project, task: t })}
+                    >
+                      {t.title}
+                    </button>
+                    {t.blocked && (
+                      <p className="dl-error">
+                        <TriangleAlert size={14} /> {t.blocked}
+                      </p>
+                    )}
+                    <small>{t.sprint || 'Unscheduled'}</small>
+                    <div className="dl-row">
+                      <TaskDate task={t} />
+                      <span
+                        className="dl-avatar"
+                        aria-label={owner?.name ?? 'Unassigned'}
+                        title={owner?.name ?? 'Unassigned'}
+                      >
+                        {owner ? initials(owner.name) : <UserRound size={15} />}
+                      </span>
+                    </div>
+                    <StatusControl task={t} change={(t, s) => move(props, t, s)} />
+                  </article>
+                )
+              })}
+              <button
+                className="dl-add"
+                onClick={() =>
+                  show({
+                    mode: 'task',
+                    project,
+                    stage: lane,
+                    sprint: sprint === '*' ? project.sprint : sprint,
+                  })
+                }
+              >
+                <Plus size={16} />
+                Add task
+              </button>
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+function ReviewCard({
+  version,
+  props,
+  client = false,
+}: {
+  version: Version
+  props: Selected
+  client?: boolean
+}) {
+  const { project, member, state, update, show } = props
+  const [comment, setComment] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const href = version.url ? safeLink(version.url) : null
+  async function respond(decision?: Version['status']) {
+    const message = comment.trim()
+    if (!message && decision !== 'Approved') {
+      setError('Add a comment explaining what you need.')
+      return
+    }
+    if (busy) return
+    setBusy(true)
+    setError('')
+    const author = client
+      ? project.client
+      : state.members.find((m) => m.id === member)?.name || 'Project team'
+    const saved = await update((d) => {
+      const p = d.projects.find((p) => p.id === project.id)!
+      const item = p.versions.find((v) => v.id === version.id)!
+      if (client && (!p.clientAccess || !item.shared)) return
+      if (client && decision) item.status = decision
+      const body = decision ? decision + (message ? ' · ' + message : '') : message
+      item.comments.push({ id: uid(), author, body, at: now() })
+    }, decision ?? 'Comment posted')
+    if (saved) setComment('')
+    else setError('Unable to save this feedback. Try again.')
+    setBusy(false)
+  }
+  return (
+    <article className="dl-panel dl-body">
+      <div className="dl-head">
+        <div className="dl-stack-sm">
+          <small className="dl-inline">
+            <FileText size={15} />
+            {date(version.created, true)}
+            {!client && (version.shared ? ' · Shared' : ' · Private')}
+          </small>
+          <h3>{version.title}</h3>
+        </div>
+        <Status version={version} />
+      </div>
+      {version.description && <p className="dl-copy">{version.description}</p>}
+      <div className="dl-actions">
+        {href && (
+          <a className="dl-btn" href={href} rel="noreferrer noopener" target="_blank">
+            <ExternalLink size={15} />
+            Open deliverable
+          </a>
+        )}
+        {!client && (
+          <>
+            <button
+              className="dl-btn"
+              onClick={() =>
+                void update(
+                  (d) => {
+                    const p = d.projects.find((p) => p.id === project.id)!
+                    const v = p.versions.find((v) => v.id === version.id)!
+                    v.shared = !v.shared
+                  },
+                  version.shared ? 'Version hidden from client' : 'Version marked as shared',
+                )
+              }
+            >
+              {version.shared ? <LockKeyhole size={16} /> : <Eye size={16} />}
+              {version.shared ? 'Make private' : 'Share version'}
+            </button>
+            <button className="dl-link" onClick={() => show({ mode: 'version', project, version })}>
+              <Plus size={15} />
+              New revision
+            </button>
+          </>
+        )}
+      </div>
+      {version.comments.length > 0 && (
+        <div className="dl-stack">
+          {version.comments.map((c) => (
+            <div className="dl-comment" key={c.id}>
+              <span className="dl-inline">
+                <b>{c.author}</b>
+                <small>{date(c.at, true)}</small>
+              </span>
+              <p className="dl-copy">{c.body}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {version.shared && project.clientAccess && (
+        <div className="dl-stack">
+          <label className="dl-field">
+            {client ? 'Your feedback' : 'Reply to client'}
+            <textarea
+              aria-label={'Feedback on ' + version.title}
+              maxLength={1800}
+              rows={2}
+              value={comment}
+              placeholder={client ? 'What would you like to keep or change?' : 'Visible to the client'}
+              onChange={(e) => setComment(e.target.value)}
+            />
+          </label>
+          {error && (
+            <p role="alert" className="dl-error">
+              {error}
+            </p>
+          )}
+          <div className="dl-actions">
+            <button className="dl-btn" disabled={!comment.trim() || busy} onClick={() => void respond()}>
+              <MessageSquare size={15} />
+              Post comment
+            </button>
+            {client && version.status !== 'Approved' && (
+              <>
+                <button
+                  className="dl-btn"
+                  disabled={busy}
+                  onClick={() => void respond('Changes requested')}
+                >
+                  Request changes
+                </button>
+                <button
+                  className="dl-btn dl-main"
+                  disabled={busy}
+                  onClick={() => void respond('Approved')}
+                >
+                  <BadgeCheck size={16} />
+                  Approve version
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </article>
+  )
+}
+
+function Overview(props: Selected) {
+  const { project, state, update, show, go } = props
+  const tasks = state.tasks.filter((t) => t.projectId === project.id)
+  const lead = project.leadId && state.leads.find((l) => l.id === project.leadId)
+  const quote = lead && state.quotes.find((q) => q.leadId === project.leadId && q.status === 'Accepted')
+  const shared = project.versions.filter((v) => v.shared)
+  const waiting = shared.filter((v) => v.status === 'Changes requested')
+  const nextPhase = phases[phases.indexOf(project.stage) + 1]
+  const complete = tasks.filter((t) => t.status !== 'Done').length === 0
+  return (
+    <>
+      <ProjectNav {...props} />
+      <div className="dl-columns">
+        <div className="dl-stack">
+          <div className="dl-panel dl-body">
+            <h3>Project plan</h3>
+            <ol className="dl-timeline">
+              {phases.map((stage, i) => (
+                <li
+                  key={stage}
+                  className={
+                    stage === project.stage
+                      ? 'dl-now'
+                      : i < phases.indexOf(project.stage)
+                        ? 'dl-past'
+                        : ''
+                  }
+                >
+                  <span>{i < phases.indexOf(project.stage) && <Check size={12} />}</span>
+                  {stage}
+                </li>
+              ))}
+            </ol>
+            <p className="dl-copy">
+              {project.description || 'Edit the project to set its scope and handover notes.'}
+            </p>
+            <div className="dl-row">
+              <Person user={state.members.find((m) => m.id === project.owner)} />
+              <span className="dl-inline dl-meta">
+                <CalendarDays size={16} />
+                {date(project.due, true)}
+              </span>
+            </div>
+            {nextPhase && (
+              <div className="dl-footer">
+                {nextPhase === 'Complete' && (!complete || waiting.length > 0) ? (
+                  <small>Resolve outstanding tasks and requested changes before handover.</small>
+                ) : (
+                  <button
+                    className="dl-btn"
+                    onClick={() =>
+                      void update(
+                        (d) => {
+                          d.projects.find((p) => p.id === project.id)!.stage = nextPhase
+                        },
+                        nextPhase === 'Complete'
+                          ? 'Project handed over'
+                          : 'Project moved to ' + nextPhase,
+                      )
+                    }
+                  >
+                    <CheckCircle2 size={16} />
+                    {nextPhase === 'Complete' ? 'Confirm handover' : 'Move to ' + nextPhase}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="dl-row">
+            <h3>Deliverables</h3>
+            <button className="dl-btn" onClick={() => show({ mode: 'version', project })}>
+              <Plus size={16} />
+              Add version
+            </button>
+          </div>
+          {project.versions.map((version) => (
+            <ReviewCard key={version.id} version={version} props={props} />
+          ))}
+          {!project.versions.length && (
+            <div className="dl-panel">
+              <Empty title="No versions yet">
+                <p>
+                  Add a link, a design summary or instructions for handover. You decide when to share it.
+                </p>
+              </Empty>
+            </div>
+          )}
+        </div>
+        <div className="dl-stack">
+          <section className="dl-panel dl-body">
+            <div className="dl-row">
+              <h3>{project.sprint || 'Sprint plan'}</h3>
+              <button
+                className="dl-icon"
+                aria-label="Plan sprint"
+                onClick={() => show({ mode: 'sprint', project })}
+              >
+                <Settings2 size={18} />
+              </button>
+            </div>
+            <p className="dl-copy">{project.sprintGoal || 'Set a goal for the team.'}</p>
+            <Progress tasks={tasks.filter((t) => t.sprint === project.sprint)} />
+            <button className="dl-btn dl-main" onClick={() => go('board', project.id)}>
+              <Kanban size={17} />
+              Open sprint board
+            </button>
+          </section>
+          <section className="dl-panel dl-body">
+            <div className="dl-row">
+              <h3>Client review</h3>
+              <span className={'dl-badge ' + (project.clientAccess ? 'dl-green' : '')}>
+                {project.clientAccess ? 'Open' : 'Closed'}
+              </span>
+            </div>
+            <p className="dl-copy">
+              {shared.length} shared · {waiting.length} changes requested ·{' '}
+              {shared.filter((v) => v.status === 'Approved').length} approved
+            </p>
+            <small>
+              Opening review reveals all shared versions and their comments in the preview. No email is
+              sent.
+            </small>
+            <button
+              className="dl-btn"
+              onClick={() =>
+                void update(
+                  (d) => {
+                    d.projects.find((p) => p.id === project.id)!.clientAccess = !project.clientAccess
+                  },
+                  project.clientAccess ? 'Client preview closed' : 'Client preview enabled',
+                )
+              }
+            >
+              {project.clientAccess ? <LockKeyhole size={16} /> : <ShieldCheck size={16} />}
+              {project.clientAccess ? 'Revoke access' : 'Enable client access'}
+            </button>
+            {project.clientAccess && (
+              <button className="dl-link" onClick={() => go('client', project.id)}>
+                <Eye size={16} />
+                View as client
+              </button>
+            )}
+          </section>
+          {lead && (
+            <section className="dl-panel dl-body">
+              <h3>Project origin</h3>
+              <button className="dl-link" onClick={() => go('crm', project.leadId)}>
+                <UsersRound size={16} />
+                {lead.name}
+              </button>
+              {quote && (
+                <button className="dl-link" onClick={() => go('proposals', quote.id)}>
+                  <FileText size={16} />
+                  Accepted proposal
+                </button>
+              )}
+              <button className="dl-link" onClick={() => go('inbox', project.leadId)}>
+                <Inbox size={16} />
+                Conversation
+              </button>
+            </section>
+          )}
+        </div>
+      </div>
+      <div className="dl-row">
+        <h3>All project tasks</h3>
+        <Progress tasks={tasks} />
+      </div>
+      <TaskList props={props} tasks={tasks} project={project} />
+    </>
+  )
+}
+
+function MessagePanel({ state, update, project }: Selected) {
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const messages = state.messages
+    .filter((m) => m.leadId === project.leadId)
+    .sort((a, b) => a.at.localeCompare(b.at))
+  return (
+    <section className="dl-body dl-panel">
+      <h3>Project conversation</h3>
+      {!messages.length && <p className="dl-meta">Send your first message to the team in this demo.</p>}
+      {messages.map((m) => (
+        <div key={m.id} className="dl-comment">
+          <span className="dl-inline">
+            <b>{m.from === 'client' ? project.client : 'Elcomware'}</b>
+            <small>{date(m.at, true)}</small>
+          </span>
+          <p className="dl-copy">{m.body}</p>
+        </div>
+      ))}
+      <label className="dl-field">
+        Message the team
+        <textarea rows={3} value={text} maxLength={1400} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <button
+        type="button"
+        className="dl-btn dl-main"
+        disabled={!text.trim() || busy}
+        onClick={async () => {
+          setBusy(true)
+          if (
+            await update((d) => {
+              d.messages.push({
+                id: uid(),
+                leadId: project.leadId,
+                body: text.trim(),
+                at: now(),
+                from: 'client',
+                read: false,
+              })
+            }, 'Message added to the team inbox')
+          )
+            setText('')
+          setBusy(false)
+        }}
+      >
+        <Send size={16} />
+        Send message
+      </button>
+    </section>
+  )
+}
+function Portal(props: Selected) {
+  const { project, go } = props
+  const visible = project.clientAccess ? project.versions.filter((v) => v.shared) : []
+  return (
+    <>
+      <div className="dl-toolbar">
+        <span className="dl-inline dl-meta">
+          <Eye size={16} />
+          Client preview · simulation
+        </span>
+        <button className="dl-btn" onClick={() => go('projects', project.id)}>
+          Return to team view
+        </button>
+      </div>
+      {!project.clientAccess ? (
+        <div className="dl-panel">
+          <Empty title="Client access is closed">
+            <p>Enable client access from the project overview to view shared materials.</p>
+          </Empty>
+        </div>
+      ) : (
+        <>
+          <header className="dl-portal">
+            <div className="dl-stack-sm">
+              <span>{project.client}</span>
+              <h2>{project.name}</h2>
+            </div>
+            <div className="dl-stack-sm">
+              <Phase stage={project.stage} />
+              <span>
+                {project.due ? 'Delivery · ' + date(project.due, true) : 'Delivery date to be agreed'}
+              </span>
+            </div>
+          </header>
+          <div className={project.leadId ? 'dl-columns' : 'dl-stack'}>
+            <div className="dl-stack">
+              <h3>Files & decisions</h3>
+              {visible.map((v) => (
+                <ReviewCard props={props} key={v.id} version={v} client />
+              ))}
+              {!visible.length && (
+                <div className="dl-panel">
+                  <Empty title="Waiting for your first file">
+                    <p>Your project team will share drafts here for review.</p>
+                  </Empty>
+                </div>
+              )}
+            </div>
+            {project.leadId && <MessagePanel {...props} />}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+function DeskPanel(props: PanelProps) {
+  const { state, id, view, go, member } = props
+  const selected = id
+    ? state.projects.find((p) => p.id === id)
+    : view === 'client'
+      ? (state.projects.find((p) => p.clientAccess) ?? state.projects[0])
+      : state.projects[0]
+  const task = view === 'mine' && id && state.tasks.find((t) => t.id === id && t.assignee === member)
+  const owner = task && state.projects.find((p) => p.id === task.projectId)
+  const [modal, setModal] = useState<Modal | null>(
+    task && owner ? { mode: 'task', project: owner, task } : null,
+  )
+  const controls = { ...props, show: setModal }
+  const current = selected ? { ...controls, project: selected } : null
+  return (
+    <div className="dl">
+      {view === 'mine' ? (
+        <MyWork {...controls} />
+      ) : view === 'projects' && !id ? (
+        <Directory {...controls} />
+      ) : !current ? (
+        <div className="dl-panel">
+          <Empty title={id ? 'This project is unavailable' : 'No projects yet'}>
+            <button className="dl-btn" onClick={() => go('projects')}>
+              Browse projects
+            </button>
+          </Empty>
+        </div>
+      ) : view === 'board' ? (
+        <Board {...current} />
+      ) : view === 'client' ? (
+        <Portal {...current} />
+      ) : (
+        <Overview {...current} />
+      )}
+      {modal && <EditForm {...props} modal={modal} close={() => setModal(null)} />}
+    </div>
+  )
+}
+
+export function Delivery(props: PanelProps) {
+  return <DeskPanel key={props.view + '-' + props.id + '-' + props.member} {...props} />
+}

@@ -1,18 +1,16 @@
 # Elcomware platform
 
-Building customised solutions that help people work better.
+**Building customised solutions that help people work better.**
 
-Elcomware designs identities, software and workspaces for institutions. This repository contains the English and French website prototype, its design assets, and the [ordered 12-sprint backlog](docs/Scrum-Plan.md). Studio is the working homepage. The other two directions remain available for review.
+A school family enters an application online. At reception, a staff member retypes the same details, prints a form and crosses the room to get it signed. Elcomware looks at the whole experience, from the letter a family reads to the software and counter the team uses. Discover, Develop and Deploy connect identity, digital workflows and physical spaces.
 
-[Browse the three designs](docs/review/README.md) · [Read the delivery record](docs/Delivery.md) · [Plan the WordPress handoff](docs/WordPress.md)
+This repository contains a working prototype of the public website and the team workspace. A visitor can explore an example, combine offers and submit a brief. The team can follow up, price the work, open a project and share a version for client review. Editors can publish English and French content and see the result on the website.
 
-![Studio homepage proposal](docs/review/studio-1440.jpg)
+[Try the complete workflow](docs/Prototype-Walkthrough.md) · [Review the scope](docs/Delivery.md) · [Read the 12-sprint plan](docs/Scrum-Plan.md)
 
-## Run on Windows with VS Code
+## Run on Windows
 
-The separately prepared review ZIP includes a built copy. Extract it, run `Start-Preview.cmd` with Node.js 24 installed, then open [the local comparison](http://127.0.0.1:4328/concepts/). The launcher serves the static build on this computer. Press Ctrl+C before running tests. Rebuild with `npm run build` after changing source files. A Git checkout contains the source and requires the installation steps below.
-
-Use Node.js 24, npm and Git. Run the following in Command Prompt from your development directory. If you already extracted the source ZIP, open its folder and begin at `cd prototype`.
+Use Node.js 24, npm, Git and VS Code. In Command Prompt, start from a development directory. If you already have the source, open the repository root and begin at `cd prototype`.
 
 ```bat
 git clone https://github.com/elcomware/platform.git elcomware-platform
@@ -20,22 +18,36 @@ cd elcomware-platform
 code .
 cd prototype
 npm ci
-npm run dev
+npm run build
+npm start
 ```
 
-Open [the homepage](http://localhost:4321/), [compare three designs](http://localhost:4321/concepts/) or [switch to French](http://localhost:4321/fr/). Use the port printed by Astro if 4321 is taken. Save a copy change in `prototype/src/data/editorial.ts` to see live reload. Press Ctrl+C to stop the server. Laragon is needed for the later WordPress build.
+Open [English](http://127.0.0.1:4328/en/) or [French](http://127.0.0.1:4328/fr/) and keep the [team workspace](http://127.0.0.1:4328/office/#overview) open in a second tab. Both tabs use the same local SQLite database. Use fictional details throughout.
 
-The [brief](http://localhost:4321/en/contact/) is a simulation. Use fictional data. Validation, retry and text download happen in the browser. There is no inbox, CRM delivery, live chat or client login in this release.
+After building, you can also start the same server with `Start-Preview.cmd` at the repository root. Run only one instance. Press Ctrl+C to stop it. Rebuild after editing source files. Use `npm run dev` for layout changes only. The connected demo needs `npm start`. Laragon comes into the WordPress phase later.
+
+## What to try first
+
+1. In [Offers](http://127.0.0.1:4328/office/#offers), publish a revised sample price. Check the [pricing section](http://127.0.0.1:4328/en/#pricing) and use the offer to prepare a brief.
+2. Find the enquiry in [CRM](http://127.0.0.1:4328/office/#crm). Assign the next action and reply from the [inbox](http://127.0.0.1:4328/office/#inbox).
+3. Create a proposal, share it and accept it in the client preview. Open the resulting [project](http://127.0.0.1:4328/office/#projects).
+4. Plan a sprint, assign a task and share a deliverable. Switch to the client preview to request changes or approve a version.
+
+## Data and access
+
+The local demo saves changes in `prototype/.local/studio.sqlite`. A separately hosted owner-only preview uses its own D1 database. Changes stay in the environment where you make them. Neither environment sends real email, posts to external services or creates client logins. The team member selector and client preview simulate different viewpoints within one workspace.
+
+Keep this prototype private when running it. The source is public. Never commit databases, credentials, customer data or confidential material. Example prices in FCFA are planning figures. Project examples and generated scenes are illustrative. Founder details and final commercial terms await confirmation.
 
 ## Repository map
 
-| Directory | Purpose |
+| Location | Purpose |
 | --- | --- |
-| [prototype](prototype/) | Sprints 1–4. Static Astro site with shared components, English and French content, local assets and browser tests |
-| [docs](docs/) | User journeys, acceptance evidence, review decisions, brand assets and ordered Scrum plan |
-| [wordpress](wordpress/) | Sprints 5–8. Theme and companion plugin handoff, bilingual publishing and live enquiry plan |
-| [workspace](workspace/) | Sprints 9–12. Planned private project management and client review boundaries |
-| [integrations](integrations/) | Future CRM, Slack, GitHub, Asana and WhatsApp responsibilities |
-| [.github](.github/) | Sprint story, bug and pull request templates |
+| [prototype](prototype/) | Astro pages, React interfaces, shared data model, API, local SQLite server and tests |
+| [docs](docs/) | Walkthrough, current scope, original design evidence, asset register and Scrum plan |
+| [wordpress](wordpress/) | Planned production CMS theme and companion plugin |
+| [workspace](workspace/) | Production project management, permissions and client isolation requirements |
+| [integrations](integrations/) | Planned provider connections and system responsibilities |
+| [.github](.github/) | Contribution templates and automated checks |
 
-Use [the contribution guide](CONTRIBUTING.md) to run tests and prepare a change. All published work examples are fictional concepts. Review the [asset register](docs/Assets.md) and [design decision](docs/Design-Review.md) before proposing a production launch. Never commit personal data or live credentials.
+The [original Sprints 1–4 gallery](docs/review/README.md) preserves the earlier static designs. Follow the [current walkthrough](docs/Prototype-Walkthrough.md) to evaluate the connected prototype. See [developer instructions](prototype/README.md) for setup and checks.

@@ -7,23 +7,30 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/seed.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "verify": "npm run check && npm run build && node scripts/check-build.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write src tests scripts *.ts *.mjs",
-    "format:check": "prettier --check src tests scripts *.ts *.mjs"
+    "format:check": "prettier --check src tests scripts *.ts *.mjs",
+    "start": "node scripts/test-server.mjs",
+    "test:api": "node --test scripts/api.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
     "astro": "7.5.2",
+    "lucide-react": "1.93.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "~5.9.3"

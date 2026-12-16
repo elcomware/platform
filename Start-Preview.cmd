@@ -12,7 +12,7 @@ if not exist "dist\index.html" (
   pause
   exit /b 1
 )
-echo Open http://127.0.0.1:4328/concepts/ in your browser to compare all three designs.
+echo Open http://127.0.0.1:4328/office/ to open the team workspace.
 echo Open http://127.0.0.1:4328/ for the homepage. Press Ctrl+C to stop.
 node scripts\test-server.mjs
 if errorlevel 1 pause

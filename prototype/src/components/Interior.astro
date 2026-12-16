@@ -1,6 +1,8 @@
 ---
 import Photo from './Photo.astro'
+import { entries } from '../office/content'
 import { editorial, type ServiceId } from '../data/editorial'
+const story = entries.find((entry) => entry.kind === 'story')!.published!
 
 interface Props {
   lang: 'en' | 'fr'
@@ -12,6 +14,11 @@ const href = (slug: string) => `/${lang}/${slug}/`
 const brief = (id: ServiceId) => `${href('contact')}?service=${id}`
 const number = (i: number) => String(i + 1).padStart(2, '0')
 const { services, work, insights } = editorial[lang]
+const routes = Object.fromEntries(
+  Object.entries({ services, work, insights }).flatMap(([key, records]) =>
+    records.map((item) => [item.id, href(key + '/' + item.id)]),
+  ),
+)
 const [section, slug] = path.split('/')
 const service = services.find((item) => section === 'services' && item.id === slug)
 const project = work.find((item) => section === 'work' && item.id === slug)
@@ -20,6 +27,7 @@ const topics = {
   identity: t('Brand identity', 'Identité visuelle'),
   technology: t('Software', 'Logiciels'),
   environment: t('Workspaces', 'Espaces de travail'),
+  unsure: t('Across services', 'Plusieurs services'),
 }
 const insightTopic = {
   'brand-guide': 'identity',
@@ -43,13 +51,13 @@ const headings: Record<string, [string, string, string]> = {
     t('Our work', 'Nos projets'),
     t('Projects in context', 'Exemples de projets'),
     t(
-      'Three design concepts show how we would approach a brief. Each explores a fictional situation, from the first constraint to a practical test.',
-      'Trois études de cas fictives illustrent notre démarche, de la première contrainte à l’essai en situation réelle.',
+      'Explore how we would approach a brief. Each concept follows a fictional situation from the first constraint to a practical test.',
+      'Ces études de cas fictives illustrent notre démarche, de la première contrainte à l’essai en situation réelle.',
     ),
   ],
   insights: [
-    t('Insights', 'Conseils'),
-    t('Practical guides', 'Guides pratiques'),
+    t('Field notes', 'Carnet de terrain'),
+    t('Notes from the studio', 'Échos du studio'),
     t(
       'Short exercises to try with your team before you commission a redesign, change software or order equipment.',
       'Des exercices à essayer en équipe avant de revoir votre identité, de changer de logiciel ou de commander du matériel.',
@@ -151,10 +159,17 @@ const sectorNeeds = {
 }
 const privacyNotes = [
   [
-    t('Trying the form', 'Essai du formulaire'),
+    t('Sending a test brief', 'Envoi d’une demande fictive'),
     t(
-      'Your browser checks the fields and simulates a reply. Elcomware receives no enquiry. Leave out real names, contact details and any confidential information.',
-      'Votre navigateur vérifie les champs et simule une réponse. Elcomware ne reçoit aucune demande. N’indiquez ni noms réels, ni coordonnées personnelles, ni informations confidentielles.',
+      'Submitting a brief saves your answers in the demo CRM and creates a conversation in the team inbox. The records remain in this workspace until its owner resets the demo. Use only fictional names, organisations and contact details.',
+      'L’envoi enregistre vos réponses dans le CRM de démonstration et ouvre une conversation dans la messagerie de l’équipe. Les données y restent jusqu’à la réinitialisation par le propriétaire. Utilisez uniquement des noms, des organisations et des coordonnées fictifs.',
+    ),
+  ],
+  [
+    t('Who can see the demo', 'Accès à la démonstration'),
+    t(
+      'Anyone with access to this demo can switch between the team and client views. Leave out confidential information. Choosing a preferred contact method does not send an email, a text or a WhatsApp message.',
+      'Toute personne ayant accès à la démonstration peut passer de la vue équipe à la vue client. Évitez toute donnée confidentielle. Le choix du mode de contact ne déclenche aucun envoi par e-mail, SMS ou WhatsApp.',
     ),
   ],
   [
@@ -185,7 +200,13 @@ const tileSizes = '(max-width: 672px) 88vw, (max-width: 896px) 43vw, (max-width:
 const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
 ---
 
-<div class="wrap inside">
+<div
+  class="wrap inside"
+  data-interior={path}
+  data-topics={JSON.stringify(topics)}
+  data-concept={concept}
+  data-routes={JSON.stringify(routes)}
+>
   {!detail && heading && (
     <header class:list={['overview', { paired: path === 'about' }]}>
       <div>
@@ -202,9 +223,9 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
   )}
 
   {path === 'services' && (
-    <div class="tiles">
+    <div class="tiles" data-list="service">
       {services.map((item, i) => (
-        <a class="tile" href={href('services/' + item.id)}>
+        <a class="tile" href={href('services/' + item.id)} data-entry={item.id}>
           <div class="frame">
             <Photo name={item.id} alt="" priority={i === 0} sizes={tileSizes} />
           </div>
@@ -242,12 +263,14 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
         data-total
         data-label={t('Projects shown', 'Nombre de projets affichés')}
       ></p>
-      <div class="tiles">
+      <div class="tiles" data-list="work">
         {work.map((item) => (
           <a
             class="tile"
             href={href('work/' + item.id)}
             data-project={item.id}
+            data-entry={item.id}
+            data-sector={item.sector}
             data-service={item.service}
           >
             <div class="frame">
@@ -262,11 +285,14 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
           </a>
         ))}
       </div>
+      <p role="status" data-work-empty hidden>
+        {t('No projects match this filter.', 'Aucun projet ne correspond à ce filtre.')}
+      </p>
     </section>
   )}
 
   {path === 'insights' && (
-    <section aria-label={t('Guide library', 'Liste des guides')} data-insights>
+    <section aria-label={t('Guide library', 'Liste des guides')} data-insights data-list="article">
       <div class="search-tools" hidden>
         <label for="find-guide">{t('Search guides', 'Rechercher un guide')}</label>
         <div class="query">
@@ -295,6 +321,7 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
           class="reading"
           href={href('insights/' + item.id)}
           data-article={item.id}
+          data-entry={item.id}
           data-body={item.sections.map((part) => part.heading + ' ' + part.body).join(' ')}
         >
           <div class="frame">
@@ -316,8 +343,8 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
         <h2>{t('No guides found', 'Aucun guide trouvé')}</h2>
         <p>
           {t(
-            'Try a shorter search or browse all three guides.',
-            'Essayez un autre terme ou consultez les trois guides.',
+            'Try a shorter search or clear the filter.',
+            'Essayez un autre terme ou effacez la recherche.',
           )}
         </p>
         <button type="button" class="btn outline" data-clear>
@@ -338,7 +365,7 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
         </div>
         <div>
           <p>{sectorNeeds[item.id]}</p>
-          <a class="go" href={href('work/' + item.id)}>
+          <a class="go" data-sector-work={item.id} href={href('work/' + item.id)}>
             {item.title} · {concept}
           </a>
         </div>
@@ -352,6 +379,16 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
         <p>{t('In development', 'En développement')}</p>
       </section>
     ))}
+
+  {path === 'about' && (
+    <section class="row" data-story>
+      <h2>{story[lang].title}</h2>
+      <div>
+        <p>{story[lang].summary}</p>
+        <p class="copy">{story[lang].body}</p>
+      </div>
+    </section>
+  )}
 
   {path === 'about' &&
     stages.map((stage, i) => (
@@ -389,189 +426,147 @@ const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
   )}
 
   {detail && relatedId && (
-    <article>
-      <a class="return" data-return-work={project?.service} href={href(section)}>
-        {backLabel}
-      </a>
-      <header class="paired">
-        <div>
-          <p class="eyebrow">
-            {project
-              ? concept + ' · ' + project.sector
-              : insight
-                ? 'Guide · ' + topics[relatedId]
-                : 'Service'}
+    <>
+      <section data-unavailable hidden>
+        <h2 role="heading" aria-level="1">
+          {t('This page is no longer available.', 'Cette page n’est plus disponible.')}
+        </h2>
+        <a href={href(section)} class="btn">
+          {backLabel}
+        </a>
+      </section>
+      <article data-detail={detail.id}>
+        <a class="return" data-return-work={project?.service} href={href(section)}>
+          {backLabel}
+        </a>
+        <header class="paired">
+          <div>
+            <p class="eyebrow">
+              {project
+                ? concept + ' · ' + project.sector
+                : insight
+                  ? 'Guide · ' + topics[relatedId]
+                  : 'Service'}
+            </p>
+            <h1>{detail.title}</h1>
+            <p class="summary">{detail.intro}</p>
+            {!insight && (
+              <a class="btn" href={brief(relatedId)}>
+                {start}
+              </a>
+            )}
+          </div>
+          <div class="frame">
+            <Photo name={relatedId} alt="" priority sizes={heroSizes} />
+          </div>
+        </header>
+        {project && (
+          <p class="notice">
+            {t(
+              'This design study uses a fictional brief. It proposes a solution for discussion.',
+              'Cette étude repose sur une demande fictive. Elle propose une solution à discuter.',
+            )}
           </p>
-          <h1>{detail.title}</h1>
-          <p class="summary">{detail.intro}</p>
-          {!insight && (
-            <a class="btn" href={brief(relatedId)}>
-              {start}
+        )}
+        {insight ? (
+          <div class="story">
+            {insight.sections.map((part, i) => (
+              <section>
+                <span class="ordinal" aria-hidden="true">
+                  {number(i)}
+                </span>
+                <div>
+                  <h2>{part.heading}</h2>
+                  <p>{part.body}</p>
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <>
+            <section class="row">
+              <h2>
+                {service ? t('Where we start', 'Le point de départ') : t('The challenge', 'Le défi')}
+              </h2>
+              <p class="copy" data-part="0">
+                {service?.problem ?? project?.challenge}
+              </p>
+            </section>
+            {project && (
+              <section class="row">
+                <h2>{t('The approach', 'La démarche')}</h2>
+                <p class="copy" data-part="1">
+                  {project.approach}
+                </p>
+              </section>
+            )}
+            <section class="row">
+              <h2>
+                {service ? t('What we deliver', 'Les livrables') : t('The proposal', 'La proposition')}
+              </h2>
+              <ul>
+                {(service?.deliverables ?? project?.details)?.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+            <section class="row">
+              <h2>
+                {service
+                  ? t('Handover', 'La prise en main')
+                  : t('How to test it', 'Comment tester la solution')}
+              </h2>
+              <p class="copy" data-part={project ? 2 : 1}>
+                {service?.handover ?? project?.test}
+              </p>
+            </section>
+          </>
+        )}
+        <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
+          {!service && relatedService && (
+            <a data-related="service" href={href('services/' + relatedId)}>
+              <span class="eyebrow">Service</span>
+              <span class="go">{relatedService.title}</span>
             </a>
           )}
-        </div>
-        <div class="frame">
-          <Photo name={relatedId} alt="" priority sizes={heroSizes} />
-        </div>
-      </header>
-      {project && (
-        <p class="notice">
-          {t(
-            'This design study uses a fictional brief. It proposes a solution for discussion.',
-            'Cette étude repose sur une demande fictive. Elle propose une solution à discuter.',
+          {!project && relatedProject && (
+            <a data-related="work" href={href('work/' + relatedProject.id)}>
+              <span class="eyebrow">{concept}</span>
+              <span class="go">{relatedProject.title}</span>
+            </a>
           )}
-        </p>
-      )}
-      {insight ? (
-        <div class="story">
-          {insight.sections.map((part, i) => (
-            <section>
-              <span class="ordinal" aria-hidden="true">
-                {number(i)}
-              </span>
-              <div>
-                <h2>{part.heading}</h2>
-                <p>{part.body}</p>
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <>
-          <section class="row">
-            <h2>
-              {service ? t('Where we start', 'Le point de départ') : t('The challenge', 'Le défi')}
-            </h2>
-            <p>{service?.problem ?? project?.challenge}</p>
-          </section>
-          {project && (
-            <section class="row">
-              <h2>{t('The approach', 'La démarche')}</h2>
-              <p>{project.approach}</p>
-            </section>
+          {!insight && relatedInsight && (
+            <a data-related="article" href={href('insights/' + relatedInsight.id)}>
+              <span class="eyebrow">Guide</span>
+              <span class="go">{relatedInsight.title}</span>
+            </a>
           )}
-          <section class="row">
-            <h2>
-              {service ? t('What we deliver', 'Les livrables') : t('The proposal', 'La proposition')}
-            </h2>
-            <ul>
-              {(service?.deliverables ?? project?.details)?.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section class="row">
-            <h2>
-              {service
-                ? t('Handover', 'La prise en main')
-                : t('How to test it', 'Comment tester la solution')}
-            </h2>
-            <p>{service?.handover ?? project?.test}</p>
-          </section>
-        </>
-      )}
-      <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
-        {!service && relatedService && (
-          <a href={href('services/' + relatedId)}>
-            <span class="eyebrow">Service</span>
-            <span class="go">{relatedService.title}</span>
-          </a>
-        )}
-        {!project && relatedProject && (
-          <a href={href('work/' + relatedProject.id)}>
-            <span class="eyebrow">{concept}</span>
-            <span class="go">{relatedProject.title}</span>
-          </a>
-        )}
-        {!insight && relatedInsight && (
-          <a href={href('insights/' + relatedInsight.id)}>
-            <span class="eyebrow">Guide</span>
-            <span class="go">{relatedInsight.title}</span>
-          </a>
-        )}
-      </nav>
-    </article>
+        </nav>
+      </article>
+    </>
   )}
 </div>
 
 <script>
-  function announceTotal(root: Element, value: number) {
-    const count = root.querySelector<HTMLElement>('[data-total]')!
-    count.textContent = count.dataset.label + ' · ' + value
-  }
-
-  const portfolio = document.querySelector('[data-work-index]')
-  if (portfolio) {
-    const buttons = [...portfolio.querySelectorAll<HTMLButtonElement>('[data-filter]')]
-    const projects = [...portfolio.querySelectorAll<HTMLAnchorElement>('[data-project]')]
-    function applyFilter(requested: string | null) {
-      const selected =
-        buttons.find((button) => button.dataset.filter === requested)?.dataset.filter ?? 'all'
-      const url = new URL(location.href)
-      if (selected === 'all') url.searchParams.delete('service')
-      else url.searchParams.set('service', selected)
-      if (url.href !== location.href) history.replaceState(history.state, '', url)
-      for (const button of buttons) {
-        button.setAttribute('aria-pressed', String(button.dataset.filter === selected))
-      }
-      for (const project of projects) {
-        project.hidden = selected !== 'all' && selected !== project.dataset.service
-        project.setAttribute(
-          'href',
-          project.pathname + (selected === 'all' ? '' : '?service=' + selected),
-        )
-      }
-      const count = projects.filter((item) => !item.hidden).length
-      portfolio!.classList.toggle('single-match', count === 1)
-      announceTotal(portfolio!, count)
-    }
-    for (const button of buttons) {
-      button.addEventListener('click', () => applyFilter(button.dataset.filter ?? null))
-    }
-    portfolio.querySelector<HTMLElement>('.filters')!.hidden = false
-    applyFilter(new URLSearchParams(location.search).get('service'))
-  }
-
-  const back = document.querySelector<HTMLAnchorElement>('[data-return-work]')
-  const selected = new URLSearchParams(location.search).get('service')
-  if (back && selected && selected === back.dataset.returnWork) back.search = '?service=' + selected
-
-  const library = document.querySelector('[data-insights]')
-  if (library) {
-    const search = library.querySelector<HTMLInputElement>('input[type="search"]')!
-    const empty = library.querySelector<HTMLElement>('[data-empty]')!
-    const normalise = (text: string) =>
-      text
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-    const articles = [...library.querySelectorAll<HTMLElement>('[data-article]')].map((element) => ({
-      element,
-      text: normalise(element.textContent + ' ' + element.dataset.body),
-    }))
-    const update = () => {
-      const terms = normalise(search.value.trim()).split(/\s+/)
-      let found = 0
-      for (const article of articles) {
-        article.element.hidden = !terms.every((term) => article.text.includes(term))
-        if (!article.element.hidden) found++
-      }
-      empty.hidden = found !== 0
-      announceTotal(library, found)
-    }
-    library.querySelector<HTMLElement>('.search-tools')!.hidden = false
-    search.addEventListener('input', update)
-    empty.querySelector('button')!.addEventListener('click', () => {
-      search.value = ''
-      update()
-      search.focus()
-    })
-    window.addEventListener('pageshow', update)
-    update()
-  }
+  import { initInterior } from '../data/interiorLive'
+  const root = document.querySelector<HTMLElement>('[data-interior]')
+  if (root) initInterior(root)
 </script>
 
 <style>
+  .inside .copy {
+    white-space: pre-line;
+  }
+  .inside [data-story] .copy {
+    margin-top: 1rem;
+  }
+  .inside [data-story] p:first-child {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .inside [data-unavailable] h2 {
+    margin-bottom: 1.6rem;
+  }
   .inside {
     padding-block: clamp(3rem, 6vw, 6.5rem) clamp(4rem, 8vw, 8rem);
     overflow-wrap: anywhere;

@@ -1,13 +1,17 @@
 # Elcomware delivery guide
 
+Start with the [connected prototype walkthrough](Prototype-Walkthrough.md). Trace one action from a visitor’s brief to the team member responsible for delivery, then inspect what the client can see.
+
 | Purpose | Document |
 | --- | --- |
-| Inspect the working prototype and review gates | [Delivery record](Delivery.md) and [screenshots](review/README.md) |
-| Trace the website fonts, photography and logos | [Asset register](Assets.md) |
-| Find the story, estimate and goal for each sprint | [Ordered Scrum backlog](Scrum-Plan.md) |
-| Walk through the English and French sites as a buyer | [Sitemap and buyer journeys](Journeys.md) |
-| Compare directions, record the decision and freeze the prototype | [Design review](Design-Review.md) |
-| Convert an approved design into editor-managed WordPress content | [WordPress handoff](WordPress.md) |
-| Plan releases and assign ownership through Sprint 12 | [Release roadmap](Roadmap.md) |
+| Run the connected demo and repeat checks | [Developer setup](../prototype/README.md) |
+| Test publishing, sales, project work and client review | [Full walkthrough](Prototype-Walkthrough.md) |
+| Separate working demonstrations from production requirements | [Delivery record](Delivery.md) |
+| Trace fonts, generated scenes and logos | [Asset register](Assets.md) |
+| Review the original sprint goals and story estimates | [Scrum backlog](Scrum-Plan.md) |
+| Convert approved content into WordPress | [WordPress handoff](WordPress.md) |
+| Decide production ownership, recovery and release gates | [Roadmap through Sprint 12](Roadmap.md) |
 
-The backlog tracks implementation. Unchecked review items identify decisions still needed. Use test evidence, the review record and release decisions to report delivery. Studio is the working direction while the Product Owner compares the three design options.
+## Original Sprints 1–4 references
+
+The [three-design gallery](review/README.md), [design comparison](Design-Review.md) and [earlier buyer journeys](Journeys.md) document the first static version. Its original no-send brief has since become a database-backed demo enquiry. Refer to the current walkthrough for the connected behaviour.

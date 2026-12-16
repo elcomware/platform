@@ -1,0 +1,23 @@
+---
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { Front } from '../site/Front'
+import '../site/front.css'
+interface Props {
+  lang: 'en' | 'fr'
+}
+const { lang } = Astro.props
+---
+
+<div id="front" set:html={renderToString(React.createElement(Front, { lang }))} />
+<script>
+  import React from 'react'
+  import { hydrateRoot } from 'react-dom/client'
+  import { Front } from '../site/Front'
+  const target = document.getElementById('front')
+  if (target)
+    hydrateRoot(
+      target,
+      React.createElement(Front, { lang: document.documentElement.lang === 'fr' ? 'fr' : 'en' }),
+    )
+</script>

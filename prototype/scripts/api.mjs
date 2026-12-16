@@ -1,0 +1,301 @@
+// Shared by the loopback server and the private preview Worker. The host controls access.
+// This demo has one workspace. store.write(rev, state) must be atomic and increment rev.
+const MAX_STATE = 1_500_000
+const encoder = new TextEncoder()
+const routes = new Map([
+  ['/api/state', ['GET', 'PUT']],
+  ['/api/public', ['GET']],
+  ['/api/brief', ['POST']],
+  ['/api/reset', ['POST']],
+])
+
+function json(value, status = 200) {
+  return Response.json(value, {
+    status,
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    },
+  })
+}
+
+const error = (status, message) => json({ error: message }, status)
+const conflict = () => error(409, 'The workspace changed. Refresh and try again.')
+const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+const strings = (v, keys) => object(v) && keys.split(' ').every((key) => typeof v[key] === 'string')
+const list = (v, check) => Array.isArray(v) && v.every(check)
+const price = (n) => Number.isFinite(n) && n >= 0
+const service = (v) => ['identity', 'technology', 'environment', 'unsure'].includes(v)
+const copy = (v) => strings(v, 'title summary body')
+const content = (v) =>
+  strings(v, 'image') && service(v.service) && price(v.price) && copy(v.en) && copy(v.fr)
+const activity = (v) => strings(v, 'id at body author')
+
+function records(rows, check) {
+  return (
+    list(rows, (item) => strings(item, 'id') && item.id.length > 0 && check(item)) &&
+    new Set(rows.map((item) => item.id)).size === rows.length
+  )
+}
+
+// Reject malformed workspace replacements before they can break other views.
+function validState(s) {
+  return (
+    object(s) &&
+    records(s.members, (m) => strings(m, 'name role')) &&
+    s.members.length > 0 &&
+    records(
+      s.entries,
+      (e) =>
+        ['home', 'story', 'service', 'offer', 'work', 'article'].includes(e.kind) &&
+        strings(e, 'updated') &&
+        content(e.draft) &&
+        (e.published === null || content(e.published)) &&
+        list(e.history, (item) => strings(item, 'at') && content(item.content)),
+    ) &&
+    records(
+      s.leads,
+      (l) =>
+        strings(
+          l,
+          'name organisation contact preferred objective budget timeframe goal source created owner nextAction followUp',
+        ) &&
+        service(l.service) &&
+        ['New', 'Discovery', 'Proposal', 'Won', 'Lost'].includes(l.stage) &&
+        list(l.activities, activity),
+    ) &&
+    records(
+      s.quotes,
+      (q) =>
+        strings(q, 'leadId title created validUntil notes') &&
+        ['Draft', 'Shared', 'Accepted', 'Declined'].includes(q.status) &&
+        list(
+          q.items,
+          (i) => strings(i, 'label') && price(i.price) && Number.isFinite(i.qty) && i.qty > 0,
+        ),
+    ) &&
+    records(
+      s.projects,
+      (p) =>
+        strings(p, 'leadId name client owner due description sprint sprintGoal') &&
+        ['Discover', 'Develop', 'Deploy', 'Complete'].includes(p.stage) &&
+        typeof p.clientAccess === 'boolean' &&
+        records(
+          p.versions,
+          (v) =>
+            strings(v, 'title url description created') &&
+            typeof v.shared === 'boolean' &&
+            ['Pending', 'Changes requested', 'Approved'].includes(v.status) &&
+            list(v.comments, activity),
+        ),
+    ) &&
+    records(
+      s.tasks,
+      (t) =>
+        strings(t, 'projectId title description assignee due sprint blocked') &&
+        price(t.points) &&
+        ['Low', 'Medium', 'High'].includes(t.priority) &&
+        ['Backlog', 'To do', 'In progress', 'Review', 'Done'].includes(t.status),
+    ) &&
+    records(
+      s.messages,
+      (m) =>
+        strings(m, 'leadId at body') &&
+        ['client', 'team'].includes(m.from) &&
+        typeof m.read === 'boolean',
+    ) &&
+    list(s.events, activity) &&
+    object(s.integrations) &&
+    Object.values(s.integrations).every((v) => typeof v === 'boolean')
+  )
+}
+
+function publicEntries(entries) {
+  // Explicit projection prevents draft, history or contact fields leaking into a published page.
+  const language = ({ title, summary, body }) => ({ title, summary, body })
+  return entries
+    .filter((item) => item.published)
+    .map(({ id, kind, published, updated }) => ({
+      id,
+      kind,
+      updated,
+      published: {
+        en: language(published.en),
+        fr: language(published.fr),
+        image: published.image,
+        price: published.price,
+        service: published.service,
+      },
+    }))
+}
+
+function briefFields(body) {
+  const keys = [
+    'id',
+    'name',
+    'organisation',
+    'contact',
+    'preferred',
+    'service',
+    'objective',
+    'budget',
+    'timeframe',
+    'goal',
+  ]
+  const b = {}
+  for (const key of keys) {
+    const optional = key === 'organisation' || key === 'budget'
+    const input = optional && body[key] === undefined ? '' : body[key]
+    if (typeof input !== 'string' || input.length > (key === 'objective' ? 2500 : 254)) return null
+    b[key] = input.trim()
+    if (!optional && !b[key]) return null
+  }
+  if (
+    !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(b.id) ||
+    !service(b.service) ||
+    !['launch', 'upgrade', 'unsure'].includes(b.goal) ||
+    !['soon', 'quarter', 'later', 'flexible'].includes(b.timeframe) ||
+    !['email', 'phone', 'whatsapp'].includes(b.preferred)
+  )
+    return null
+  const validContact =
+    b.preferred === 'email'
+      ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.contact)
+      : /^\+?[\d\s().-]+$/.test(b.contact) && /^\d{7,15}$/.test(b.contact.replace(/\D/g, ''))
+  return validContact ? b : null
+}
+
+async function load(store, seed) {
+  const current = await store.read()
+  if (current) return current
+  const initial = structuredClone(seed)
+  if (await store.write(0, initial)) return { rev: 1, state: initial }
+  return store.read()
+}
+
+const tooLarge = (state) => encoder.encode(JSON.stringify(state)).length > MAX_STATE
+
+async function submit(store, seed, brief) {
+  // A simultaneous CMS save should never be overwritten by an incoming enquiry.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const current = await load(store, seed)
+    if (!current) continue
+    const { rev, state } = current
+    if (state.leads.some((lead) => lead.id === brief.id)) return json({ id: brief.id })
+    const at = new Date().toISOString()
+    const event = {
+      id: crypto.randomUUID(),
+      at,
+      author: 'Website',
+      body: 'New brief from ' + (brief.organisation || brief.name),
+    }
+    const lead = {
+      ...brief,
+      source: 'Website',
+      created: at,
+      stage: 'New',
+      owner: state.members[0].id,
+      nextAction: 'Arrange a discovery conversation',
+      followUp: at.slice(0, 10),
+      activities: [event],
+    }
+    const message = {
+      id: crypto.randomUUID(),
+      leadId: brief.id,
+      at,
+      body: brief.objective,
+      from: 'client',
+      read: false,
+    }
+    const next = {
+      ...state,
+      leads: [lead, ...state.leads],
+      messages: [...state.messages, message],
+      events: [event, ...state.events],
+    }
+    if (state.integrations.slack) {
+      next.events.unshift({
+        id: crypto.randomUUID(),
+        at,
+        author: 'Slack',
+        body: 'New enquiry • ' + lead.id,
+      })
+    }
+    if (tooLarge(next)) return error(413, 'Demo workspace is full.')
+    if (await store.write(rev, next)) return json({ id: brief.id })
+  }
+  return conflict()
+}
+
+async function parse(req, max) {
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type') || ''))
+    return error(415, 'Expected JSON.')
+  const oversized = () => error(413, 'Payload too large.')
+  if (Number(req.headers.get('content-length')) > max) return oversized()
+  if (!req.body) return error(400, 'Missing JSON body.')
+  const reader = req.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0
+  let body = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel()
+      return oversized()
+    }
+    body += decoder.decode(value, { stream: true })
+  }
+  try {
+    const parsed = JSON.parse(body + decoder.decode())
+    if (object(parsed)) return parsed
+  } catch {
+    /* Do not echo sensitive input in a parse error. */
+  }
+  return error(400, 'Expected a JSON object.')
+}
+
+export async function api(request, store, seed) {
+  try {
+    const { origin, pathname } = new URL(request.url)
+    const source = request.headers.get('origin')
+    const site = request.headers.get('sec-fetch-site')
+    // An upstream preview may rewrite the host. Browsers supply Sec-Fetch-Site before that rewrite.
+    if (
+      site === 'cross-site' ||
+      site === 'same-site' ||
+      (source && source !== origin && site !== 'same-origin')
+    )
+      return error(403, 'Same-origin requests only.')
+    const allowed = routes.get(pathname)
+    if (!allowed) return error(404, 'Unknown endpoint.')
+    if (!allowed.includes(request.method)) return error(405, 'Method not allowed.')
+    if (request.method === 'GET') {
+      const current = await load(store, seed)
+      if (!current) return conflict()
+      return json(
+        pathname === '/api/public'
+          ? { rev: current.rev, entries: publicEntries(current.state.entries) }
+          : current,
+      )
+    }
+    const body = await parse(request, pathname === '/api/state' ? MAX_STATE + 256 : 24_000)
+    if (body instanceof Response) return body
+    if (pathname === '/api/brief') {
+      const brief = briefFields(body)
+      if (!brief) return error(400, 'Please check your brief and contact details.')
+      return await submit(store, seed, brief)
+    }
+    const { rev } = body
+    if (!Number.isSafeInteger(rev) || rev < 1) return error(400, 'A valid revision is required.')
+    const state = pathname === '/api/reset' ? structuredClone(seed) : body.state
+    if (!validState(state)) return error(400, 'Invalid workspace data.')
+    if (tooLarge(state)) return error(413, 'Demo workspace is full.')
+    if (!(await store.write(rev, state))) return conflict()
+    return json({ rev: rev + 1, state })
+  } catch {
+    return error(503, 'Workspace unavailable. Please try again.')
+  }
+}

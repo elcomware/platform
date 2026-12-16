@@ -20,6 +20,7 @@ export default defineConfig({
     launchOptions: executablePath ? { executablePath, args: ['--no-sandbox'] } : {},
   },
   webServer: {
+    env: { EW_TEST_MODE: '1' },
     command: 'npm run build && node scripts/test-server.mjs',
     url: baseURL,
     timeout: 120_000,

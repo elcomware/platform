@@ -45,7 +45,7 @@ test('required fields, invalid email and phone are corrected without losing the 
 })
 
 for (const lang of ['en', 'fr'] as const) {
-  test(`${lang} brief fails once, retries and downloads locally with no transmission`, async ({
+  test(`${lang} brief fails once, retries and downloads locally with only the internal API request`, async ({
     page,
   }) => {
     const fr = lang === 'fr'
@@ -86,6 +86,7 @@ for (const lang of ['en', 'fr'] as const) {
     for (const value of [objective, 'Zoë Example', 'sample@example.org']) expect(text).toContain(value)
     expect(text).not.toContain('Budget')
     expect(await browserStorage(page)).toEqual(before)
-    expect(requests).toEqual([])
+    expect(requests).toEqual(['POST ' + new URL('/api/brief', page.url()).href])
+    await expect(page.locator('#view-lead')).toHaveAttribute('href', /office\/#crm\//)
   })
 }

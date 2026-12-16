@@ -1,0 +1,145 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { api } from './api.mjs'
+
+const copy = { title: 'Our work', summary: 'Hello', body: 'Read more' }
+const live = { en: copy, fr: copy, image: 'studio', price: 0, service: 'identity' }
+const draft = { ...live, en: { ...copy, body: 'Future copy' } }
+const page = { id: 'one', kind: 'work', draft, published: live, history: [], updated: '2026-01-01' }
+const seed = {
+  members: [{ id: 'a', name: 'A', role: 'Account manager' }],
+  entries: [page, { ...page, id: 'two', published: null }],
+  leads: [],
+  projects: [],
+  tasks: [],
+  quotes: [],
+  messages: [],
+  events: [],
+  integrations: {},
+}
+const brief = {
+  id: crypto.randomUUID(),
+  name: 'École Exemple',
+  contact: 'demo@example.org',
+  preferred: 'email',
+  service: 'identity',
+  objective: 'Site d’admission',
+  goal: 'launch',
+  timeframe: 'soon',
+}
+
+function example() {
+  let current = null
+  const store = {
+    async read() {
+      return structuredClone(current)
+    },
+    async write(expected, state) {
+      if ((current?.rev ?? 0) !== expected) return false
+      current = { rev: expected + 1, state: structuredClone(state) }
+      return true
+    },
+  }
+  return (path = 'state', method = 'GET', data, headers = {}) =>
+    api(
+      new Request('https://studio.test/api/' + path, {
+        method,
+        body: data === undefined ? undefined : JSON.stringify(data),
+        headers: { 'content-type': 'application/json', ...headers },
+      }),
+      store,
+      seed,
+    )
+}
+
+test('only explicitly published content reaches the public view', async () => {
+  const request = example()
+  const { rev, state } = await (await request()).json()
+  state.entries[0].published.en.private = 'must not leak'
+  state.entries[0].history = [{ at: '2026-01-01', content: draft }]
+  assert.equal((await request('state', 'PUT', { rev, state })).status, 200)
+  const response = await request('public')
+  assert.match(response.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await response.json(), {
+    rev: 2,
+    entries: [{ id: 'one', kind: 'work', published: live, updated: page.updated }],
+  })
+})
+
+test('new briefs initialise once, produce one message and survive concurrent retries', async () => {
+  const request = example()
+  const second = {
+    ...brief,
+    id: crypto.randomUUID(),
+    preferred: 'whatsapp',
+    contact: '+1 (202) 555-0123',
+  }
+  const responses = await Promise.all([brief, brief, second].map((b) => request('brief', 'POST', b)))
+  for (const response of responses) assert.equal(response.status, 200)
+  assert.deepEqual(await (await request('brief', 'POST', brief)).json(), { id: brief.id })
+  const { rev, state } = await (await request()).json()
+  assert.equal(rev, 3)
+  assert.equal(state.leads.length, 2)
+  assert.equal(state.messages.length, 2)
+  assert.equal(state.events.length, 2)
+  assert.equal(state.messages.find((m) => m.leadId === brief.id).body, brief.objective)
+  const lead = state.leads.find((l) => l.id === brief.id)
+  assert.equal(lead.name, brief.name)
+  assert.equal(lead.stage, 'New')
+  assert.equal(lead.owner, 'a')
+  assert.equal(seed.leads.length, 0)
+  assert.equal((await request('state', 'PUT', { rev, state })).status, 200)
+})
+
+test('stale updates and resets cannot erase a newer enquiry', async () => {
+  const request = example()
+  const old = await (await request()).json()
+  await request('brief', 'POST', brief)
+  assert.equal((await request('state', 'PUT', old)).status, 409)
+  assert.equal((await request('reset', 'POST', { rev: 1 })).status, 409)
+  assert.equal((await (await request()).json()).state.leads.length, 1)
+  assert.deepEqual(await (await request('reset', 'POST', { rev: 2 })).json(), { rev: 3, state: seed })
+})
+
+test('reject malformed enquiries, out-of-scope requests and incomplete state', async () => {
+  const request = example()
+  for (const patch of [
+    { preferred: 'fax' },
+    { name: '  ' },
+    { objective: 'x'.repeat(2501) },
+    { id: 'bogus' },
+    { service: 'none' },
+    { contact: 'bad' },
+    { goal: 'other' },
+    { timeframe: 'rare' },
+  ]) {
+    assert.equal((await request('brief', 'POST', { ...brief, ...patch })).status, 400)
+  }
+  assert.equal((await request('state', 'PUT', { rev: 1, state: {} })).status, 400)
+  assert.equal(
+    (await request('state', 'PUT', { rev: 1, state: { ...seed, entries: [page, page] } })).status,
+    400,
+  )
+  assert.equal((await request('brief', 'POST', brief, { origin: 'https://other.test' })).status, 403)
+  assert.equal(
+    (await request('state', 'GET', undefined, { 'sec-fetch-site': 'cross-site' })).status,
+    403,
+  )
+  assert.equal((await request('brief', 'POST', brief, { 'content-type': 'text/plain' })).status, 415)
+  assert.equal((await request('brief', 'POST', { ...brief, objective: 'x'.repeat(26000) })).status, 413)
+  assert.equal((await request('brief')).status, 405)
+  assert.equal((await request('unknown')).status, 404)
+  assert.deepEqual(await (await request()).json(), { rev: 1, state: seed })
+})
+
+test('Slack preview uses only a reference and is not repeated on retry', async () => {
+  const request = example()
+  const initial = await (await request()).json()
+  initial.state.integrations.slack = true
+  assert.equal((await request('state', 'PUT', initial)).status, 200)
+  for (let i = 0; i < 2; i++) await request('brief', 'POST', brief)
+  const { state } = await (await request()).json()
+  const alerts = state.events.filter((e) => e.author === 'Slack')
+  assert.equal(alerts.length, 1)
+  assert.equal(alerts[0].body, 'New enquiry • ' + brief.id)
+})

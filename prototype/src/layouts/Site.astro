@@ -16,8 +16,10 @@ const other = t('fr', 'en')
 const primary = [
   ['services', t('Services', 'Services')],
   ['work', t('Our work', 'Projets')],
+  ['#process', t('Process', 'Méthode')],
+  ['#pricing', t('Pricing', 'Tarifs')],
   ['about', t('About', 'À propos')],
-  ['insights', t('Insights', 'Conseils')],
+  ['insights', t('Journal', 'Journal')],
 ]
 const start = t('Start a project', 'Parler d’un projet')
 const secondary = [
@@ -25,7 +27,7 @@ const secondary = [
   ['products', t('Products', 'Produits')],
   ['contact', t('Contact', 'Contact')],
 ]
-const studio = !path || path === 'concepts/studio'
+const studio = path === 'concepts/studio'
 ---
 
 <!doctype html>
@@ -69,7 +71,10 @@ const studio = !path || path === 'concepts/studio'
         </a>
         <nav class="primary" aria-label={t('Main menu', 'Menu principal')}>
           {primary.map(([id, label]) => (
-            <a aria-current={path.split('/')[0] === id ? 'page' : undefined} href={home + id + '/'}>
+            <a
+              aria-current={path.split('/')[0] === id ? 'page' : undefined}
+              href={home + id + (id.startsWith('#') ? '' : '/')}
+            >
               {label}
             </a>
           ))}
@@ -95,9 +100,22 @@ const studio = !path || path === 'concepts/studio'
             <Icon name="sun" size={19} />
             <Icon name="moon" size={19} />
           </button>
-          <a class="btn start" href={home + 'contact/'}>
-            {start}
-            <Icon name="diagonal" size={16} />
+          <a class="btn start" href="/office/" aria-label={t('Team workspace', 'Espace équipe')}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="none"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>{t('Workspace', 'Espace équipe')}</span>
           </a>
           <button
             id="menu-toggle"
@@ -113,8 +131,9 @@ const studio = !path || path === 'concepts/studio'
       </div>
       <nav id="mobile-nav" aria-label={t('Mobile navigation', 'Navigation mobile')}>
         <div class="wrap">
+          <a href="/office/">{t('Team workspace', 'Espace équipe')}</a>
           {primary.concat(secondary.slice(0, 2)).map(([id, label]) => (
-            <a href={home + id + '/'}>
+            <a href={home + id + (id.startsWith('#') ? '' : '/')}>
               {label}
               <Icon name="diagonal" size={17} />
             </a>
@@ -158,19 +177,19 @@ const studio = !path || path === 'concepts/studio'
         </div>
         <div>
           {primary.map(([id, label]) => (
-            <a href={home + id + '/'}>{label}</a>
+            <a href={home + id + (id.startsWith('#') ? '' : '/')}>{label}</a>
           ))}
         </div>
         <div>
           {secondary.map(([id, label]) => (
-            <a href={home + id + '/'}>{label}</a>
+            <a href={home + id + (id.startsWith('#') ? '' : '/')}>{label}</a>
           ))}
           <a href={home + 'privacy/'}>{t('Privacy', 'Confidentialité')}</a>
         </div>
       </div>
       <div class="wrap credits">
         <span>© {new Date().getUTCFullYear()} Elcomware</span>
-        <a href={home + 'concepts/'}>{t('Compare homepages', 'Comparer les pages d’accueil')}</a>
+        <a href="/office/">{t('Team workspace', 'Espace équipe')}</a>
         <a href="#top">
           {t('Back to top', 'Haut de page')} <Icon name="down" size={15} />
         </a>
@@ -183,6 +202,7 @@ const studio = !path || path === 'concepts/studio'
         toggle.setAttribute('aria-expanded', String(open))
         menu.classList.toggle('open', open)
       }
+      menu.addEventListener('click', () => setMenu(false))
       toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')))
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && menu.classList.contains('open')) {
@@ -194,7 +214,7 @@ const studio = !path || path === 'concepts/studio'
         document.addEventListener(name, (ev) => {
           if (ev.target instanceof Element && !ev.target.closest('header')) setMenu(false)
         })
-      matchMedia('(min-width: 1051px)').addEventListener('change', () => setMenu(false))
+      matchMedia('(min-width: 1151px)').addEventListener('change', () => setMenu(false))
       const theme = document.querySelector<HTMLButtonElement>('#theme')!
       const html = document.documentElement
       function sync() {
@@ -221,6 +241,17 @@ const studio = !path || path === 'concepts/studio'
           if (value && values.includes(value)) next.searchParams.set(key, value)
           else next.searchParams.delete(key)
         }
+        if (
+          !location.pathname.includes('/concepts/') &&
+          ['/', '/en/', '/fr/'].includes(location.pathname)
+        )
+          next.hash = location.hash
+        const offers = query.get('offers')
+        if (
+          offers &&
+          offers.split(',').every((o) => /^offer-(identity|environment|technology)$/.test(o))
+        )
+          next.searchParams.set('offers', offers)
         locale.href = next.href
       }
       pairLink()
@@ -292,7 +323,7 @@ const studio = !path || path === 'concepts/studio'
     display: block;
   }
   .primary {
-    gap: clamp(20px, 2.5vw, 45px);
+    gap: clamp(16px, 1.75vw, 34px);
   }
   .primary a,
   .actions {
@@ -404,7 +435,7 @@ const studio = !path || path === 'concepts/studio'
     transform: rotate(180deg);
     margin-left: 0.3rem;
   }
-  @media (max-width: 1050px) {
+  @media (max-width: 1150px) {
     .primary {
       display: none;
     }
@@ -488,5 +519,21 @@ const studio = !path || path === 'concepts/studio'
     .locale :global(.icon) {
       display: none;
     }
+  }
+  @media (min-width: 380px) and (max-width: 760px) {
+    .start {
+      display: inline-flex;
+      padding: 0;
+      height: 36px;
+      min-height: 36px;
+      width: 36px;
+      margin: 0 4px;
+    }
+    .start span {
+      display: none;
+    }
+  }
+  .mast-row {
+    min-height: clamp(74px, 6.25vw, 94px);
   }
 </style>

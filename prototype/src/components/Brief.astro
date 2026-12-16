@@ -76,8 +76,8 @@ const fields = [
     <p class="demo-note" id="brief-note">
       <strong>{t('Interactive demo', 'Démonstration interactive')}</strong>
       {t(
-        'Use sample details. You can download your brief here. This page sends and saves nothing automatically.',
-        'Utilisez des données fictives. Vous pouvez télécharger votre demande. Cette page n’envoie aucune donnée et ne sauvegarde rien automatiquement.',
+        'Use fictional details. Your brief will be saved in this demo’s CRM and inbox until the workspace is reset. No external message will be sent.',
+        'Utilisez des données fictives. La demande reste dans le CRM de démonstration et sa messagerie jusqu’à leur réinitialisation. Aucun envoi externe.',
       )}
     </p>
   </div>
@@ -102,7 +102,7 @@ const fields = [
       'Saisissez un numéro de 7 à 15 chiffres.',
     )}
     data-retry={t('Try again', 'Réessayer')}
-    data-submit={t('Simulate sending', 'Simuler l’envoi')}
+    data-submit={t('Send to demo CRM', 'Envoyer au CRM de démo')}
   >
     <noscript>
       {t('Enable JavaScript to try the form.', 'Activez JavaScript pour tester le formulaire.')}
@@ -149,7 +149,7 @@ const fields = [
       </div>
       <div class="submit-row">
         <button type="submit" class="btn" id="brief-submit">
-          {t('Simulate sending', 'Simuler l’envoi')}
+          {t('Send to demo CRM', 'Envoyer au CRM de démo')}
         </button>
         <label class="test-failure">
           <input type="checkbox" id="simulate-error" />
@@ -161,18 +161,21 @@ const fields = [
       <div id="brief-error" hidden>
         <p tabindex="-1" role="alert">
           {t(
-            'Simulated delivery failed. Your entries are still here. Try again to complete the demo.',
-            'Échec de l’envoi simulé. Vos réponses sont toujours visibles. Réessayez pour terminer la démonstration.',
+            'The brief could not be saved. Your answers are still here. Please try again.',
+            'Enregistrement impossible. Vos réponses sont toujours visibles. Réessayez pour terminer la démonstration.',
           )}
         </p>
       </div>
       <div id="brief-success" hidden>
         <p tabindex="-1" role="status">
           {t(
-            'Simulation complete. Your brief is ready to download. Nothing was sent to Elcomware.',
-            'Simulation terminée. Votre demande est prête à télécharger. Aucun message n’a été envoyé à Elcomware.',
+            'Your brief is in the demo inbox. Follow the enquiry in the workspace or save a copy.',
+            'Votre demande a été enregistrée dans le CRM de démonstration. Suivez son traitement ou téléchargez une copie.',
           )}
         </p>
+        <a id="view-lead" class="btn" style="margin:1rem 1rem 0 0" href="/office/#crm">
+          {t('View enquiry in CRM', 'Voir dans le CRM')}
+        </a>
         <button type="button" id="brief-download">
           {t('Download brief (.txt)', 'Télécharger ma demande (.txt)')}
         </button>
@@ -234,18 +237,47 @@ const fields = [
       pick('#' + field.id + '-error').textContent = message
       return !message
     }
+    let requestId = crypto.randomUUID()
+    const requested = params.get('offers')?.split(',') ?? []
+    if (requested.length) {
+      void fetch('/api/public')
+        .then((r) => r.json())
+        .then(({ entries }) => {
+          const selected = entries.filter(
+            (item: { kind: string; id: string }) => item.kind === 'offer' && requested.includes(item.id),
+          )
+          if (!selected.length) return
+          const field = pick<HTMLTextAreaElement>('#objective')
+          const budget = pick<HTMLInputElement>('#budget')
+          if (!field.value)
+            field.value =
+              selected
+                .map(
+                  (item: { published: Record<string, { title: string }> }) =>
+                    item.published[copy.lang!].title,
+                )
+                .join(' + ') + '. '
+          if (!budget.value)
+            budget.value =
+              selected
+                .reduce((sum: number, x: { published: { price: number } }) => sum + x.published.price, 0)
+                .toLocaleString('fr-FR') + ' FCFA'
+        })
+        .catch(() => {})
+    }
     function clearResult() {
       result.hidden = true
       delete result.dataset.state
       submit.textContent = copy.submit!
     }
     form.addEventListener('input', (event) => {
+      requestId = crypto.randomUUID()
       clearResult()
       const field = fields.find((item) => item === event.target)
       if (field?.getAttribute('aria-invalid') === 'true') validate(field)
     })
     channel.addEventListener('change', updateContact)
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault()
       clearResult()
       const invalid = fields.filter((field) => !validate(field))
@@ -253,8 +285,29 @@ const fields = [
         invalid[0].focus()
         return
       }
-      const failed = simulate.checked
+      let failed = simulate.checked
       simulate.checked = false
+      if (!failed) {
+        const data = Object.fromEntries(
+          fields.map((field) => [field.id === 'contact-detail' ? 'contact' : field.id, field.value]),
+        )
+        const controls = pick<HTMLFieldSetElement>('fieldset')
+        controls.disabled = true
+        try {
+          const r = await fetch('/api/brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...data, id: requestId }),
+          })
+          if (!r.ok) throw Error()
+          const { id } = await r.json()
+          pick<HTMLAnchorElement>('#view-lead').href = '/office/#crm/' + id
+        } catch {
+          failed = true
+        } finally {
+          controls.disabled = false
+        }
+      }
       result.dataset.state = failed ? 'error' : 'success'
       pick('#brief-error').hidden = !failed
       pick('#brief-success').hidden = failed

@@ -1,4 +1,5 @@
 ---
+import PublicHome from '../components/PublicHome.astro'
 import Site from '../layouts/Site.astro'
 import Home from '../components/Home.astro'
 import Interior from '../components/Interior.astro'
@@ -73,7 +74,9 @@ const description =
 <Site {lang} {path} {title} {description}>
   {path === 'contact' ? (
     <Brief {lang} />
-  ) : !path || section === 'concepts' ? (
+  ) : !path ? (
+    <PublicHome {lang} />
+  ) : section === 'concepts' ? (
     <Home {lang} {path} />
   ) : (
     <Interior {lang} {path} />

@@ -1,33 +1,60 @@
-# Website prototype
+# Connected Elcomware prototype
 
-Use Node 24. Start with `npm ci`, then `npm run dev`. The dev server listens locally. Use `npm run verify` for TypeScript and Astro diagnostics, the static build and a link check. Use `npm run preview` to inspect that build. The site assumes a domain root, such as `http://localhost:4321/`.
+Use Node.js 24. Run commands from the `prototype` directory.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+The build creates a static presentation layer and generates the initial demo records. The Node server at [127.0.0.1:4328](http://127.0.0.1:4328/en/) serves the pages and handles the workspace API. Open [the office](http://127.0.0.1:4328/office/#overview) in another tab and follow [the walkthrough](../docs/Prototype-Walkthrough.md).
+
+The Windows shortcut `Start-Preview.cmd` at the repository root starts the same server after a build. Stop the current instance with Ctrl+C first. Run `npm run dev` for Astro layout work and hot reload. Neither the layout server nor a static file host provides the workspace database or enquiry handling.
 
 ## Editing map
 
-| Change | File or directory |
+| Area | Source |
 | --- | --- |
-| Add a route, set a document title or pair languages | [Page generation](src/pages/%5B...path%5D.astro) and [404](src/pages/404.astro) |
-| Shared navigation, footer, language and colour controls | [Site shell](src/layouts/Site.astro) |
-| Compare designs and edit alternate homepages | [Homepage options](src/components/Home.astro) |
-| Studio opening and manual slides | [Studio](src/components/Studio.astro) |
-| English and French records | [Editorial data](src/data/editorial.ts) |
-| Listing, detail, company and privacy templates | [Interior](src/components/Interior.astro) |
-| Project brief and browser-only simulation | [Brief](src/components/Brief.astro) |
-| Brand variables, typography and shared utilities | [Styles](src/styles/) |
-| Local photos, fonts, logo variants and notices | [Public files](public/) and [asset register](../docs/Assets.md) |
+| Routes, language pairing and recovery | [Pages](src/pages/) and [site shell](src/layouts/Site.astro) |
+| Homepage and published records | [Public interface](src/site/Front.tsx), [Astro wrapper](src/components/PublicHome.astro), [initial content](src/office/content.ts) |
+| English and French service, concept and article copy | [Editorial records](src/data/editorial.ts) |
+| Detail pages and project brief | [Interior](src/components/Interior.astro) and [brief](src/components/Brief.astro) |
+| Workspace records and navigation types | [Shared model](src/office/model.ts) |
+| Drafts, offers and publishing | [CMS](src/office/CMS.tsx) |
+| Contacts, opportunities and proposals | [Sales](src/office/Sales.tsx) |
+| Team inbox and simulated integrations | [Communications](src/office/Communications.tsx) |
+| Projects, sprints, tasks and version reviews | [Delivery](src/office/Delivery.tsx) |
+| API, initial state and local storage | [API](scripts/api.mjs), [seed generator](scripts/seed.mjs), [server](scripts/test-server.mjs) |
+| Identity and local assets | [Styles](src/styles/), [public assets](public/) and [asset register](../docs/Assets.md) |
 
-Add new records to both locales with identical IDs. The build verifier rejects a missing translation. Unknown URLs use the bilingual 404 page. Keep locale pairing by ID when WordPress introduces translated slugs. The language switch carries only recognised service and goal query parameters. It discards typed form values when navigating to the paired page.
+## State and publishing
 
-## Test and review
+The local server uses `.local/studio.sqlite` and initialises an empty database from the build seed. Rebuilding updates the seed. Existing edits remain in the database. Use the workspace editor for routine content changes. Resetting the demo replaces its saved records with seed data, including the sample pipeline and projects. Save anything needed for review first.
 
-Run `npx playwright install chromium` once per browser version, then `npm run test:e2e`. Playwright rebuilds and serves the output on loopback port 4328. Run `npm run format:check` to check formatting or `npm run format` to apply it. The review suite is opt-in so regular runs leave screenshots unchanged.
+The hosted owner-only preview uses a separate D1 store. The demo has one workspace. Its role and client views illustrate the experience within that workspace. Production authorisation, tenant boundaries, independent backups and real integrations remain release work.
 
-For new screenshots in Windows Command Prompt, run the following from this directory. Check the diff and distinguish proposed references from accepted revisions.
+| Route | Behaviour |
+| --- | --- |
+| `GET /api/public` | Returns the published fields used on the site, omitting drafts and office records |
+| `POST /api/brief` | Validates the brief and creates the enquiry, initial conversation and activity. Retrying with the same brief identifier reuses the enquiry |
+| `GET /api/state` | Returns the office state and current revision |
+| `PUT /api/state` | Validates a workspace update against its expected revision |
+| `POST /api/reset` | Replaces the current demo state with the initial records |
 
-```bat
-set REVIEW_SHOTS=1
+A stale workspace write returns HTTP 409. Preserve any unsaved text, reload the current records and reapply the change. Keep the local server on loopback. The API relies on the environment limiting access to this demo. Never expose the office endpoints directly to the internet.
+
+## Check a change
+
+Stop the interactive server first so the browser tests can use the same port. Install Chromium once per Playwright version.
+
+```sh
+npm run verify
+npm run test:api
+npx playwright install chromium
 npm run test:e2e
-set REVIEW_SHOTS=
 ```
 
-On Linux or macOS use `REVIEW_SHOTS=1 npm run test:e2e`. Screenshots use sample data and go in `docs/review`. Never attach personal data or Playwright traces to public issues.
+Use `npm run format:check` to check formatting and `npm run format` to apply it. Review changed public copy in both languages. Exercise a complete brief, proposal, project and version decision before proposing a release. Keep test records fictional and traces out of public issues.
+
+The [archived gallery](../docs/review/README.md) belongs to the static Sprints 1–4 revision. Keep new review evidence separate from those historical files.
