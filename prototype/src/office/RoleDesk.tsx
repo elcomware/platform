@@ -14,7 +14,8 @@ import {
 } from 'lucide-react'
 import { layouts } from '../site/pages'
 import { allowed, profile } from '../../scripts/roles.mjs'
-import { money, type PanelProps, type Task, type View } from './model'
+import { DayPlan } from './DayPlan'
+import { type PanelProps, type Task, type View } from './model'
 
 type Links = [View, string, LucideIcon, string?][]
 const person = (props: PanelProps) => props.state.members.find((m) => m.id === props.member)!
@@ -110,21 +111,34 @@ export function Assignments(props: PanelProps) {
       (a, b) => Number(a.status === 'Done') - Number(b.status === 'Done') || a.due.localeCompare(b.due),
     )
   const [showDone, setShowDone] = useState(Boolean(props.id) || mine.every((t) => t.status === 'Done'))
-  const visible = mine.filter((t) => showDone || t.status !== 'Done')
+  const focused = props.view === 'mine' && props.id
+  const visible = mine.filter((t) => (focused ? t.id === focused : showDone || t.status !== 'Done'))
   return (
     <section className="ra-panel">
       <header>
         <h2>Assigned to me</h2>
-        <label>
-          <input type="checkbox" checked={showDone} onChange={() => setShowDone(!showDone)} /> Show
-          completed
-        </label>
+        {focused ? (
+          <a href="#mine">
+            All assignments <ArrowRight size={15} />
+          </a>
+        ) : (
+          <label>
+            <input type="checkbox" checked={showDone} onChange={() => setShowDone(!showDone)} /> Show
+            completed
+          </label>
+        )}
       </header>
       {visible.map((t) => (
         <Assignment key={JSON.stringify([t.id, t.status, t.blocked])} task={t} update={props.update} />
       ))}
       {!visible.length && (
-        <p>{mine.length ? 'All assigned tasks are complete.' : 'You have no assigned work yet.'}</p>
+        <p>
+          {focused
+            ? 'This assignment is unavailable.'
+            : mine.length
+              ? 'All assigned tasks are complete.'
+              : 'You have no assigned work yet.'}
+        </p>
       )}
     </section>
   )
@@ -174,69 +188,6 @@ export function ProjectProgress({ state, id }: PanelProps) {
         )
       })}
       {!projects.length && <p>No matching projects.</p>}
-    </section>
-  )
-}
-
-function WorkQueue(props: PanelProps) {
-  const { state } = props
-  const me = person(props)
-  const has = (view: View) => allowed(me.role, view)
-  const rows: [string, string, string][] = []
-  const add = (href: string, label: string, context: string) => rows.push([href, label, context])
-  if (has('marketing')) {
-    for (const c of state.campaigns ?? [])
-      if (c.status !== 'Complete')
-        add('#marketing/' + c.id, c.name, c.channel + ' · ' + formatDate(c.due))
-    for (const e of state.entries)
-      if (!e.published || JSON.stringify(e.published) !== JSON.stringify(e.draft))
-        add('#cms/' + e.id, e.draft.en.title, 'Unpublished changes')
-  }
-  if (has('board')) {
-    for (const ticket of state.tickets ?? [])
-      if (ticket.status !== 'Resolved')
-        add('#support/' + ticket.id, ticket.title, 'Support · ' + ticket.status)
-    for (const p of state.projects)
-      if (p.stage !== 'Complete') add('#projects/' + p.id, p.name, p.stage + ' · ' + formatDate(p.due))
-  }
-  if (has('finance')) {
-    for (const i of state.invoices ?? [])
-      if (i.status !== 'Paid') add('#finance/' + i.id, i.title, i.status + ' · ' + money(i.amount))
-    for (const q of state.quotes)
-      if (q.status === 'Shared')
-        add('#proposals/' + q.id, q.title, 'Pending · ' + formatDate(q.validUntil))
-  } else if (has('crm')) {
-    for (const lead of state.leads
-      .filter((l) => !['Lost', 'Won'].includes(l.stage))
-      .sort((a, b) => a.followUp.localeCompare(b.followUp))) {
-      add(
-        '#crm/' + lead.id,
-        lead.organisation || lead.name,
-        lead.stage + ' · ' + formatDate(lead.followUp),
-      )
-    }
-  }
-  return (
-    <section className="ra-panel">
-      <header>
-        <h2>
-          {has('finance')
-            ? 'Pending invoices and proposals'
-            : has('crm')
-              ? 'Sales follow-up'
-              : has('marketing')
-                ? 'Publishing queue'
-                : 'Open requests and projects'}
-        </h2>
-      </header>
-      {rows.slice(0, 6).map(([href, label, context]) => (
-        <a key={href} href={href} className="ra-queue">
-          <strong>{label}</strong>
-          <small>{context}</small>
-          <ArrowRight size={15} />
-        </a>
-      ))}
-      {!rows.length && <p>Nothing is waiting for review.</p>}
     </section>
   )
 }
@@ -311,7 +262,7 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
                 )
               })}
             </div>
-            <WorkQueue {...props} />
+            <DayPlan {...props} />
             <Assignments {...props} />
           </div>
           <aside className="ra-panel ra-access">
@@ -329,6 +280,7 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
       ) : (
         <div className="ra-volunteer">
           <p>{info.summary}</p>
+          <DayPlan {...props} />
           <Assignments {...props} />
         </div>
       )}

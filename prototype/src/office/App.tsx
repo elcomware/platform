@@ -179,7 +179,33 @@ function Workspace({
     setSearch('')
   }, [path])
   const searchRef = useRef<HTMLInputElement>(null)
+  const burgerRef = useRef<HTMLButtonElement>(null)
+  const closeNavRef = useRef<HTMLButtonElement>(null)
+  const canvas = useRef<HTMLElement>(null)
   const lock = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const media = window.matchMedia('(max-width: 960px)')
+    function resized() {
+      if (!media.matches) setOpen(false)
+    }
+    media.addEventListener('change', resized)
+    closeNavRef.current?.focus()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      media.removeEventListener('change', resized)
+      document.body.style.overflow = previous
+      burgerRef.current?.focus({ preventScroll: true })
+    }
+  }, [open])
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest('.ws-search')) setSearch('')
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [])
   const { view, id } = path
   const refresh = useCallback(async () => {
     if (lock.current || document.hidden) return
@@ -341,10 +367,10 @@ function Workspace({
       (x) =>
         [
           x.title + ' · ' + x.status,
-          ...(can('board')
-            ? ['board', x.projectId]
-            : x.assignee === member
-              ? ['mine', x.id]
+          ...(x.assignee === member
+            ? ['mine', x.id]
+            : can('board')
+              ? ['board', 'task-' + x.id]
               : ['projects', x.projectId]),
         ] as [string, View, string],
     ),
@@ -358,14 +384,39 @@ function Workspace({
       {!client && (
         <>
           {open && (
-            <button className="ws-scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />
+            <button
+              className="ws-scrim"
+              tabIndex={-1}
+              aria-label="Close navigation"
+              onClick={() => setOpen(false)}
+            />
           )}
-          <aside className={'ws-nav' + (open ? ' ws-open' : '')}>
+          <aside
+            id="workspace-sidebar"
+            className={'ws-nav' + (open ? ' ws-open' : '')}
+            role={open ? 'dialog' : undefined}
+            aria-modal={open || undefined}
+            aria-label="Workspace menu"
+            onKeyDown={(event) => {
+              if (!open || event.key !== 'Tab') return
+              const links = event.currentTarget.querySelectorAll('a')
+              const first = links[0],
+                last = links[links.length - 1]
+              if (event.shiftKey && event.target === first) {
+                event.preventDefault()
+                last.focus()
+              }
+              if (!event.shiftKey && event.target === last) {
+                event.preventDefault()
+                first.focus()
+              }
+            }}
+          >
             <div className="ws-logo">
               <a href="/en/" aria-label="Elcomware website">
                 <img src={compact ? '/brand/mark.svg' : '/brand/elcomware.svg'} alt="Elcomware" />
               </a>
-              <button onClick={() => setOpen(false)} aria-label="Close menu">
+              <button ref={closeNavRef} onClick={() => setOpen(false)} aria-label="Close menu">
                 <X />
               </button>
             </div>
@@ -415,7 +466,7 @@ function Workspace({
           </aside>
         </>
       )}
-      <div className="ws-main">
+      <div className="ws-main" inert={open}>
         {client ? (
           <div className="ws-clientbar">
             <img src="/brand/elcomware.svg" alt="Elcomware" />
@@ -426,7 +477,14 @@ function Workspace({
           </div>
         ) : (
           <header className="ws-header">
-            <button className="ws-burger" aria-label="Open navigation" onClick={() => setOpen(true)}>
+            <button
+              className="ws-burger"
+              ref={burgerRef}
+              aria-label="Open navigation"
+              aria-controls="workspace-sidebar"
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+            >
               <Menu />
             </button>
             <button
@@ -441,19 +499,47 @@ function Workspace({
               <span>/</span>
               {title}
             </div>
-            <div className="ws-search">
+            <div
+              className="ws-search"
+              onKeyDown={(event) => {
+                if (!search.trim()) return
+                const input = searchRef.current
+                if (event.key === 'Escape') {
+                  input?.focus()
+                  return
+                }
+                const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
+                if (!buttons.length) return
+                const index = buttons.findIndex((b) => b === event.target)
+                if (event.key === 'Enter' && event.target === input && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  buttons[0].click()
+                } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault()
+                  const next = index + (event.key === 'ArrowDown' ? 1 : -1)
+                  if (index < 0 && event.key === 'ArrowUp') buttons[buttons.length - 1].focus()
+                  else (buttons[next] || input)?.focus()
+                }
+              }}
+              onBlur={(event) => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+                  setSearch('')
+              }}
+            >
               <Search size={18} />
               <input
                 ref={searchRef}
                 type="search"
                 placeholder="Search workspace"
                 aria-label="Search workspace"
+                aria-keyshortcuts="Control+K Meta+K"
+                aria-controls={search.trim() ? 'workspace-results' : undefined}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
               {!search.trim() && <kbd>Ctrl K</kbd>}{' '}
               {search.trim() && (
-                <div>
+                <div id="workspace-results">
                   {!matches.length
                     ? 'No results'
                     : matches.map(([name, v, k], index) => (
@@ -462,6 +548,7 @@ function Workspace({
                           onClick={() => {
                             setSearch('')
                             go(v, k)
+                            canvas.current?.focus({ preventScroll: true })
                           }}
                         >
                           <small>{items.find((x) => x[0] === v)?.[1]}</small>
@@ -539,7 +626,7 @@ function Workspace({
             </button>
           </header>
         )}
-        <main className="ws-canvas" key={me.id + me.role}>
+        <main className="ws-canvas" ref={canvas} tabIndex={-1} key={me.id + me.role}>
           {authorised && view !== 'overview' && (
             <div className="ws-heading">
               <h1>{view === 'ecosystem' ? 'Elcomware Workspace' : title}</h1>

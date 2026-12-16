@@ -46,8 +46,8 @@ const { eyebrow, title, description, titleId, icon = 'compass' } = Astro.props
     align-items: center;
     grid-template-columns: minmax(0, 1fr) min(20%, 225px);
     gap: 4%;
-    padding-block: clamp(1.7rem, 3.1vw, 3rem);
-    margin-bottom: clamp(1.6rem, 2.8vw, 2.65rem);
+    padding-block: clamp(1.35rem, 2.6vw, 2.4rem);
+    margin-bottom: clamp(1.35rem, 2.2vw, 2.1rem);
     border-bottom: 1px solid var(--line);
     overflow: clip;
   }
@@ -120,19 +120,20 @@ const { eyebrow, title, description, titleId, icon = 'compass' } = Astro.props
     opacity: 0.8;
   }
   .sh-seal img {
-    width: 74%;
+    width: 61%;
     height: auto;
     opacity: 0.57;
   }
   @media (max-width: 720px) {
     header.short-hero {
       display: block;
+      padding-block: 1.2rem 1.4rem;
     }
     .sh-seal {
       display: none;
     }
     .short-hero:before {
-      opacity: 0.55;
+      opacity: 0.32;
     }
     .short-hero .sh-copy h1 {
       font-size: clamp(1.9rem, 7.8vw, 2.55rem);

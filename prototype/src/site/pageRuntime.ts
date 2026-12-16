@@ -1,6 +1,14 @@
 import { icons } from './icons'
 import { localDownload } from './resources'
-import { imageURL, pageHref, templates, type PageConfig, type PageBlock, type Layout } from './pages'
+import {
+  layouts,
+  imageURL,
+  pageHref,
+  templates,
+  type PageConfig,
+  type PageBlock,
+  type Layout,
+} from './pages'
 import './pageBlocks.css'
 
 const params = new URLSearchParams(location.search)
@@ -182,5 +190,10 @@ export function applyPage(config?: PageConfig | null) {
       ? item.id === template.id
       : path === 'page' && item.slug && item.slug === params.get('slug'),
   )
-  if (layout) renderAfterHydration(layout)
+  if (!layout) return
+  // Reconcile older saved layouts with additions to this page’s built-in sections.
+  const reconciled = template
+    ? layouts({ ...config, items: [layout] }).find((item) => item.id === layout.id)
+    : layout
+  renderAfterHydration(reconciled ?? layout)
 }

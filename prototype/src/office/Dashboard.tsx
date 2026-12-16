@@ -16,6 +16,7 @@ import {
   CircleAlert,
   type LucideIcon,
 } from 'lucide-react'
+import { DayPlan } from './DayPlan'
 import { EditForm } from './Delivery'
 import { type PanelProps, type Task, type Project, today } from './model'
 import './dashboard.css'
@@ -449,6 +450,7 @@ export function Dashboard(props: PanelProps) {
       <div className="db-layout">
         <div className="db-main">
           <Totals {...props} />
+          <DayPlan {...props} />
           {project ? (
             <Timeline
               project={project}

@@ -16,7 +16,7 @@ import {
   Folder,
   Inbox,
   Kanban,
-  ListFilter,
+  List,
   LockKeyhole,
   MessageSquare,
   Pencil,
@@ -275,6 +275,72 @@ type Modal =
   | { mode: 'version'; project: Project; version?: Version }
 type Show = (modal: Modal) => void
 
+function SprintPlan({ tasks, sprint, members }: { tasks: Task[]; sprint: string; members: Member[] }) {
+  const [picked, setPicked] = useState(
+    () => new Set(tasks.filter((t) => t.sprint === sprint && t.status !== 'Backlog').map((t) => t.id)),
+  )
+  const selected = tasks.filter((t) => picked.has(t.id))
+  const owners = new Map(members.map((m) => [m.id, m.name]))
+  const load = new Map<string, number>()
+  for (const t of selected) load.set(t.assignee, (load.get(t.assignee) ?? 0) + t.points)
+  const blockers = selected.filter((t) => t.blocked).length
+  return (
+    <div className="dl-stack-sm">
+      <h4>Open tasks</h4>
+      <p className="dl-meta">
+        Selected tasks move into this sprint. Removing a task from the named sprint returns it to the
+        backlog. Completed tasks stay in their original sprint.
+      </p>
+      <div className="dl-load" role="status" aria-label="Planned workload">
+        <div className="dl-row">
+          <b>
+            {selected.length} selected · {selected.reduce((n, t) => n + t.points, 0)} points
+          </b>
+          {blockers > 0 && (
+            <span className="dl-inline dl-error">
+              <TriangleAlert size={14} />
+              {blockers} blocked
+            </span>
+          )}
+        </div>
+        {Array.from(load)
+          .sort((a, b) => b[1] - a[1])
+          .map(([id, points]) => (
+            <div key={id} className="dl-row">
+              <span>{owners.get(id) ?? 'Unassigned'}</span>
+              <small>{points} pts</small>
+            </div>
+          ))}
+      </div>
+      {tasks.map((t) => (
+        <label key={t.id} className="dl-check">
+          <input
+            type="checkbox"
+            name="tasks"
+            value={t.id}
+            checked={picked.has(t.id)}
+            onChange={(e) => {
+              const next = new Set(picked)
+              if (e.target.checked) next.add(t.id)
+              else next.delete(t.id)
+              setPicked(next)
+            }}
+          />
+          <span>
+            {t.title}
+            <small>
+              {owners.get(t.assignee) ?? 'Unassigned'} · {t.sprint || 'Unscheduled'} · {t.status} ·{' '}
+              {t.points} pts
+            </small>
+            {t.blocked && <small className="dl-error">Blocked · {t.blocked}</small>}
+          </span>
+        </label>
+      ))}
+      {!tasks.length && <small>Add tasks from the sprint board after saving.</small>}
+    </div>
+  )
+}
+
 export function EditForm({
   modal,
   close,
@@ -489,30 +555,7 @@ export function EditForm({
       >
         <Field name="name" value={project.sprint} label="Sprint name" required max={60} />
         <Field name="goal" value={project.sprintGoal} type="textarea" label="Goal" max={450} required />
-        <div className="dl-stack-sm">
-          <h4>Open tasks</h4>
-          <p className="dl-meta">
-            Selected tasks move into this sprint. Removing a task from the named sprint returns it to the
-            backlog. Completed tasks stay in their original sprint.
-          </p>
-          {available.map((t) => (
-            <label key={t.id} className="dl-check">
-              <input
-                type="checkbox"
-                name="tasks"
-                value={t.id}
-                defaultChecked={t.sprint === project.sprint && t.status !== 'Backlog'}
-              />
-              <span>
-                {t.title}
-                <small>
-                  {t.sprint || 'Unscheduled'} · {t.status} · {t.points} pts
-                </small>
-              </span>
-            </label>
-          ))}
-          {!available.length && <small>Add tasks from the sprint board after saving.</small>}
-        </div>
+        <SprintPlan tasks={available} sprint={project.sprint} members={state.members} />
       </Editor>
     )
   }
@@ -723,16 +766,58 @@ function StatusControl({
   )
 }
 
+const isLate = (t: Task) => t.status !== 'Done' && !!t.due && t.due < today()
+function urgency(t: Task) {
+  if (t.status === 'Done') return 5
+  if (t.blocked) return 0
+  if (isLate(t)) return 1
+  if (t.status === 'Review') return 2
+  if (!t.assignee) return 3
+  return 4
+}
+const byUrgency = (a: Task, b: Task) =>
+  urgency(a) - urgency(b) ||
+  (a.due || '9999').localeCompare(b.due || '9999') ||
+  priorities.indexOf(b.priority) - priorities.indexOf(a.priority)
+
+function AssignTask({ task, props }: { task: Task; props: Desk }) {
+  const [saving, setSaving] = useState(false)
+  return (
+    <select
+      aria-label={'Assign ' + task.title}
+      disabled={saving}
+      value={task.assignee}
+      onChange={async (e) => {
+        const id = e.target.value
+        const user = props.state.members.find((m) => m.id === id)
+        setSaving(true)
+        try {
+          await props.update(
+            (d) => {
+              const found = d.tasks.find((t) => t.id === task.id)
+              if (found) found.assignee = id
+            },
+            user ? 'Assigned to ' + user.name : 'Assignment cleared',
+          )
+        } finally {
+          setSaving(false)
+        }
+      }}
+    >
+      <option value="">Unassigned</option>
+      <PeopleOptions members={props.state.members} />
+    </select>
+  )
+}
+
 function TaskDate({ task }: { task: Task }) {
   return (
-    <span
-      className={
-        'dl-inline dl-meta ' +
-        (task.due && task.due < today() && task.status !== 'Done' ? 'dl-late' : '')
-      }
-    >
+    <span className={'dl-inline dl-meta ' + (isLate(task) ? 'dl-late' : '')}>
       <CalendarDays size={14} />
-      {date(task.due)}
+      <span>
+        {isLate(task) && <strong>Overdue </strong>}
+        {date(task.due)}
+      </span>
     </span>
   )
 }
@@ -745,7 +830,7 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
         const p = project ?? state.projects.find((p) => p.id === t.projectId)
         if (!p) return null
         return (
-          <div key={t.id} className="dl-task-row">
+          <div key={t.id} className={project ? 'dl-task-row dl-assign-row' : 'dl-task-row'}>
             <div className="dl-stack-sm">
               <button
                 className="dl-task-link"
@@ -755,8 +840,7 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
               </button>
               {project ? (
                 <small>
-                  {state.members.find((m) => m.id === t.assignee)?.name ?? 'Unassigned'} ·{' '}
-                  {t.sprint || 'Unscheduled'}
+                  {t.sprint || 'Unscheduled'} · {t.priority} priority · {t.points} pts
                 </small>
               ) : (
                 <button className="dl-link" onClick={() => go('board', p.id)}>
@@ -772,6 +856,7 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
               )}
             </div>
             <TaskDate task={t} />
+            {project && <AssignTask task={t} props={props} />}
             <StatusControl task={t} change={(task, s) => move(props, task, s)} />
           </div>
         )
@@ -802,13 +887,14 @@ function MyWork(props: Desk) {
   const owned = state.tasks.filter(
     (t) => t.assignee === member && (!projectId || t.projectId === projectId),
   )
-  const tasks = owned
-    .filter((t) =>
-      scope === 'Done'
-        ? t.status === 'Done'
-        : t.status !== 'Done' && (scope !== 'Blocked' || !!t.blocked),
-    )
-    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
+  const open = owned.filter((t) => t.status !== 'Done')
+  const queues = [
+    { name: 'Open', tasks: open },
+    { name: 'Blocked', tasks: open.filter((t) => t.blocked) },
+    { name: 'Overdue', tasks: open.filter(isLate) },
+    { name: 'Done', tasks: owned.filter((t) => t.status === 'Done') },
+  ]
+  const tasks = (queues.find((q) => q.name === scope)?.tasks ?? open).sort(byUrgency)
   const user = state.members.find((m) => m.id === member)
   const current = projects.find((p) => p.id === projectId)
   return (
@@ -833,19 +919,11 @@ function MyWork(props: Desk) {
         )}
       </div>
       <div className="dl-toolbar">
-        <div className="dl-switch">
-          {['Open', 'Blocked', 'Done'].map((s) => (
-            <button aria-pressed={scope === s} key={s} onClick={() => setScope(s)}>
-              {s}
-              <span>
-                {
-                  owned.filter((t) =>
-                    s === 'Done'
-                      ? t.status === 'Done'
-                      : t.status !== 'Done' && (s === 'Open' || !!t.blocked),
-                  ).length
-                }
-              </span>
+        <div className="dl-switch" role="group" aria-label="Assignment filters">
+          {queues.map((q) => (
+            <button aria-pressed={scope === q.name} key={q.name} onClick={() => setScope(q.name)}>
+              {q.name}
+              <span>{q.tasks.length}</span>
             </button>
           ))}
         </div>
@@ -925,17 +1003,29 @@ function Board(props: Selected) {
   const [sprint, setSprint] = useState('*')
   const [assignee, setAssignee] = useState('*')
   const [query, setQuery] = useState('')
-  const [blocked, setBlocked] = useState(false)
+  const [focus, setFocus] = useState('All')
+  const [list, setList] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
+  )
   const [dragging, setDragging] = useState('')
   const [target, setTarget] = useState('')
-  const matches = state.tasks.filter(
+  const inScope = state.tasks.filter(
     (t) =>
       t.projectId === project.id &&
-      (!blocked || !!t.blocked) &&
       (sprint === '*' || sprint === t.sprint) &&
       (assignee === '*' || assignee === t.assignee) &&
-      (t.title + ' ' + t.description).toLowerCase().includes(query.trim().toLowerCase()),
+      [t.title, t.description, t.blocked].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   )
+  const open = inScope.filter((t) => t.status !== 'Done')
+  const groups = [
+    { name: 'All', tasks: inScope },
+    { name: 'Blocked', tasks: open.filter((t) => t.blocked) },
+    { name: 'Overdue', tasks: open.filter(isLate) },
+    { name: 'Unassigned', tasks: open.filter((t) => !t.assignee) },
+    { name: 'Review', tasks: open.filter((t) => t.status === 'Review') },
+  ]
+  const matches = (groups.find((g) => g.name === focus)?.tasks ?? inScope).sort(byUrgency)
+  const filtered = sprint !== '*' || assignee !== '*' || focus !== 'All' || !!query
   const current = state.tasks.filter((t) => t.projectId === project.id && t.sprint === project.sprint)
   const points = current.reduce((n, t) => n + t.points, 0)
   const completed = current.filter((t) => t.status === 'Done').reduce((n, t) => n + t.points, 0)
@@ -943,7 +1033,7 @@ function Board(props: Selected) {
     setSprint('*')
     setAssignee('*')
     setQuery('')
-    setBlocked(false)
+    setFocus('All')
   }
   return (
     <>
@@ -999,123 +1089,153 @@ function Board(props: Selected) {
             <option value="">Unassigned</option>
             <PeopleOptions members={state.members} />
           </select>
-          <button className="dl-btn" aria-pressed={blocked} onClick={() => setBlocked(!blocked)}>
-            <ListFilter size={16} />
-            Blocked
-          </button>
-          {(sprint !== '*' || assignee !== '*' || blocked || query) && (
+          {filtered && (
             <button className="dl-link" onClick={clear}>
-              Clear
+              <X size={15} />
+              Clear filters
             </button>
           )}
         </div>
-        <span className="dl-meta">{matches.length} tasks</span>
+        <div className="dl-switch dl-views" role="group" aria-label="Task view">
+          <button aria-pressed={!list} onClick={() => setList(false)}>
+            <Kanban size={16} />
+            Board
+          </button>
+          <button aria-pressed={list} onClick={() => setList(true)}>
+            <List size={16} />
+            List
+          </button>
+        </div>
       </div>
-      <div className="dl-board" aria-label="Task lanes">
-        {lanes.map((lane, index) => {
-          const Icon = laneIcons[index]
-          const items = matches.filter((t) => t.status === lane)
-          return (
-            <section
-              className={'dl-lane dl-lane-' + index + (target === lane ? ' dl-drop' : '')}
-              key={lane}
-              onDragOver={(e) => {
-                if (dragging) {
+      <div className="dl-triage" role="group" aria-label="Task filters">
+        {groups.map((g) => (
+          <button
+            key={g.name}
+            aria-pressed={focus === g.name}
+            onClick={() => setFocus(focus === g.name ? 'All' : g.name)}
+          >
+            {g.name}
+            <span>{g.tasks.length}</span>
+          </button>
+        ))}
+      </div>
+      {!matches.length && filtered ? (
+        <div className="dl-panel">
+          <Empty title="No matching tasks">
+            <button className="dl-link" onClick={clear}>
+              Show all tasks
+            </button>
+          </Empty>
+        </div>
+      ) : list ? (
+        <TaskList props={props} tasks={matches} project={project} />
+      ) : (
+        <div className="dl-board" aria-label="Task lanes">
+          {lanes.map((lane, index) => {
+            const Icon = laneIcons[index]
+            const items = matches.filter((t) => t.status === lane)
+            return (
+              <section
+                className={'dl-lane dl-lane-' + index + (target === lane ? ' dl-drop' : '')}
+                key={lane}
+                onDragOver={(e) => {
+                  if (dragging) {
+                    e.preventDefault()
+                    setTarget(lane)
+                  }
+                }}
+                onDrop={(e) => {
                   e.preventDefault()
-                  setTarget(lane)
-                }
-              }}
-              onDrop={(e) => {
-                e.preventDefault()
-                const t = matches.find((t) => t.id === dragging)
-                if (t) {
-                  if (t.blocked && lane === 'Done') show({ mode: 'task', task: t, project })
-                  else move(props, t, lane)
-                }
-                setTarget('')
-                setDragging('')
-              }}
-            >
-              <h3>
-                <Icon size={16} />
-                {lane}
-                <small>{items.length}</small>
-              </h3>
-              {items.map((t) => {
-                const owner = state.members.find((m) => m.id === t.assignee)
-                return (
-                  <article
-                    key={t.id}
-                    className="dl-task"
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('text/plain', t.id)
-                      setDragging(t.id)
-                    }}
-                    onDragEnd={() => {
-                      setDragging('')
-                      setTarget('')
-                    }}
-                  >
-                    <div className="dl-row">
-                      <span
-                        className={
-                          'dl-badge ' +
-                          (t.priority === 'High'
-                            ? 'dl-red'
-                            : t.priority === 'Low'
-                              ? 'dl-green'
-                              : 'dl-warm')
-                        }
-                      >
-                        {t.priority}
-                      </span>
-                      <small>{t.points} pts</small>
-                    </div>
-                    <button
-                      className="dl-task-link"
-                      onClick={() => show({ mode: 'task', project, task: t })}
-                    >
-                      {t.title}
-                    </button>
-                    {t.blocked && (
-                      <p className="dl-error">
-                        <TriangleAlert size={14} /> {t.blocked}
-                      </p>
-                    )}
-                    <small>{t.sprint || 'Unscheduled'}</small>
-                    <div className="dl-row">
-                      <TaskDate task={t} />
-                      <span
-                        className="dl-avatar"
-                        aria-label={owner?.name ?? 'Unassigned'}
-                        title={owner?.name ?? 'Unassigned'}
-                      >
-                        {owner ? initials(owner.name) : <UserRound size={15} />}
-                      </span>
-                    </div>
-                    <StatusControl task={t} change={(t, s) => move(props, t, s)} />
-                  </article>
-                )
-              })}
-              <button
-                className="dl-add"
-                onClick={() =>
-                  show({
-                    mode: 'task',
-                    project,
-                    stage: lane,
-                    sprint: sprint === '*' ? project.sprint : sprint,
-                  })
-                }
+                  const t = matches.find((t) => t.id === dragging)
+                  if (t) {
+                    if (t.blocked && lane === 'Done') show({ mode: 'task', task: t, project })
+                    else move(props, t, lane)
+                  }
+                  setTarget('')
+                  setDragging('')
+                }}
               >
-                <Plus size={16} />
-                Add task
-              </button>
-            </section>
-          )
-        })}
-      </div>
+                <h3>
+                  <Icon size={16} />
+                  {lane}
+                  <small>{items.length}</small>
+                </h3>
+                {items.map((t) => {
+                  const owner = state.members.find((m) => m.id === t.assignee)
+                  return (
+                    <article
+                      key={t.id}
+                      className="dl-task"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', t.id)
+                        setDragging(t.id)
+                      }}
+                      onDragEnd={() => {
+                        setDragging('')
+                        setTarget('')
+                      }}
+                    >
+                      <div className="dl-row">
+                        <span
+                          className={
+                            'dl-badge ' +
+                            (t.priority === 'High'
+                              ? 'dl-red'
+                              : t.priority === 'Low'
+                                ? 'dl-green'
+                                : 'dl-warm')
+                          }
+                        >
+                          {t.priority}
+                        </span>
+                        <small>{t.points} pts</small>
+                      </div>
+                      <button
+                        className="dl-task-link"
+                        onClick={() => show({ mode: 'task', project, task: t })}
+                      >
+                        {t.title}
+                      </button>
+                      {t.blocked && (
+                        <p className="dl-error">
+                          <TriangleAlert size={14} /> {t.blocked}
+                        </p>
+                      )}
+                      <small>{t.sprint || 'Unscheduled'}</small>
+                      <div className="dl-row">
+                        <TaskDate task={t} />
+                        <span
+                          className="dl-avatar"
+                          aria-label={owner?.name ?? 'Unassigned'}
+                          title={owner?.name ?? 'Unassigned'}
+                        >
+                          {owner ? initials(owner.name) : <UserRound size={15} />}
+                        </span>
+                      </div>
+                      <StatusControl task={t} change={(t, s) => move(props, t, s)} />
+                    </article>
+                  )
+                })}
+                <button
+                  className="dl-add"
+                  onClick={() =>
+                    show({
+                      mode: 'task',
+                      project,
+                      stage: lane,
+                      sprint: sprint === '*' ? project.sprint : sprint,
+                    })
+                  }
+                >
+                  <Plus size={16} />
+                  Add task
+                </button>
+              </section>
+            )
+          })}
+        </div>
+      )}
     </>
   )
 }
@@ -1274,7 +1394,9 @@ function Overview(props: Selected) {
   const shared = project.versions.filter((v) => v.shared)
   const waiting = shared.filter((v) => v.status === 'Changes requested')
   const nextPhase = phases[phases.indexOf(project.stage) + 1]
-  const complete = tasks.filter((t) => t.status !== 'Done').length === 0
+  const outstanding = tasks.filter((t) => t.status !== 'Done').sort(byUrgency)
+  const complete = outstanding.length === 0
+  const next = outstanding[0]
   return (
     <>
       <ProjectNav {...props} />
@@ -1368,6 +1490,26 @@ function Overview(props: Selected) {
             </div>
             <p className="dl-copy">{project.sprintGoal || 'Set a goal for the team.'}</p>
             <Progress tasks={tasks.filter((t) => t.sprint === project.sprint)} />
+            {next && (
+              <div className="dl-load">
+                <small>Next across all sprints</small>
+                <button
+                  className="dl-link"
+                  aria-label={'Open next task ' + next.title}
+                  onClick={() => show({ mode: 'task', project, task: next })}
+                >
+                  {next.title}
+                  <ChevronRight size={14} />
+                </button>
+                {next.blocked && <span className="dl-error">Blocked · {next.blocked}</span>}
+                <div className="dl-row">
+                  <small>
+                    {state.members.find((m) => m.id === next.assignee)?.name ?? 'Unassigned'}
+                  </small>
+                  <TaskDate task={next} />
+                </div>
+              </div>
+            )}
             <button className="dl-btn dl-main" onClick={() => go('board', project.id)}>
               <Kanban size={17} />
               Open sprint board
@@ -1556,13 +1698,18 @@ function Portal(props: Selected) {
 
 function DeskPanel(props: PanelProps) {
   const { state, id, view, go, member } = props
-  const selected = id
-    ? state.projects.find((p) => p.id === id)
-    : view === 'client'
-      ? (state.projects.find((p) => p.clientAccess) ?? state.projects[0])
-      : state.projects[0]
-  const task = view === 'mine' && id && state.tasks.find((t) => t.id === id && t.assignee === member)
+  const directTask = view === 'board' && id?.startsWith('task-')
+  const task = directTask
+    ? state.tasks.find((t) => t.id === id.slice(5))
+    : view === 'mine' && id && state.tasks.find((t) => t.id === id && t.assignee === member)
   const owner = task && state.projects.find((p) => p.id === task.projectId)
+  const selected = directTask
+    ? owner
+    : id
+      ? state.projects.find((p) => p.id === id)
+      : view === 'client'
+        ? (state.projects.find((p) => p.clientAccess) ?? state.projects[0])
+        : state.projects[0]
   const [modal, setModal] = useState<Modal | null>(
     task && owner ? { mode: 'task', project: owner, task } : null,
   )
@@ -1589,7 +1736,16 @@ function DeskPanel(props: PanelProps) {
       ) : (
         <Overview {...current} />
       )}
-      {modal && <EditForm {...props} modal={modal} close={() => setModal(null)} />}
+      {modal && (
+        <EditForm
+          {...props}
+          modal={modal}
+          close={() => {
+            setModal(null)
+            if (directTask && owner) go('board', owner.id)
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -321,10 +321,18 @@ const journal = group('journal', 'Resources', 'Ressources', 'book', '/en/resourc
     ),
   ]),
   column('files', 'Free templates', 'Modèles gratuits', 'folder', '/en/resources/#templates', [
+    link('map', 'Workflow map', 'Cartographie des processus', 'layers', '/en/resources/#workflow-plan'),
+    link(
+      'checks',
+      'Launch checklist',
+      'Liste de contrôle du lancement',
+      'rocket',
+      '/en/resources/#launch-check',
+    ),
     link('paper', 'Letterhead', 'Papier à en-tête', 'file', '/en/resources/#letterhead'),
     link('profile', 'Identity profile', 'Profil de marque', 'plans', '/en/resources/#identity-profile'),
   ]),
-  column('guided', 'Online tools', 'Outils en ligne', 'tool', '/en/discover/', [
+  column('guided', 'Free tools', 'Outils gratuits', 'tool', '/en/resources/#tools', [
     link(
       'identity-check',
       'Identity discovery',
@@ -333,6 +341,24 @@ const journal = group('journal', 'Resources', 'Ressources', 'book', '/en/resourc
       '/en/discover/',
       'Get an initial proposal for your organisation.',
       'Obtenez une première proposition adaptée.',
+    ),
+    link(
+      'workflow',
+      'Workflow planner',
+      'Planificateur de processus',
+      'layers',
+      '/en/develop/',
+      'Map a task and spot delays.',
+      'Repérez les étapes qui ralentissent le travail.',
+    ),
+    link(
+      'launch',
+      'Launch readiness check',
+      'Vérification avant lancement',
+      'rocket',
+      '/en/deploy/',
+      'Check what still needs attention.',
+      'Vérifiez les préparatifs en cours.',
     ),
     link(
       'designer',
@@ -390,6 +416,7 @@ export const defaultMenus: MenuConfig = {
       link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/#services'),
     ]),
     directory('foot-resources', 'Resources', 'Ressources', 'book', '/en/resources/', [
+      link('foot-tools', 'Free tools', 'Outils gratuits', 'tool', '/en/resources/#tools'),
       link('foot-guides', 'Publications', 'Publications', 'booklet', '/en/resources/#publications'),
       link('foot-files', 'Free templates', 'Modèles gratuits', 'folder', '/en/resources/#templates'),
       link('foot-quiz', 'Identity discovery', 'Diagnostic d’identité', 'compass', '/en/discover/'),

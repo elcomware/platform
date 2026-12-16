@@ -6,7 +6,7 @@ The current build connects the multilingual website to a working demo office. Re
 
 | Area | Demonstration | Production decision or work still needed |
 | --- | --- | --- |
-| Public site | Discover, Develop and Deploy, nine offers, a portfolio by type of work and the Studio journal | Confirm the founding account, approved examples, image rights and final copy |
+| Public site | Discover, Develop and Deploy, nine offers, a portfolio by type of work, four free tools, five downloadable resources per language and the Studio journal | Confirm the founding account, approved examples, image rights and final copy |
 | Offers and pricing | Review prices on service pages and combine offers into a brief using illustrative FCFA rates | Approve rates, inclusions, tax presentation and quote terms |
 | Publishing | Edit content, menus, page sections and locale profiles. Save drafts and publish. Restore previous editorial entries | Map records to the production CMS, define editorial review and approve each translation |
 | Staff permissions | Switch between seven roles, assign a team role and test restricted records and actions | Bind identities to authenticated sessions and enforce organisation and project boundaries |
@@ -32,6 +32,8 @@ Open [the office](http://127.0.0.1:4328/office/). The director can try every ste
 3. In [Menu builder](http://127.0.0.1:4328/office/#menus), select Header or Footer. Edit a label, choose an icon, reorder a link or add a column. Preview and publish. Reload the website to check the destination and both menu layouts.
 4. In [Locale builder](http://127.0.0.1:4328/office/#locales), inspect English, French and Arabic. Check text direction, digit grouping, decimal and percentage precision, currency display, calendar, week start and time zone. For another locale, select English or French as its fallback, supply translated text, preview the examples and publish. Review Arabic on a phone with right-to-left text. Currency estimates use a manually supplied conversion rate. Base prices remain in XOF.
 5. Open [Offers & pricing](http://127.0.0.1:4328/office/#offers), edit an offer, save it and publish. Confirm the updated value on the service page and in the brief. The header should still contain no prices.
+
+The homepage and resource library each have a Free tools section. Staff can reorder or hide it in Page builder. The contact details are in the footer. The invitation just above it uses the shared call to action in Menu builder.
 
 The page builder works with predefined sections and supported block types. Site code still controls the templates and application behaviour. English and French are the base editorial languages. Locales use a translation dictionary and a fallback for missing strings. Review each language before release, especially newly added or edited material.
 

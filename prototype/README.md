@@ -26,6 +26,8 @@ The Windows shortcut `Start-Preview.cmd` at the repository root starts the same 
 | Built-in and new page layouts | [Builder](src/office/Pages.tsx), [templates](src/site/pages.ts), [runtime](src/site/pageRuntime.ts) |
 | Regional settings and translations | [Builder](src/office/Locales.tsx), [formatting](src/site/localeConfig.ts), [runtime](src/site/locale.ts), [Arabic phrases](src/site/arabic.ts) |
 | Guided identity plan and handoff | [Questions](src/components/Discover.astro), [plan](src/site/discovery.ts), [one-time transfer](src/site/discoveryBrief.ts) |
+| Workflow and launch plans | [Forms](src/components/StageTool.astro), [logic and estimates](src/site/stages.ts), [localised strings](src/site/arabicStages.ts) |
+| Priorities and sprint planning | [Daily view](src/office/DayPlan.tsx), [delivery and assignment](src/office/Delivery.tsx) |
 | Resources and document design | [Library](src/components/Resources.astro), [downloads](public/downloads/), [designer](src/components/Letterhead.astro) |
 | Organisation contact settings | [Shared editor](src/office/ContactFields.tsx), [validation](scripts/contact.mjs), [public details](src/site/Contact.tsx) |
 | Team and client entry points | [Demo sign-in](src/office/SignIn.tsx), [client projection](scripts/portal.mjs) |

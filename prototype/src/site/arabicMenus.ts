@@ -1,6 +1,20 @@
 // Source phrases match the English navigation, footer and accessibility labels.
 // Keep registered product names in their original script.
 export const arabicMenus: Record<string, string> = {
+  'Fillable worksheet': 'ورقة عمل قابلة للتعبئة',
+  'Workflow map': 'خريطة سير العمل',
+  'Map each step, who handles it and where work stalls. Choose one change to test.':
+    'حدّدوا خطوات العمل والمسؤول عن كل خطوة وأماكن التأخير. اختاروا تغييرًا واحدًا لتجربته.',
+  'Launch checklist': 'قائمة التحقّق من جاهزية الإطلاق',
+  'Check the handover with your team. Assign each outstanding task and agree when to launch.':
+    'راجعوا إجراءات التسليم مع الفريق. حدّدوا المسؤول عن كل مهمة متبقّية واتّفقوا على موعد الإطلاق.',
+  'Download checklist': 'تنزيل قائمة التحقّق',
+  'Need help defining your project?': 'هل تحتاجون إلى مساعدة في تحديد نطاق المشروع؟',
+  'Estimate a visual identity project': 'تقدير تكلفة مشروع الهوية البصرية',
+  'Free tools': 'أدوات مجانية',
+  Tools: 'أدوات',
+  'Map a task and spot delays.': 'حدّدوا مراحل المهمة وأسباب التأخير.',
+  'Check what still needs attention.': 'تحقّقوا ممّا تبقّى من أعمال.',
   'Our services': 'خدماتنا',
   Discover: 'الاكتشاف',
   'Purpose & positioning': 'الغاية والمكانة',

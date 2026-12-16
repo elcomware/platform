@@ -160,6 +160,8 @@ export function initInterior(root: HTMLElement) {
   const intro = article?.querySelector<HTMLElement>('header.paired')
   const list = root.querySelector<HTMLElement>('[data-list]')
   const packList = article?.querySelector<HTMLElement>('[data-packages]')
+  const jumps = article?.querySelector<HTMLElement>('.jump-offers')
+  const jumpTemplate = jumps?.querySelector('a')?.cloneNode(true)
   const sample = packList?.querySelector<HTMLElement>('[data-package]')?.cloneNode(true) as
     HTMLElement | undefined
   const template = list?.querySelector<HTMLAnchorElement>('[data-entry]')?.cloneNode(true) as
@@ -284,6 +286,19 @@ export function initInterior(root: HTMLElement) {
       example.hidden = !offers.length
       const quick = article.querySelector<HTMLElement>('[data-options]')
       if (quick) quick.hidden = !offers.length
+      // A deep link in the short mobile index must always point to a published offer.
+      if (jumps && jumpTemplate) {
+        jumps.hidden = offers.length < 2
+        const links = [...jumps.querySelectorAll('a')]
+        for (const link of links.slice(offers.length)) link.remove()
+        offers.forEach((offer, i) => {
+          const link = links[i] ?? (jumpTemplate.cloneNode(true) as HTMLAnchorElement)
+          link.setAttribute('href', '#' + encodeURIComponent(offer.id))
+          link.querySelector('.sequence')!.textContent = String(i + 1).padStart(2, '0')
+          link.querySelector('[data-jump-title]')!.textContent = offer.published[lang].title
+          if (!links[i]) jumps.append(link)
+        })
+      }
       const cards = new Map(
         [...packList.querySelectorAll<HTMLElement>('[data-package]')].map((el) => [el.id, el]),
       )
@@ -324,6 +339,7 @@ export function initInterior(root: HTMLElement) {
       a.hidden = !other
       if (!other) return
       a.setAttribute('href', link(other))
+      applyIcon(a, other.published.icon)
       a.querySelector('.go')!.textContent = other.published[lang].title
     })
   }

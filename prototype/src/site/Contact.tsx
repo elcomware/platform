@@ -71,16 +71,16 @@ export function Socials({ info, lang }: Props) {
     </div>
   )
 }
-export function Contacts({ info, lang, full = false }: Props & { full?: boolean }) {
+export function Contacts({ info, lang }: Props) {
   const fr = lang === 'fr'
   const placeholder = fr ? 'Exemple de coordonnées' : 'Contact placeholder'
   const address = info.address?.split('\n') ?? []
   const phone = info.phone
   const email = info.email
   return (
-    <address className={'ew-contacts' + (full ? ' ew-address' : '')}>
-      {full && info.organisation && <strong>{info.organisation}</strong>}
-      {full && info.address && (
+    <address className="ew-contacts ew-address">
+      {info.organisation && <strong>{info.organisation}</strong>}
+      {info.address && (
         <div>
           <Glyph name="map" size={17} />
           <div>
@@ -118,12 +118,6 @@ export function Contacts({ info, lang, full = false }: Props & { full?: boolean 
             <bdi>{email}</bdi>
           </a>
         ))}
-      {!full && (
-        <a className="ew-write" href={'/' + lang + '/contact/'}>
-          <Glyph name="messages" size={16} />
-          {fr ? 'Contact' : 'Contact'}
-        </a>
-      )}
     </address>
   )
 }

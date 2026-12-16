@@ -22,3 +22,5 @@ The generated scenes are illustrative. They do not document actual personnel, cu
 For new photographs export WebP at 640, 1024 and 1536 px wide in a 3:2 ratio. Supply alternative text for informative images. Decorative scenes repeat information in the adjacent copy and have empty alt text. Check mobile crops and fallbacks with images blocked.
 
 The office also uses the bundled `lucide-react` package for interface icons. The original screenshots in [the design archive](review/README.md) predate the connected workflow. Keep unrelated social exports, staff signatures, personal contact data and authoring archives separate.
+
+The resource library ships five original documents in English, French and Arabic. The files in `prototype/public/downloads/` include a letterhead guide, two Word templates, a workflow map with 21 fields and a launch checklist with 23 fields. Each fillable A4 PDF has a matching JPEG preview. Follow the same language and file naming scheme in `src/site/resources.ts` when adding a built-in resource. Test saved entries and print output in the intended PDF reader, particularly for right-to-left input.

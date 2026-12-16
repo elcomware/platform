@@ -1,3 +1,4 @@
+@import './showcase.css';
 .front {
   --air: clamp(50px, 5.7vw, 92px);
 }

@@ -585,9 +585,12 @@ a {
   .ws-search input {
     font-size: 1rem;
   }
+  .ws-search {
+    position: static;
+  }
   .ws-search > div {
-    left: -38px;
-    width: calc(100vw - 28px);
+    left: 12px;
+    width: calc(100% - 24px);
   }
   .ws-prefs form {
     flex-direction: column;
@@ -720,7 +723,6 @@ a {
 }
 .ra-task header > span,
 .ra-access > a svg:last-child,
-.ra-queue small,
 .ra-matrix summary small {
   margin-left: auto;
   color: var(--quiet);
@@ -855,18 +857,6 @@ a {
     width: 100%;
     margin-left: 1.65rem;
   }
-  .ra-panel .ra-queue {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.2rem;
-  }
-  .ra-queue small {
-    margin-left: 0;
-  }
-  .ra-queue svg {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
   .ws-prefs .ws-record {
     flex-wrap: wrap;
   }
@@ -891,5 +881,84 @@ a {
   .ws-header .ws-signout {
     margin-left: -7px;
     min-width: 40px;
+  }
+}
+.ws-search > div button:focus-visible {
+  background: #303b47;
+  outline-offset: -2px;
+}
+.ws-canvas:focus {
+  outline: none;
+}
+.ws-canvas :focus-visible {
+  scroll-margin-top: calc(var(--ws-header) + 14px);
+}
+.ra-volunteer {
+  display: grid;
+  gap: var(--db-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.ra-volunteer > p {
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .ws-nav nav {
+    overscroll-behavior: contain;
+  }
+  .ws-nav nav a,
+  .ws-group-toggle,
+  .ws-logo button,
+  .ws-header .ws-burger,
+  .ws-header > a,
+  .ws-person {
+    min-height: 44px;
+  }
+  .ws-logo button,
+  .ws-header .ws-burger,
+  .ws-header > a,
+  .ws-person {
+    min-width: 40px;
+    justify-content: center;
+    align-items: center;
+  }
+  .ws-site {
+    margin-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .ws-header {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .ws-header .ws-signout {
+    margin: 0;
+  }
+  .ws-alert i {
+    top: 10px;
+    right: 7px;
+  }
+  .ws-search {
+    height: 40px;
+  }
+  .ws-search > div button {
+    min-height: 44px;
+  }
+  .ws-nav .ws-logo img {
+    max-width: min(169px, 58vw);
+  }
+  .ra-task :is(input, select),
+  .ra-task button {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 390px) {
+  .ws-search {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .ws-search > svg {
+    display: none;
+  }
+  .ws-header {
+    gap: 3px;
   }
 }

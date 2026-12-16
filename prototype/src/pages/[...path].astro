@@ -1,6 +1,7 @@
 ---
 import Pricing from '../components/Pricing.astro'
 import Resources from '../components/Resources.astro'
+import StageTool from '../components/StageTool.astro'
 import Discover from '../components/Discover.astro'
 import Letterhead from '../components/Letterhead.astro'
 import PublicHome from '../components/PublicHome.astro'
@@ -25,6 +26,8 @@ export const getStaticPaths = (() => {
       'pricing',
       'resources',
       'discover',
+      'develop',
+      'deploy',
       'letterhead',
       'contact',
       'page',
@@ -60,6 +63,8 @@ const names: Record<string, string> = {
   page: t('Studio page', 'Page du studio'),
   pricing: t('Offers & pricing', 'Offres et tarifs'),
   resources: t('Resource library', 'Bibliothèque de ressources'),
+  develop: t('Workflow planner', 'Planificateur de processus'),
+  deploy: t('Launch readiness check', 'Vérification avant lancement'),
   discover: t('Identity discovery', 'Diagnostic d’identité'),
   letterhead: t('Letterhead designer', 'Créateur de papier à en-tête'),
   contact: t('Project brief', 'Demande de projet'),
@@ -96,6 +101,8 @@ const description =
     <Resources {lang} />
   ) : path === 'discover' ? (
     <Discover {lang} />
+  ) : path === 'develop' || path === 'deploy' ? (
+    <StageTool {lang} stage={path} />
   ) : path === 'letterhead' ? (
     <Letterhead {lang} />
   ) : path === 'contact' ? (

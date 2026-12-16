@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { Glyph } from './Glyph'
+import { ToolShowcase } from './ToolShowcase'
 import { entries, type PublicEntry } from '../office/content'
 import { money, type Lang } from '../office/model'
 
@@ -382,6 +383,7 @@ function Home({ lang, content }: PageProps) {
           </div>
         </div>
       </section>
+      <ToolShowcase lang={lang} />
       {!!notes.length && (
         <section id="journal">
           <div className="wrap fr-section">

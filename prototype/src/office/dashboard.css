@@ -690,3 +690,33 @@
     font-size: 0.75rem;
   }
 }
+@container db (max-width:575px) {
+  .db-title {
+    gap: 0.7rem;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.85rem;
+  }
+  .db-actions > * {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+  .db-totals {
+    gap: 0.5rem;
+  }
+  .db-totals > a {
+    gap: 0.4rem;
+    padding: 0.68rem 0.75rem;
+  }
+  .db-totals > a > span:first-child {
+    overflow-wrap: anywhere;
+  }
+  .db-totals strong {
+    font-size: 1.3rem;
+  }
+  .db-totals .db-meter {
+    height: 4px;
+  }
+  .db-switch select {
+    min-height: 44px;
+  }
+}

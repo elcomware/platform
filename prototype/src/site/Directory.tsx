@@ -4,7 +4,7 @@ import { Glyph } from './Glyph'
 import { Socials, Contacts } from './Contact'
 import { menuHref, publicContact, type MenuConfig, type MenuGroup } from './menus'
 
-type Slot = 'utility' | 'rail' | 'primary' | 'mobile' | 'workspace' | 'footer'
+type Slot = 'invitation' | 'rail' | 'primary' | 'mobile' | 'workspace' | 'footer'
 export interface DirectoryProps {
   slot: Slot
   lang: Lang
@@ -126,24 +126,40 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
     home = '/' + lang + '/',
     href = (link: string) => menuHref(link, lang)
   const info = { ...publicContact, ...config.contact }
-  if (slot === 'utility')
+  if (slot === 'invitation') {
+    const { cta } = config
+    if (
+      cta.hidden ||
+      ['contact', 'discover', 'develop', 'deploy', 'letterhead', 'pricing'].includes(path)
+    )
+      return null
     return (
-      <div className="wrap ew-utility-row">
-        <Socials lang={lang} info={info} />
-        <Contacts lang={lang} info={info} />
+      <div className="close-story">
+        <div className="wrap close-copy">
+          <h2>{cta.desc?.[lang] || cta[lang]}</h2>
+          <a href={href(cta.href)} className="btn">
+            <Glyph name={cta.icon} size={21} />
+            {cta[lang]}
+          </a>
+        </div>
       </div>
     )
+  }
   if (slot === 'rail') {
     const quick = [
       ['discover', 'compass', 'Discover', 'Identité'],
       ['pricing', 'finance', 'Estimate', 'Devis'],
-      ['resources', 'book', 'Library', 'Guides'],
+      ['resources', 'tool', 'Tools', 'Outils'],
       ['contact', 'messages', 'Contact', 'Contact'],
     ]
     return (
       <>
         {quick.map(([url, icon, en, label]) => (
-          <a key={url} href={home + url + '/'} aria-current={path === url ? 'page' : undefined}>
+          <a
+            key={url}
+            href={home + url + '/' + (url === 'resources' ? '#tools' : '')}
+            aria-current={path === url ? 'page' : undefined}
+          >
             <Glyph name={icon} size={21} />
             {fr ? label : en}
           </a>
@@ -173,26 +189,14 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
       </>
     )
   }
-  const { cta } = config
   return (
     <>
-      {!!path && !cta.hidden && !['contact', 'discover', 'letterhead', 'pricing'].includes(path) && (
-        <div className="close-story">
-          <div className="wrap close-copy">
-            <h2>{cta.desc?.[lang] || cta[lang]}</h2>
-            <a href={href(cta.href)} className="btn">
-              <Glyph name={cta.icon} size={21} />
-              {cta[lang]}
-            </a>
-          </div>
-        </div>
-      )}
       <div className="wrap footer-matrix">
         <div className="footer-brand">
           <a href={home}>
             <img src="/brand/elcomware.svg" width="200" height="52" alt="Elcomware" />
           </a>
-          <Contacts info={info} lang={lang} full />
+          <Contacts info={info} lang={lang} />
           <Socials info={info} lang={lang} />
           {config.tagline[lang] && <p>{config.tagline[lang]}</p>}
         </div>

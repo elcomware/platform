@@ -392,7 +392,40 @@
 .lh-links a:hover {
   color: var(--accent);
 }
-@media (max-width: 800px) {
+@media screen and (max-width: 800px) {
+  .lh-editor #lh-form > .lh-row:first-child {
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+    background: var(--paper, var(--bg));
+    backdrop-filter: blur(18px);
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .lh-editor .lh-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+  }
+  .lh-editor .lh-actions #lh-print {
+    font-size: 0.94rem;
+    min-height: 46px;
+    white-space: normal;
+  }
+  .lh-editor .lh-jump {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .lh-editor .lh-fields :is(input, textarea) {
+    font-size: 16px;
+  }
+  .lh-links a {
+    min-height: 48px;
+  }
+  .lh-options label {
+    min-height: 46px;
+  }
+
   .lh-editor,
   .lh-next .wrap {
     grid-template-columns: minmax(0, 1fr);

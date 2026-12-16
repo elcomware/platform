@@ -1,4 +1,8 @@
 ---
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { ToolShowcase } from '../site/ToolShowcase'
+import '../site/showcase.css'
 import ShortHero from './ShortHero.astro'
 import Glyph from './Symbol.astro'
 import { downloads, downloadPath } from '../site/resources'
@@ -14,18 +18,36 @@ const href = (slug: string) => '/' + lang + '/' + slug + '/'
 <div class="wrap resource-library">
   <ShortHero
     icon="folder"
-    eyebrow={t('Free resources', 'Ressources gratuites')}
-    title={t('Publications & templates', 'Publications et modèles')}
+    eyebrow={t('Resource library', 'Bibliothèque de ressources')}
+    title={t('Free tools & templates', 'Outils et modèles gratuits')}
     description={t(
-      'Read a practical guide, adapt a Word document or try a design tool in your browser. No account required.',
-      'Consultez un guide, adaptez un document Word ou essayez un outil de création en ligne. Aucun compte requis.',
+      'Start online or download a worksheet to use with your team. No account needed.',
+      'Commencez en ligne ou téléchargez une fiche pour votre équipe. Aucun compte requis.',
     )}
+  />
+
+  <Fragment
+    set:html={renderToStaticMarkup(React.createElement(ToolShowcase, { lang, library: true }))}
   />
 
   {downloads.map((file) => {
     const item = file[lang]
     const publication = file.id === 'letterhead-guide'
-    const profile = file.id === 'identity-profile'
+    const related = {
+      'letterhead-guide': [
+        'insights/brand-guide',
+        'book',
+        t('Read the related article', 'Lire l’article associé'),
+      ],
+      'identity-profile': [
+        'discover',
+        'messages',
+        t('Take the questionnaire', 'Faire le questionnaire'),
+      ],
+      letterhead: ['letterhead', 'pen', t('Design online', 'Créer en ligne')],
+      'workflow-plan': ['develop', 'tree', t('Open the planner', 'Planifier en ligne')],
+      'launch-check': ['deploy', 'rocket', t('Check online', 'Vérifier en ligne')],
+    }[file.id]
     return (
       <section
         class:list={['resource', { feature: publication }]}
@@ -34,13 +56,7 @@ const href = (slug: string) => '/' + lang + '/' + slug + '/'
       >
         {file.id === 'letterhead' && <span id="templates" aria-hidden="true"></span>}
         <figure class="sample">
-          <img
-            src={downloadPath(file, lang, true)}
-            width="500"
-            height="707"
-            alt=""
-            loading={publication ? 'eager' : 'lazy'}
-          />
+          <img src={downloadPath(file, lang, true)} width="500" height="707" alt="" loading="lazy" />
         </figure>
         <div class="copy">
           <div class="meta">
@@ -55,22 +71,10 @@ const href = (slug: string) => '/' + lang + '/' + slug + '/'
               <Glyph name="cloud" size={19} />
               {item.action}
             </a>
-            {publication ? (
-              <a class="tool" href={href('insights/brand-guide')}>
-                <Glyph name="book" size={18} />
-                {t('Read the related article', 'Lire l’article associé')}
-              </a>
-            ) : profile ? (
-              <a class="tool" href={href('discover')}>
-                <Glyph name="messages" size={18} />
-                {t('Take the questionnaire', 'Faire le questionnaire')}
-              </a>
-            ) : (
-              <a class="tool" href={href('letterhead')}>
-                <Glyph name="pen" size={18} />
-                {t('Design online', 'Créer en ligne')}
-              </a>
-            )}
+            <a class="tool" href={href(related[0])}>
+              <Glyph name={related[1]} size={18} />
+              {related[2]}
+            </a>
           </div>
         </div>
       </section>
@@ -299,17 +303,46 @@ const href = (slug: string) => '/' + lang + '/' + slug + '/'
     }
   }
   @media (max-width: 38rem) {
+    .resource-library :global(header.short-hero) {
+      padding-block: 1.15rem;
+      margin-bottom: 1.15rem;
+    }
     .resource {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 5rem;
+      gap: 0.8rem;
+      align-items: start;
     }
     .sample {
-      padding: 1.7rem 1.5rem;
+      grid-column: 2;
+      grid-row: 1 / 3;
+      padding: 1.05rem 0.85rem;
     }
     .resource .sample img {
-      width: min(80%, 7.8rem);
+      width: 100%;
     }
-    .feature .sample img {
-      width: min(80%, 9.2rem);
+    .resource .copy {
+      display: contents;
+    }
+    .resource h2,
+    .resource .meta {
+      grid-column: 1;
+      margin: 0;
+    }
+    .resource .description,
+    .resource .actions {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    .resource .meta {
+      font-size: 0.65rem;
+      gap: 0.4rem;
+    }
+    .meta .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+    }
+    .resource .actions {
+      gap: 0.3rem 1rem;
     }
   }
 </style>

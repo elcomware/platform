@@ -46,9 +46,6 @@ const studio = path === 'concepts/studio' || !path
       {t('Skip to content', 'Aller au contenu')}
     </a>
     <header data-path={path} class:list={['mast', { overlay: studio, frontmast: !path }]}>
-      <div class="ew-utility" data-directory="utility">
-        <Navigation {lang} {path} area="utility" />
-      </div>
       <div class="wrap mast-row">
         <a class="logo" href={home} aria-label={t('Elcomware home', 'Accueil Elcomware')}>
           <img class="on-dark" width="2000" height="520" src="/brand/elcomware.svg" alt="Elcomware" />
@@ -113,6 +110,9 @@ const studio = path === 'concepts/studio' || !path
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <div class="foot ew-invitation" data-directory="invitation">
+      <Navigation {lang} {path} area="invitation" />
+    </div>
     <footer class="foot" data-directory="footer">
       <Navigation {lang} {path} area="footer" />
     </footer>

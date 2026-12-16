@@ -86,3 +86,34 @@ test('all public menus share the same surface in both themes, including workspac
     await page.locator('#theme').click()
   }
 })
+
+test('the homepage closes with a project invitation and keeps contact details in the footer', async ({
+  page,
+}) => {
+  for (const lang of ['en', 'fr']) {
+    await page.setViewportSize({ width: lang === 'en' ? 1366 : 360, height: 780 })
+    await page.goto('/' + lang + '/')
+    await expect(
+      page.locator('header.mast .ew-contacts, header.mast .ew-socials, .ew-utility'),
+    ).toHaveCount(0)
+    await expect(page.locator('footer .ew-address')).toBeVisible()
+    await expect(page.locator('footer .ew-socials')).toBeVisible()
+    await expect(page.locator('.ew-invitation + footer')).toHaveCount(1)
+    await expect(page.locator('.ew-invitation h2')).toHaveText(
+      lang === 'en'
+        ? 'What would make work easier for your team?'
+        : 'Comment faciliter le travail de votre équipe ?',
+    )
+    await page.locator('.ew-invitation a').click()
+    await expect(page).toHaveURL('/' + lang + '/contact/')
+    await expect(page.locator('.close-story')).toHaveCount(0)
+    await page.locator('.ew-rail a[href$="/resources/#tools"]').click()
+    await expect(page.locator('#tools')).toBeInViewport()
+    const nav = lang === 'fr' ? page.locator('#mobile-nav') : page.locator('.mast .primary')
+    if (lang === 'fr') await page.locator('#menu-toggle').click()
+    await nav.locator('[data-group=journal] summary').click()
+    await nav.locator('[data-nav-id=workflow]').click()
+    await expect(page).toHaveURL('/' + lang + '/develop/')
+    await expect(page.locator('.st-workspace')).toBeVisible()
+  }
+})

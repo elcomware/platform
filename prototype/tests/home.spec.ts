@@ -16,6 +16,11 @@ test('the homepage keeps the method inside services and opens dedicated work and
     await page.locator('#services article button').nth(1).click()
     await expect(example).not.toHaveText(before!)
     await expect(page.locator('#fr-service-technology a')).toHaveCount(4)
+    const tools = page.locator('#front #tools')
+    await expect(tools.locator('a').first()).toHaveAttribute('href', home + 'discover/')
+    for (const slug of ['discover', 'develop', 'deploy', 'letterhead', 'resources']) {
+      await expect(tools.locator('a[href="' + home + slug + '/"]')).toBeVisible()
+    }
     await expect(page.locator('#journal .fr-resources')).toHaveAttribute('href', home + 'resources/')
     await page.locator('#services a[href$="/pricing/"]').click()
     await expect(page).toHaveURL(home + 'pricing/')

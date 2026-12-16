@@ -31,12 +31,23 @@ function mount(root: HTMLElement) {
   const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step-link]'))
   const offers = get('#discovery-offers')
   const transferError = get('[data-storage-message]')
+  const declined = new Set<string>()
+  const review = get<HTMLButtonElement>('[data-review]')
+  let furthest = 0
   let index = 0
   let recommended: Offer[] = []
   let summary = ''
 
   function show(target: number) {
     index = target
+    furthest = Math.max(target, furthest)
+    const position = Math.min(target + 1, questions.length)
+    get('[data-position]').textContent = String(position)
+    get<HTMLProgressElement>('progress').value = position
+    const audience = form.querySelector<HTMLInputElement>('[name=audience]:checked')?.value
+    for (const example of form.querySelectorAll<HTMLElement>('[data-example]')) {
+      example.hidden = example.dataset.example !== audience
+    }
     const finished = target === questions.length
     form.hidden = finished
     plan.hidden = !finished
@@ -44,18 +55,20 @@ function mount(root: HTMLElement) {
     transferError.hidden = true
     back.hidden = target === 0
     const last = target === questions.length - 1
+    review.hidden = last || furthest < questions.length
     get('[data-next]').hidden = last
     get('[data-finish]').hidden = !last
     questions.forEach((item, i) => {
       item.hidden = i !== target
       const parent = steps[i].parentElement!
-      steps[i].disabled = i >= target
+      steps[i].disabled = i > furthest || i === target
+      parent.classList.toggle('complete', !!item.querySelector('input:checked'))
       if (i === target) parent.setAttribute('aria-current', 'step')
       else parent.removeAttribute('aria-current')
     })
     const heading = get(finished ? '#plan-title' : 'fieldset:not([hidden]) legend')
     heading.focus({ preventScroll: true })
-    heading.scrollIntoView({ block: 'nearest' })
+    root.scrollIntoView({ block: 'start' })
   }
 
   function selectedOffers() {
@@ -73,18 +86,40 @@ function mount(root: HTMLElement) {
 
   function renderPlan(catalogue: Offer[]) {
     const answers = Array.from(form.querySelectorAll<HTMLInputElement>('input:checked'))
-    const priorities = answers.map((choice) => choice.parentElement!.querySelector('span')!.textContent!)
-    const advice = answers.map((choice) => get('#advice-' + choice.value).textContent!)
-    const overview = priorities.join(' · ')
-    get('.plan-summary').textContent = overview
+    const organisation = get<HTMLInputElement>('[name=organisation]').value.trim()
+    const statement = get<HTMLTextAreaElement>('[name=statement]').value.trim()
+    get('.plan-summary').textContent = organisation
+    get('.plan-summary').hidden = !organisation
+    get('.draft p').textContent = statement
+    get('.draft').hidden = !statement
+    const date = get<HTMLTimeElement>('[data-report-date]')
+    date.dateTime = date.dataset.date = new Date().toISOString()
+    date.textContent = new Date(date.dateTime).toLocaleDateString(lang)
+
+    // Resolve conflicting descriptions before testing a new visual identity.
+    const first = answers.find((answer) => answer.value === 'no') || answers[0]
+    for (const action of plan.querySelectorAll<HTMLElement>('[data-start]')) {
+      action.hidden = action.dataset.start !== first.value
+    }
+    const ordered = [first, ...answers.filter((answer) => answer !== first)]
+    const lines = [
+      get('#plan-title').textContent!.trim(),
+      organisation,
+      statement,
+      get('[data-start]:not([hidden])').textContent!.trim(),
+    ]
     get('[data-advice-list]').replaceChildren(
-      ...advice.map((text) => {
+      ...ordered.map((answer) => {
         const item = document.createElement('li')
-        item.textContent = text
+        const label = document.createElement('strong')
+        label.textContent = answer.parentElement!.querySelector('span')!.textContent!.trim()
+        const advice = get('#advice-' + answer.value).textContent!.trim()
+        item.append(label, advice)
+        lines.push(label.textContent + ' — ' + advice)
         return item
       }),
     )
-    summary = [get('#plan-title').textContent, overview, ...advice].join('\n')
+    summary = lines.filter(Boolean).join('\n')
     get('[data-letterhead]').hidden = !answers.some((answer) => answer.value === 'letters')
     // One visual identity package covers both templates and a visual system.
     // Recommend only published offers and never charge twice for the same package.
@@ -98,7 +133,7 @@ function mount(root: HTMLElement) {
       const option = document.createElement('input')
       option.type = 'checkbox'
       option.value = id
-      option.checked = true
+      option.checked = !declined.has(id)
       const copy = document.createElement('span')
       const title = document.createElement('strong')
       const detail = document.createElement('small')
@@ -120,31 +155,57 @@ function mount(root: HTMLElement) {
   form.addEventListener('change', () => {
     notice.hidden = true
   })
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault()
+    void advance(false)
+  })
+  review.addEventListener('click', () => void advance(true))
+  async function advance(reviewing: boolean) {
     if (next.disabled || form.hidden) return
     const question = questions[index]
-    if (!question.querySelector('input:checked')) {
+    const finish = reviewing || index === questions.length - 1
+    const missing = questions.findIndex(
+      (step, i) => (finish || i === index) && !step.querySelector('input:checked'),
+    )
+    if (missing !== -1) {
+      if (index !== missing) show(missing)
       notice.hidden = false
-      question.querySelector('input')!.focus()
+      questions[missing].querySelector('input')!.focus()
       return
     }
-    if (index < questions.length - 1) {
+    if (!finish) {
       show(index + 1)
       return
     }
-    next.disabled = true
+    next.disabled = review.disabled = true
     form.setAttribute('aria-busy', 'true')
     const catalogue = await currentOffers()
     form.removeAttribute('aria-busy')
-    next.disabled = false
-    if (question !== questions[index] || !question.querySelector('input:checked')) return
+    next.disabled = review.disabled = false
+    if (question !== questions[index]) return
+    if (questions.some((step) => !step.querySelector('input:checked'))) {
+      notice.hidden = false
+      return
+    }
     renderPlan(catalogue)
     show(questions.length)
+  }
+  offers.addEventListener('change', (event) => {
+    const option = event.target
+    if (!(option instanceof HTMLInputElement)) return
+    if (option.checked) declined.delete(option.value)
+    else declined.add(option.value)
+    total()
   })
-  offers.addEventListener('change', total)
+  get('[data-print]').addEventListener('click', () => window.print())
+  get('[data-revise]').addEventListener('click', () => show(0))
   get('[data-restart]').addEventListener('click', () => {
     form.reset()
+    furthest = 0
+    summary = ''
+    declined.clear()
+    get('.plan-summary').textContent = ''
+    get('.draft p').textContent = ''
     show(0)
   })
 
@@ -167,7 +228,7 @@ function mount(root: HTMLElement) {
   })
 
   get('[data-plan-download]').addEventListener('click', () => {
-    const content: string[] = ['Elcomware', summary]
+    const content: string[] = ['Elcomware · ' + get('[data-report-date]').textContent, summary]
     const selected = offers.querySelectorAll('label:has(:checked)')
     if (selected.length) {
       content.push(get('.proposal h3').textContent!)

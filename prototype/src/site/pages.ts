@@ -143,6 +143,7 @@ export const templates: Template[] = [
       { id: 'band', name: 'Service shortcuts', selector: '.fr-band', edit: 'cms' },
       { id: 'story', name: 'Our story', selector: '#story', edit: 'story' },
       homeSection('services', 'Our services', 'cms'),
+      homeSection('tools', 'Free tools'),
       homeSection('journal', 'Latest articles', 'cms'),
     ],
     '#front .front',
@@ -160,6 +161,14 @@ export const templates: Template[] = [
     'Bibliothèque de ressources',
     [
       intro,
+      {
+        id: 'tools',
+        name: 'Interactive tools',
+        selector: '#tools',
+        title: 'h2',
+        marker: '.eyebrow',
+        text: '.stage-summary',
+      },
       {
         id: 'publication',
         name: 'Publication',
@@ -179,6 +188,20 @@ export const templates: Template[] = [
         id: 'profile',
         name: 'Identity profile',
         selector: '#identity-profile',
+        title: 'h2',
+        text: '.description',
+      },
+      {
+        id: 'workflow',
+        name: 'Workflow map',
+        selector: '#workflow-plan',
+        title: 'h2',
+        text: '.description',
+      },
+      {
+        id: 'launch',
+        name: 'Launch checklist',
+        selector: '#launch-check',
         title: 'h2',
         text: '.description',
       },
@@ -206,6 +229,27 @@ export const templates: Template[] = [
       },
     ],
     '#main',
+  ),
+  ...[
+    ['develop', 'Workflow planner', 'Planificateur de processus'],
+    ['deploy', 'Launch readiness check', 'Vérification avant lancement'],
+  ].map(([path, en, fr]) =>
+    template(
+      path,
+      en,
+      fr,
+      [
+        intro,
+        {
+          id: 'tool',
+          name: 'Interactive planner',
+          selector: '.st-workspace',
+          title: '.st-title',
+          text: '.st-instructions',
+        },
+      ],
+      '.stage-tool',
+    ),
   ),
   template(
     'letterhead',

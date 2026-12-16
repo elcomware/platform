@@ -30,6 +30,10 @@ Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article]
 2. In [Letterhead designer](http://127.0.0.1:4328/en/letterhead/), enter a fictional organisation, choose a layout and add a local PNG, JPEG or WebP. Use your browser’s print dialog to save an A4 PDF. The logo and letter stay on the device.
 3. In [Identity discovery](http://127.0.0.1:4328/en/discover/), select a new organisation and the people it serves. Choose different explanations of its purpose, then select letterheads and a website. Review the suggested steps. Remove an offer and check the estimate. Choose **Download plan** or **Use this plan in my brief**. The latter passes the summary once into the form. Only submitting the form creates a CRM record.
 
+4. Choose **Tools** in the navigation rail. Open the [workflow planner](http://127.0.0.1:4328/en/develop/). Load the example, reorder two steps and change the reviewer. Uncheck an offer and compare the total with the pricing page. The chosen offer IDs travel in the link. The answers stay in the tab until you transfer them to a brief.
+5. Open the [launch readiness check](http://127.0.0.1:4328/en/deploy/). Switch from a website to a space and tick the completed checks. Read the remaining tasks. Download the plan as text or print the result. Use the blank fillable PDF for an offline review with colleagues.
+6. Return to the homepage. The free tools appear between services and the journal. The project invitation immediately above the footer opens the project form. Contact details and social links appear in the footer.
+
 ## 2. Publish a change and verify the result
 
 1. Open [the office](http://127.0.0.1:4328/office/#overview) in the second tab. Choose **Executive Director** and **Sign in to demo**. Go to [the content editor](http://127.0.0.1:4328/office/#cms), open the homepage entry and edit its English summary. Switch to French and edit the counterpart.
@@ -38,7 +42,7 @@ Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article]
 4. Open **Previous versions** in the editor. Restoring an earlier publication loads it into the editor. Publish again to make the restored copy visible.
 5. In [Offers](http://127.0.0.1:4328/office/#offers), change a sample amount, check the scope in each language and publish it. Verify the new amount under [pricing](http://127.0.0.1:4328/en/pricing/).
 6. In **Page builder**, open the journal article or Resources page. Choose **Add publication or template**. Choose a bundled document or a public HTTPS link, supply the titles and descriptions, and preview in both languages. The library accepts links to additional files. It does not store uploads.
-7. Open [Settings](http://127.0.0.1:4328/office/#settings). In **Organisation & contact details**, replace a placeholder with fictional information. Choose **Save contact draft**. Confirm the change is available in **Menu builder** and has yet to appear on the public pages. Choose **Publish contact details** in Settings to update the top bar, footer and business documents. Verify that unrelated menu edits remain in draft. Clearing a field removes it from the site after publication.
+7. Open [Settings](http://127.0.0.1:4328/office/#settings). In **Organisation & contact details**, replace a placeholder with fictional information. Choose **Save contact draft**. Confirm the change is available in **Menu builder** and has yet to appear on the public pages. Choose **Publish contact details** in Settings to update the footer and business documents. Verify that unrelated menu edits remain in draft. Clearing a field removes it from the site after publication.
 
 The sample amounts are illustrative FCFA prices. A sales proposal can adjust quantities and scope after discovery.
 
@@ -114,3 +118,8 @@ Reload the office and check that the changes persist. If another tab saved a new
 - Which information must remain internal, and which client accounts may see each version?
 
 Record the answers privately if they include real names or commercial details. Use the [production roadmap](Roadmap.md) to turn the decisions into implementation work.
+
+
+## Daily work and sprint planning
+
+Sign in as an Operations Officer. Filter the priorities on the dashboard and open a task. In the sprint board, switch between board and list, narrow the results to blocked or unassigned tasks, and check the assignee and status. Open the sprint planner and compare each member’s points before committing the sprint. Repeat with the Volunteer role to see the restricted view. A phone starts in list view.

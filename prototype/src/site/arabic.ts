@@ -1,3 +1,6 @@
+import { arabicStages } from './arabicStages'
+import { arabicInterior } from './arabicInterior'
+import { arabicShowcase } from './arabicShowcase'
 import { arabicResources } from './arabicResources'
 import { arabicLetterhead } from './arabicLetterhead'
 import { arabicDiscovery } from './arabicDiscovery'
@@ -145,6 +148,9 @@ export const arabic: Record<string, string> = {
   ...arabicBrief,
   ...arabicFront,
   ...arabicCatalog,
+  ...arabicStages,
+  ...arabicInterior,
+  ...arabicShowcase,
   ...arabicMenus,
 }
 // The full story can be a single text node on an interior page.

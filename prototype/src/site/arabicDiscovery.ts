@@ -3,6 +3,32 @@ export const arabicDiscovery: Record<string, string> = {
   'What makes you recognisable?': 'بماذا يعرفكم الناس؟',
   'Answer four questions to get a practical plan and an initial estimate. Download it free or use it to start a project.':
     'أجيبوا عن أربعة أسئلة للحصول على خطة عملية وتقدير أولي للتكلفة. نزّلوا الخطة مجانًا أو استخدموها لبدء مشروع.',
+  'Organisation name (optional)': 'اسم المؤسسة (اختياري)',
+  'Draft your purpose in one sentence (optional)': 'صيغوا غايتكم في جملة واحدة (اختياري)',
+  'We help … to …': 'نساعد … على …',
+  Example: 'مثال',
+  'We help families find and apply for local childcare.':
+    'نساعد الأسر في العثور على حضانة قريبة وتقديم طلب تسجيل أطفالها.',
+  'We help rural schools equip classrooms with locally made furniture.':
+    'نساعد المدارس الريفية على تجهيز الفصول بأثاث مُصنّع محليًا.',
+  'We help new volunteers lead their first reading group.':
+    'نساعد المتطوّعين الجدد على قيادة أول مجموعة قراءة لهم.',
+  'Agree on a shared purpose before choosing a design.': 'اتّفقوا على غاية مشتركة قبل اختيار التصميم.',
+  'Try one real example with your audience before you launch.':
+    'جرّبوا مثالًا واقعيًا مع جمهوركم قبل الإطلاق.',
+  'Identify what people already recognise before you redesign it.':
+    'حدّدوا ما يتعرّف عليه الناس بالفعل قبل إعادة تصميمه.',
+  'Find the first misunderstanding and fix it in one place.':
+    'حدّدوا أول موضع يسبب التباسًا وصحّحوه في وسيلة واحدة.',
+  'Update plan': 'تحديث الخطة',
+  'Working statement': 'مسودة الغاية',
+  'Start here': 'ابدؤوا من هنا',
+  'Print or save PDF': 'الطباعة أو الحفظ بصيغة PDF',
+  'Edit answers': 'تعديل الإجابات',
+  'Keep working for free': 'تابعوا العمل مجانًا',
+  'Download the identity worksheet (.docx)': 'تنزيل ورقة عمل الهوية (.docx)',
+  'Map a workflow': 'رسم خطوات سير العمل',
+  'Check launch readiness': 'فحص الجاهزية للإطلاق',
   'Starting point': 'نقطة البداية',
   'Where are you starting from?': 'ما وضعكم الحالي؟',
   'We’re launching a new organisation': 'نؤسّس منظّمة جديدة',

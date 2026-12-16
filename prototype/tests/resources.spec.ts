@@ -58,8 +58,10 @@ test('journal posts link to a dedicated publication library with working documen
       const bytes = await response.body()
       expect(bytes.subarray(0, 2).toString()).toBe(file.format === 'pdf' ? '%P' : 'PK')
     }
-    for (const path of ['letterhead', 'discover']) {
-      await expect(page.locator('.resource-library a[href*="/' + path + '/"]')).toHaveCount(1)
+    for (const path of ['discover', 'develop', 'deploy', 'letterhead']) {
+      const selector = 'a[href*="/' + path + '/"]'
+      await expect(page.locator('.resource-library #tools ' + selector)).toBeVisible()
+      await expect(page.locator('.resource-library .resource ' + selector)).toHaveCount(1)
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),

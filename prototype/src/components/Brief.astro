@@ -105,10 +105,19 @@ const fields = [
           {t('How we use this information', 'Utilisation des données')}
         </a>
       </p>
-      <a href={'/' + lang + '/discover/'} class="brief-discovery text-link">
-        <Glyph name="compass" size={19} />
-        {t('Try the identity questionnaire', 'Essayer le diagnostic d’identité')}
-      </a>
+      <details class="brief-discovery">
+        <summary>{t('Need help defining your project?', 'Besoin de préciser votre projet ?')}</summary>
+        {[
+          ['discover', 'compass', t('Identity discovery', 'Diagnostic d’identité')],
+          ['develop', 'layers', t('Workflow planner', 'Planificateur de processus')],
+          ['deploy', 'rocket', t('Launch readiness check', 'Vérification avant lancement')],
+        ].map(([slug, icon, title]) => (
+          <a href={'/' + lang + '/' + slug + '/'}>
+            <Glyph name={icon} size={19} />
+            {title}
+          </a>
+        ))}
+      </details>
     </div>
 
     <form
@@ -145,6 +154,10 @@ const fields = [
         <section class="requested-items" hidden>
           <strong>{t('Selected offers', 'Offres sélectionnées')}</strong>
           <div id="brief-items"></div>
+          <div class="brief-sum">
+            <span>{t('Estimated total', 'Total estimé')}</span>
+            <bdi id="offer-total"></bdi>
+          </div>
         </section>
         <div class="brief-grid">
           {fields.map((field) => (
@@ -372,8 +385,11 @@ const fields = [
         else delete field.dataset.offers
         field.value = titles.length ? titles.join(' + ') + '. ' : ''
       }
+      const total = chosen.reduce((sum, item) => sum + item.published.price, 0)
+      const totalLabel = pick('#offer-total')
+      totalLabel.dataset.money = String(total)
+      totalLabel.textContent = total.toLocaleString('fr-FR') + ' FCFA'
       if (!budget.dataset.touched) {
-        const total = chosen.reduce((sum, item) => sum + item.published.price, 0)
         if (chosen.length) budget.dataset.xof = String(total)
         else delete budget.dataset.xof
         budget.value = chosen.length ? total.toLocaleString('fr-FR') + ' FCFA' : ''
@@ -529,8 +545,75 @@ const fields = [
   }
   .brief-discovery {
     margin-top: 1rem;
-    gap: 0.5rem;
+    border-block: 1px solid var(--line);
+    font-size: 0.94rem;
   }
+  .brief-discovery summary {
+    padding-block: 0.85rem;
+    cursor: pointer;
+    font-weight: 580;
+  }
+  .brief-discovery summary::marker {
+    color: var(--accent);
+  }
+  .brief-discovery a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 46px;
+    border-top: 1px solid var(--line);
+  }
+  .brief-discovery a:hover {
+    color: var(--accent);
+  }
+  .brief-sum {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem 1rem;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+    padding-top: 15px;
+    font-weight: 620;
+    font-size: 0.97rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .brief-sum bdi {
+    font-size: 1.1rem;
+  }
+  #objective[data-touched] {
+    min-height: 11rem;
+  }
+  .brief-progress {
+    margin-block-end: 1rem;
+  }
+  .enquiry-grid .brief-progress progress {
+    height: 4px;
+  }
+  @media (max-width: 38rem) {
+    .brief-discovery {
+      margin-top: 0.7rem;
+    }
+    .requested-items {
+      padding: 14px;
+    }
+    #brief-items :global(span:first-child) {
+      flex-basis: 100%;
+    }
+    #brief-items :global(button) {
+      margin-inline-start: auto;
+      min-height: 42px;
+    }
+    .brief-sum {
+      margin-top: 4px;
+    }
+    .enquiry-grid .brief-progress {
+      gap: 0.65rem;
+      font-size: 0.85rem;
+    }
+  }
+
   .brief-discovery :global(svg) {
     flex-shrink: 0;
     color: var(--accent);

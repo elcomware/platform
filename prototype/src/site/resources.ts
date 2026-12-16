@@ -50,6 +50,40 @@ export const downloads = [
       action: 'Télécharger la fiche',
     },
   },
+  {
+    id: 'workflow-plan',
+    format: 'pdf',
+    icon: 'layers',
+    en: {
+      marker: 'Fillable worksheet',
+      title: 'Workflow map',
+      text: 'Map each step, who handles it and where work stalls. Choose one change to test.',
+      action: 'Download worksheet',
+    },
+    fr: {
+      marker: 'Fiche à remplir',
+      title: 'Cartographie des processus',
+      text: 'Notez les étapes, les responsables et les points de blocage. Choisissez une amélioration à tester.',
+      action: 'Télécharger la fiche',
+    },
+  },
+  {
+    id: 'launch-check',
+    format: 'pdf',
+    icon: 'rocket',
+    en: {
+      marker: 'Fillable worksheet',
+      title: 'Launch checklist',
+      text: 'Check the handover with your team. Assign each outstanding task and agree when to launch.',
+      action: 'Download checklist',
+    },
+    fr: {
+      marker: 'Fiche à remplir',
+      title: 'Liste de contrôle du lancement',
+      text: 'Vérifiez les préparatifs avec votre équipe. Attribuez les tâches restantes et convenez d’une date de lancement.',
+      action: 'Télécharger la liste',
+    },
+  },
 ] as const
 
 type Download = (typeof downloads)[number]
