@@ -1,0 +1,24 @@
+---
+interface Props {
+  name: 'studio' | 'technology' | 'identity' | 'environment'
+  alt: string
+  class?: string
+  sizes?: string
+  priority?: boolean
+}
+const { name, alt, class: css, sizes = '(max-width: 760px) 100vw, 55vw', priority = false } = Astro.props
+const file = (width: number) => `/images/${name}-${width}.webp`
+---
+
+<img
+  class={css}
+  width="1536"
+  height="1024"
+  src={file(1024)}
+  srcset={[640, 1024, 1536].map((w) => file(w) + ' ' + w + 'w').join(', ')}
+  sizes={sizes}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding="async"
+  alt={alt}
+/>

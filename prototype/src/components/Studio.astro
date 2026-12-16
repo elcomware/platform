@@ -1,0 +1,371 @@
+---
+import Icon from './Icon.astro'
+import Photo from './Photo.astro'
+import { editorial } from '../data/editorial'
+interface Props {
+  lang: 'en' | 'fr'
+}
+const { lang } = Astro.props
+const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
+const home = '/' + lang + '/'
+const lines = [
+  [t('Helping people', 'Aider chacun à'), t('work better.', 'mieux travailler.')],
+  [t('One identity,', 'Une identité,'), t('everywhere.', 'partout.')],
+  [t('Simpler tools,', 'Des outils simples,'), t('clearer decisions.', 'des choix clairs.')],
+  [t('Shared spaces,', 'Un lieu partagé,'), t('personal comfort.', 'un confort à soi.')],
+]
+const slides = [
+  {
+    id: 'studio' as const,
+    title: t('Design & technology studio', 'Studio de design et technologie'),
+    intro: t(
+      'We design brand identities, software and workspaces around the people who use them.',
+      'Nous concevons des identités de marque, des logiciels et des espaces adaptés à celles et ceux qui les utilisent.',
+    ),
+  },
+  ...editorial[lang].services,
+]
+const project = t('Start a project', 'Parler d’un projet')
+---
+
+<section
+  class="hero"
+  aria-label={t('Inside Elcomware', 'Découvrir Elcomware')}
+  aria-roledescription={t('carousel', 'carrousel')}
+>
+  {slides.map(({ id }, index) => (
+    <Photo
+      name={id}
+      alt=""
+      priority={!index}
+      sizes="100vw"
+      class={'backdrop ' + id + (index === 0 ? ' visible-slide' : '')}
+    />
+  ))}
+  <div class="wrap stage">
+    <div class="copy" aria-live="polite" aria-atomic="true">
+      <p class="eyebrow" data-field="title">
+        {slides[0].title}
+      </p>
+      <h1>
+        <span data-field="line">{lines[0][0]}</span> <em data-field="accent">{lines[0][1]}</em>
+      </h1>
+      <p class="hero-intro" data-field="intro">
+        {slides[0].intro}
+      </p>
+      <div class="pair">
+        <a class="btn" data-brief href={home + 'contact/'}>
+          {project}
+          <Icon name="diagonal" size={19} />
+        </a>
+        <a class="more" data-more href="#services">
+          <span data-field="link">{t('Explore services', 'Nos services')}</span>
+          <Icon name="next" size={19} />
+        </a>
+      </div>
+    </div>
+    <div class="deck">
+      <div class="controls">
+        <button type="button" data-step="-1" aria-label={t('Previous slide', 'Vue précédente')}>
+          <Icon name="back" />
+        </button>
+        <button type="button" data-step="1" aria-label={t('Next slide', 'Vue suivante')}>
+          <Icon name="next" />
+        </button>
+        <span class="num" data-index>
+          01
+        </span>
+        <div class="scale">
+          {slides.map(({ id, title }, index) => (
+            <button
+              type="button"
+              data-slide={index}
+              aria-label={title}
+              aria-current={index === 0 ? 'true' : 'false'}
+              data-line={lines[index][0]}
+              data-accent={lines[index][1]}
+              data-intro={slides[index].intro}
+              data-title={title}
+              data-link={
+                index === 0
+                  ? t('Explore services', 'Nos services')
+                  : t('View service', 'Voir le service')
+              }
+              data-href={index === 0 ? '#services' : home + 'services/' + id + '/'}
+              data-contact={home + 'contact/' + (index ? '?service=' + id : '')}
+            ></button>
+          ))}
+        </div>
+        <span class="num total">04</span>
+      </div>
+      <a class="scroll" href="#services">
+        {t('Scroll to explore', 'Découvrir')}
+        <Icon name="down" size={18} />
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+  const hero = document.querySelector('.hero')
+  if (hero) {
+    const screens = [...hero.querySelectorAll<HTMLElement>('[data-slide]')]
+    const photos = hero.querySelectorAll('.backdrop')
+    let active = 0
+    function display(target: number) {
+      active = (target + screens.length) % screens.length
+      const data = screens[active].dataset
+      photos.forEach((photo, i) => photo.classList.toggle('visible-slide', i === active))
+      screens.forEach((btn, i) => btn.setAttribute('aria-current', String(i === active)))
+      hero!
+        .querySelectorAll<HTMLElement>('[data-field]')
+        .forEach((node) => (node.textContent = data[node.dataset.field!]!))
+      hero!.querySelector('[data-more]')!.setAttribute('href', data.href!)
+      hero!.querySelector('[data-brief]')!.setAttribute('href', data.contact!)
+      hero!.querySelector('[data-index]')!.textContent = String(active + 1).padStart(2, '0')
+    }
+    screens.forEach((btn, i) => btn.addEventListener('click', () => display(i)))
+    hero
+      .querySelectorAll<HTMLElement>('[data-step]')
+      .forEach((btn) => btn.addEventListener('click', () => display(active + Number(btn.dataset.step))))
+  }
+</script>
+<style>
+  .hero {
+    isolation: isolate;
+    position: relative;
+    background: #10141d;
+    color: white;
+    --accent: #e0b463;
+  }
+  .hero :global(.backdrop),
+  .hero::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    object-position: 60% 22%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .hero :global(.visible-slide) {
+    opacity: 1;
+  }
+  .hero::before {
+    content: '';
+    z-index: -1;
+    opacity: 1;
+    background:
+      linear-gradient(90deg, #080e19ed 0%, #090f1ccf 26%, #0a101c75 49%, #0b101827 74%),
+      linear-gradient(0deg, #050a13cb 0%, transparent 32%, transparent 75%, #080d1844);
+  }
+  .stage {
+    min-height: clamp(695px, 94svh, 980px);
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--bar);
+  }
+  .copy {
+    margin-block: auto;
+    padding-block: clamp(82px, 9vh, 145px) clamp(58px, 8vh, 120px);
+    max-width: min(65%, 840px);
+  }
+  h1 {
+    font-size: clamp(3.7rem, 5.95vw, 6.55rem);
+    line-height: 1.03;
+    letter-spacing: -0.054em;
+    margin: 1.55rem 0 1.45rem;
+    text-wrap: initial;
+  }
+  h1 em {
+    display: block;
+    color: var(--accent);
+    font-style: normal;
+  }
+  .hero-intro {
+    max-width: 43ch;
+    font-size: clamp(1.06rem, 1.42vw, 1.36rem);
+    line-height: 1.6;
+    color: #f1f3f5;
+  }
+  .pair,
+  .more,
+  .deck,
+  .controls,
+  .scroll,
+  .scale {
+    display: flex;
+    align-items: center;
+  }
+  .pair {
+    margin-top: 2.15rem;
+    gap: 2.1rem;
+    flex-wrap: wrap;
+  }
+  .more {
+    gap: 13px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    min-height: 48px;
+  }
+  .more :global(svg),
+  .scroll :global(svg) {
+    color: var(--accent);
+  }
+  .more:hover,
+  .scroll:hover {
+    color: var(--accent);
+  }
+  .deck {
+    justify-content: space-between;
+    padding-block: 1.58rem 2rem;
+    border-top: 1px solid #ffffff40;
+  }
+  .controls {
+    gap: 12px;
+  }
+  [data-step] {
+    border: 1px solid #ffffff70;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    height: 46px;
+    width: 46px;
+  }
+  [data-step]:hover {
+    border-color: var(--accent);
+    background: #ffffff18;
+  }
+  .num {
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+  [data-index] {
+    margin-left: 1.2rem;
+  }
+  .total {
+    color: #d5d7dd;
+  }
+  .scale {
+    width: clamp(120px, 12vw, 220px);
+  }
+  [data-slide] {
+    position: relative;
+    flex: 1;
+    height: 40px;
+  }
+  [data-slide]::before {
+    position: absolute;
+    content: '';
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background: #ffffff55;
+  }
+  [data-slide]:hover::before,
+  [data-slide][aria-current='true']::before {
+    background: var(--accent);
+    height: 3px;
+  }
+  .scroll {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    gap: 1rem;
+    min-height: 44px;
+  }
+  :global(html:not(.js)) .controls {
+    display: none;
+  }
+  @media (max-width: 1050px) {
+    .hero :global(.backdrop) {
+      object-position: 81% 20%;
+    }
+    .copy {
+      max-width: 82%;
+    }
+    .hero::before {
+      background:
+        linear-gradient(90deg, #080e19ed, #080e19a1 48%, #080e1922),
+        linear-gradient(0deg, #070c16b0, transparent 55%, #070c163d);
+    }
+  }
+  @media (max-width: 760px) {
+    .stage {
+      min-height: max(720px, 96svh);
+    }
+    .copy {
+      padding-block: clamp(180px, 28svh, 310px) 2.6rem;
+      max-width: 100%;
+      margin-bottom: 0;
+    }
+    h1 {
+      font-size: clamp(2.18rem, 10.35vw, 4rem);
+      margin: 1rem 0;
+    }
+    .hero-intro {
+      font-size: 1rem;
+      line-height: 1.55;
+      max-width: 36ch;
+    }
+    .hero :global(.backdrop) {
+      object-position: 75% 0;
+      height: 70%;
+    }
+    .hero::before {
+      background: linear-gradient(
+        0deg,
+        #10141d 31%,
+        #10141de6 43%,
+        #10141d99 59%,
+        #10141d14 74%,
+        #080d187a
+      );
+    }
+    .pair {
+      gap: 1.2rem;
+      margin-top: 1.6rem;
+    }
+    .more {
+      font-size: 0.86rem;
+      gap: 0.6rem;
+    }
+    .deck {
+      padding-block: 1.1rem 1.5rem;
+    }
+    .scroll {
+      display: none;
+    }
+    .controls {
+      width: 100%;
+      gap: 10px;
+    }
+    .scale {
+      flex: 1;
+    }
+    [data-index] {
+      margin-left: auto;
+      padding-left: 1rem;
+    }
+    .pair .btn {
+      gap: 0.5rem;
+    }
+  }
+  @media (max-width: 390px) {
+    .pair {
+      gap: 0.85rem;
+    }
+    .pair .btn {
+      padding-inline: 0.8rem;
+    }
+    .more :global(svg) {
+      display: none;
+    }
+    .more {
+      font-size: 0.8rem;
+    }
+  }
+</style>

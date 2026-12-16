@@ -1,0 +1,31 @@
+{
+  "name": "elcomware-prototype",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "npm run check && npm run build && node scripts/check-build.mjs",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests scripts *.ts *.mjs",
+    "format:check": "prettier --check src tests scripts *.ts *.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "7.5.2",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "~5.9.3"
+  }
+}

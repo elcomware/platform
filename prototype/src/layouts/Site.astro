@@ -1,0 +1,489 @@
+---
+import '../styles/global.css'
+import Icon from '../components/Icon.astro'
+interface Props {
+  lang: 'en' | 'fr'
+  path: string
+  title: string
+  description: string
+}
+const { lang, path, title, description } = Astro.props
+const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
+const home = '/' + lang + '/'
+const paired = (code: string) =>
+  path === '404' ? '/' + code + '/' : '/' + code + '/' + (path ? path + '/' : '')
+const other = t('fr', 'en')
+const primary = [
+  ['services', t('Services', 'Services')],
+  ['work', t('Our work', 'Projets')],
+  ['about', t('About', 'À propos')],
+  ['insights', t('Insights', 'Conseils')],
+]
+const start = t('Start a project', 'Parler d’un projet')
+const secondary = [
+  ['sectors', t('Sectors', 'Secteurs')],
+  ['products', t('Products', 'Produits')],
+  ['contact', t('Contact', 'Contact')],
+]
+const studio = !path || path === 'concepts/studio'
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Elcomware</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    {['en', 'fr'].map((code) => (
+      <link rel="alternate" hreflang={code} href={paired(code)} />
+    ))}
+    <link rel="preload" href="/fonts/Montserrat_700Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Inter_400Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      const root = document.documentElement
+      root.classList.add('js')
+      try {
+        if (localStorage.getItem('ew-theme') === 'dark') root.dataset.theme = 'dark'
+      } catch {}
+    </script>
+  </head>
+  <body id="top">
+    <a href="#main" class="skip">
+      {t('Skip to content', 'Aller au contenu')}
+    </a>
+    <header class:list={['mast', { overlay: studio }]}>
+      <div class="wrap mast-row">
+        <a class="logo" href={home} aria-label={t('Elcomware home', 'Accueil Elcomware')}>
+          <img class="on-dark" width="2000" height="520" src="/brand/elcomware.svg" alt="Elcomware" />
+          <img
+            class="on-light"
+            width="2000"
+            height="520"
+            src="/brand/elcomware-dark.svg"
+            alt="Elcomware"
+          />
+        </a>
+        <nav class="primary" aria-label={t('Main menu', 'Menu principal')}>
+          {primary.map(([id, label]) => (
+            <a aria-current={path.split('/')[0] === id ? 'page' : undefined} href={home + id + '/'}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <a
+            class="locale"
+            data-pair
+            href={paired(other)}
+            hreflang={other}
+            lang={other}
+            aria-label={t('Français', 'English')}
+          >
+            <Icon name="globe" size={17} />
+            {other.toUpperCase()}
+          </a>
+          <button
+            id="theme"
+            type="button"
+            aria-label={t('Dark theme', 'Thème sombre')}
+            aria-pressed="false"
+          >
+            <Icon name="sun" size={19} />
+            <Icon name="moon" size={19} />
+          </button>
+          <a class="btn start" href={home + 'contact/'}>
+            {start}
+            <Icon name="diagonal" size={16} />
+          </a>
+          <button
+            id="menu-toggle"
+            type="button"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <Icon name="menu" size={23} />
+            <Icon name="close" size={23} />
+          </button>
+        </div>
+      </div>
+      <nav id="mobile-nav" aria-label={t('Mobile navigation', 'Navigation mobile')}>
+        <div class="wrap">
+          {primary.concat(secondary.slice(0, 2)).map(([id, label]) => (
+            <a href={home + id + '/'}>
+              {label}
+              <Icon name="diagonal" size={17} />
+            </a>
+          ))}
+          <a class="btn" href={home + 'contact/'}>
+            {start}
+            <Icon name="next" />
+          </a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      {path !== 'contact' && path !== 'concepts' && (
+        <div class="wrap invitation">
+          <h2>
+            {t(
+              'What would make work easier for your team?',
+              'Comment faciliter le travail de votre équipe ?',
+            )}
+          </h2>
+          <a class="btn" href={home + 'contact/'}>
+            {start}
+            <Icon name="diagonal" />
+          </a>
+        </div>
+      )}
+      <div class="wrap directory">
+        <div>
+          <a class="logo" href={home}>
+            <img width="2000" height="520" src="/brand/elcomware.svg" alt="Elcomware" />
+          </a>
+          <p>
+            {t(
+              'Building customised solutions that help people work better.',
+              'Des solutions sur mesure pour mieux travailler.',
+            )}
+          </p>
+        </div>
+        <div>
+          {primary.map(([id, label]) => (
+            <a href={home + id + '/'}>{label}</a>
+          ))}
+        </div>
+        <div>
+          {secondary.map(([id, label]) => (
+            <a href={home + id + '/'}>{label}</a>
+          ))}
+          <a href={home + 'privacy/'}>{t('Privacy', 'Confidentialité')}</a>
+        </div>
+      </div>
+      <div class="wrap credits">
+        <span>© {new Date().getUTCFullYear()} Elcomware</span>
+        <a href={home + 'concepts/'}>{t('Compare homepages', 'Comparer les pages d’accueil')}</a>
+        <a href="#top">
+          {t('Back to top', 'Haut de page')} <Icon name="down" size={15} />
+        </a>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!
+      const menu = document.querySelector<HTMLElement>('#mobile-nav')!
+      function setMenu(open: boolean) {
+        toggle.setAttribute('aria-expanded', String(open))
+        menu.classList.toggle('open', open)
+      }
+      toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')))
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.classList.contains('open')) {
+          setMenu(false)
+          toggle.focus()
+        }
+      })
+      for (const name of ['click', 'focusin'])
+        document.addEventListener(name, (ev) => {
+          if (ev.target instanceof Element && !ev.target.closest('header')) setMenu(false)
+        })
+      matchMedia('(min-width: 1051px)').addEventListener('change', () => setMenu(false))
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!
+      const html = document.documentElement
+      function sync() {
+        theme.setAttribute('aria-pressed', String(html.dataset.theme === 'dark'))
+      }
+      sync()
+      theme.addEventListener('click', () => {
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark'
+        sync()
+        try {
+          localStorage.setItem('ew-theme', html.dataset.theme)
+        } catch {}
+      })
+      // Keep public filters and starting choices only. Never copy fields from a brief.
+      const locale = document.querySelector<HTMLAnchorElement>('a[data-pair]')!
+      const next = new URL(locale.href)
+      function pairLink() {
+        const query = new URLSearchParams(location.search)
+        for (const [key, values] of Object.entries({
+          service: ['identity', 'technology', 'environment'],
+          goal: ['launch', 'upgrade'],
+        })) {
+          const value = query.get(key)
+          if (value && values.includes(value)) next.searchParams.set(key, value)
+          else next.searchParams.delete(key)
+        }
+        locale.href = next.href
+      }
+      pairLink()
+      locale.addEventListener('click', pairLink)
+    </script>
+  </body>
+</html>
+<style>
+  .skip {
+    position: fixed;
+    z-index: 20;
+    left: 1rem;
+    top: -120px;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #111;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .mast {
+    position: relative;
+    z-index: 5;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    color: white;
+    background: linear-gradient(#090d16b3, #090d163d);
+    border-color: #ffffff30;
+    --accent: #e6bc73;
+  }
+  .mast-row,
+  .primary,
+  .actions,
+  .locale,
+  .invitation,
+  .credits {
+    display: flex;
+    align-items: center;
+  }
+  .mast-row,
+  .invitation,
+  .credits {
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .mast-row {
+    min-height: var(--bar);
+  }
+  .logo {
+    display: block;
+    width: clamp(164px, 15vw, 218px);
+    margin-left: -1.4%;
+    flex: none;
+  }
+  .on-dark,
+  :global([data-theme='dark']) .on-light,
+  .overlay .on-light {
+    display: none;
+  }
+  :global([data-theme='dark']) .on-dark,
+  .overlay .on-dark {
+    display: block;
+  }
+  .primary {
+    gap: clamp(20px, 2.5vw, 45px);
+  }
+  .primary a,
+  .actions {
+    font-size: 0.91rem;
+    font-weight: 700;
+  }
+  .primary a {
+    position: relative;
+    padding: 0.7rem 0;
+  }
+  .primary a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.32rem;
+    background: var(--accent);
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+  .primary a:hover::after,
+  .primary [aria-current]::after {
+    transform: scaleX(1);
+  }
+  .actions {
+    gap: 6px;
+  }
+  .locale {
+    font-size: 0.79rem;
+    gap: 7px;
+    padding: 8px;
+    min-height: 44px;
+  }
+  .actions button {
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    display: none;
+  }
+  :global(.js) #theme {
+    display: flex;
+  }
+  .actions button:hover,
+  .locale:hover {
+    color: var(--accent);
+  }
+  .actions button[aria-pressed='false'] :global(.icon-sun),
+  .actions button[aria-pressed='true'] :global(.icon-moon),
+  .actions button[aria-expanded='false'] :global(.icon-close),
+  .actions button[aria-expanded='true'] :global(.icon-menu) {
+    display: none;
+  }
+  .start {
+    margin-left: 12px;
+    font-size: 0.87rem;
+    padding: 0.8rem 1.18rem;
+    min-height: 45px;
+    gap: 0.9rem;
+  }
+  #mobile-nav {
+    display: none;
+  }
+  footer {
+    background: #0f131b;
+    color: #fff;
+  }
+  .invitation {
+    padding-block: clamp(54px, 6vw, 96px);
+    border-bottom: 1px solid #ffffff35;
+  }
+  .invitation h2 {
+    max-width: 19ch;
+  }
+  .invitation .btn {
+    flex-shrink: 0;
+  }
+  .directory {
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: 2fr 1fr 1fr;
+    padding-block: 4.5rem;
+  }
+  .directory > div:not(:first-child) {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    align-content: start;
+  }
+  .directory p {
+    max-width: 32ch;
+    color: #bcc5d2;
+    margin-top: 1rem;
+  }
+  .directory .logo {
+    margin-left: -0.8rem;
+  }
+  footer a:not(.btn):hover {
+    color: var(--gold);
+  }
+  .credits {
+    border-top: 1px solid #ffffff30;
+    padding-block: 1.6rem;
+    color: #bac3cf;
+    font-size: 0.83rem;
+    flex-wrap: wrap;
+  }
+  .credits :global(svg) {
+    transform: rotate(180deg);
+    margin-left: 0.3rem;
+  }
+  @media (max-width: 1050px) {
+    .primary {
+      display: none;
+    }
+    :global(.js) #menu-toggle {
+      display: flex;
+      margin-right: -8px;
+    }
+    #mobile-nav {
+      display: block;
+      padding: 1rem 0 2rem;
+      background: var(--paper);
+      color: var(--ink);
+      max-height: calc(100dvh - var(--bar));
+      overflow: auto;
+    }
+    :global(.js) #mobile-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      width: 100%;
+      box-shadow: 0 16px 30px #080d1a24;
+    }
+    :global(.js) #mobile-nav.open {
+      display: block;
+    }
+    :global(html:not(.js)) .overlay {
+      position: relative;
+      background: #0f131b;
+    }
+    #mobile-nav a:not(.btn) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.68rem 0;
+      font-weight: 700;
+      border-bottom: 1px solid var(--line);
+    }
+    #mobile-nav .btn {
+      margin-top: 1.15rem;
+    }
+    .start {
+      margin-right: 8px;
+    }
+  }
+  @media (max-width: 760px) {
+    .start {
+      display: none;
+    }
+    .actions {
+      gap: 0;
+    }
+    .invitation {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    .directory {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem 1rem;
+      padding-block: 3rem;
+    }
+    .directory > div:first-child {
+      grid-column: 1/-1;
+    }
+    .credits {
+      gap: 0.65rem 1rem;
+    }
+    .mast-row {
+      gap: 0.2rem;
+    }
+    .mast-row .logo {
+      width: clamp(136px, 42vw, 180px);
+      margin-left: -9px;
+    }
+    .locale {
+      gap: 4px;
+      padding-inline: 5px;
+    }
+  }
+  @media (max-width: 355px) {
+    .locale :global(.icon) {
+      display: none;
+    }
+  }
+</style>

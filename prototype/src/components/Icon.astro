@@ -1,0 +1,36 @@
+---
+const icons = {
+  next: 'M3 12h18m-7-7 7 7-7 7',
+  back: 'M21 12H3m7 7-7-7 7-7',
+  diagonal: 'M5 19 19 5M6 5h13v13',
+  down: 'M12 3v18m7-7-7 7-7-7',
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+  moon: 'M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z',
+  menu: 'M2 7h20M2 16h20',
+  close: 'M4 4l16 16M4 20 20 4',
+  identity: 'M3 15 15 3l6 6L9 21H3zm9-9 6 6M3 15l6 6',
+  technology: 'M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18',
+  environment: 'M3 4h18v12H3zM7 20h10m-5-4v4',
+}
+interface Props {
+  name: keyof typeof icons
+  size?: number
+}
+const { name, size = 20 } = Astro.props
+---
+
+<svg
+  class={'icon icon-' + name}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d={icons[name]} />
+</svg>

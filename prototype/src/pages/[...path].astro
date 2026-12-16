@@ -1,0 +1,81 @@
+---
+import Site from '../layouts/Site.astro'
+import Home from '../components/Home.astro'
+import Interior from '../components/Interior.astro'
+import Brief from '../components/Brief.astro'
+import { editorial } from '../data/editorial'
+import type { GetStaticPaths } from 'astro'
+
+export const getStaticPaths = (() => {
+  const concepts = ['concepts', 'concepts/studio', 'concepts/work', 'concepts/institution']
+  const aliases = ['', ...concepts].map((path) => ({
+    params: { path: path || undefined },
+    props: { lang: 'en' as const, path },
+  }))
+  const pages = (['en', 'fr'] as const).flatMap((lang) => {
+    const sections = ['services', 'work', 'insights'] as const
+    const paths = [
+      '',
+      ...concepts,
+      'contact',
+      'privacy',
+      'about',
+      'products',
+      'sectors',
+      ...sections.flatMap((section) => [
+        section,
+        ...editorial[lang][section].map((row) => section + '/' + row.id),
+      ]),
+    ]
+    return paths.map((path) => ({
+      params: { path: [lang, path].filter(Boolean).join('/') },
+      props: { lang, path },
+    }))
+  })
+  return [...aliases, ...pages]
+}) satisfies GetStaticPaths
+
+interface Props {
+  lang: 'en' | 'fr'
+  path: string
+}
+const { lang, path } = Astro.props
+const t = (en: string, fr: string) => (lang === 'en' ? en : fr)
+const names: Record<string, string> = {
+  '': t('Helping people work better', 'Aider chacun à mieux travailler'),
+  concepts: t('Compare homepages', 'Comparer les pages d’accueil'),
+  'concepts/studio': t('Studio concept', 'Concept Studio'),
+  'concepts/work': t('Portfolio concept', 'Concept Projets'),
+  'concepts/institution': t('Institution concept', 'Concept Institution'),
+  contact: t('Project brief', 'Demande de projet'),
+  privacy: t('Privacy', 'Confidentialité'),
+  services: 'Services',
+  work: t('Our work', 'Nos projets'),
+  insights: t('Insights', 'Conseils'),
+  about: t('About', 'À propos'),
+  products: t('Products', 'Produits'),
+  sectors: t('Sectors', 'Secteurs'),
+}
+const [section, slug] = path.split('/')
+const detail = ['work', 'services', 'insights'].includes(section)
+  ? editorial[lang][section as keyof typeof editorial.en].find((item) => item.id === slug)
+  : undefined
+const title = detail?.title ?? names[path]
+if (!title) throw new Error('Missing translation for ' + lang + '/' + path)
+const description =
+  detail?.intro ??
+  t(
+    'Custom identity systems, software and ergonomic spaces for institutions.',
+    'Identités de marque, logiciels et espaces ergonomiques sur mesure pour les institutions.',
+  )
+---
+
+<Site {lang} {path} {title} {description}>
+  {path === 'contact' ? (
+    <Brief {lang} />
+  ) : !path || section === 'concepts' ? (
+    <Home {lang} {path} />
+  ) : (
+    <Interior {lang} {path} />
+  )}
+</Site>

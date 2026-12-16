@@ -1,0 +1,39 @@
+---
+import Site from '../layouts/Site.astro'
+---
+
+<Site lang="en" title="Page not found · Page introuvable" description="Elcomware" path="404">
+  <section class="wrap lost">
+    <p class="eyebrow">Elcomware · 404</p>
+    <h1>
+      Page not found. <span lang="fr">Page introuvable.</span>
+    </h1>
+    <p>
+      Choose a language to return home.
+      <br />
+      <span lang="fr">Choisissez une langue pour revenir à l’accueil.</span>
+    </p>
+    <a href="/en/" class="btn">
+      Home in English
+    </a>
+    <a href="/fr/" lang="fr" class="btn">
+      Accueil en français
+    </a>
+  </section>
+</Site>
+<style>
+  .lost {
+    padding-block: var(--space);
+  }
+  h1 {
+    margin-block: 1.4rem;
+    max-width: 19ch;
+  }
+  h1 span {
+    display: block;
+    color: var(--accent);
+  }
+  .lost a {
+    margin: 1.75rem 0.7rem 0 0;
+  }
+</style>

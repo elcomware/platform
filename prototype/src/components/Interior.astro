@@ -1,0 +1,940 @@
+---
+import Photo from './Photo.astro'
+import { editorial, type ServiceId } from '../data/editorial'
+
+interface Props {
+  lang: 'en' | 'fr'
+  path: string
+}
+const { lang, path } = Astro.props
+const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
+const href = (slug: string) => `/${lang}/${slug}/`
+const brief = (id: ServiceId) => `${href('contact')}?service=${id}`
+const number = (i: number) => String(i + 1).padStart(2, '0')
+const { services, work, insights } = editorial[lang]
+const [section, slug] = path.split('/')
+const service = services.find((item) => section === 'services' && item.id === slug)
+const project = work.find((item) => section === 'work' && item.id === slug)
+const insight = insights.find((item) => section === 'insights' && item.id === slug)
+const topics = {
+  identity: t('Brand identity', 'Identité visuelle'),
+  technology: t('Software', 'Logiciels'),
+  environment: t('Workspaces', 'Espaces de travail'),
+}
+const insightTopic = {
+  'brand-guide': 'identity',
+  handoffs: 'technology',
+  'shared-desk': 'environment',
+} as const
+const relatedId = service?.id ?? project?.service ?? (insight && insightTopic[insight.id])
+const relatedProject = work.find((item) => item.service === relatedId)
+const relatedInsight = insights.find((item) => insightTopic[item.id] === relatedId)
+const relatedService = services.find((item) => item.id === relatedId)
+const headings: Record<string, [string, string, string]> = {
+  services: [
+    t('Services', 'Services'),
+    t('What we build', 'Nos savoir-faire'),
+    t(
+      'We design the materials, software and spaces your team uses every day. Start with the part that needs attention first.',
+      'Nous concevons les supports, les logiciels et les espaces que vos équipes utilisent au quotidien. Commencez par votre besoin le plus urgent.',
+    ),
+  ],
+  work: [
+    t('Our work', 'Nos projets'),
+    t('Projects in context', 'Exemples de projets'),
+    t(
+      'Three design concepts show how we would approach a brief. Each explores a fictional situation, from the first constraint to a practical test.',
+      'Trois études de cas fictives illustrent notre démarche, de la première contrainte à l’essai en situation réelle.',
+    ),
+  ],
+  insights: [
+    t('Insights', 'Conseils'),
+    t('Practical guides', 'Guides pratiques'),
+    t(
+      'Short exercises to try with your team before you commission a redesign, change software or order equipment.',
+      'Des exercices à essayer en équipe avant de revoir votre identité, de changer de logiciel ou de commander du matériel.',
+    ),
+  ],
+  sectors: [
+    t('Sectors', 'Secteurs'),
+    t('Who we design for', 'À qui s’adressent nos services ?'),
+    t(
+      'A school office, a grants team and a reception desk each have a different rhythm. See how those differences shape the brief.',
+      'Un secrétariat scolaire, une équipe qui gère des subventions et un service d’accueil ont chacun leur rythme. Ces différences orientent nos choix.',
+    ),
+  ],
+  products: [
+    t('Products', 'Produits'),
+    t('In development', 'En développement'),
+    t(
+      'Two products are in development at Elcomware. We’ll publish details and release dates here once they’re confirmed.',
+      'Elcomware développe deux produits. Nous publierons ici leurs caractéristiques et leurs dates de lancement dès leur confirmation.',
+    ),
+  ],
+  about: [
+    t('About Elcomware', 'À propos d’Elcomware'),
+    t('How we work together', 'Notre façon de travailler'),
+    t(
+      'We work with institutions to make everyday tasks easier. We start with the people doing the work, their surroundings and the budget available.',
+      'Nous aidons les institutions à simplifier le travail quotidien. Nous partons des besoins des équipes, de leur environnement et du budget disponible.',
+    ),
+  ],
+  privacy: [
+    t('Site information', 'À propos du site'),
+    t('Privacy in this prototype', 'Confidentialité du prototype'),
+    t(
+      'This is a demonstration of the Elcomware website. Use fictional details whenever you try the project form.',
+      'Ce site est une démonstration du futur site d’Elcomware. Utilisez des données fictives pour essayer le formulaire de projet.',
+    ),
+  ],
+}
+const stages = [
+  {
+    title: t('Discover', 'Découvrir'),
+    action: t(
+      'We observe one task from start to finish and agree on what needs to improve.',
+      'Nous observons une tâche du début à la fin pour définir ensemble ce qui doit changer.',
+    ),
+    client: t(
+      'Introduce the people who do the work. Share a sample, a deadline and a budget range.',
+      'Présentez-nous les personnes concernées. Précisez votre délai et votre budget, puis fournissez un exemple.',
+    ),
+    handover: t(
+      'A written brief with priorities, constraints and a way to check success.',
+      'Un cahier des charges qui précise les priorités, les contraintes et les critères de réussite.',
+    ),
+  },
+  {
+    title: t('Develop', 'Développer'),
+    action: t(
+      'We turn the brief into a sample your team can try, from a working form to a full-size desk layout.',
+      'Nous préparons une version à essayer, par exemple un formulaire fonctionnel ou un plan de bureau à taille réelle.',
+    ),
+    client: t(
+      'Ask staff to try the sample, flag problems and approve the changes that matter most.',
+      'Invitez vos équipes à essayer le prototype, à signaler les difficultés et à valider les changements prioritaires.',
+    ),
+    handover: t(
+      'A tested prototype, a list of decisions and a costed plan for delivery.',
+      'Un prototype testé, un relevé des décisions et un plan de réalisation chiffré.',
+    ),
+  },
+  {
+    title: t('Deploy', 'Déployer'),
+    action: t(
+      'We put the design in place and walk through a normal working day with your team.',
+      'Nous mettons la solution en place et vérifions avec votre équipe les tâches d’une journée type.',
+    ),
+    client: t(
+      'Arrange access, name the person responsible for upkeep and check the finished work with us.',
+      'Organisez les accès, désignez un responsable du suivi et vérifiez le résultat avec nous.',
+    ),
+    handover: t(
+      'The finished setup, editable files or equipment records, training and a maintenance guide.',
+      'La solution installée, les fichiers modifiables ou les fiches du matériel, une formation et un guide d’entretien.',
+    ),
+  },
+]
+const sectorNeeds = {
+  school: t(
+    'Help families find the right dates and documents, whether they visit the school office or read a message on a phone.',
+    'Aidez les familles à repérer les dates et les pièces à fournir, au secrétariat comme sur leur téléphone.',
+  ),
+  ngo: t(
+    'Let applicants follow a funding request while programme staff check documents and assign reviewers.',
+    'Permettez aux candidats de suivre leur demande pendant que l’équipe vérifie les pièces et répartit les dossiers.',
+  ),
+  reception: t(
+    'Make it easy to greet a visitor, check a booking and exchange paperwork at a desk shared across shifts.',
+    'Facilitez l’accueil, la vérification des rendez-vous et la remise de documents au comptoir que se partagent plusieurs équipes.',
+  ),
+}
+const privacyNotes = [
+  [
+    t('Trying the form', 'Essai du formulaire'),
+    t(
+      'Your browser checks the fields and simulates a reply. Elcomware receives no enquiry. Leave out real names, contact details and any confidential information.',
+      'Votre navigateur vérifie les champs et simule une réponse. Elcomware ne reçoit aucune demande. N’indiquez ni noms réels, ni coordonnées personnelles, ni informations confidentielles.',
+    ),
+  ],
+  [
+    t('Downloading a brief', 'Téléchargement de la demande'),
+    t(
+      'If you download a copy, it contains the details you entered. You control that file. Remove it from your downloads after testing on a shared device.',
+      'La copie téléchargée contient les données que vous avez saisies. Si vous utilisez un appareil partagé, supprimez le fichier après votre essai.',
+    ),
+  ],
+  [
+    t('Browser settings', 'Réglages du navigateur'),
+    t(
+      'The site can remember your display preference in this browser. To reset it, clear the site data in your browser settings.',
+      'Ce site peut mémoriser votre préférence d’affichage dans ce navigateur. Pour la réinitialiser, effacez les données du site dans les réglages du navigateur.',
+    ),
+  ],
+]
+const heading = headings[section]
+const detail = service ?? project ?? insight
+const backLabel = service
+  ? t('All services', 'Tous les services')
+  : project
+    ? t('Back to projects', 'Retour aux projets')
+    : t('All guides', 'Tous les guides')
+const start = t('Start a project', 'Présenter un projet')
+const concept = t('Design concept', 'Étude fictive')
+const tileSizes = '(max-width: 672px) 88vw, (max-width: 896px) 43vw, (max-width: 1560px) 28vw, 430px'
+const heroSizes = '(max-width: 896px) 88vw, (max-width: 1560px) 41vw, 620px'
+---
+
+<div class="wrap inside">
+  {!detail && heading && (
+    <header class:list={['overview', { paired: path === 'about' }]}>
+      <div>
+        <p class="eyebrow">{heading[0]}</p>
+        <h1>{heading[1]}</h1>
+        <p class="summary">{heading[2]}</p>
+      </div>
+      {path === 'about' && (
+        <div class="frame">
+          <Photo name="studio" alt="" priority sizes={heroSizes} />
+        </div>
+      )}
+    </header>
+  )}
+
+  {path === 'services' && (
+    <div class="tiles">
+      {services.map((item, i) => (
+        <a class="tile" href={href('services/' + item.id)}>
+          <div class="frame">
+            <Photo name={item.id} alt="" priority={i === 0} sizes={tileSizes} />
+          </div>
+          <p class="eyebrow">
+            {number(i)} &nbsp; / &nbsp; {topics[item.id]}
+          </p>
+          <h2>{item.title}</h2>
+          <p>{item.intro}</p>
+          <span class="go">{t('Explore service', 'Découvrir le service')}</span>
+        </a>
+      ))}
+    </div>
+  )}
+
+  {path === 'work' && (
+    <section aria-label={t('Project index', 'Catalogue des projets')} data-work-index>
+      <div
+        class="filters"
+        role="group"
+        aria-label={t('Filter by service', 'Filtrer par service')}
+        hidden
+      >
+        <button type="button" data-filter="all" aria-pressed="true">
+          {t('All projects', 'Tous les projets')}
+        </button>
+        {services.map((item) => (
+          <button type="button" data-filter={item.id} aria-pressed="false">
+            {topics[item.id]}
+          </button>
+        ))}
+      </div>
+      <p
+        role="status"
+        class="visually-hidden"
+        data-total
+        data-label={t('Projects shown', 'Nombre de projets affichés')}
+      ></p>
+      <div class="tiles">
+        {work.map((item) => (
+          <a
+            class="tile"
+            href={href('work/' + item.id)}
+            data-project={item.id}
+            data-service={item.service}
+          >
+            <div class="frame">
+              <Photo name={item.service} alt="" sizes={tileSizes} />
+            </div>
+            <p class="eyebrow">
+              {concept} &nbsp; / &nbsp; {item.sector}
+            </p>
+            <h2>{item.title}</h2>
+            <p>{item.intro}</p>
+            <span class="go">{t('View concept', 'Voir l’étude')}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {path === 'insights' && (
+    <section aria-label={t('Guide library', 'Liste des guides')} data-insights>
+      <div class="search-tools" hidden>
+        <label for="find-guide">{t('Search guides', 'Rechercher un guide')}</label>
+        <div class="query">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="21"
+            height="21"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            type="search"
+            id="find-guide"
+            placeholder={t('Try “desk” or “letter”', 'Essayez « bureau » ou « lettre »')}
+          />
+        </div>
+        <p role="status" class="count" data-total data-label={t('Guides found', 'Guides trouvés')}></p>
+      </div>
+      {insights.map((item) => (
+        <a
+          class="reading"
+          href={href('insights/' + item.id)}
+          data-article={item.id}
+          data-body={item.sections.map((part) => part.heading + ' ' + part.body).join(' ')}
+        >
+          <div class="frame">
+            <Photo
+              name={insightTopic[item.id]}
+              alt=""
+              sizes="(max-width: 672px) 88vw, (max-width: 1560px) 31vw, 460px"
+            />
+          </div>
+          <div>
+            <p class="eyebrow">{topics[insightTopic[item.id]]}</p>
+            <h2>{item.title}</h2>
+            <p>{item.intro}</p>
+            <span class="go">{t('Read guide', 'Lire le guide')}</span>
+          </div>
+        </a>
+      ))}
+      <div data-empty hidden>
+        <h2>{t('No guides found', 'Aucun guide trouvé')}</h2>
+        <p>
+          {t(
+            'Try a shorter search or browse all three guides.',
+            'Essayez un autre terme ou consultez les trois guides.',
+          )}
+        </p>
+        <button type="button" class="btn outline" data-clear>
+          {t('Clear search', 'Effacer la recherche')}
+        </button>
+      </div>
+    </section>
+  )}
+
+  {path === 'sectors' &&
+    work.map((item, i) => (
+      <section class="row">
+        <div>
+          <p class="eyebrow">
+            {number(i)} &nbsp; / &nbsp; {topics[item.service]}
+          </p>
+          <h2>{item.sector}</h2>
+        </div>
+        <div>
+          <p>{sectorNeeds[item.id]}</p>
+          <a class="go" href={href('work/' + item.id)}>
+            {item.title} · {concept}
+          </a>
+        </div>
+      </section>
+    ))}
+
+  {path === 'products' &&
+    ['Studiora', 'BookSmith'].map((name) => (
+      <section class="product">
+        <h2>{name}</h2>
+        <p>{t('In development', 'En développement')}</p>
+      </section>
+    ))}
+
+  {path === 'about' &&
+    stages.map((stage, i) => (
+      <section class="row">
+        <div>
+          <p class="eyebrow">
+            {t('Stage', 'Étape')} {number(i)}
+          </p>
+          <h2>{stage.title}</h2>
+        </div>
+        <div>
+          <p>{stage.action}</p>
+          <dl>
+            <dt>{t('Your role', 'Votre rôle')}</dt>
+            <dd>{stage.client}</dd>
+            <dt>{t('What you receive', 'Ce que vous recevez')}</dt>
+            <dd>{stage.handover}</dd>
+          </dl>
+        </div>
+      </section>
+    ))}
+
+  {path === 'privacy' && (
+    <>
+      {privacyNotes.map(([title, description]) => (
+        <section class="row">
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </section>
+      ))}
+      <a class="btn outline" href={href('contact')}>
+        {t('Return to the form', 'Revenir au formulaire')}
+      </a>
+    </>
+  )}
+
+  {detail && relatedId && (
+    <article>
+      <a class="return" data-return-work={project?.service} href={href(section)}>
+        {backLabel}
+      </a>
+      <header class="paired">
+        <div>
+          <p class="eyebrow">
+            {project
+              ? concept + ' · ' + project.sector
+              : insight
+                ? 'Guide · ' + topics[relatedId]
+                : 'Service'}
+          </p>
+          <h1>{detail.title}</h1>
+          <p class="summary">{detail.intro}</p>
+          {!insight && (
+            <a class="btn" href={brief(relatedId)}>
+              {start}
+            </a>
+          )}
+        </div>
+        <div class="frame">
+          <Photo name={relatedId} alt="" priority sizes={heroSizes} />
+        </div>
+      </header>
+      {project && (
+        <p class="notice">
+          {t(
+            'This design study uses a fictional brief. It proposes a solution for discussion.',
+            'Cette étude repose sur une demande fictive. Elle propose une solution à discuter.',
+          )}
+        </p>
+      )}
+      {insight ? (
+        <div class="story">
+          {insight.sections.map((part, i) => (
+            <section>
+              <span class="ordinal" aria-hidden="true">
+                {number(i)}
+              </span>
+              <div>
+                <h2>{part.heading}</h2>
+                <p>{part.body}</p>
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <>
+          <section class="row">
+            <h2>
+              {service ? t('Where we start', 'Le point de départ') : t('The challenge', 'Le défi')}
+            </h2>
+            <p>{service?.problem ?? project?.challenge}</p>
+          </section>
+          {project && (
+            <section class="row">
+              <h2>{t('The approach', 'La démarche')}</h2>
+              <p>{project.approach}</p>
+            </section>
+          )}
+          <section class="row">
+            <h2>
+              {service ? t('What we deliver', 'Les livrables') : t('The proposal', 'La proposition')}
+            </h2>
+            <ul>
+              {(service?.deliverables ?? project?.details)?.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+          <section class="row">
+            <h2>
+              {service
+                ? t('Handover', 'La prise en main')
+                : t('How to test it', 'Comment tester la solution')}
+            </h2>
+            <p>{service?.handover ?? project?.test}</p>
+          </section>
+        </>
+      )}
+      <nav class="related" aria-label={t('Related pages', 'Pages associées')}>
+        {!service && relatedService && (
+          <a href={href('services/' + relatedId)}>
+            <span class="eyebrow">Service</span>
+            <span class="go">{relatedService.title}</span>
+          </a>
+        )}
+        {!project && relatedProject && (
+          <a href={href('work/' + relatedProject.id)}>
+            <span class="eyebrow">{concept}</span>
+            <span class="go">{relatedProject.title}</span>
+          </a>
+        )}
+        {!insight && relatedInsight && (
+          <a href={href('insights/' + relatedInsight.id)}>
+            <span class="eyebrow">Guide</span>
+            <span class="go">{relatedInsight.title}</span>
+          </a>
+        )}
+      </nav>
+    </article>
+  )}
+</div>
+
+<script>
+  function announceTotal(root: Element, value: number) {
+    const count = root.querySelector<HTMLElement>('[data-total]')!
+    count.textContent = count.dataset.label + ' · ' + value
+  }
+
+  const portfolio = document.querySelector('[data-work-index]')
+  if (portfolio) {
+    const buttons = [...portfolio.querySelectorAll<HTMLButtonElement>('[data-filter]')]
+    const projects = [...portfolio.querySelectorAll<HTMLAnchorElement>('[data-project]')]
+    function applyFilter(requested: string | null) {
+      const selected =
+        buttons.find((button) => button.dataset.filter === requested)?.dataset.filter ?? 'all'
+      const url = new URL(location.href)
+      if (selected === 'all') url.searchParams.delete('service')
+      else url.searchParams.set('service', selected)
+      if (url.href !== location.href) history.replaceState(history.state, '', url)
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === selected))
+      }
+      for (const project of projects) {
+        project.hidden = selected !== 'all' && selected !== project.dataset.service
+        project.setAttribute(
+          'href',
+          project.pathname + (selected === 'all' ? '' : '?service=' + selected),
+        )
+      }
+      announceTotal(portfolio!, projects.filter((item) => !item.hidden).length)
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', () => applyFilter(button.dataset.filter ?? null))
+    }
+    portfolio.querySelector<HTMLElement>('.filters')!.hidden = false
+    applyFilter(new URLSearchParams(location.search).get('service'))
+  }
+
+  const back = document.querySelector<HTMLAnchorElement>('[data-return-work]')
+  const selected = new URLSearchParams(location.search).get('service')
+  if (back && selected && selected === back.dataset.returnWork) back.search = '?service=' + selected
+
+  const library = document.querySelector('[data-insights]')
+  if (library) {
+    const search = library.querySelector<HTMLInputElement>('input[type="search"]')!
+    const empty = library.querySelector<HTMLElement>('[data-empty]')!
+    const normalise = (text: string) =>
+      text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+    const articles = [...library.querySelectorAll<HTMLElement>('[data-article]')].map((element) => ({
+      element,
+      text: normalise(element.textContent + ' ' + element.dataset.body),
+    }))
+    const update = () => {
+      const terms = normalise(search.value.trim()).split(/\s+/)
+      let found = 0
+      for (const article of articles) {
+        article.element.hidden = !terms.every((term) => article.text.includes(term))
+        if (!article.element.hidden) found++
+      }
+      empty.hidden = found !== 0
+      announceTotal(library, found)
+    }
+    library.querySelector<HTMLElement>('.search-tools')!.hidden = false
+    search.addEventListener('input', update)
+    empty.querySelector('button')!.addEventListener('click', () => {
+      search.value = ''
+      update()
+      search.focus()
+    })
+    window.addEventListener('pageshow', update)
+    update()
+  }
+</script>
+
+<style>
+  .inside {
+    padding-block: clamp(3rem, 6vw, 6.5rem) clamp(4rem, 8vw, 8rem);
+    overflow-wrap: anywhere;
+    color: var(--ink);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .inside h1,
+  .inside h2 {
+    font-family: Montserrat, Inter, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.044em;
+    color: var(--ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .inside h1 {
+    font-size: clamp(1.95rem, 5vw, 4.7rem);
+    line-height: 1.08;
+    max-width: 22ch;
+  }
+  .inside h2 {
+    font-size: clamp(1.45rem, 2.25vw, 2.2rem);
+    line-height: 1.2;
+  }
+  .inside :is(p:not(.eyebrow), dd, li) {
+    color: var(--muted);
+    line-height: 1.68;
+    font-size: clamp(1rem, 1.23vw, 1.12rem);
+    max-width: 62ch;
+    margin: 0;
+  }
+  .inside .eyebrow {
+    line-height: 1.55;
+    margin: 0 0 0.88rem;
+  }
+  .inside p.summary {
+    margin-top: 1.4rem;
+    font-size: clamp(1.1rem, 1.64vw, 1.33rem);
+    line-height: 1.56;
+    max-width: 56ch;
+  }
+  .inside :is(.tile, .reading, .story, [data-empty]) h2 + p {
+    margin-top: 0.85rem;
+  }
+  .overview,
+  .paired {
+    margin-bottom: clamp(2.3rem, 5vw, 5rem);
+  }
+  .paired {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(1.8rem, 5vw, 5.2rem);
+  }
+  .paired h1 {
+    font-size: clamp(1.95rem, 4.1vw, 4.05rem);
+  }
+  .frame {
+    border-radius: 10px;
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .paired .frame {
+    aspect-ratio: 1.2;
+  }
+  .frame :global(picture),
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .inside .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    margin-top: 1.65rem;
+  }
+  .return,
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.78em;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .return {
+    margin-bottom: 1.9rem;
+    font-size: 0.94rem;
+  }
+  .go {
+    margin-top: 1.2rem;
+  }
+  .go::after,
+  .return::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 1.4em;
+    line-height: 1;
+  }
+  .return::before {
+    content: '←';
+  }
+  a:hover .go,
+  a.go:hover,
+  .return:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame :global(img) {
+      transition: transform 0.4s ease;
+    }
+    a:is(:hover, :focus-visible) .frame :global(img) {
+      transform: scale(1.03);
+    }
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem clamp(1.4rem, 2.4vw, 2.8rem);
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+  }
+  .tile .frame {
+    margin-bottom: 1.5rem;
+  }
+  .tile h2 {
+    font-size: clamp(1.35rem, 2vw, 1.95rem);
+  }
+  .tile .go {
+    margin-top: auto;
+    padding-top: 1.4rem;
+  }
+  .tile p.eyebrow {
+    font-size: 0.75rem;
+  }
+  .filters,
+  .search-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.25rem;
+  }
+  .filters button {
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.45;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    min-block-size: 44px;
+    padding: 0.65rem 1.05rem;
+  }
+  .filters button:hover {
+    border-color: var(--accent);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .search-tools {
+    gap: 1rem;
+  }
+  .search-tools label {
+    font-weight: 600;
+  }
+  .query {
+    display: flex;
+    align-items: center;
+    width: min(100%, 27rem);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding-inline: 1rem;
+    gap: 0.8rem;
+    background: var(--soft);
+    color: var(--muted);
+  }
+  .query:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .query input {
+    width: 100%;
+    min-width: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    padding-block: 0.8rem;
+    color: var(--ink);
+    outline: none;
+  }
+  .query input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .search-tools p.count {
+    font-size: 0.9rem;
+  }
+  .reading,
+  .row,
+  .product {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(1.7rem, 3.6vw, 3.7rem);
+  }
+  .reading,
+  .row {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    gap: clamp(1.3rem, 5vw, 5.5rem);
+  }
+  .reading {
+    align-items: center;
+  }
+  .reading .frame {
+    aspect-ratio: 1.7;
+  }
+  [data-empty] {
+    border-top: 1px solid var(--line);
+    padding-block: 2rem;
+  }
+  .inside p.notice {
+    max-width: none;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.25rem;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .row li {
+    display: flex;
+    gap: 1rem;
+  }
+  .row li::before {
+    content: '';
+    margin-top: 0.7em;
+    height: 0.42em;
+    width: 0.42em;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .row li + li {
+    margin-top: 1rem;
+  }
+  .row dt {
+    margin-top: 1.4rem;
+    margin-bottom: 0.3rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .product p {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .product p::before {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 100%;
+    background: var(--accent);
+  }
+  .story {
+    max-width: 49rem;
+    margin-inline: auto;
+  }
+  .story section {
+    display: flex;
+    gap: clamp(0.9rem, 2.8vw, 3rem);
+    margin-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .ordinal {
+    color: var(--accent);
+    line-height: 1.65;
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+  .story section p {
+    line-height: 1.8;
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    gap: 2rem;
+    padding-top: 2.35rem;
+    margin-top: 1.5rem;
+  }
+  .related .go {
+    margin: 0;
+    font-size: clamp(1.08rem, 1.7vw, 1.44rem);
+  }
+  .related a + a {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 2rem;
+  }
+  @media (max-width: 56rem) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .paired {
+      grid-template-columns: 1fr;
+    }
+    .paired .frame {
+      aspect-ratio: 1.95;
+    }
+    .paired h1 {
+      font-size: clamp(1.95rem, 6.6vw, 3.6rem);
+    }
+    .reading .frame {
+      aspect-ratio: 1;
+    }
+  }
+  @media (max-width: 42rem) {
+    .tiles,
+    .row,
+    .reading,
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .reading .frame,
+    .paired .frame {
+      aspect-ratio: 1.55;
+    }
+    .related a + a {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+    .filters button {
+      padding-inline: 0.9rem;
+    }
+    .query {
+      width: 100%;
+    }
+    .row {
+      gap: 1rem;
+    }
+    .story section {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+  }
+</style>
