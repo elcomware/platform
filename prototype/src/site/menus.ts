@@ -352,7 +352,7 @@ const journal = group('journal', 'Resources', 'Ressources', 'book', '/en/resourc
       'Repérez les étapes qui ralentissent le travail.',
     ),
     link(
-      'launch',
+      'launch-tool',
       'Launch readiness check',
       'Vérification avant lancement',
       'rocket',

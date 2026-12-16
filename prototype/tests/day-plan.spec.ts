@@ -46,6 +46,8 @@ test('daily filters count unfinished work and follow a blocker to the exact assi
   await queue.getByRole('button', { name: 'Blocked 1' }).click()
   await queue.getByRole('link').click()
   await expect(page).toHaveURL('/office/#mine/stuck')
+  await expect(page.getByRole('link', { name: 'All assignments' })).toBeVisible()
+  await expect(page.getByLabel('Blocker')).toHaveCount(1)
   await expect(page.getByLabel('Blocker')).toHaveValue('Need the new logo')
   await page.getByRole('link', { name: 'All assignments' }).click()
   await expect(page.getByLabel('Blocker')).toHaveCount(2)

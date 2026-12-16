@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { validMenus } from './site.mjs'
+import { defaultMenus } from '../src/site/menus.ts'
 import { api } from './api.mjs'
 import { allowed, demoTeam } from './roles.mjs'
 
@@ -466,4 +468,12 @@ test('commercial documents receive only published public fields and cannot chang
   assert.equal((await request('m3', marketing)).status, 200)
   assert.equal((await read('m6')).state.documentContact.email, '')
   assert.equal((await read('m1')).state.menus.draft.contact.email, 'draft@example.org')
+})
+
+test('the default header and footer can be saved as drafts and published together', () => {
+  assert.equal(validMenus(defaultMenus, false), true)
+  assert.equal(validMenus(defaultMenus), true)
+  const duplicate = structuredClone(defaultMenus)
+  duplicate.footer[0].id = duplicate.header[0].id
+  assert.equal(validMenus(duplicate), false)
 })
