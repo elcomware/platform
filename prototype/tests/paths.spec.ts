@@ -88,7 +88,7 @@ test('no JavaScript leaves readable navigation and a static hero', async ({ brow
   await page.goto('/en/')
   await expect(page.locator('main h1')).toContainText('Work should fit people')
   await expect(page.locator('[data-step="1"]')).toBeHidden()
-  await page.locator('#mobile-nav a[href="/en/contact/"]').click()
+  await page.locator('#mobile-nav a.btn[href="/en/contact/"]').click()
   await expect(page.locator('#brief-submit')).toBeDisabled()
   await context.close()
 })

@@ -8,6 +8,14 @@ This repository contains a working prototype of the public website and the team 
 
 [Try the complete workflow](docs/Prototype-Walkthrough.md) · [Review the scope](docs/Delivery.md) · [Read the 12-sprint plan](docs/Scrum-Plan.md)
 
+## Explore the connected system
+
+The public menu groups services by the visitor’s goal. Each route connects an example starting price with its scope and the project brief. Products in development sit alongside these services. Use **Workspace** for the client portal or team dashboard.
+
+On the dashboard, select **Ecosystem** to explore the [system map](http://127.0.0.1:4328/office/#ecosystem) and [interactive client journey](http://127.0.0.1:4328/office/#ecosystem/journey). Select an enquiry to see its actual linked records. Start with Cedar Bridge Academy for a project with an open review. The [client portal](http://127.0.0.1:4328/office/#portal) lets you test the review and support experience.
+
+The map presents a production proposal for Next.js and Payload, a secure client portal, a Goravel / Gorazana / React platform, PostgreSQL and object storage. The running prototype uses Astro, React and a demo API. Provider connections, staff identities, client access, invoice decisions and campaign delivery are simulated. See the [delivery record](docs/Delivery.md) for scope.
+
 ## Run on Windows
 
 Use Node.js 24, npm, Git and VS Code. In Command Prompt, start from a development directory. If you already have the source, open the repository root and begin at `cd prototype`.
@@ -24,7 +32,7 @@ npm start
 
 Open [English](http://127.0.0.1:4328/en/) or [French](http://127.0.0.1:4328/fr/) and keep the [team workspace](http://127.0.0.1:4328/office/#overview) open in a second tab. Both tabs use the same local SQLite database. Use fictional details throughout.
 
-After building, you can also start the same server with `Start-Preview.cmd` at the repository root. Run only one instance. Press Ctrl+C to stop it. Rebuild after editing source files. Use `npm run dev` for layout changes only. The connected demo needs `npm start`. Laragon comes into the WordPress phase later.
+After building, you can also start the same server with `Start-Preview.cmd` at the repository root. Run only one instance. Press Ctrl+C to stop it. Rebuild after editing source files. Use `npm run dev` for layout changes only. The connected demo needs `npm start`. Laragon is optional for this preview. The original WordPress plan is retained for reference.
 
 ## What to try first
 
@@ -45,7 +53,7 @@ Keep this prototype private when running it. The source is public. Never commit 
 | --- | --- |
 | [prototype](prototype/) | Astro pages, React interfaces, shared data model, API, local SQLite server and tests |
 | [docs](docs/) | Walkthrough, current scope, original design evidence, asset register and Scrum plan |
-| [wordpress](wordpress/) | Planned production CMS theme and companion plugin |
+| [wordpress](wordpress/) | Earlier WordPress option retained as a planning reference |
 | [workspace](workspace/) | Production project management, permissions and client isolation requirements |
 | [integrations](integrations/) | Planned provider connections and system responsibilities |
 | [.github](.github/) | Contribution templates and automated checks |

@@ -231,6 +231,15 @@ export function initInterior(root: HTMLElement) {
     if (example) {
       const offer = items.find((item) => item.kind === 'offer' && item.published.service === service)
       example.hidden = !offer
+      const quick = article.querySelector<HTMLElement>('[data-quick-fee]')
+      if (quick) {
+        quick.hidden = !offer
+        if (offer)
+          quick.textContent =
+            (lang === 'en' ? 'From ' : 'Dès ') +
+            new Intl.NumberFormat('fr-FR').format(offer.published.price) +
+            (lang === 'en' ? ' FCFA · See scope' : ' FCFA · Détail')
+      }
       if (offer) {
         const entry = offer.published[lang]
         example.querySelector('h2')!.textContent = entry.title

@@ -24,6 +24,7 @@ const primary = [
 const start = t('Start a project', 'Parler d’un projet')
 const secondary = [
   ['about', t('About us', 'À propos')],
+  ['#process', t('How we work', 'Notre méthode')],
   ['contact', t('Contact', 'Contact')],
 ]
 const studio = path === 'concepts/studio' || !path
@@ -119,7 +120,6 @@ const studio = path === 'concepts/studio' || !path
                 {t('Team workspace', 'Espace équipe')}
                 <small>{t('Dashboard and operations', 'Tableau de bord et activités')}</small>
               </a>
-              <a href="/office/#ecosystem">{t('Explore the ecosystem', 'Découvrir l’écosystème')}</a>
             </div>
           </details>
           <button
@@ -139,7 +139,6 @@ const studio = path === 'concepts/studio' || !path
           <Navigation {lang} mobile />
           <a class="btn" href={home + 'contact/'}>
             {start}
-            <Icon name="next" />
           </a>
         </div>
       </nav>
@@ -193,8 +192,6 @@ const studio = path === 'concepts/studio' || !path
           <h3>{t('Workspace', 'Espace de travail')}</h3>
           <a href="/office/#portal">{t('Client portal', 'Portail client')}</a>
           <a href="/office/">{t('Team dashboard', 'Tableau de bord')}</a>
-          <a href="/office/#ecosystem">{t('Business ecosystem', 'Écosystème')}</a>
-          <a href="/office/#ecosystem/journey">{t('Client journey', 'Parcours client')}</a>
         </div>
       </div>
       <div class="wrap credits">

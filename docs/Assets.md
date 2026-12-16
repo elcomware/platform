@@ -15,7 +15,9 @@ The prototype includes its own website photographs, logo variations and fonts. B
 | `prototype/public/images/technology-*.webp` | Software, applications and guide | Generated illustration of a discussion at a laptop |
 | `prototype/public/images/environment-*.webp` | Spaces, reception and guide | Generated illustration of a reception desk |
 
-The five generated scenes are illustrative. They do not document actual personnel, customers, locations or installed work. All projects use fictional briefs. Keep concept labels in place until a replacement case and its images have specific publication permission. Record evidence in private storage. Public access to this repository does not grant permission to use the Elcomware identity.
+The graphite edition adds the owner-supplied monitor and guidelines references in `console.webp` and `kit.webp`. The wide studio image in `atelier.webp` is generated concept artwork. Manrope and Inter variable fonts and Newsreader italic are bundled from Fontsource with their individual licence files.
+
+The generated scenes are illustrative. They do not document actual personnel, customers, locations or installed work. All projects use fictional briefs. Keep concept labels in place until a replacement case and its images have specific publication permission. Record evidence in private storage. Public access to this repository does not grant permission to use the Elcomware identity.
 
 For new photographs export WebP at 640, 1024 and 1536 px wide in a 3:2 ratio. Supply alternative text for informative images. Decorative scenes repeat information in the adjacent copy and have empty alt text. Check mobile crops and fallbacks with images blocked.
 

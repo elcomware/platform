@@ -144,14 +144,45 @@ a {
   background: #e4be7419;
   border-radius: 4px;
 }
-.ws-section {
-  margin: 21px 12px 6px;
-  color: #95a3b6;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 570;
+.ws-group + .ws-group {
+  border-top: 1px solid #ffffff0d;
+  margin-top: 8px;
+  padding-top: 5px;
 }
+.ws-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  color: #aeb9c7;
+  font-weight: 560;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-size: 0.715rem;
+  padding: 11px 10px 11px 12px;
+}
+.ws-group-toggle:hover {
+  color: white;
+}
+.ws-group-toggle svg {
+  transition: transform 0.2s;
+}
+.ws-group-toggle[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.ws-group-links.folded {
+  display: none;
+}
+@media (min-width: 961px) {
+  .ws-compact .ws-group-links.folded {
+    display: block;
+  }
+  .ws-compact .ws-group-toggle {
+    display: none;
+  }
+}
+
 .ws-logo,
 .ws-header,
 .ws-clientbar {

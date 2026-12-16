@@ -509,9 +509,17 @@ const asset = (id: string) => {
             <h1>{detail.title}</h1>
             <p class="summary">{detail.intro}</p>
             {!insight && (
-              <a class="btn" href={brief(relatedId)}>
-                {start}
-              </a>
+              <div class="service-actions">
+                <a class="btn" href={brief(relatedId)}>
+                  {start}
+                </a>
+                {service && (
+                  <a class="go" data-quick-fee href="#package" hidden={!example?.published}>
+                    {t('From ', 'Dès ')}
+                    {money(example?.published?.price ?? 0)} · {t('See scope', 'Détail')}
+                  </a>
+                )}
+              </div>
             )}
           </div>
           <div class="frame">
@@ -581,7 +589,7 @@ const asset = (id: string) => {
           </>
         )}
         {service && (
-          <section class="row service-offer" data-example hidden={!example?.published}>
+          <section class="row service-offer" id="package" data-example hidden={!example?.published}>
             <div>
               <p class="eyebrow">{t('Sample package', 'Exemple de formule')}</p>
               <h2>{example?.published?.[lang].title}</h2>
@@ -1289,5 +1297,27 @@ const asset = (id: string) => {
     gap: 1.2rem 2rem;
     align-items: center;
     flex-wrap: wrap;
+  }
+  .service-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin-top: 1.8rem;
+  }
+  .inside .service-actions :is(.btn, .go) {
+    margin: 0;
+  }
+  .inside .paired p.summary {
+    margin-top: 1.3rem;
+  }
+  .inside :is(.paired, .tile) .frame img:is([src$='/kit.webp'], [src$='/console.webp']) {
+    object-position: 50% 18%;
+  }
+  .inside [data-detail] .frame:has(img:is([src$='/kit.webp'], [src$='/console.webp'])) {
+    aspect-ratio: 1;
+  }
+  .inside [data-detail] .frame:has(img:is([src$='/kit.webp'], [src$='/console.webp'])):after {
+    display: none;
   }
 </style>

@@ -32,3 +32,16 @@ test('mobile French submenus lead to a service with its price and matching brief
   await page.locator('[data-example] a[href*="offers="]').click()
   await expect(page.locator('#service')).toHaveValue('technology')
 })
+
+test('staff navigation opens only the selected group and follows the destination', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 870 })
+  await page.goto('/office/')
+  const sidebar = page.getByRole('navigation', { name: 'Workspace navigation' })
+  await sidebar.getByRole('button', { name: 'Publishing' }).click()
+  await expect(sidebar.getByRole('link', { name: 'Sprint board' })).toBeHidden()
+  await sidebar.getByRole('link', { name: 'Website CMS' }).click()
+  await expect(page.getByLabel('Search both languages')).toBeVisible()
+  await sidebar.getByRole('button', { name: 'Business' }).click()
+  await sidebar.getByRole('link', { name: 'Finance' }).click()
+  await expect(page.getByRole('heading', { name: 'Invoice register' })).toBeVisible()
+})

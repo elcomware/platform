@@ -63,11 +63,18 @@ const items: [View, string, LucideIcon, string?][] = [
   ['team', 'Team', UsersRound],
   ['reports', 'Reporting', ChartNoAxesCombined],
   ['marketing', 'Marketing', Megaphone],
-  ['cms', 'Website CMS', Newspaper, 'Studio'],
+  ['cms', 'Website CMS', Newspaper, 'Publishing'],
   ['offers', 'Offers & pricing', Tags],
-  ['integrations', 'Integrations', Plug],
+  ['integrations', 'Integrations', Plug, 'Settings & tools'],
   ['settings', 'Settings', Settings],
 ]
+const sections: { name: string; links: typeof items }[] = [{ name: '', links: [] }]
+for (const row of items) {
+  if (row[0] === 'client') continue
+  if (row[3]) sections.push({ name: row[3], links: [] })
+  sections[sections.length - 1].links.push(row)
+}
+const groupFor = (v: View) => sections.find((section) => section.links.some(([key]) => key === v))?.name
 const route = () => {
   const [v, id = ''] = location.hash.slice(1).split('/')
   return { view: items.find(([key]) => key === v)?.[0] || 'overview', id }
@@ -112,6 +119,11 @@ function App() {
     [notice, setNotice] = useState(''),
     [search, setSearch] = useState('')
   const [compact, setCompact] = useState(false)
+  const [expanded, setExpanded] = useState<string>(() => groupFor(path.view) || 'Delivery')
+  useEffect(() => {
+    const section = groupFor(path.view)
+    if (section) setExpanded(section)
+  }, [path.view])
   const searchRef = useRef<HTMLInputElement>(null)
   const lock = useRef(false)
   const { view, id } = path
@@ -270,25 +282,44 @@ function App() {
                 <X />
               </button>
             </div>
-            <nav>
-              {items
-                .filter(([key]) => key !== 'client')
-                .map(([key, label, Icon, section]) => (
-                  <div key={key}>
-                    {section && <div className="ws-section">{section}</div>}
-                    <a
-                      onClick={() => setOpen(false)}
-                      title={label}
-                      aria-label={label}
-                      href={'#' + key}
-                      aria-current={key === view ? 'page' : undefined}
+            <nav aria-label="Workspace navigation">
+              {sections.map(({ name, links }, index) => {
+                const visible = expanded === name || !name
+                return (
+                  <div key={name} className="ws-group">
+                    {name && (
+                      <button
+                        className="ws-group-toggle"
+                        aria-controls={'ws-group-' + index}
+                        aria-expanded={visible}
+                        onClick={() => setExpanded(visible ? '' : name)}
+                      >
+                        {name}
+                        <ChevronDown size={14} />
+                      </button>
+                    )}
+                    <div
+                      id={'ws-group-' + index}
+                      className={visible ? 'ws-group-links' : 'ws-group-links folded'}
                     >
-                      <Icon size={17} />
-                      <span>{label}</span>
-                      {key === 'inbox' && unread > 0 && <b>{unread}</b>}
-                    </a>
+                      {links.map(([key, label, Icon]) => (
+                        <a
+                          key={key}
+                          onClick={() => setOpen(false)}
+                          title={label}
+                          aria-label={label}
+                          href={'#' + key}
+                          aria-current={key === view ? 'page' : undefined}
+                        >
+                          <Icon size={17} />
+                          <span>{label}</span>
+                          {key === 'inbox' && unread > 0 && <b>{unread}</b>}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                ))}
+                )
+              })}
             </nav>
             <a className="ws-site" href="/en/">
               <Globe size={18} />

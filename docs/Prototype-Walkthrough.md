@@ -6,7 +6,9 @@ Use the [local setup](../README.md) and open the website and office in two tabs.
 
 ## 1. Understand the public offer
 
-Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). At the admissions desk, switch between identity, digital workflow and workspace. Follow the example from a printed letter to a screen and a shared counter.
+Start at [the English homepage](http://127.0.0.1:4328/en/) or [the French homepage](http://127.0.0.1:4328/fr/). Open **Services & pricing**. Pick the task you recognise, review its starting price, then open the package details. For a website brief, choose **Connect our website to our daily work** and select **Include in my brief**. The offer should be carried over. To compare multiple options, choose **Compare prices & build a brief** instead. Studiora and BookSmith appear in the same menu as products in development.
+
+On the homepage, switch between the studio and each service. Follow the school example from a printed letter to a screen and a shared counter.
 
 Read [the company story](http://127.0.0.1:4328/en/#story). Consider the age and comfort of visitors, what staff do every day and what the school can maintain. Try each step in [the delivery process](http://127.0.0.1:4328/en/#process).
 
@@ -73,9 +75,22 @@ In [Projects](http://127.0.0.1:4328/office/#projects), open the school project. 
 
 For a shorter demo, the initial [client preview](http://127.0.0.1:4328/office/#client) includes an admissions example. Client mode is a visual simulation inside the owner’s workspace. Separate customer accounts and enforced access boundaries require production work.
 
-## 7. Inspect integrations and saved state
+## 7. Explore the dashboard and portal
 
-In [Integrations](http://127.0.0.1:4328/office/#integrations), choose a provider, enable the simulation and select **Run test**. Inspect the example destination and event history. Disable the simulation when finished. Slack, Asana, WhatsApp and GitHub are simulated. No provider credentials or external messages are involved.
+Open [Ecosystem](http://127.0.0.1:4328/office/#ecosystem) for the proposed architecture. In **Client journey**, choose an enquiry. Each stage reads the current workspace records. Missing records offer a next action. The dashboard timeline plots task deadlines. Its connecting lines indicate date order, without implying dependencies or start dates.
+
+| Workspace area | Try it | Check |
+| --- | --- | --- |
+| Delivery | Open Documents and share a version for a client-enabled project | The portal shows shared versions and collects comments or approval |
+| Delivery | Open the client portal, choose Support and send a fictional request | Open the staff support queue, assign the request and reply. Reopen the portal to see that response |
+| Business | Create a draft invoice against the project, then issue it | The portal only displays issued or paid invoices. No money moves |
+| Business | Link a marketing campaign to a journal article | Advance its status inside the planner. No external message is sent |
+| Business | Inspect assignments in Team and download a report | Check the task totals and project status against the board |
+| Publishing | Revise and publish a price | Reopen the public menu, service page and estimate. All should use the published amount |
+
+## 8. Inspect integrations and saved state
+
+In [Integrations](http://127.0.0.1:4328/office/#integrations), choose a provider, enable the simulation and select **Run test**. Inspect the example destination and event history. Disable the simulation when finished. HubSpot, Slack, Asana, WhatsApp and GitHub are simulated. No provider credentials or external messages are involved.
 
 Reload the office and check that the changes persist. If another tab saved a newer revision, keep a copy of your unsaved text and reload before retrying. Use [Settings](http://127.0.0.1:4328/office/#settings) to review workspace controls. Reset only when you are ready to replace all demo edits with the initial sample data.
 
