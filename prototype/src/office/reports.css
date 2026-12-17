@@ -45,6 +45,7 @@
 .op .rep-grid select {
   max-width: min(100%, 16rem);
   width: auto;
+  padding-inline-end: 34px;
 }
 .rep-grid .rep-legend {
   font-size: 0.83rem;
@@ -94,6 +95,8 @@
 }
 .rep-tick span,
 .rep-plot button span {
+  width: max-content;
+  white-space: nowrap;
   font-size: 0.75rem;
   color: var(--op-quiet);
 }
@@ -103,7 +106,7 @@
 }
 .op .rep-grid .rep-plot button {
   top: 0;
-  bottom: -22px;
+  bottom: 0;
   translate: -50% 0;
   padding: 0;
   border: 0;

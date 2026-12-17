@@ -372,8 +372,10 @@ html .ws-canvas .ew-table.ew-table table td {
   padding-block: 9px;
 }
 html .ws-canvas .ew-table.ew-table table .et-action {
-  width: 64px;
-  padding-block: 3px;
+  width: 74px;
+  min-width: 74px;
+  white-space: nowrap;
+  padding: 3px 8px;
 }
 html .ws-canvas .ew-table.ew-table table td.et-action button {
   display: inline-grid;

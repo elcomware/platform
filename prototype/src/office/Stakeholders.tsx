@@ -35,8 +35,15 @@ type Result = {
 type Row = Result & { id: string; group: string; stake: Stake }
 const empty: Register = { groups: [], stakes: [], readings: [] }
 const number = (n: number) => n.toLocaleString('en', { maximumFractionDigits: 3 })
-const amount = (value: number | null, unit: string) =>
-  value === null ? '—' : number(value) + (unit === '%' ? '' : ' ') + unit
+const amount = (value: number | null, unit: string) => {
+  if (value === null) return '—'
+  const label =
+    Math.abs(value) === 1 &&
+    /^(teams|days|hours|months|projects|clients|years|weeks|points|units)$/i.test(unit)
+      ? unit.slice(0, -1)
+      : unit
+  return number(value) + (label === '%' ? '' : ' ') + label
+}
 function difference(r: Row) {
   if (r.gap === null) return '—'
   if (r.gap === 0) return 'On target'

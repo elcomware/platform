@@ -111,11 +111,11 @@ test('empty scope fields stay out of mobile previews and non-offer editors', asy
 test('the homepage editor previews a film, cover and slideshow layouts', async ({ page }) => {
   await signIn(page)
   await page.goto('/office/#cms/home')
-  const hero = page.getByLabel('Presentation', { exact: true })
+  const hero = page.getByRole('combobox', { name: 'Presentation', exact: true })
   await expect(hero.locator('option')).toHaveCount(4)
   await hero.selectOption('cover')
   await expect(page.locator('.ew-hero-proof')).toHaveAttribute('data-layout', 'cover')
   await hero.selectOption('film')
   await expect(page.locator('.ew-hero-proof video')).toHaveCount(1)
-  await expect(page.getByLabel(/Text backdrop/)).toBeVisible()
+  await expect(page.getByRole('slider', { name: /Text backdrop/ })).toBeVisible()
 })
