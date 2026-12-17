@@ -604,7 +604,9 @@ function SourceReport({ s }: { s: State }) {
   })
   return (
     <details className="sales-sources">
-      <summary>Source performance · {sources.length} channels</summary>
+      <summary>
+        Source performance · {sources.length} {sources.length === 1 ? 'channel' : 'channels'}
+      </summary>
       <p className="sales-help">
         Across the full pipeline. Win rate counts decided opportunities. Revenue uses accepted proposals.
       </p>

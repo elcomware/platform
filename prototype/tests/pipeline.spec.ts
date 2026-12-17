@@ -18,6 +18,11 @@ test('a sourced opportunity carries the need and deliverables into a proposal wi
   const account = 'College ' + id
   await signIn(page, 'm4')
   await page.goto('/office/#crm')
+  await expect(page.getByRole('combobox', { name: 'Filter by owner', exact: true })).toHaveCSS(
+    'background-image',
+    /url\(/,
+  )
+
   await page.getByRole('button', { name: 'Import prospects', exact: true }).click()
   await page
     .getByLabel('Prospect rows')

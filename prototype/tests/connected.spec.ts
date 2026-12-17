@@ -172,6 +172,8 @@ for (const viewport of [
 test('report charts can be narrowed by project, period and month', async ({ page }) => {
   await page.goto('/office/#reports')
   const graph = page.getByRole('region', { name: 'Billing trends' })
+  await expect(graph.locator('.rep-tick span').first()).toHaveCSS('white-space', 'nowrap')
+  await expect(page.locator('.ew-table th.et-action').first()).toHaveCSS('white-space', 'nowrap')
   await graph.getByLabel('Billing project').selectOption({ index: 1 })
   await graph.getByLabel('Billing period').selectOption('12')
   const points = graph.locator('.rep-plot button')

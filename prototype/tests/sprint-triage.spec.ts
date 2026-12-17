@@ -45,6 +45,11 @@ test('operations can triage, assign and move work from a narrow phone', async ({
     await page.setViewportSize({ width: 320, height: 760 })
     await signIn(page, 'm5')
     await page.goto('/office/#board/' + project.id)
+    await expect(page.getByRole('combobox', { name: 'Filter by sprint', exact: true })).toHaveCSS(
+      'background-image',
+      /url\(/,
+    )
+
     const views = page.getByRole('group', { name: 'Task view' })
     const filters = page.getByRole('group', { name: 'Task filters' })
     const title = (task: Task) => page.getByRole('button', { name: task.title, exact: true })
