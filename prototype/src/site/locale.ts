@@ -27,7 +27,7 @@ function remember(id: string) {
   }
 }
 
-function picker(active: LocaleConfig, available: LocaleConfig[]) {
+function picker(active: LocaleConfig, available: LocaleConfig[], preview = false) {
   const root = document.querySelector<HTMLElement>('[data-locale-picker]')
   if (!root) return
   const trigger = document.createElement('summary')
@@ -54,7 +54,7 @@ function picker(active: LocaleConfig, available: LocaleConfig[]) {
     sync()
     a.addEventListener('click', () => {
       sync()
-      remember(c.id)
+      if (!preview) remember(c.id)
     })
     choices.append(a)
     return sync
@@ -212,8 +212,14 @@ function applyLocale(c: LocaleConfig) {
 export function initLocale(locales: LocaleConfig[] = defaultLocales) {
   const html = document.documentElement
   const base = html.lang === 'fr' ? 'fr' : 'en'
-  if (window.parent !== window && new URLSearchParams(location.search).has('layout-preview')) return
   const available = locales.filter((l) => l.enabled)
+  const preview = window.parent !== window && new URLSearchParams(location.search).has('layout-preview')
+  if (preview) {
+    // Match the public header without changing language preferences from a draft.
+    const source = available.find((l) => l.id === base) ?? defaultLocales.find((l) => l.id === base)
+    if (source) picker(source, available, true)
+    return
+  }
   const explicit = new URLSearchParams(location.search).get('locale')?.toLowerCase()
   let preference = ''
   try {

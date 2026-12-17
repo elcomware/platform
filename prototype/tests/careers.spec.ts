@@ -23,15 +23,22 @@ test('a public visitor can apply from About and reach the hiring team', async ({
   await form.getByRole('button', { name: 'Submit demo application' }).click()
   await expect(page.getByRole('heading', { name: 'Application received' })).toBeVisible()
   const headers = await teamHeaders(request, 'm8')
-  const { state } = await (await request.get('/api/state', { headers })).json()
-  expect(state.people.candidates).toContainEqual(
-    expect.objectContaining({
-      job: 'sample-service-designer',
-      email,
-      source: 'Careers page',
-      status: 'In review',
-    }),
-  )
+  const data = await (await request.get('/api/state', { headers })).json()
+  try {
+    expect(data.state.people.candidates).toContainEqual(
+      expect.objectContaining({
+        job: 'sample-service-designer',
+        email,
+        source: 'Careers page',
+        status: 'In review',
+      }),
+    )
+  } finally {
+    data.state.people.candidates = data.state.people.candidates.filter(
+      (candidate: { email: string }) => candidate.email !== email,
+    )
+    expect((await request.put('/api/state', { headers, data })).ok()).toBeTruthy()
+  }
 })
 
 test('mobile applicants can open a French position and keep it when switching to Arabic', async ({

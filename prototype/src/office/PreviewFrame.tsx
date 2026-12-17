@@ -4,6 +4,7 @@ import {
   useState,
   useRef,
   useEffect,
+  type CSSProperties,
   type ReactNode,
   type KeyboardEvent,
   type PointerEvent,
@@ -48,41 +49,60 @@ export function PreviewFrame({
   pageWidth: number
 }) {
   const key = 'ew-preview-v1-' + storageKey
-  const [prefs, setPrefs] = useState<Preferences>(() => restore(key))
+  const [saved, setSaved] = useState<Preferences>(() => restore(key))
+  const [expanded, setExpanded] = useState<Preferences>({})
+  const [initialHeight, setInitialHeight] = useState(600)
   const [full, setFull] = useState(false)
-  const [bounds, setBounds] = useState({ width: 0, canvas: 0, pageHeight: 0 })
+  const prefs = full ? expanded : saved
+  const setPrefs = full ? setExpanded : setSaved
+  const [bounds, setBounds] = useState({ width: 0, canvas: 0, canvasHeight: 0, pageHeight: 0 })
   const [drag, setDrag] = useState<Drag>()
   const host = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const expand = useRef<HTMLButtonElement>(null)
   const id = useId()
-  const maxWidth = Math.max(0, Math.floor(bounds.width - 24))
+  const maxWidth = Math.max(0, Math.floor(bounds.width - 36))
   const minWidth = Math.min(270, maxWidth)
   const width = clamp(prefs.width ?? maxWidth, minWidth, maxWidth)
-  const height = clamp(prefs.height ?? 600, 260, 1440)
+  const height = clamp(prefs.height ?? initialHeight, 260, 1440)
   const fit = Math.max(0.05, Math.min(1, (bounds.canvas - 26) / pageWidth))
   const factor = prefs.zoom === undefined ? fit : clamp(prefs.zoom, 0.1, 2)
   const percent = Math.round(factor * 100)
   useEffect(() => {
-    if (drag) return
+    if (drag || full) return
     try {
       localStorage.setItem(key, JSON.stringify(prefs))
     } catch {
       /* storage may be disabled */
     }
-  }, [prefs, drag, key])
+  }, [prefs, drag, key, full])
 
+  // Keep both handles reachable on a laptop. A user's explicit height takes precedence.
+  useLayoutEffect(() => {
+    if (full) return
+    const resize = () => {
+      const top = Math.max(0, host.current!.getBoundingClientRect().top)
+      setInitialHeight(clamp(Math.floor(window.innerHeight - top - 100), 320, 600))
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [full])
   useLayoutEffect(() => {
     function measure() {
       if (!host.current?.clientWidth || !page.current || !viewport.current) return
       const next = {
         width: host.current.clientWidth,
         canvas: viewport.current.clientWidth,
+        canvasHeight: viewport.current.clientHeight,
         pageHeight: Math.ceil(page.current.offsetHeight),
       }
       setBounds((p) =>
-        p.width === next.width && p.canvas === next.canvas && p.pageHeight === next.pageHeight
+        p.width === next.width &&
+        p.canvas === next.canvas &&
+        p.canvasHeight === next.canvasHeight &&
+        p.pageHeight === next.pageHeight
           ? p
           : next,
       )
@@ -133,7 +153,7 @@ export function PreviewFrame({
       document.removeEventListener('keydown', escape)
       disabled.forEach((node) => (node.inert = false))
       document.body.style.overflow = previous
-      if (frame.matches(':popover-open')) frame.hidePopover()
+      if (frame.hidePopover && frame.matches(':popover-open')) frame.hidePopover()
       restoreButton?.focus({ preventScroll: true })
     }
   }, [full])
@@ -236,14 +256,20 @@ export function PreviewFrame({
             <RotateCcw size={16} />
           </button>
           <HelpTip label="preview size">
-            Drag the right or bottom grip to resize. Use the arrow keys on a grip for smaller changes.
-            Double-click a grip to reset it. Fit width keeps the entire page in view horizontally.
+            {full
+              ? 'Drag the right grip to change width. Restore returns to your saved size.'
+              : 'Drag the right or bottom grip to resize.'}{' '}
+            Use the arrow keys on a grip for smaller changes. Double-click a grip to reset it. Fit width
+            keeps the entire page in view horizontally.
           </HelpTip>
           <button
             type="button"
             ref={expand}
             aria-label={full ? 'Restore preview' : 'Expand preview'}
-            onClick={() => setFull((v) => !v)}
+            onClick={() => {
+              if (!full) setExpanded({})
+              setFull((v) => !v)
+            }}
           >
             {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             <span>{full ? 'Restore' : 'Expand'}</span>
@@ -273,7 +299,13 @@ export function PreviewFrame({
               <div
                 ref={page}
                 className="pf-page"
-                style={{ width: pageWidth, transform: 'scale(' + factor + ')' }}
+                style={
+                  {
+                    width: pageWidth,
+                    transform: 'scale(' + factor + ')',
+                    '--proof-height': Math.floor((bounds.canvasHeight - 26) / factor) + 'px',
+                  } as CSSProperties
+                }
               >
                 {children}
               </div>

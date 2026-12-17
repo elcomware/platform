@@ -68,6 +68,7 @@ test('preview grips resize with a pointer and keyboard, retain size and reset wi
   const value = async (handle: typeof height) => Number(await handle.getAttribute('aria-valuenow'))
   await expect(width).toBeVisible()
   const old = await value(width)
+  const oldHeight = await value(height)
   const grip = (await width.boundingBox())!
   const x = grip.x + grip.width / 2,
     y = grip.y + grip.height / 2
@@ -78,13 +79,18 @@ test('preview grips resize with a pointer and keyboard, retain size and reset wi
   await expect.poll(() => value(width)).toBeLessThan(old - 100)
   const saved = await value(width)
   await height.press('ArrowDown')
-  await expect(height).toHaveAttribute('aria-valuenow', '624')
+  await expect.poll(() => value(height)).toBe(oldHeight + 24)
   await tab('Details').click()
   await tab('Preview').click()
   await expect.poll(() => value(width)).toBe(saved)
+  await page.getByRole('button', { name: 'Expand preview' }).click()
+  await expect.poll(() => value(width)).toBeGreaterThan(old)
+  await width.press('ArrowLeft')
+  await page.getByRole('button', { name: 'Restore preview' }).click()
+  await expect.poll(() => value(width)).toBe(saved)
   await page.getByRole('button', { name: 'Reset preview size' }).click()
   await expect.poll(() => value(width)).toBe(old)
-  await expect(height).toHaveAttribute('aria-valuenow', '600')
+  await expect.poll(() => value(height)).toBe(oldHeight)
   await page.getByRole('button', { name: 'Expand preview' }).click()
   await expect(page.getByRole('dialog', { name: 'Document preview' })).toBeVisible()
   await page.keyboard.press('Escape')

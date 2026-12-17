@@ -78,7 +78,7 @@ html .ws-root .ew-proof-view .pf-tools .pf-set button[aria-pressed='true'] {
   font-variant-numeric: tabular-nums;
 }
 .ew-proof-view .pf-stage {
-  padding: 12px 12px 22px;
+  padding: 12px 18px 22px;
   box-shadow: inset 0 2px 4px #00000012;
   background: radial-gradient(
       color-mix(in srgb, var(--quiet) 19%, transparent) 0.65px,
@@ -130,7 +130,7 @@ html .ws-root .ew-proof-view .pf-tools .pf-set button[aria-pressed='true'] {
   outline-offset: -1px;
 }
 .ew-proof-view .pf-width {
-  right: -12px;
+  right: -18px;
   top: 0;
   width: 24px;
   bottom: 0;

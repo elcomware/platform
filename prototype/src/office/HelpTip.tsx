@@ -45,7 +45,7 @@ function FloatingTip({
       resize.disconnect()
       window.removeEventListener('resize', position)
       document.removeEventListener('scroll', position, true)
-      if (node.matches(':popover-open')) node.hidePopover()
+      if (node.hidePopover && node.matches(':popover-open')) node.hidePopover()
     }
   }, [anchor])
   const parent = anchor.closest('dialog[open]') || document.body
@@ -179,7 +179,7 @@ export function WorkspaceTooltips() {
       )
     }
     function leaving(e: MouseEvent) {
-      if (active && !active.contains(e.relatedTarget as Node | null)) reset()
+      if (active && (!(e.relatedTarget instanceof Node) || !active.contains(e.relatedTarget))) reset()
     }
     document.addEventListener('mouseover', locate, true)
     document.addEventListener('mouseout', leaving, true)

@@ -1180,7 +1180,7 @@ function Editor({
           )}
         </aside>
       </div>
-      <div className="cms-panel cms-savebar">
+      <div className={'cms-panel cms-savebar' + (tabbed && tab === 2 ? ' cms-after-preview' : '')}>
         {stale && (
           <div className="cms-alert" role="alert">
             The saved version changed while you were editing.{' '}
