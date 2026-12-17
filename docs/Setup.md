@@ -50,6 +50,16 @@ Setup creates a missing environment file, initializes an empty app key, applies 
 
 For active development run npm run dev in a second terminal. Run php artisan queue:work in a separate terminal for queued work. After editing .env, clear stale settings with php artisan config:clear and restart the relevant processes.
 
+### Try the Media module
+
+Sign in with a verified test account. Replace the sample address with its email and run this once in a second terminal.
+
+~~~sh
+php artisan media:demo learner@example.com
+~~~
+
+Open **Media** from the sidebar. See the [walkthrough](Media-walkthrough.md) to create nested folders and test the access boundary. Each run provisions another isolated practice organisation. The command is available only in local and testing environments.
+
 ## 4. Optional services
 
 - **S3.** Private local files are the default. Start docker compose up -d rustfs, open http://localhost:9001 and use the development credentials from compose.yaml. Create a private workspace bucket. Set FILESYSTEM_DISK=s3, AWS_ACCESS_KEY_ID=sail, AWS_SECRET_ACCESS_KEY=password, AWS_BUCKET=workspace, AWS_USE_PATH_STYLE_ENDPOINT=true and AWS_ENDPOINT=http://127.0.0.1:9000. Use a fresh profile or migrate existing files before switching disks. Never use these local example credentials outside development.

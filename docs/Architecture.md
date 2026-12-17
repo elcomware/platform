@@ -4,7 +4,10 @@
 
 Build one Laravel application and deploy it as a modular monolith. Use Laravel’s web sessions, Fortify and policies for identity, Inertia and React for interactive screens, PostgreSQL for authoritative records, Redis for cache and queues, S3-compatible private objects and Reverb for live invalidation. Keep Inertia SSR available for indexed content. The earlier WordPress, Payload and Go alternatives remain in the prototype archive. This starter has no second CMS or separate authentication backend.
 
-## Working slice
+## Working examples
+
+The [application map](Application-map.md) describes the three interfaces, module responsibilities and future contracts. The first independent module is [Media](Media-walkthrough.md). Follow the folder workflow to learn module registration, business rules, actions, queries, policies, migrations and React.
+
 
 An authenticated, email-verified user creates a Tiptap JSON note. The controller validates the shape and byte limit, assigns the owner from the authenticated request, and persists to personal_notes. The dashboard renders plain-text summaries of the six latest notes and groups activity into seven local calendar days. Echo receives an optional private event and fetches fresh data through the authorised route. The broadcast carries no note body. Uploaded avatars go to the configured private disk. Their fetch route derives the owner from the current session.
 
@@ -14,13 +17,15 @@ An authenticated, email-verified user creates a Tiptap JSON note. The controller
 |---|---|---|
 | Authentication | app/Actions/Fortify and config/fortify.php | Keep framework flows and test account lifecycle |
 | HTTP boundary | routes, app/Http and app/Events | Authorize before reads and writes, return minimal props |
-| Data | database/migrations, factories and seeders | Separate module migrations with rollback tests |
+| Data | database/migrations, factories and seeders | Core schema here. Module migrations live under app/Modules/Name/Infrastructure/Database/Migrations |
 | Client | resources/js/pages, components, hooks and layouts | Keep shared typed controls and keyboard support |
 | Design | resources/css/app.css and public | Use Elcomware assets and light-first theme |
 | Infrastructure | compose.yaml, config and .github/workflows | Keep service secrets external |
 | Reference | docs/prototype-v11 | Preserve former workflows as acceptance examples |
 
 ## First delivery sequence
+
+The Media example already provides owner-only libraries, browsing and nested folder creation. Complete Access before extending those folders to team members or accepting files.
 
 1. **Access.** Organisation bootstrap, invitation redemption, membership scopes, role permissions, consent, audit and recovery. Demonstrate two isolated organisations and one person with different permissions in each.
 2. **Shared media.** Complete the [media foundation](Media.md) before the CMS picker. All domains share the same policies, file versions, usage checks and retention pipeline.

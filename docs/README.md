@@ -1,5 +1,7 @@
 # Development library
 
+**Start here** — [Full app structure and module ownership](Application-map.md) · [Trace one working feature through Laravel and React](Media-walkthrough.md)
+
 1. [Install, run and stop the starter](Setup.md)
 2. [Architecture and production milestones](Architecture.md)
 3. [PostgreSQL dictionary, relationships and SQL](database/README.md)

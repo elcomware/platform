@@ -1,6 +1,6 @@
 # Shared media management
 
-**Status** — The [first working slice](../app/Modules/Media) implements private library browsing, nested folder creation and active owner checks. Run `php artisan media:demo your-email@example.com` for an existing verified local user, then open Media. Private profile photos remain separate. Shared file uploads, the picker and delegated access are planned after identity and access. The [dictionary](database/10-shared-media-library.md), [assets registry](database/01-access-and-governance.md#assets), [design SQL](database/proposed.sql) and [database checks](database/checks.sql) define the baseline.
+**Status** — The [first working slice](Media-walkthrough.md) implements private library browsing, nested folder creation and active owner checks. Run `php artisan media:demo your-email@example.com` for an existing verified local user, then open Media. Private profile photos remain separate. Shared file uploads, the picker and delegated access are planned after identity and access. The [dictionary](database/10-shared-media-library.md), [assets registry](database/01-access-and-governance.md#assets), [design SQL](database/proposed.sql) and [database checks](database/checks.sql) define the baseline.
 
 ## One library experience
 
