@@ -1,9 +1,12 @@
 import { DocumentContact } from './ContactFields'
-import { projectEntryStages } from '../../scripts/roles.mjs'
+import { DataTable } from './DataTable'
+import { prepareDocument } from './documentBrand'
+import { allowed, projectEntryStages } from '../../scripts/roles.mjs'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
   Plus,
+  Upload,
   Search,
   Columns3,
   List,
@@ -53,7 +56,7 @@ const open = (l: Lead) => !['Won', 'Lost'].includes(l.stage)
 const title = (l: Lead) => l.organisation || l.name
 const person = (s: State, id: string) => s.members.find((m) => m.id === id)?.name || 'Unassigned'
 const total = (q: Quote) => q.items.reduce((v, i) => v + i.qty * i.price, 0)
-const keyFor = (l: Lead) => l.contact.trim().toLowerCase().replace(/\s+/g, '') || l.id
+const keyFor = (l: Lead) => contactKey(l.contact) || l.id
 const offset = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
 const stamp = (s: string) =>
   s
@@ -140,6 +143,495 @@ function OwnerOptions({ state }: { state: State }) {
   )
 }
 
+const contactKey = (contact: string) =>
+  /^\+?[\d ().-]+$/.test(contact)
+    ? contact.replace(/\D/g, '').replace(/^00/, '')
+    : contact.trim().toLowerCase()
+const sampleSheet = [
+  'name,organisation,contact,source,need,deliverables',
+  'Nami Demo,Example Cooperative,nami@example.org,Referral,"Help field staff log reports, including offline",Mobile reporting form',
+  'Isa Demo,Sample College,isa@example.org,Event,Train the admissions team,Staff training session',
+].join('\n')
+
+function readSheet(text: string) {
+  const rows: string[][] = []
+  const input = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  const first = input.split('\n')[0]
+  const delimiter = first.includes('\t') ? '\t' : first.includes(';') ? ';' : ','
+  let quoted = false,
+    word = '',
+    row: string[] = []
+  for (let i = 0; i <= input.length; i++) {
+    const char = input[i] ?? '\n'
+    if (char === '"' && quoted && input[i + 1] === '"') {
+      word += '"'
+      i++
+    } else if (char === '"' && (quoted || word === '')) quoted = !quoted
+    else if (!quoted && (char === delimiter || char === '\n')) {
+      row.push(word.trim())
+      word = ''
+      if (char === '\n') {
+        if (row.some(Boolean)) rows.push(row)
+        row = []
+      }
+    } else word += char
+  }
+  if (quoted) throw Error('A quoted cell is missing its closing quote.')
+  if (rows.length < 2) throw Error('Include a heading row and at least one contact.')
+  if (rows.length > 101) throw Error('Preview up to 100 contacts per file.')
+  const names = rows.shift()!.map((s) => s.toLowerCase())
+  if (!['name', 'contact', 'need'].every((key) => names.includes(key)))
+    throw Error('Include name, contact and need in the first row.')
+  if (new Set(names).size !== names.length) throw Error('Use a different heading for each column.')
+  return rows.map((row, index) => {
+    const get = (key: string) => row[names.indexOf(key)] || ''
+    const contact = get('contact')
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
+    const validPhone = /^\+?[\d ().-]+$/.test(contact) && /^\d{7,15}$/.test(contactKey(contact))
+    const reason =
+      row.length !== names.length
+        ? 'Check the number of columns'
+        : !get('name') || !get('need')
+          ? 'Missing name or need'
+          : !validEmail && !validPhone
+            ? 'Invalid email or number'
+            : row.some((s) => s.length > 2500) ||
+                contact.length > 254 ||
+                get('name').length > 120 ||
+                get('organisation').length > 160
+              ? 'Field too long'
+              : ''
+    return {
+      id: String(index + 2),
+      reason,
+      contact,
+      preferred: validEmail ? 'email' : 'phone',
+      name: get('name'),
+      organisation: get('organisation'),
+      objective: get('need'),
+      source: get('source') || 'Imported list',
+      deliverables: get('deliverables'),
+    }
+  })
+}
+
+type ImportRow = ReturnType<typeof readSheet>[number]
+const customItems = (text: string) =>
+  Array.from(
+    new Set(
+      text
+        .split(/\n|\|/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    ),
+  ).map((label) => ({ id: uid(), label, price: 0 }))
+
+function ImportProspects({
+  p,
+  close,
+  done,
+}: {
+  p: PanelProps
+  close: () => void
+  done: (count: number) => void
+}) {
+  const { state, member, update } = p
+  const [text, setText] = useState('')
+  const [rows, setRows] = useState<ImportRow[]>([])
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [source, setSource] = useState('')
+  const [owner, setOwner] = useState(member)
+  const [service, setService] = useState<Lead['service']>('unsure')
+  const [followUp, setFollowUp] = useState(offset(1))
+  const known = new Set(state.leads.map(keyFor))
+  const checked = rows.map((r) => {
+    const key = contactKey(r.contact)
+    const reason = r.reason || (known.has(key) ? 'Duplicate contact' : '')
+    if (!reason) known.add(key)
+    return { ...r, reason }
+  })
+  const ready = checked.filter((r) => !r.reason)
+  function change(t: string) {
+    setText(t)
+    setRows([])
+    setError('')
+  }
+  function inspect() {
+    try {
+      setRows(readSheet(text))
+      setError('')
+    } catch (err) {
+      setRows([])
+      setError((err as Error).message)
+    }
+  }
+  async function add() {
+    if (!ready.length || busy || !followUp) return
+    setBusy(true)
+    const ok = await update(
+      (s) => {
+        const seen = new Set(s.leads.map(keyFor))
+        if (ready.some((r) => seen.has(contactKey(r.contact))))
+          throw Error('Contact list changed. Review the import again.')
+        const batch = ready.map((r) => {
+          const lead: Lead = {
+            id: uid(),
+            name: r.name,
+            organisation: r.organisation,
+            contact: r.contact,
+            preferred: r.preferred,
+            objective: r.objective,
+            source: source.trim() || r.source,
+            requestedOffers: customItems(r.deliverables),
+            goal: 'unsure',
+            timeframe: 'flexible',
+            budget: '',
+            service,
+            owner,
+            created: now(),
+            followUp,
+            nextAction: 'Confirm the need and decision maker',
+            stage: 'New',
+            activities: [],
+          }
+          log(
+            lead,
+            person(s, member),
+            'Imported from ' + lead.source + '. Confirm the scope before pricing.',
+          )
+          return lead
+        })
+        s.leads.unshift(...batch)
+      },
+      'Added ' + ready.length + ' to the prospect pipeline',
+    ).catch(() => false)
+    setBusy(false)
+    if (ok) done(ready.length)
+    else setError('Could not import this batch. Review the records and try again.')
+  }
+  return (
+    <Dialog label="Import prospects" close={close}>
+      <p className="sales-help">
+        Use fictional data. Paste spreadsheet rows or open a CSV with a header. Include name, contact and
+        need. Organisation, source and deliverables are optional. Separate deliverables with |.
+      </p>
+      <div className="sales-import">
+        <div className="sales-between">
+          <input
+            aria-label="Prospect file"
+            type="file"
+            accept=".csv,.tsv,text/csv"
+            onChange={async (e) => {
+              const file = e.currentTarget.files?.[0]
+              if (!file) return
+              change('')
+              if (file.size > 250000) return setError('Please choose a file smaller than 250 KB.')
+              try {
+                change(await file.text())
+              } catch {
+                setError('Could not read the selected file.')
+              }
+            }}
+          />
+          <button className="sales-link" onClick={() => change(sampleSheet)}>
+            Load example
+          </button>
+        </div>
+        <label>
+          Prospect rows
+          <textarea
+            rows={4}
+            maxLength={250000}
+            placeholder={sampleSheet.split('\n')[0]}
+            value={text}
+            onChange={(e) => change(e.target.value)}
+          />
+        </label>
+        <div className="sales-grid">
+          <label>
+            Assign to
+            <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+              <OwnerOptions state={state} />
+            </select>
+          </label>
+          <label>
+            Service area
+            <select value={service} onChange={(e) => setService(e.target.value as Lead['service'])}>
+              {Object.entries(serviceNames).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Override source
+            <input
+              value={source}
+              maxLength={120}
+              placeholder="Keep source from file"
+              onChange={(e) => setSource(e.target.value)}
+            />
+          </label>
+          <label>
+            First follow-up
+            <input type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          </label>
+        </div>
+        {!!rows.length && (
+          <div>
+            <strong>
+              {ready.length} ready · {rows.length - ready.length} skipped
+            </strong>
+            <div role="list" className="sales-preview">
+              {checked.map((r) => (
+                <div role="listitem" className="sales-between" key={r.id}>
+                  <div>
+                    <strong>
+                      {r.id}. {r.name} · {r.organisation}
+                    </strong>
+                    <small>
+                      {r.contact} · {source.trim() || r.source}
+                    </small>
+                    <small>{r.objective}</small>
+                  </div>
+                  <span className={r.reason ? 'sales-warn' : ''}>{r.reason || 'New prospect'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="sales-warn">
+            {error}
+          </p>
+        )}
+        <div className="sales-end">
+          <button className="sales-btn" disabled={busy} onClick={close}>
+            Cancel
+          </button>
+          {rows.length ? (
+            <button
+              className="sales-btn sales-primary"
+              disabled={!ready.length || busy || !followUp}
+              onClick={add}
+            >
+              Import {ready.length} {ready.length === 1 ? 'prospect' : 'prospects'}
+            </button>
+          ) : (
+            <button className="sales-btn sales-primary" disabled={!text.trim()} onClick={inspect}>
+              Review import
+            </button>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function draftNote({ go }: PanelProps, l: Lead) {
+  prepareDocument(go, {
+    kind: 'Email',
+    recipient: l.name,
+    email: l.preferred === 'email' ? l.contact : '',
+    title: 'Following up with ' + title(l),
+    body: [
+      'Hello ' + l.name + ',',
+      'I’d like to confirm the need we discussed.',
+      l.objective,
+      l.requestedOffers?.length
+        ? 'We could help with ' + l.requestedOffers.map((o) => o.label).join(', ') + '.'
+        : '',
+      'Would a short call this week work for you?',
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  })
+}
+
+function draftQuote({ go }: PanelProps, l: Lead, q: Quote) {
+  prepareDocument(go, {
+    kind: 'Proposal',
+    recipient: l.name,
+    email: l.preferred === 'email' ? l.contact : '',
+    title: q.title,
+    reference: refNo(q),
+    body: [
+      '## Your brief',
+      l.objective,
+      '## Deliverables',
+      ...q.items.map((i) => i.qty + ' × ' + i.label + ' · ' + money(i.qty * i.price)),
+      'Total · ' + money(total(q)),
+      q.notes,
+      'Valid until ' + stamp(q.validUntil),
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  })
+}
+
+function PipelineTable({
+  p,
+  records,
+  contacts,
+  move,
+}: {
+  p: PanelProps
+  records: Lead[]
+  contacts: boolean
+  move: (id: string, stage: Lead['stage']) => Promise<void>
+}) {
+  const { state, member, go, view, update } = p
+  const count = (l: Lead) => state.leads.filter((i) => keyFor(i) === keyFor(l)).length
+  async function assign(rows: Lead[], schedule: boolean) {
+    const ids = new Set(rows.filter(open).map((r) => r.id))
+    if (!ids.size) return
+    await update(
+      (s) => {
+        for (const l of s.leads)
+          if (open(l) && ids.has(l.id)) {
+            if (schedule) {
+              l.followUp = offset(1)
+              l.nextAction ||= 'Confirm scope and next steps'
+            } else l.owner = member
+            log(
+              l,
+              person(s, member),
+              schedule ? 'Follow-up scheduled for ' + l.followUp : 'Assigned to ' + person(s, member),
+            )
+          }
+      },
+      schedule ? 'Follow-ups scheduled for tomorrow' : 'Open enquiries assigned to you',
+    )
+  }
+  return (
+    <DataTable
+      title={contacts ? 'Contact directory' : 'Opportunity register'}
+      rows={records}
+      columns={[
+        {
+          key: 'name',
+          label: contacts ? 'Contact' : 'Organisation',
+          value: (l) => (contacts ? l.name : title(l)),
+          render: (l) => (
+            <div>
+              <button className="sales-link" onClick={() => go(view, l.id)}>
+                {contacts ? l.name : title(l)}
+              </button>
+              <small>{contacts ? l.organisation : l.name}</small>
+            </div>
+          ),
+        },
+        {
+          key: 'about',
+          label: contacts ? 'Address' : 'Service',
+          value: (l) => (contacts ? l.contact : serviceNames[l.service]),
+          filter: !contacts,
+        },
+        { key: 'source', label: 'Source', value: (l) => l.source, filter: true },
+        { key: 'owner', label: 'Owner', value: (l) => person(state, l.owner), filter: true },
+        {
+          key: 'follow',
+          label: contacts ? 'Enquiries' : 'Follow-up',
+          value: (l) => (contacts ? count(l) : open(l) ? l.followUp : ''),
+          render: (l) => (contacts ? count(l) : open(l) ? stamp(l.followUp) : 'Closed'),
+        },
+        {
+          key: 'stage',
+          label: 'Stage',
+          value: (l) => l.stage,
+          filter: true,
+          render: (l) => <Badge value={l.stage} />,
+        },
+      ]}
+      actions={(l) => {
+        const project = state.projects.find((pr) => pr.leadId === l.id)
+        const q = current(state, l)
+        return [
+          { label: 'View details', run: () => go(view, l.id) },
+          { label: 'Draft outreach', run: () => draftNote(p, l) },
+          { label: 'Messages', run: () => go('inbox', l.id) },
+          ...(project ? [{ label: 'Open project', run: () => go('projects', project.id) }] : []),
+          ...(open(l) || q
+            ? [
+                {
+                  label: q ? 'Open proposal' : 'Create proposal',
+                  run: () => go('proposals', q?.id || l.id),
+                },
+              ]
+            : []),
+          ...(l.stage === 'New'
+            ? [{ label: 'Start discovery', run: () => void move(l.id, 'Discovery') }]
+            : []),
+          ...(l.stage === 'Lost'
+            ? [{ label: 'Reopen enquiry', run: () => void move(l.id, 'New') }]
+            : []),
+        ]
+      }}
+      bulk={[
+        { label: 'Assign open enquiries to me', run: (rows) => void assign(rows, false) },
+        { label: 'Follow up open enquiries tomorrow', run: (rows) => void assign(rows, true) },
+      ]}
+    />
+  )
+}
+
+function SourceReport({ s }: { s: State }) {
+  const sources = Array.from(new Set(s.leads.map((l) => l.source))).map((source) => {
+    const leads = s.leads.filter((l) => l.source === source)
+    const won = leads.filter((l) => l.stage === 'Won')
+    const closed = leads.filter((l) => !open(l))
+    const accepted = won.reduce(
+      (n, l) =>
+        n +
+        byLead(s, l)
+          .filter((q) => q.status === 'Accepted')
+          .reduce((a, q) => a + total(q), 0),
+      0,
+    )
+    return {
+      id: source || 'Unknown',
+      source,
+      leads: leads.length,
+      won: won.length,
+      closed: closed.length,
+      rate: closed.length ? Math.round((won.length * 100) / closed.length) : -1,
+      accepted,
+    }
+  })
+  return (
+    <details className="sales-sources">
+      <summary>Source performance · {sources.length} channels</summary>
+      <p className="sales-help">
+        Across the full pipeline. Win rate counts decided opportunities. Revenue uses accepted proposals.
+      </p>
+      <DataTable
+        title="Acquisition channels"
+        rows={sources}
+        columns={[
+          { key: 'source', label: 'Channel', value: (r) => r.source },
+          { key: 'leads', label: 'Enquiries', value: (r) => r.leads },
+          { key: 'won', label: 'Won', value: (r) => r.won },
+          { key: 'closed', label: 'Decided', value: (r) => r.closed },
+          {
+            key: 'rate',
+            label: 'Win rate',
+            value: (r) => r.rate,
+            render: (r) => (r.rate < 0 ? 'Pending' : r.rate + '%'),
+          },
+          {
+            key: 'value',
+            label: 'Accepted',
+            value: (r) => r.accepted,
+            render: (r) => money(r.accepted),
+          },
+        ]}
+      />
+    </details>
+  )
+}
+
 function EnquiryForm({
   p,
   lead,
@@ -155,6 +647,17 @@ function EnquiryForm({
   const edit = lead && !repeat
   const [busy, setBusy] = useState(false)
   const [channel, setChannel] = useState(lead?.preferred || 'email')
+  const initial = edit ? lead : undefined
+  const checkedItems = initial?.requestedOffers || []
+  const standardItems = [
+    ...checkedItems.filter((o) => o.id.startsWith('offer-')),
+    ...state.entries.flatMap((e) =>
+      e.kind === 'offer' && e.published && !checkedItems.some((o) => o.id === e.id)
+        ? [{ id: e.id, label: e.published.en.title, price: e.published.price }]
+        : [],
+    ),
+  ]
+  const agreed = edit && (lead.stage === 'Won' || !!current(state, lead))
   const [error, setError] = useState('')
   async function save(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -172,9 +675,28 @@ function EnquiryForm({
       contact: get('contact'),
       preferred: channel,
     }
+    const selected = form.getAll('catalogue')
+    const requestedOffers = agreed
+      ? lead.requestedOffers
+      : [...standardItems.filter((o) => selected.includes(o.id)), ...customItems(get('deliverables'))]
+    if (
+      !edit &&
+      !repeat &&
+      state.leads.some(
+        (l) =>
+          keyFor(l) === contactKey(contact.contact) &&
+          l.objective.trim().toLowerCase() === get('objective').toLowerCase(),
+      )
+    ) {
+      return setError(
+        'This contact already has an identical brief. Open that enquiry or add a different need.',
+      )
+    }
     const fields = {
       ...contact,
-      service: get('service') as Lead['service'],
+      requestedOffers,
+      source: get('source') || 'Team',
+      service: agreed ? lead.service : (get('service') as Lead['service']),
       objective: get('objective'),
       goal: get('goal'),
       budget: get('budget'),
@@ -195,7 +717,7 @@ function EnquiryForm({
           const item: Lead = {
             ...fields,
             id,
-            source: get('source') || 'Team',
+
             created: now(),
             stage: 'New',
             nextAction: 'Confirm the requested work with the client',
@@ -214,7 +736,6 @@ function EnquiryForm({
       go(view === 'contacts' ? 'contacts' : 'crm', id)
     }
   }
-  const initial = edit ? lead : undefined
   const linked = edit ? state.leads.filter((l) => keyFor(l) === keyFor(lead)).length : 0
   return (
     <Dialog
@@ -266,7 +787,7 @@ function EnquiryForm({
           </label>
           <label>
             Service
-            <select name="service" defaultValue={initial?.service || 'unsure'}>
+            <select name="service" disabled={agreed} defaultValue={initial?.service || 'unsure'}>
               {Object.entries(serviceNames).map(([key, name]) => (
                 <option value={key} key={key}>
                   {name}
@@ -295,6 +816,44 @@ function EnquiryForm({
               placeholder="What should change for the client?"
             />
           </label>
+          {agreed ? (
+            <p className="sales-wide sales-help">
+              Your proposal holds the agreed items. Revise it there to keep scope and pricing together.
+            </p>
+          ) : (
+            <div className="sales-wide sales-scope">
+              <label>
+                Proposed deliverables
+                <textarea
+                  name="deliverables"
+                  rows={2}
+                  maxLength={2200}
+                  defaultValue={checkedItems
+                    .filter((o) => !o.id.startsWith('offer-'))
+                    .map((o) => o.label)
+                    .join('\n')}
+                  placeholder="One custom item per line. Price each item in the proposal."
+                />
+              </label>
+              {!!standardItems.length && (
+                <details open={!!checkedItems.length}>
+                  <summary>Choose from the service catalogue</summary>
+                  {standardItems.map((o) => (
+                    <label key={o.id}>
+                      <input
+                        type="checkbox"
+                        name="catalogue"
+                        value={o.id}
+                        defaultChecked={checkedItems.some((item) => item.id === o.id)}
+                      />
+                      <span>{o.label}</span>
+                      <small>{money(o.price)}</small>
+                    </label>
+                  ))}
+                </details>
+              )}
+            </div>
+          )}
           <label>
             Budget
             <input
@@ -320,18 +879,31 @@ function EnquiryForm({
               <OwnerOptions state={state} />
             </select>
           </label>
-          {!edit && (
-            <label>
-              Source
-              <select name="source">
-                {['Direct', 'Referral', 'LinkedIn', 'Phone', 'WhatsApp', 'Email', 'Event'].map(
-                  (label) => (
-                    <option key={label}>{label}</option>
-                  ),
-                )}
-              </select>
-            </label>
-          )}
+          <label>
+            Source
+            <input
+              name="source"
+              list="prospect-sources"
+              required
+              defaultValue={initial?.source || 'Direct'}
+              maxLength={150}
+            />
+          </label>
+          <datalist id="prospect-sources">
+            {[
+              'Direct',
+              'Referral',
+              'LinkedIn',
+              'Phone',
+              'WhatsApp',
+              'Email',
+              'Event',
+              'Public opportunity',
+              'Partner',
+            ].map((label) => (
+              <option value={label} key={label} />
+            ))}
+          </datalist>
         </div>
         {error && (
           <p role="alert" className="sales-warn">
@@ -355,6 +927,7 @@ function Directory({ p }: { p: PanelProps }) {
   const { state, view, go, member, update } = p
   const contacts = view === 'contacts'
   const [added, setAdded] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [list, setList] = useState(false)
   const [find, setFind] = useState('')
   const [owner, setOwner] = useState('')
@@ -435,74 +1008,89 @@ function Directory({ p }: { p: PanelProps }) {
             )}
           </div>
         </div>
-        <button className="sales-btn sales-primary" onClick={() => setAdded(true)}>
-          <Plus />
-          {contacts ? 'Add contact' : 'New enquiry'}
-        </button>
+        <div className="sales-actions">
+          <button className="sales-btn" onClick={() => setImporting(true)}>
+            <Upload />
+            Import prospects
+          </button>
+          <button className="sales-btn sales-primary" onClick={() => setAdded(true)}>
+            <Plus />
+            {contacts ? 'Add contact' : 'New enquiry'}
+          </button>
+        </div>
       </div>
-      <div className="sales-toolbar">
-        <label className="sales-search">
-          <Search />
-          <input
-            aria-label="Search enquiries"
-            placeholder="Search people, clients or briefs"
-            type="search"
-            value={find}
-            onChange={(e) => setFind(e.target.value)}
-          />
-        </label>
-        <select
-          className="sales-select"
-          aria-label="Filter by owner"
-          value={owner}
-          onChange={(e) => setOwner(e.target.value)}
-        >
-          <option value="">All owners</option>
-          <OwnerOptions state={state} />
-        </select>
-        {(contacts || list) && (
+      {!(contacts || list) && (
+        <div className="sales-toolbar">
+          <label className="sales-search">
+            <Search />
+            <input
+              aria-label="Search enquiries"
+              placeholder="Search people, clients or briefs"
+              type="search"
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+            />
+          </label>
           <select
             className="sales-select"
-            aria-label="Filter by stage"
-            value={stage}
-            onChange={(e) => setStage(e.target.value)}
+            aria-label="Filter by owner"
+            value={owner}
+            onChange={(e) => setOwner(e.target.value)}
           >
-            <option value="">All stages</option>
-            {[...lanes, 'Lost'].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
+            <option value="">All owners</option>
+            <OwnerOptions state={state} />
           </select>
-        )}
-        {!contacts && (
-          <>
-            <button className="sales-btn" aria-pressed={due} onClick={() => setDue(!due)}>
-              <CalendarDays />
-              Due now · {dueCount}
+          {!contacts && (
+            <>
+              <button className="sales-btn" aria-pressed={due} onClick={() => setDue(!due)}>
+                <CalendarDays />
+                Due now · {dueCount}
+              </button>
+              <div className="sales-toggle">
+                <button
+                  className="sales-icon"
+                  aria-label="Board view"
+                  aria-pressed={!list}
+                  onClick={() => {
+                    setList(false)
+                    setStage('')
+                  }}
+                >
+                  <Columns3 />
+                </button>
+                <button
+                  className="sales-icon"
+                  aria-label="List view"
+                  aria-pressed={list}
+                  onClick={() => setList(true)}
+                >
+                  <List />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {list && !contacts && (
+        <div className="sales-between">
+          <button
+            className="sales-btn"
+            aria-label="Board view"
+            onClick={() => {
+              setList(false)
+              reset()
+            }}
+          >
+            <Columns3 />
+            Board view
+          </button>
+          {(find || stage || owner || due) && (
+            <button className="sales-link" onClick={reset}>
+              Clear board filters
             </button>
-            <div className="sales-toggle">
-              <button
-                className="sales-icon"
-                aria-label="Board view"
-                aria-pressed={!list}
-                onClick={() => {
-                  setList(false)
-                  setStage('')
-                }}
-              >
-                <Columns3 />
-              </button>
-              <button
-                className="sales-icon"
-                aria-label="List view"
-                aria-pressed={list}
-                onClick={() => setList(true)}
-              >
-                <List />
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      )}
       {message && (
         <p role="status" className="sales-notice">
           {message}
@@ -521,41 +1109,7 @@ function Directory({ p }: { p: PanelProps }) {
           )}
         </div>
       ) : contacts || list ? (
-        <div className="sales-table">
-          <div className="sales-tr sales-columns">
-            <span>{contacts ? 'Contact' : 'Organisation'}</span>
-            <span>{contacts ? 'Reply address' : 'Brief'}</span>
-            <span>Owner</span>
-            <span>{contacts ? 'Enquiries' : 'Follow-up'}</span>
-            <span>Stage</span>
-          </div>
-          {records.map((l) => (
-            <button key={l.id} className="sales-tr" onClick={() => go(view, l.id)}>
-              <span>
-                <strong>{contacts ? l.name : title(l)}</strong>
-                <small>{contacts ? l.organisation : l.name}</small>
-              </span>
-              <span>
-                {contacts ? l.contact : serviceNames[l.service]}
-                <small>{contacts ? lookup(channels, l.preferred) : l.source}</small>
-              </span>
-              <span className="sales-person">
-                <Avatar name={person(state, l.owner)} />
-                {person(state, l.owner)}
-              </span>
-              <span>
-                {contacts
-                  ? state.leads.filter((item) => keyFor(l) === keyFor(item)).length
-                  : open(l)
-                    ? stamp(l.followUp)
-                    : 'Closed'}
-              </span>
-              <span>
-                <Badge value={l.stage} />
-              </span>
-            </button>
-          ))}
-        </div>
+        <PipelineTable p={p} records={records} contacts={contacts} move={move} />
       ) : (
         <>
           <div className="sales-board">
@@ -651,6 +1205,21 @@ function Directory({ p }: { p: PanelProps }) {
           </div>
         </>
       )}
+      {!contacts && !!state.leads.length && <SourceReport s={state} />}
+      {importing && (
+        <ImportProspects
+          p={p}
+          close={() => setImporting(false)}
+          done={(n) => {
+            reset()
+            setList(false)
+            setImporting(false)
+            setMessage(
+              'Added ' + n + ' to your pipeline. Open a record to review needs and prepare a proposal.',
+            )
+          }}
+        />
+      )}
       {added && <EnquiryForm p={p} close={() => setAdded(false)} />}
     </>
   )
@@ -677,6 +1246,68 @@ function ProposalRows({ p, quotes }: { p: PanelProps; quotes: Quote[] }) {
         </button>
       ))}
     </div>
+  )
+}
+
+function AccountProgress({ p, l, project }: { p: PanelProps; l: Lead; project?: Project }) {
+  const { state, member, go } = p
+  const role = state.members.find((m) => m.id === member)?.role || ''
+  const work = state.tasks.filter((t) => t.projectId === project?.id)
+  const done = work.filter((t) => t.status === 'Done').length
+  const quote = current(state, l)
+  const status = project
+    ? project.stage === 'Complete'
+      ? 'Delivered'
+      : 'Active project'
+    : l.stage === 'Lost'
+      ? 'Closed'
+      : quote?.status === 'Shared'
+        ? 'Awaiting decision'
+        : quote
+          ? 'Draft proposal'
+          : l.stage === 'New'
+            ? 'Prospect'
+            : 'Needs review'
+  const index = project ? (project.stage === 'Complete' ? 4 : 3) : quote ? 2 : l.stage === 'New' ? 0 : 1
+  return (
+    <section className="sales-panel sales-progress">
+      <div className="sales-between">
+        <h3>{status}</h3>
+        <span>{quote ? money(total(quote)) : 'No proposal yet'}</span>
+      </div>
+      {l.stage !== 'Lost' && (
+        <ol>
+          {['Enquiry', 'Review', 'Proposal', 'Project', 'Handover'].map((step, i) => (
+            <li key={step} aria-current={index === i ? 'step' : undefined} data-done={i < index}>
+              {step}
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="sales-between">
+        <p className="sales-help">
+          {project
+            ? [
+                project.name,
+                done + ' of ' + work.length + ' tasks done',
+                person(state, project.owner),
+                'Due ' + stamp(project.due),
+              ].join(' · ')
+            : l.stage === 'Lost'
+              ? 'Reopen the enquiry from the follow-up panel if the client returns.'
+              : [
+                  l.nextAction || 'Arrange a conversation',
+                  person(state, l.owner),
+                  stamp(l.followUp),
+                ].join(' · ')}
+        </p>
+        {project && allowed(role, 'finance') && (
+          <button className="sales-link" onClick={() => go('finance', project.id)}>
+            Project billing
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -745,6 +1376,10 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
             <Pencil />
             Edit details
           </button>
+          <button className="sales-btn" onClick={() => draftNote(p, l)}>
+            <Mail />
+            Draft outreach
+          </button>
           <button className="sales-btn" onClick={() => go('inbox', l.id)}>
             <MessageSquare />
             Messages
@@ -766,6 +1401,7 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
           )}
         </div>
       </div>
+      <AccountProgress p={p} l={l} project={project} />
       <div className="sales-split">
         <div>
           <section className="sales-panel">
@@ -780,7 +1416,7 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
                 {l.requestedOffers.map((o) => (
                   <p key={o.id}>
                     <span>{o.label}</span>
-                    <strong>{money(o.price)}</strong>
+                    <strong>{o.price ? money(o.price) : 'To price'}</strong>
                   </p>
                 ))}
               </div>
@@ -928,16 +1564,9 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
 function Proposals({ p }: { p: PanelProps }) {
   const { state, go } = p
   const [choose, setChoose] = useState(false)
-  const [find, setFind] = useState('')
   const [status, setStatus] = useState('')
   const quotes = state.quotes
-    .filter((q) => {
-      const l = state.leads.find((l) => l.id === q.leadId)
-      return (
-        (!status || status === q.status) &&
-        matched(find, q.title, refNo(q), l?.name || '', l?.organisation || '')
-      )
-    })
+    .filter((q) => !status || q.status === status)
     .sort((a, b) => b.created.localeCompare(a.created))
   const shared = state.quotes.filter((q) => q.status === 'Shared')
   return (
@@ -978,36 +1607,70 @@ function Proposals({ p }: { p: PanelProps }) {
           )
         })}
       </div>
-      <div className="sales-toolbar">
-        <label className="sales-search">
-          <Search />
-          <input
-            placeholder="Search references or clients"
-            aria-label="Search proposals"
-            type="search"
-            value={find}
-            onChange={(e) => setFind(e.target.value)}
-          />
-        </label>
-        <select
-          className="sales-select"
-          aria-label="Proposal status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          {['Draft', 'Shared', 'Accepted', 'Declined'].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </div>
-      <section className="sales-panel sales-register">
-        {quotes.length ? (
-          <ProposalRows p={p} quotes={quotes} />
-        ) : (
-          <p>No matching proposals. Start a proposal from an open enquiry.</p>
-        )}
-      </section>
+      <DataTable
+        title="Proposal register"
+        rows={quotes}
+        empty="No matching proposals. Start from an open enquiry."
+        columns={[
+          {
+            key: 'title',
+            label: 'Proposal',
+            value: (q) => q.title,
+            render: (q) => (
+              <div>
+                <button className="sales-link" onClick={() => go('proposals', q.id)}>
+                  {q.title}
+                </button>
+                <small>{refNo(q)}</small>
+              </div>
+            ),
+          },
+          { key: 'ref', label: 'Reference', value: refNo },
+          {
+            key: 'client',
+            label: 'Client',
+            value: (q) =>
+              state.leads.find((l) => l.id === q.leadId)?.organisation ||
+              state.leads.find((l) => l.id === q.leadId)?.name ||
+              'Unlinked',
+            filter: true,
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            filter: true,
+            value: (q) => q.status,
+            render: (q) => <Badge value={q.status} />,
+          },
+          {
+            key: 'expires',
+            label: 'Valid until',
+            value: (q) => q.validUntil,
+            render: (q) => stamp(q.validUntil),
+          },
+          {
+            key: 'amount',
+            label: 'Value',
+            value: total,
+            render: (q) => money(total(q)),
+            align: 'right',
+          },
+        ]}
+        actions={(q) => {
+          const l = state.leads.find((l) => l.id === q.leadId)
+          const project = state.projects.find((pr) => pr.leadId === q.leadId)
+          return [
+            { label: 'Open proposal', run: () => go('proposals', q.id) },
+            ...(l
+              ? [
+                  { label: 'View enquiry', run: () => go('crm', l.id) },
+                  { label: 'Create branded copy', run: () => draftQuote(p, l, q) },
+                ]
+              : []),
+            ...(project ? [{ label: 'Open project', run: () => go('projects', project.id) }] : []),
+          ]
+        }}
+      />
       {choose && (
         <Dialog label="Choose an open enquiry" close={() => setChoose(false)}>
           <p className="sales-help">Open a current quote or prepare a new proposal for this client.</p>
@@ -1288,6 +1951,12 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
           </button>
         </div>
         <div className="sales-actions">
+          {readOnly && !review && (
+            <button className="sales-btn" onClick={() => draftQuote(p, l, q)}>
+              <FileText />
+              Create branded copy
+            </button>
+          )}
           {readOnly && (
             <button className="sales-btn" onClick={() => window.print()}>
               <Printer />

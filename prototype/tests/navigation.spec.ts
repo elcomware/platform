@@ -63,7 +63,7 @@ test('all public menus share the same surface in both themes, including workspac
   page,
 }) => {
   await page.goto('/en/')
-  for (const theme of ['dark', 'light']) {
+  for (const theme of ['light', 'dark']) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
     let surface = ''
     for (const menu of [
@@ -132,13 +132,13 @@ test('recessed dividers retain both edges on cards, stacked offers, menus and th
   await expect(page.locator(scope)).toBeVisible()
   const header = await edge('.mast')
   expect(header).toContain('inset')
-  const dark = await edge('#offer-environment')
-  expect(dark).toContain('inset')
-  expect(await edge('.footer-credit')).toContain('inset')
-  await page.locator('#theme').click()
   const light = await edge('#offer-environment')
   expect(light).toContain('inset')
-  expect(light).not.toBe(dark)
+  expect(await edge('.footer-credit')).toContain('inset')
+  await page.locator('#theme').click()
+  const dark = await edge('#offer-environment')
+  expect(dark).toContain('inset')
+  expect(dark).not.toBe(light)
   await page.locator('.primary [data-group=services] summary').first().click()
   expect(await edge('.primary [data-group=services] .nav-col + .nav-col')).toContain('inset')
   await page.keyboard.press('Escape')

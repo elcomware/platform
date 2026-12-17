@@ -1,3 +1,7 @@
+import { visibleHR, applyHR } from './hr.mjs'
+import { strategyView, strategyWrite } from './strategy.mjs'
+import { studioView, studioWrite } from './studio.mjs'
+import { unitView, unitWrite } from './units.mjs'
 // Demo identities are chosen explicitly by the site owner. Replace the selector
 // with a trusted session before this application is opened to other accounts.
 const director = 'Executive Director'
@@ -7,6 +11,10 @@ const operations = 'Operations Officer'
 const revenue = 'Revenue Officer'
 const sales = 'Sales Officer'
 const volunteer = 'Volunteer'
+const finance = 'Finance Officer'
+const people = 'People Officer'
+const strategy = 'Strategy Officer'
+const comms = 'Communications Officer'
 
 export const demoTeam = [
   { id: 'm1', name: 'Amavi Lawson', role: director },
@@ -16,9 +24,13 @@ export const demoTeam = [
   { id: 'm5', name: 'Elom Agbéko', role: operations },
   { id: 'm6', name: 'Abla Amouzou', role: revenue },
   { id: 'm7', name: 'Sena Dovi', role: volunteer },
+  { id: 'm8', name: 'Mina Agbo', role: people },
+  { id: 'm9', name: 'Sam Nartey', role: finance },
+  { id: 'm10', name: 'Nadia Ali', role: strategy },
+  { id: 'm11', name: 'Yao Dossou', role: comms },
 ]
 
-const delivery = ['projects', 'documents', 'support', 'board', 'team', 'client', 'portal']
+const delivery = ['control', 'projects', 'documents', 'support', 'board', 'team', 'client', 'portal']
 const commercial = ['crm', 'contacts', 'proposals', 'inbox', 'projects']
 const profiles = {
   [director]: {
@@ -52,6 +64,26 @@ const profiles = {
       'Manage clients and proposals, then hand accepted work to delivery. Project progress is read-only.',
     views: commercial,
   },
+  [finance]: {
+    title: 'Finance desk',
+    summary: 'Review approved work, reconcile payments and authorise payroll vouchers.',
+    views: ['finance', 'projects'],
+  },
+  [people]: {
+    title: 'People and culture',
+    summary: 'Manage hiring, employment records, payroll preparation and review cycles.',
+    views: ['team'],
+  },
+  [strategy]: {
+    title: 'Strategy and impact',
+    summary: 'Set annual targets and review results by service and business unit.',
+    views: [],
+  },
+  [comms]: {
+    title: 'Communications desk',
+    summary: 'Maintain letterheads, publish resources and prepare campaigns.',
+    views: ['marketing', 'cms', 'pages', 'menus', 'locales'],
+  },
   [volunteer]: {
     title: 'My assignments',
     summary:
@@ -63,11 +95,30 @@ const profiles = {
 export const roleNames = Object.keys(profiles)
 export const profile = (role) => (Object.hasOwn(profiles, role) ? profiles[role] : profiles[volunteer])
 export const allowed = (role, view) =>
-  view === 'overview' || view === 'mine' || role === director || profile(role).views.includes(view)
+  [
+    'overview',
+    'mine',
+    'people',
+    'payroll',
+    'reviews',
+    'strategy',
+    'studio',
+    'units',
+    'careers',
+  ].includes(view) ||
+  role === director ||
+  profile(role).views.includes(view)
 
 // Upgrade the original four demo seats exactly once. Never overwrite a custom
 // name or promote a member who had been added with a free-form job title.
 export function upgradeTeam(s, seed) {
+  if (
+    s.members.find((m) => m.id === 'm1')?.role === director &&
+    seed.members.some((m) => m.id === 'm11')
+  ) {
+    for (const seat of demoTeam.slice(7))
+      if (!s.members.some((m) => m.id === seat.id)) s.members.push({ ...seat })
+  }
   if (s.members.find((m) => m.id === 'm1')?.role !== 'Project lead') return
   const oldRoles = ['Project lead', 'Engineer', 'Designer', 'Client relations']
   for (const [i, seat] of demoTeam.entries()) {
@@ -113,16 +164,15 @@ export function visibleState(state, member) {
   if (role === director) return state
   const has = (view) => allowed(role, view)
   const take = (view, key) => (has(view) ? (state[key] ?? []) : [])
-  const entries =
-    role === marketing
-      ? state.entries.filter(forCampaigns)
-      : role === revenue
-        ? state.entries.filter(isOffer)
-        : role === sales
-          ? state.entries
-              .filter((e) => isOffer(e) && e.published)
-              .map((e) => ({ ...e, draft: e.published, history: [] }))
-          : []
+  const entries = [marketing, comms].includes(role)
+    ? state.entries.filter(forCampaigns)
+    : role === revenue
+      ? state.entries.filter(isOffer)
+      : role === sales || role === strategy
+        ? state.entries
+            .filter((e) => isOffer(e) && e.published)
+            .map((e) => ({ ...e, draft: e.published, history: [] }))
+        : []
   const projects = has('board')
     ? state.projects
     : has('projects')
@@ -131,13 +181,21 @@ export function visibleState(state, member) {
   const tasks =
     has('board') || has('projects') ? state.tasks : state.tasks.filter((t) => t.assignee === id)
   const view = {
+    ...visibleHR(state, member),
+    ...strategyView(state, member),
+    ...studioView(state, member),
+    ...unitView(state, member),
+    ...(has('control') && state.controls ? { controls: state.controls } : {}),
     members: state.members,
     entries,
     tasks,
     projects,
     leads: take('crm', 'leads'),
     messages: take('inbox', 'messages'),
-    quotes: take('proposals', 'quotes'),
+    quotes:
+      role === finance
+        ? state.quotes.filter((q) => q.status === 'Accepted')
+        : take('proposals', 'quotes'),
     campaigns: take('marketing', 'campaigns'),
     tickets: has('reports')
       ? (state.tickets ?? []).map((t) => ({ ...t, body: '', replies: [] }))
@@ -146,7 +204,8 @@ export function visibleState(state, member) {
     events: has('integrations') ? state.events.filter((e) => providers.includes(e.author)) : [],
     integrations: has('integrations') ? state.integrations : {},
   }
-  if (role === marketing) for (const key of siteFields) if (state[key]) view[key] = state[key]
+  if ([marketing, comms].includes(role))
+    for (const key of siteFields) if (state[key]) view[key] = state[key]
   const contact = state.menus?.published?.contact
   if (contact && (role === sales || role === revenue)) {
     // Commercial documents use only these read-only, published fields.
@@ -241,7 +300,15 @@ export function authorisedState(before, submitted, member, note) {
     return submitted
   }
   const next = { ...before }
+  if (
+    !applyHR(next, before, submitted, member) ||
+    !strategyWrite(before, submitted, member, next) ||
+    !studioWrite(before, submitted, member, next) ||
+    !unitWrite(before, submitted, member, next)
+  )
+    return null
   if (allowed(role, 'board')) {
+    if (submitted.controls) next.controls = submitted.controls
     next.projects = submitted.projects
     next.tasks = submitted.tasks
     next.tickets = submitted.tickets
@@ -260,8 +327,8 @@ export function authorisedState(before, submitted, member, note) {
     next.messages = submitted.messages
     if (!acceptedHandoff(next, before, submitted)) return null
   }
-  if (role === revenue || role === marketing) {
-    const writable = role === marketing ? forCampaigns : isOffer
+  if (role === revenue || [marketing, comms].includes(role)) {
+    const writable = [marketing, comms].includes(role) ? forCampaigns : isOffer
     const pending = new Map(submitted.entries.filter(writable).map((entry) => [entry.id, entry]))
     const original = before.entries.filter(writable)
     // Keep the ordering of other departments' content and preserve their drafts.
@@ -271,11 +338,11 @@ export function authorisedState(before, submitted, member, note) {
       ...before.entries.map((e) => (writable(e) ? pending.get(e.id) : e)),
     ]
   }
-  if (role === marketing) {
+  if ([marketing, comms].includes(role)) {
     next.campaigns = submitted.campaigns
     for (const key of siteFields) if (submitted[key]) next[key] = submitted[key]
   }
-  if (role === revenue) next.invoices = submitted.invoices
+  if (role === revenue || role === finance) next.invoices = submitted.invoices
   if (role === technology) {
     next.integrations = submitted.integrations
     // Allow a single simulated integration test, never rewriting the log.

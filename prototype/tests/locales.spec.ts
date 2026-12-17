@@ -1,3 +1,4 @@
+import { teamHeaders } from './demo'
 import { signIn } from './demo'
 import { expect, test } from '@playwright/test'
 import { defaultLocales, localeFormats, regionalDefaults } from '../src/site/localeConfig'
@@ -76,7 +77,7 @@ test('an editor adds a locale, saves private draft phrases and publishes to the 
   page,
   request,
 }) => {
-  const headers = { 'X-Demo-Member': 'm1' }
+  const headers = await teamHeaders(request)
   const read = async () => (await request.get('/api/state', { headers })).json()
   const initial = (await read()).state.locales
   const editor = page.locator('.lc')

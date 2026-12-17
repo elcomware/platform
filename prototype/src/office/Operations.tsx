@@ -1,4 +1,6 @@
 import { DocumentContact } from './ContactFields'
+import { DataTable } from './DataTable'
+import { prepareDocument } from './documentBrand'
 import { allowed } from '../../scripts/roles.mjs'
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { createPortal } from 'react-dom'
@@ -13,10 +15,8 @@ import {
   Globe,
   HandCoins,
   LockKeyhole,
-  Megaphone,
   NotebookPen,
   Plus,
-  Printer,
   ReceiptText,
   Search,
   Send,
@@ -256,6 +256,12 @@ function Documents({ state: s, member, update, id, go }: PanelProps) {
   return (
     <>
       <Strip caption="Review files across projects and choose which versions clients can see.">
+        {allowed(s.members.find((m) => m.id === member)!.role, 'studio') && (
+          <button className="op-btn" onClick={() => go('studio')}>
+            <FileText size={16} />
+            Document studio
+          </button>
+        )}
         {s.projects.length ? (
           <Action icon={Plus} onClick={() => setAdding(true)}>
             Add version
@@ -418,21 +424,84 @@ function Documents({ state: s, member, update, id, go }: PanelProps) {
     </>
   )
 }
-function Finance({ state: s, update, go, id }: PanelProps) {
+const received = (i: Invoice) =>
+  i.status === 'Paid' ? i.amount : sum((i.payments ?? []).map((x) => x.amount))
+const balance = (i: Invoice) => i.amount - received(i)
+const daysOverdue = (i: Invoice) =>
+  i.status === 'Issued'
+    ? Math.max(0, Math.floor((Date.parse(today()) - Date.parse(i.due)) / 86400000))
+    : 0
+const ageing = (i: Invoice) =>
+  i.status !== 'Issued'
+    ? i.status
+    : daysOverdue(i) > 60
+      ? '61+ days'
+      : daysOverdue(i) > 30
+        ? '31–60 days'
+        : daysOverdue(i) > 0
+          ? '1–30 days'
+          : 'Current'
+
+function Finance({ state: s, update, go, id, member }: PanelProps) {
+  const role = s.members.find((m) => m.id === member)?.role || ''
+  const canPropose = allowed(role, 'proposals')
+  const canPayroll = ['Executive Director', 'Finance Officer'].includes(role)
   const invoices = s.invoices || []
-  const [edit, setEdit] = useState<Invoice | 'new'>(),
-    [filter, setFilter] = useState('')
-  const [project, setProject] = useState(id || s.projects[0]?.id || '')
+  const [edit, setEdit] = useState<Invoice | 'new'>()
+  const [scope, setScope] = useState(s.projects.some((p) => p.id === id) ? id : '')
+  const [project, setProject] = useState(scope || s.projects[0]?.id || '')
   const [printed, setPrinted] = useState<Invoice>()
+  const [payment, setPayment] = useState<Invoice>()
+  const [issuing, setIssuing] = useState<Invoice[]>([])
+  const [issueNote, setIssueNote] = useState('')
+  const [bucket, setBucket] = useState('')
+  const [page, setPage] = useState('Invoices')
   const current = edit === 'new' ? undefined : edit
-  const quote = s.quotes.find(
-    (q) => q.status === 'Accepted' && q.leadId === s.projects.find((p) => p.id === project)?.leadId,
-  )
-  const total = (status: string) => sum(invoices.filter((i) => i.status === status).map((i) => i.amount))
-  const rows = invoices.filter((i) => !filter || i.status === filter)
+  const selected = s.projects.find((p) => p.id === project)
+  const quote = s.quotes.find((q) => q.status === 'Accepted' && q.leadId === selected?.leadId)
+  const invoiced = (projectId: string, except = '') =>
+    sum(invoices.filter((i) => i.projectId === projectId && i.id !== except).map((i) => i.amount))
+  const unbilled = quote ? value(quote) - invoiced(project, current?.id) : 0
+  const scoped = invoices.filter((i) => !scope || i.projectId === scope)
+  const outstanding = (items: Invoice[]) => sum(items.filter((i) => i.status === 'Issued').map(balance))
+  const rows = scoped.filter((i) => !bucket || ageing(i) === bucket)
   const client = (i: Invoice) => s.projects.find((p) => p.id === i.projectId)
-  function open(i?: Invoice) {
-    setProject(i?.projectId || s.projects.find((p) => p.id === id)?.id || s.projects[0].id)
+  const payments = scoped
+    .flatMap((i) => [
+      ...(i.payments || []).map((payment) => ({ ...payment, invoice: i })),
+      ...(i.status === 'Paid' && !i.payments?.length
+        ? [
+            {
+              id: 'historical-' + i.id,
+              invoice: i,
+              amount: i.amount,
+              date: '',
+              reference: 'Opening balance',
+              author: 'Imported',
+            },
+          ]
+        : []),
+    ])
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const vouchers = canPayroll ? (s.payroll?.vouchers || []).filter((v) => v.status === 'Submitted') : []
+  const accounts = s.projects
+    .filter((p) => !scope || p.id === scope)
+    .map((p) => {
+      const list = invoices.filter((i) => i.projectId === p.id)
+      const agreed = s.quotes.find((q) => q.leadId === p.leadId && q.status === 'Accepted')
+      const contract = agreed ? value(agreed) : 0
+      return {
+        ...p,
+        agreed,
+        contract,
+        remaining: contract - invoiced(p.id),
+        open: outstanding(list),
+        billed: invoiced(p.id),
+        paid: sum(list.map(received)),
+      }
+    })
+  function open(i?: Invoice, pid?: string) {
+    setProject(i?.projectId || pid || scope || s.projects[0]?.id || '')
     setEdit(i || 'new')
   }
   const save = async (d: FormData) => {
@@ -455,16 +524,77 @@ function Finance({ state: s, update, go, id }: PanelProps) {
         list[index] = invoice
       } else list.unshift(invoice)
     }, 'Invoice draft saved')
-    if (ok) setFilter('')
+    if (ok) {
+      if (scope && scope !== invoice.projectId) setScope(invoice.projectId)
+      setPage('Invoices')
+      setBucket('')
+    }
     return ok
   }
-  const advance = (i: Invoice) =>
+  const issue = async () =>
     update(
       (d) => {
-        d.invoices!.find((x) => x.id === i.id)!.status = i.status === 'Draft' ? 'Issued' : 'Paid'
+        for (const row of issuing) {
+          const target = d.invoices?.find((i) => i.id === row.id)
+          if (!target || target.status !== 'Draft' || JSON.stringify(target) !== JSON.stringify(row))
+            throw Error('An invoice has changed. Review the latest values.')
+          target.status = 'Issued'
+        }
       },
-      i.status === 'Draft' ? 'Invoice issued in demo' : 'Demo payment recorded',
+      'Issued ' + issuing.length + ' demo invoice(s)',
     )
+  const collect = async (data: FormData) => {
+    if (!payment) return false
+    const amount = Number(field(data, 'amount'))
+    const ref = field(data, 'reference')
+    const date = field(data, 'date')
+    if (!ref) throw Error('Enter a payment reference.')
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > balance(payment))
+      throw Error('Enter a whole amount up to the outstanding balance.')
+    if (payment.payments?.some((p) => p.reference.toLowerCase() === ref.toLowerCase()))
+      throw Error('This payment reference is already recorded for this invoice.')
+    return update(
+      (d) => {
+        const item = d.invoices?.find((i) => i.id === payment.id)
+        if (!item || item.status !== 'Issued' || JSON.stringify(item) !== JSON.stringify(payment))
+          throw Error('The balance has changed. Review this invoice again.')
+        ;(item.payments ??= []).push({
+          id: uid(),
+          amount,
+          date,
+          reference: ref,
+          author: s.members.find((m) => m.id === member)?.name || member,
+        })
+        if (balance(item) === 0) item.status = 'Paid'
+      },
+      'Payment recorded against ' + reference(payment),
+    )
+  }
+  const remind = (i: Invoice) => {
+    const p = client(i)
+    const l = s.leads.find((x) => x.id === p?.leadId)
+    prepareDocument(go, {
+      kind: 'Email',
+      title: 'Follow-up on ' + reference(i),
+      recipient: l?.name || p?.client,
+      email: l?.preferred === 'email' ? l.contact : '',
+      reference: reference(i),
+      body: [
+        'Hello ' + (l?.name || p?.client || 'team') + ',',
+        'Our records show an outstanding balance of ' +
+          money(balance(i)) +
+          ' on ' +
+          reference(i) +
+          ' for ' +
+          i.title +
+          '.',
+        'The due date is ' +
+          date(i.due) +
+          '. If payment is already on its way, please share the reference so we can reconcile it.',
+        'Thank you.',
+      ].join('\n\n'),
+    })
+  }
   useEffect(() => {
     if (printed) {
       window.print()
@@ -473,108 +603,296 @@ function Finance({ state: s, update, go, id }: PanelProps) {
   }, [printed])
   return (
     <>
-      <Strip caption="Record invoices and payments in FCFA. This demo does not send bills or move funds.">
+      <Strip caption="Review agreed work, bill in stages and reconcile receipts in FCFA. No bills or funds are sent.">
+        {canPayroll && (
+          <button className="op-btn" onClick={() => go('payroll')}>
+            Payroll approvals · {vouchers.length}
+          </button>
+        )}
         {s.projects.length ? (
           <Action icon={Plus} onClick={() => open()}>
             New invoice
           </Action>
         ) : (
           <Action icon={Plus} onClick={() => go('projects')}>
-            Create a project
+            View projects
           </Action>
         )}
       </Strip>
+      <div className="op-actions">
+        <select
+          aria-label="Project account"
+          value={scope}
+          onChange={(e) => {
+            setScope(e.target.value)
+            setBucket('')
+          }}
+        >
+          <option value="">All project accounts</option>
+          {s.projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.client} · {p.name}
+            </option>
+          ))}
+        </select>
+        {scope && (
+          <button className="op-link" onClick={() => go('projects', scope)}>
+            Open project
+          </button>
+        )}
+      </div>
       <Metrics
         items={[
-          ['Drafts', money(total('Draft')), NotebookPen],
-          ['Outstanding', money(total('Issued')), CircleDollarSign],
-          ['Received', money(total('Paid')), HandCoins],
+          [
+            'Drafts',
+            money(sum(scoped.filter((i) => i.status === 'Draft').map((i) => i.amount))),
+            NotebookPen,
+          ],
+          ['Outstanding', money(outstanding(scoped)), CircleDollarSign],
+          ['Received', money(sum(scoped.map(received))), HandCoins],
         ]}
       />
-      <Panel
-        title="Invoice register"
-        tools={
-          <select aria-label="Invoice status" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All statuses</option>
-            <option>Draft</option>
-            <option>Issued</option>
-            <option>Paid</option>
-          </select>
-        }
-      >
-        {rows.map((i) => (
-          <div className="op-row" key={i.id}>
-            <div className="op-detail">
-              <ReceiptText />
-              <div>
-                <strong>{i.title}</strong>
-                <small>
-                  {reference(i)} ·{' '}
-                  <button onClick={() => go('projects', i.projectId)}>{client(i)?.client}</button>
-                </small>
-              </div>
-            </div>
-            <div>
-              <strong>{money(i.amount)}</strong>
-              <small className={i.status === 'Issued' && i.due < today() ? 'op-error' : ''}>
-                Due {date(i.due)}
-              </small>
-            </div>
-            <Tag>{i.status}</Tag>
-            <div className="op-actions">
-              <button
-                className="op-btn"
-                aria-label={'Print ' + i.title}
-                title="Print or save PDF"
-                onClick={() => setPrinted(i)}
-              >
-                <Printer size={16} />
-              </button>
-              {i.status === 'Draft' && (
-                <button className="op-btn" onClick={() => open(i)}>
-                  Edit
-                </button>
-              )}
-              {i.status !== 'Paid' && (
-                <button className="op-btn" onClick={() => advance(i)}>
-                  {i.status === 'Draft' ? 'Issue invoice' : 'Mark paid'}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        {!rows.length && (
-          <p className="op-empty">
-            {filter
-              ? 'No invoices with this status.'
-              : 'Create a draft against a project to start tracking payments.'}
-          </p>
-        )}
-      </Panel>
-      <Panel
-        title="Proposal values"
-        tools={
-          <button className="op-link" onClick={() => go('proposals')}>
-            Manage proposals
+      <nav aria-label="Financial records" className="suite-tabs op-actions">
+        {['Invoices', 'Project balances', 'Receipts'].map((v) => (
+          <button aria-pressed={page === v} key={v} onClick={() => setPage(v)}>
+            {v}
           </button>
-        }
-      >
-        {s.quotes.map((q) => (
-          <div key={q.id} className="op-row">
-            <div className="op-detail">
-              <FileText />
-              <button className="op-link" onClick={() => go('proposals', q.id)}>
-                {q.title}
-              </button>
-            </div>
-            <Tag>{q.status}</Tag>
-            <strong>{money(value(q))}</strong>
-          </div>
         ))}
-        {!s.quotes.length && (
-          <p className="op-empty">Create a proposal in Sales to track its value here.</p>
-        )}
-      </Panel>
+      </nav>
+      {page === 'Invoices' && (
+        <>
+          <div className="op-aging" aria-label="Receivables by days overdue">
+            {['Current', '1–30 days', '31–60 days', '61+ days'].map((k) => {
+              const listed = scoped.filter((i) => ageing(i) === k)
+              const amount = outstanding(listed)
+              return (
+                <button
+                  key={k}
+                  aria-pressed={bucket === k}
+                  onClick={() => setBucket(bucket === k ? '' : k)}
+                >
+                  <small>
+                    {k === 'Current' ? 'Not yet overdue' : k + ' overdue'} · {listed.length}
+                  </small>
+                  <strong>{money(amount)}</strong>
+                  <span>
+                    <i
+                      style={{
+                        width: (outstanding(scoped) ? (amount * 100) / outstanding(scoped) : 0) + '%',
+                      }}
+                    />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="op-strip">
+            <h2>Invoice register</h2>
+            {bucket && (
+              <button className="op-link" onClick={() => setBucket('')}>
+                Show all invoices
+              </button>
+            )}
+          </div>
+          {issueNote && (
+            <p role="status">
+              {issueNote}{' '}
+              <button type="button" className="op-link" onClick={() => setIssueNote('')}>
+                Dismiss
+              </button>
+            </p>
+          )}
+          <DataTable
+            title="Invoices"
+            rows={rows}
+            empty="No invoices in this view."
+            columns={[
+              {
+                key: 'title',
+                label: 'Work billed',
+                value: (i) => i.title,
+                render: (i) => (
+                  <div>
+                    {i.status === 'Draft' ? (
+                      <button className="op-link" onClick={() => open(i)}>
+                        {i.title}
+                      </button>
+                    ) : (
+                      <strong>{i.title}</strong>
+                    )}
+                    <small>{reference(i)}</small>
+                  </div>
+                ),
+              },
+              {
+                key: 'client',
+                label: 'Client',
+                value: (i) => client(i)?.client || 'Unlinked',
+                filter: true,
+              },
+              {
+                key: 'amount',
+                label: 'Invoice',
+                value: (i) => i.amount,
+                render: (i) => money(i.amount),
+                align: 'right',
+              },
+              {
+                key: 'outstanding',
+                label: 'Balance',
+                value: (i) => (i.status === 'Draft' ? '' : balance(i)),
+                render: (i) => (i.status === 'Draft' ? '—' : money(balance(i))),
+                align: 'right',
+              },
+              {
+                key: 'due',
+                label: 'Due',
+                value: (i) => i.due,
+                render: (i) => (
+                  <div>
+                    {date(i.due)}
+                    {daysOverdue(i) > 0 && (
+                      <small className="op-error">{daysOverdue(i)} days overdue</small>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                filter: true,
+                value: (i) => i.status,
+                render: (i) => <Tag>{i.status}</Tag>,
+              },
+            ]}
+            actions={(i) => [
+              ...(i.status === 'Draft'
+                ? [
+                    { label: 'Edit draft', run: () => open(i) },
+                    { label: 'Issue invoice', run: () => setIssuing([i]) },
+                  ]
+                : []),
+              ...(i.status === 'Issued'
+                ? [
+                    { label: 'Record payment', run: () => setPayment(i) },
+                    { label: 'Draft reminder', run: () => remind(i) },
+                  ]
+                : []),
+              { label: 'Print / save PDF', run: () => setPrinted(i) },
+              ...(client(i) ? [{ label: 'View project', run: () => go('projects', i.projectId) }] : []),
+            ]}
+            bulk={[
+              {
+                label: 'Review selected drafts',
+                run: (list) => {
+                  const drafts = list.filter((i) => i.status === 'Draft')
+                  setIssueNote(drafts.length ? '' : 'Select at least one draft to review.')
+                  setIssuing(drafts)
+                },
+              },
+            ]}
+          />
+        </>
+      )}
+      {page === 'Project balances' && (
+        <>
+          <p>
+            Compare accepted proposals with all invoices, including drafts. A negative amount remaining
+            indicates a billing difference to review.
+          </p>
+          <DataTable
+            title="Project balances"
+            rows={accounts}
+            columns={[
+              {
+                key: 'name',
+                label: 'Project',
+                value: (p) => p.name,
+                render: (p) => (
+                  <button className="op-link" onClick={() => go('projects', p.id)}>
+                    {p.name}
+                  </button>
+                ),
+              },
+              { key: 'client', label: 'Client', value: (p) => p.client, filter: true },
+              {
+                key: 'contract',
+                label: 'Accepted',
+                value: (p) => p.contract,
+                render: (p) => (p.agreed ? money(p.contract) : 'No proposal'),
+              },
+              {
+                key: 'billed',
+                label: 'Invoiced',
+                value: (p) => p.billed,
+                render: (p) => money(p.billed),
+              },
+              {
+                key: 'gap',
+                label: 'Remaining',
+                value: (p) => p.remaining,
+                render: (p) =>
+                  p.agreed ? (
+                    <span className={p.remaining < 0 ? 'op-error' : ''}>{money(p.remaining)}</span>
+                  ) : (
+                    '—'
+                  ),
+              },
+              { key: 'open', label: 'Outstanding', value: (p) => p.open, render: (p) => money(p.open) },
+              { key: 'paid', label: 'Received', value: (p) => p.paid, render: (p) => money(p.paid) },
+            ]}
+            actions={(p) => [
+              { label: 'Draft project invoice', run: () => open(undefined, p.id) },
+              {
+                label: 'Review invoices',
+                run: () => {
+                  setScope(p.id)
+                  setBucket('')
+                  setPage('Invoices')
+                },
+              },
+              ...(canPropose && p.agreed
+                ? [{ label: 'Accepted proposal', run: () => go('proposals', p.agreed!.id) }]
+                : []),
+              ...(allowed(role, 'crm') && p.leadId
+                ? [{ label: 'View client brief', run: () => go('crm', p.leadId) }]
+                : []),
+            ]}
+          />
+        </>
+      )}
+      {page === 'Receipts' && (
+        <DataTable
+          rows={payments}
+          title="Payment ledger"
+          empty="No payments recorded in this view."
+          columns={[
+            { key: 'ref', label: 'Reference', value: (r) => r.reference },
+            {
+              key: 'date',
+              label: 'Received',
+              value: (r) => r.date,
+              render: (r) => (r.date ? date(r.date) : 'Before tracking'),
+            },
+            {
+              key: 'client',
+              label: 'Client',
+              value: (r) => client(r.invoice)?.client || 'Unlinked',
+              filter: true,
+            },
+            { key: 'invoice', label: 'Invoice', value: (r) => reference(r.invoice) },
+            { key: 'author', label: 'Recorded by', value: (r) => r.author, filter: true },
+            {
+              key: 'amount',
+              label: 'Receipt',
+              value: (r) => r.amount,
+              render: (r) => money(r.amount),
+              align: 'right',
+            },
+          ]}
+          actions={(r) => [{ label: 'Print invoice and balance', run: () => setPrinted(r.invoice) }]}
+        />
+      )}
       {edit && (
         <Editor
           title={current ? 'Edit invoice' : 'New invoice'}
@@ -586,10 +904,11 @@ function Finance({ state: s, update, go, id }: PanelProps) {
           <label>
             Work billed
             <input
+              key={'title' + project}
               name="title"
               required
               maxLength={160}
-              defaultValue={current?.title}
+              defaultValue={(current?.title || quote?.title || selected?.name || '').slice(0, 160)}
               placeholder="Discovery workshop"
             />
           </label>
@@ -603,10 +922,15 @@ function Finance({ state: s, update, go, id }: PanelProps) {
               max="999999999999"
               step="1"
               required
-              defaultValue={current?.amount}
+              defaultValue={current?.amount || (unbilled > 0 ? unbilled : '')}
             />
           </label>
-          {quote && <p>Accepted proposal · {money(value(quote))}</p>}
+          {quote && (
+            <p>
+              Accepted proposal · {money(value(quote))}. Remaining before this invoice ·{' '}
+              {money(unbilled)}.
+            </p>
+          )}
           <label>
             Due date
             <input
@@ -618,6 +942,63 @@ function Finance({ state: s, update, go, id }: PanelProps) {
               }
             />
           </label>
+        </Editor>
+      )}
+      {!!issuing.length && (
+        <Editor
+          title="Review invoice issue"
+          button="Confirm issue"
+          save={issue}
+          close={() => setIssuing([])}
+        >
+          <p>
+            Only drafts are shown. Issued invoices are locked and visible to clients with project access.
+          </p>
+          {issuing.map((i) => (
+            <div key={i.id}>
+              <strong>
+                {client(i)?.client} · {i.title}
+              </strong>
+              <small>
+                {money(i.amount)} · Due {date(i.due)}
+              </small>
+            </div>
+          ))}
+          <strong>Total · {money(sum(issuing.map((i) => i.amount)))}</strong>
+        </Editor>
+      )}
+      {payment && (
+        <Editor
+          title="Record payment"
+          button="Save payment"
+          save={collect}
+          close={() => setPayment(undefined)}
+        >
+          <p>
+            {payment.title} · {client(payment)?.client}
+          </p>
+          <strong>Balance · {money(balance(payment))}</strong>
+          <label>
+            Payment amount (FCFA)
+            <input
+              type="number"
+              name="amount"
+              required
+              min="1"
+              max={balance(payment)}
+              defaultValue={balance(payment)}
+              step="1"
+            />
+          </label>
+          <label>
+            Date received
+            <input type="date" name="date" required max={today()} defaultValue={today()} />
+          </label>
+          <label>
+            Payment reference
+            <input name="reference" required maxLength={90} placeholder="Bank or receipt reference" />
+          </label>
+          <small>A partial payment leaves the invoice open until the balance reaches zero.</small>
         </Editor>
       )}
       {printed &&
@@ -636,6 +1017,11 @@ function Finance({ state: s, update, go, id }: PanelProps) {
             <hr />
             <h2>{printed.title}</h2>
             <h2>{money(printed.amount)}</h2>
+            <p>
+              Received · {money(received(printed))}
+              <br />
+              Balance · {money(balance(printed))}
+            </p>
             <hr />
             <DocumentContact state={s} />
             <p>For review only. No payment is requested.</p>
@@ -649,13 +1035,10 @@ function Marketing({ state: s, go, update }: PanelProps) {
   const articles = s.entries.filter((e) => e.kind === 'article')
   const campaigns = s.campaigns || []
   const [edit, setEdit] = useState<Campaign | 'new'>()
-  const [channel, setChannel] = useState('')
   const current = edit === 'new' ? undefined : edit
   const channels = ['LinkedIn', 'Email', 'WhatsApp', 'Website']
   const choices = Array.from(new Set([...channels, ...campaigns.map((c) => c.channel)]))
-  const shown = campaigns
-    .filter((c) => !channel || c.channel === channel)
-    .sort((a, b) => a.due.localeCompare(b.due))
+  const shown = [...campaigns].sort((a, b) => a.due.localeCompare(b.due))
   const save = async (d: FormData) => {
     const name = field(d, 'name')
     if (!name) throw Error('Enter a campaign name.')
@@ -676,7 +1059,6 @@ function Marketing({ state: s, go, update }: PanelProps) {
         list[index] = row
       } else list.unshift(row)
     }, 'Campaign plan saved')
-    if (ok) setChannel('')
     return ok
   }
   const move = (c: Campaign, status: Campaign['status']) =>
@@ -706,79 +1088,108 @@ function Marketing({ state: s, go, update }: PanelProps) {
           ['Completed', campaigns.filter((c) => c.status === 'Complete').length, Check],
         ]}
       />
-      <Panel
-        title="Campaign schedule"
-        tools={
-          <select
-            aria-label="Filter by channel"
-            value={channel}
-            onChange={(e) => setChannel(e.target.value)}
-          >
-            <option value="">All channels</option>
-            {choices.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        }
-      >
-        {shown.map((c) => {
-          const article = articles.find((e) => e.id === c.articleId)
-          return (
-            <div key={c.id} className="op-row">
-              <div className="op-detail">
-                <Megaphone />
-                <div>
-                  <strong>{c.name}</strong>
-                  <small>
-                    {c.channel} · {date(c.due)}
-                  </small>
-                </div>
-              </div>
-              <Tag>{c.status}</Tag>
-              <div className="op-actions">
-                {c.status !== 'Complete' && (
-                  <button className="op-btn" onClick={() => setEdit(c)}>
-                    Edit
-                  </button>
-                )}
-                {article?.published && (
-                  <a
-                    href={'/en/#item-' + encodeURIComponent(article.id)}
-                    className="op-btn"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View article <ArrowUpRight size={14} />
-                  </a>
-                )}
-                {c.status === 'Complete' ? (
-                  <button className="op-btn" onClick={() => move(c, 'Planned')}>
-                    Reopen
-                  </button>
-                ) : !article?.published ? (
-                  <button className="op-btn" onClick={() => go('cms', article?.id)}>
-                    Review article
-                  </button>
-                ) : (
-                  <button
-                    className="op-btn"
-                    onClick={() => move(c, c.status === 'Planned' ? 'Ready' : 'Complete')}
-                  >
-                    {c.status === 'Planned' ? 'Mark ready' : 'Mark complete'}
-                  </button>
+      <h2>Campaign schedule</h2>
+      <DataTable
+        title="Campaigns"
+        rows={shown}
+        empty="Choose an article below and plan a campaign."
+        columns={[
+          {
+            key: 'name',
+            label: 'Campaign',
+            value: (c) => c.name,
+            render: (c) => (
+              <div>
+                <strong>{c.name}</strong>
+                {c.status !== 'Complete' && c.due < today() && (
+                  <small className="op-error">Overdue</small>
                 )}
               </div>
-            </div>
-          )
-        })}
-        {!shown.length && (
-          <p className="op-empty">
-            {channel
-              ? 'No campaigns for this channel.'
-              : 'Choose an article below and plan where and when to share it.'}
-          </p>
-        )}
-      </Panel>
+            ),
+          },
+          { key: 'channel', label: 'Channel', value: (c) => c.channel, filter: true },
+          { key: 'date', label: 'Target date', value: (c) => c.due, render: (c) => date(c.due) },
+          {
+            key: 'stage',
+            label: 'Status',
+            filter: true,
+            value: (c) => c.status,
+            render: (c) => <Tag>{c.status}</Tag>,
+          },
+          {
+            key: 'article',
+            label: 'Article',
+            value: (c) => articles.find((e) => e.id === c.articleId)?.published?.en.title || 'Draft',
+            render: (c) => (
+              <button className="op-link" onClick={() => go('cms', c.articleId)}>
+                {articles.find((e) => e.id === c.articleId)?.published?.en.title || 'Review draft'}
+              </button>
+            ),
+          },
+        ]}
+        actions={(c) => {
+          const a = articles.find((e) => e.id === c.articleId)
+          return [
+            ...(c.status !== 'Complete' ? [{ label: 'Edit campaign', run: () => setEdit(c) }] : []),
+            ...(a?.published
+              ? [
+                  {
+                    label: 'View article',
+                    run: () => {
+                      window.open(
+                        '/en/#item-' + encodeURIComponent(a.id),
+                        '_blank',
+                        'noopener,noreferrer',
+                      )
+                    },
+                  },
+                  {
+                    label: 'Create branded copy',
+                    run: () =>
+                      prepareDocument(go, {
+                        kind: c.channel === 'Email' ? 'Email' : 'Publication',
+                        title: c.name,
+                        body: [
+                          a.published!.en.title,
+                          a.published!.en.summary,
+                          a.published!.en.body,
+                        ].join('\n\n'),
+                      }),
+                  },
+                ]
+              : []),
+            ...(c.status === 'Complete'
+              ? [{ label: 'Reopen', run: () => void move(c, 'Planned') }]
+              : !a?.published
+                ? [{ label: 'Review article', run: () => go('cms', c.articleId) }]
+                : [
+                    {
+                      label: c.status === 'Planned' ? 'Mark ready' : 'Mark complete',
+                      run: () => void move(c, c.status === 'Planned' ? 'Ready' : 'Complete'),
+                    },
+                  ]),
+          ]
+        }}
+        bulk={[
+          {
+            label: 'Mark published articles ready',
+            run: (rows) => {
+              const ids = rows
+                .filter(
+                  (c) => c.status === 'Planned' && articles.find((a) => a.id === c.articleId)?.published,
+                )
+                .map((c) => c.id)
+              if (ids.length)
+                void update(
+                  (d) => {
+                    for (const c of d.campaigns || []) if (ids.includes(c.id)) c.status = 'Ready'
+                  },
+                  'Marked ' + ids.length + ' campaigns ready',
+                )
+            },
+          },
+        ]}
+      />
       <Panel
         title="Journal content"
         tools={
@@ -1026,9 +1437,7 @@ function Reports({ state: s, member, go }: PanelProps) {
     const tasks = s.tasks.filter((t) => t.projectId === p.id)
     const done = tasks.filter((t) => t.status === 'Done')
     const tickets = (s.tickets || []).filter((t) => t.projectId === p.id && t.status !== 'Resolved')
-    const paid = sum(
-      invoices.filter((i) => i.projectId === p.id && i.status === 'Paid').map((i) => i.amount),
-    )
+    const paid = sum(invoices.filter((i) => i.projectId === p.id).map(received))
     return { p, all: tasks.length, done: done.length, tickets: tickets.length, paid }
   })
   const download = () =>
@@ -1048,6 +1457,28 @@ function Reports({ state: s, member, go }: PanelProps) {
   return (
     <>
       <Strip caption="Current totals across all clients, projects and sprints. Download a project breakdown for review.">
+        <button
+          className="op-btn"
+          onClick={() =>
+            prepareDocument(go, {
+              kind: 'Report',
+              title: 'Project performance · ' + date(today()),
+              body: totals
+                .map(({ p, done, all, paid, tickets }) =>
+                  [
+                    '## ' + p.name,
+                    p.client + ' · ' + p.stage + ' · Due ' + date(p.due),
+                    done + ' of ' + all + ' tasks complete',
+                    tickets + ' open tickets',
+                    'Received · ' + money(paid),
+                  ].join('\n\n'),
+                )
+                .join('\n\n'),
+            })
+          }
+        >
+          Create branded report
+        </button>
         <Action icon={Download} onClick={download}>
           Export projects CSV
         </Action>
@@ -1099,41 +1530,58 @@ function Reports({ state: s, member, go }: PanelProps) {
           ))}
         </Panel>
       </div>
-      <Panel title="Project performance">
-        {totals.map(({ p, all, done, tickets, paid }) => (
-          <div className="op-row" key={p.id}>
-            <div className="op-detail">
-              <div>
-                <button className="op-link" onClick={() => go('projects', p.id)}>
-                  {p.name}
-                </button>
-                <small>
-                  {p.client} · {p.stage}
-                </small>
-              </div>
-            </div>
-            <div>
-              <strong>
-                {done} / {all}
-              </strong>
-              <small>Tasks complete</small>
-            </div>
-            <div>
-              <strong>{tickets}</strong>
-              <small>Open tickets</small>
-            </div>
-            <div>
-              <strong>{money(paid)}</strong>
-              <small>Received</small>
-            </div>
-          </div>
-        ))}
-        {!totals.length && (
-          <p className="op-empty">
-            Project reports will appear here after the first project is created.
-          </p>
-        )}
-      </Panel>
+      <h2>Project performance</h2>
+      <DataTable
+        title="Project results"
+        rows={totals.map((t) => ({ ...t, id: t.p.id }))}
+        empty="Start a project to view reports."
+        columns={[
+          {
+            key: 'name',
+            label: 'Project',
+            value: (r) => r.p.name,
+            render: (r) => (
+              <button className="op-link" onClick={() => go('projects', r.id)}>
+                {r.p.name}
+              </button>
+            ),
+          },
+          { key: 'client', label: 'Client', filter: true, value: (r) => r.p.client },
+          { key: 'stage', label: 'Phase', filter: true, value: (r) => r.p.stage },
+          {
+            key: 'tasks',
+            label: 'Completion',
+            value: (r) => (r.all ? Math.round((r.done * 100) / r.all) : 0),
+            render: (r) => r.done + ' / ' + r.all + ' tasks',
+          },
+          { key: 'support', label: 'Open tickets', value: (r) => r.tickets },
+          { key: 'received', label: 'Received', value: (r) => r.paid, render: (r) => money(r.paid) },
+        ]}
+        actions={(r) => [
+          { label: 'Open project', run: () => go('projects', r.id) },
+          ...(hasBoard ? [{ label: 'Sprint board', run: () => go('board', r.id) }] : []),
+          ...(allowed(s.members.find((m) => m.id === member)!.role, 'finance')
+            ? [{ label: 'View invoices', run: () => go('finance', r.id) }]
+            : []),
+          {
+            label: 'Draft progress report',
+            run: () =>
+              prepareDocument(go, {
+                kind: 'Report',
+                title: r.p.name + ' · Progress report',
+                recipient: r.p.client,
+                body: [
+                  '## Delivery',
+                  'Phase · ' + r.p.stage,
+                  'Due · ' + date(r.p.due),
+                  'Completed tasks · ' + r.done + ' of ' + r.all,
+                  '## Support',
+                  r.tickets + ' open tickets',
+                ].join('\n\n'),
+              }),
+          },
+        ]}
+      />
     </>
   )
 }

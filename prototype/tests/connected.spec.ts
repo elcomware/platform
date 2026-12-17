@@ -1,10 +1,12 @@
+import { clientSignIn } from './demo'
+import { teamHeaders } from './demo'
 import { signIn } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import type { State } from '../src/office/model'
 
 async function records(request: APIRequestContext): Promise<State> {
-  const result = await request.get('/api/state', { headers: { 'X-Demo-Member': 'm1' } })
+  const result = await request.get('/api/state', { headers: await teamHeaders(request) })
   expect(result.ok()).toBeTruthy()
   return (await result.json()).state
 }
@@ -82,6 +84,7 @@ test('a client support request and staff response survive a new visit to the por
   const support = page
     .getByRole('navigation', { name: 'Client portal' })
     .getByRole('button', { name: 'Support', exact: true })
+  await clientSignIn(page, project.id)
   await page.goto(portal)
   await support.click()
   await page.getByRole('button', { name: 'New request', exact: true }).click()
@@ -113,6 +116,7 @@ test('a project without client access does not expose its details in the portal'
 }) => {
   const project = (await records(request)).projects.find((p) => !p.clientAccess)
   if (!project) throw new Error('The demo needs a project with client access turned off.')
+  await clientSignIn(page, '@guest')
   await page.goto('/office/#portal/' + project.id)
   await expect(page.getByRole('heading', { name: 'Client access is closed' })).toBeVisible()
   const options = page.getByLabel('Select client project').locator('option')
@@ -137,6 +141,7 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     const project = await sharedProject(request)
     const heading = (name: string) => page.getByRole('heading', { name, exact: true })
+    await clientSignIn(page, project.id)
     const pages = [
       ['overview', heading('Active workflow pipelines')],
       ['ecosystem', heading('Business operations platform')],

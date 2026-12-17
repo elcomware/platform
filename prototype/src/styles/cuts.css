@@ -14,11 +14,13 @@
 :is(
   .foot,
   .ew-rail,
-  .fr-cover,
+  [data-theme='dark'] .fr-cover,
   .fr-feature > svg,
   .sc-identity,
   .fr-summary,
-  .mast.overlay:not(.passed):not(:has(details[open], #mobile-nav.open))
+  .mast.overlay:not(.passed):not(:has(details[open], #mobile-nav.open)):not(
+      [data-theme='light'] .frontmast
+    )
 ) {
   --cut-shade: rgb(0 0 0 / 86%);
   --cut-light: rgb(255 246 220 / 11%);

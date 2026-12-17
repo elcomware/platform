@@ -1,6 +1,14 @@
 import { useState, useRef, useEffect, useCallback, type SubmitEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Building2,
+  Target,
+  ChartGantt,
+  Contact,
+  Wallet,
+  Captions,
+  NotebookPen,
+  BriefcaseBusiness,
   LayoutDashboard,
   BookOpen,
   ListTree,
@@ -38,7 +46,23 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import './shell.css'
-import { SignIn } from './SignIn'
+import {
+  SignIn,
+  ThemeToggle,
+  readSession,
+  remember,
+  demoAccounts,
+  login,
+  type Session,
+  type Scope,
+} from './SignIn'
+import { People } from './People'
+import { Careers } from './Careers'
+import { Strategy, StrategyPulse } from './Strategy'
+import { Reviews } from './Reviews'
+import { Units } from './Units'
+import { DocumentStudio } from './DocumentStudio'
+import { ProjectControl } from './ProjectControl'
 import { ContactSettings } from './ContactFields'
 import { Dashboard } from './Dashboard'
 import { Pages } from './Pages'
@@ -55,26 +79,37 @@ import { CMS } from './CMS'
 import { Delivery } from './Delivery'
 import { type State, type View, type PanelProps, uid, now } from './model'
 
+import './suite.css'
+import './light.css'
 type Snapshot = { rev: number; state: State }
 const items: [View, string, LucideIcon, string?][] = [
   ['overview', 'Dashboard', LayoutDashboard],
   ['ecosystem', 'Ecosystem', Network],
   ['mine', 'My work', ListChecks],
   ['inbox', 'Inbox', Inbox],
+  ['strategy', 'Strategy', Target, 'Direction'],
+  ['units', 'Business units', Building2],
   ['crm', 'Sales pipeline', Kanban, 'CRM'],
   ['contacts', 'Contacts', ContactRound],
   ['proposals', 'Proposals', FileText],
   ['projects', 'Projects', Layers3, 'Delivery'],
   ['board', 'Sprint board', PanelsTopLeft],
+  ['control', 'Project controls', ChartGantt],
   ['documents', 'Documents', FolderOpen],
   ['support', 'Support', LifeBuoy],
   ['portal', 'Client portal', Handshake],
   ['client', 'Client preview', Handshake],
   ['finance', 'Finance', ReceiptText, 'Business'],
-  ['team', 'Team', UsersRound],
+
   ['reports', 'Reporting', ChartNoAxesCombined],
   ['marketing', 'Marketing', Megaphone],
-  ['cms', 'Website CMS', Newspaper, 'Publishing'],
+  ['people', 'People & hiring', Contact, 'People'],
+  ['team', 'Team', UsersRound],
+  ['payroll', 'Payroll & slips', Wallet],
+  ['reviews', 'Performance', NotebookPen],
+  ['careers', 'Careers', BriefcaseBusiness],
+  ['studio', 'Document studio', Captions, 'Publishing'],
+  ['cms', 'Website CMS', Newspaper],
   ['pages', 'Page builder', BookOpen],
   ['menus', 'Menu builder', ListTree],
   ['locales', 'Locale builder', Languages],
@@ -97,70 +132,81 @@ const go = (v: View, id = '') => {
   location.hash = v + (id ? '/' + id : '')
 }
 
-const sessionKey = 'ew-demo-member'
-function selectedMember() {
-  try {
-    return sessionStorage.getItem(sessionKey) || ''
-  } catch {
-    return ''
-  }
-}
-
 function App() {
   const [path, setPath] = useState(route)
-  const [member, setMember] = useState(selectedMember)
+  const [staff, setStaff] = useState(() => readSession('staff'))
+  const [client, setClient] = useState(() => readSession('client'))
+  const portal = path.view === 'portal'
+  const scope: Scope = portal ? 'client' : 'staff'
+  const current = portal ? client : staff
   useEffect(() => {
     function navigate() {
       setPath(route())
       window.scrollTo(0, 0)
     }
-    function restored(event: PageTransitionEvent) {
-      if (event.persisted) {
-        setMember(selectedMember())
+    function restore(e: PageTransitionEvent) {
+      if (e.persisted) {
+        setStaff(readSession('staff'))
+        setClient(readSession('client'))
         navigate()
       }
     }
     window.addEventListener('hashchange', navigate)
-    window.addEventListener('pageshow', restored)
+    window.addEventListener('pageshow', restore)
     return () => {
       window.removeEventListener('hashchange', navigate)
-      window.removeEventListener('pageshow', restored)
+      window.removeEventListener('pageshow', restore)
     }
   }, [])
-  function enter(next: string) {
-    try {
-      if (next) sessionStorage.setItem(sessionKey, next)
-      else sessionStorage.removeItem(sessionKey)
-    } catch {
-      // Storage may be disabled. Keep this demo session in memory until navigation.
-    }
-    if (!next || member) history.replaceState(null, '', '#overview')
+  function enter(next: Session | null) {
+    if (current)
+      void fetch('/api/logout', {
+        method: 'POST',
+        headers: { 'X-Workspace-Session': current.token },
+      }).catch(() => {})
+    remember(scope, next)
+    if (portal) setClient(next)
+    else setStaff(next)
+    if (!next || current) history.replaceState(null, '', portal ? '#portal' : '#overview')
     setPath(route())
-    setMember(next)
     window.scrollTo(0, 0)
   }
-  // The public client preview never requests a staff snapshot, even when
-  // opened in a team member's tab. Changing context unmounts its state.
-  const portal = path.view === 'portal'
-  if (!member && !portal) return <SignIn enter={enter} />
+  if (path.view === 'careers')
+    return (
+      <>
+        <div className="ew-careerbar">
+          <a href="/en/" className="suite-row">
+            <img src="/brand/mark.svg" width="48" alt="" />
+            Elcomware
+          </a>
+          <a href="#overview">Team workspace</a>
+          <ThemeToggle />
+        </div>
+        <Careers />
+      </>
+    )
+  if (!current) return <SignIn key={scope} enter={enter} scope={scope} />
   return (
     <Workspace
-      key={portal ? 'portal' : 'staff-' + member}
+      key={scope + current.token}
+      token={current.token}
       path={path}
-      member={portal ? '' : member}
+      member={portal ? '' : current.id}
       enter={enter}
     />
   )
 }
 
 function Workspace({
+  token,
   path,
   member,
   enter,
 }: {
   path: ReturnType<typeof route>
   member: string
-  enter: (id: string) => void
+  token: string
+  enter: (session: Session | null) => void
 }) {
   const portal = path.view === 'portal'
   const endpoint = portal ? '/api/portal' : '/api/state'
@@ -212,7 +258,7 @@ function Workspace({
     try {
       const r = await fetch(endpoint, {
         cache: 'no-store',
-        headers: member ? { 'X-Demo-Member': member } : undefined,
+        headers: { 'X-Workspace-Session': token },
       })
       if (r.status === 403) {
         setError('This demo member is unavailable. Choose a different role.')
@@ -227,9 +273,25 @@ function Workspace({
     } catch {
       setError('Connection unavailable. Check the demo server and retry.')
     }
-  }, [member, endpoint])
-  function switchMember(next: string) {
-    if (!lock.current) enter(next)
+  }, [member, endpoint, token])
+  async function switchMember(next: string) {
+    if (lock.current) return
+    if (!next) {
+      enter(null)
+      return
+    }
+    lock.current = true
+    setBusy(true)
+    try {
+      const account = (await demoAccounts('staff')).find((x) => x.id === next)
+      if (!account) throw Error()
+      enter(await login('staff', account.email, account.password))
+    } catch {
+      setError('This demo seat is unavailable. Refresh and try again.')
+    } finally {
+      lock.current = false
+      setBusy(false)
+    }
   }
   useEffect(() => {
     refresh()
@@ -268,7 +330,7 @@ function Workspace({
             Retry
           </button>
         )}
-        {member && <button onClick={() => enter('')}>Sign out</button>}
+        <button onClick={() => enter(null)}>Sign out</button>
         <a href="/en/">Back to website</a>
       </div>
     )
@@ -293,7 +355,7 @@ function Workspace({
     try {
       const r = await fetch(draft ? endpoint : '/api/reset', {
         method: draft ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', ...(member ? { 'X-Demo-Member': member } : {}) },
+        headers: { 'Content-Type': 'application/json', 'X-Workspace-Session': token },
         body: JSON.stringify({ rev, state: draft, note: message.slice(0, 180) }),
       })
       if (!r.ok) {
@@ -336,7 +398,7 @@ function Workspace({
             {error} <button onClick={refresh}>Refresh</button>
           </div>
         )}
-        <Portal key={id} {...props} />
+        <Portal key={id} {...props} logout={() => enter(null)} />
         {notice && (
           <div className="ws-toast" role="status">
             <CheckCircle2 size={17} />
@@ -349,7 +411,7 @@ function Workspace({
     return (
       <div className="ws-wait">
         <h1>Demo member unavailable</h1>
-        <button onClick={() => enter('')}>Sign out</button>
+        <button onClick={() => enter(null)}>Sign out</button>
       </div>
     )
   const title = items.find(([v]) => v === view)![1]
@@ -558,6 +620,7 @@ function Workspace({
                 </div>
               )}
             </div>
+            <ThemeToggle />
             <span className="ws-demo">{busy ? 'Saving…' : 'Demo'}</span>
             {can('ecosystem') && (
               <a
@@ -648,11 +711,24 @@ function Workspace({
           {!authorised ? (
             <AccessDenied role={me.role} title={title} />
           ) : view === 'overview' ? (
-            director ? (
-              <Dashboard {...props} />
-            ) : (
-              <RoleDesk {...props} links={items} />
-            )
+            <>
+              {director ? <Dashboard {...props} /> : <RoleDesk {...props} links={items} />}
+              <div style={{ marginTop: 20 }}>
+                <StrategyPulse {...props} />
+              </div>
+            </>
+          ) : view === 'strategy' ? (
+            <Strategy {...props} />
+          ) : view === 'units' ? (
+            <Units {...props} key={id} />
+          ) : view === 'people' || view === 'payroll' ? (
+            <People {...props} key={view + id} />
+          ) : view === 'reviews' ? (
+            <Reviews {...props} key={id} />
+          ) : view === 'studio' ? (
+            <DocumentStudio {...props} key={id} />
+          ) : view === 'control' ? (
+            <ProjectControl {...props} key={id} />
           ) : view === 'mine' && !can('board') ? (
             <Assignments {...props} key={id} />
           ) : view === 'projects' && !can('board') ? (

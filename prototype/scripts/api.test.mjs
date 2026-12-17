@@ -1,3 +1,4 @@
+import { startSession } from './sessions.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { api } from './api.mjs'
@@ -43,12 +44,16 @@ function example() {
       return true
     },
   }
-  return (path = 'state', method = 'GET', data, headers = {}) =>
+  return async (path = 'state', method = 'GET', data, headers = {}) =>
     api(
       new Request('https://studio.test/api/' + path, {
         method,
         body: data === undefined ? undefined : JSON.stringify(data),
-        headers: { 'content-type': 'application/json', 'X-Demo-Member': 'a', ...headers },
+        headers: {
+          'content-type': 'application/json',
+          'X-Workspace-Session': (await startSession(store, 'staff', 'a')).token,
+          ...headers,
+        },
       }),
       store,
       seed,

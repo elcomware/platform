@@ -1,10 +1,11 @@
+import { teamHeaders } from './demo'
 import { signIn } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import type { State } from '../src/office/model'
 
 async function workspace(request: APIRequestContext): Promise<State> {
-  const response = await request.get('/api/state', { headers: { 'X-Demo-Member': 'm1' } })
+  const response = await request.get('/api/state', { headers: await teamHeaders(request) })
   expect(response.ok()).toBeTruthy()
   return (await response.json()).state
 }

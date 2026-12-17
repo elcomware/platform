@@ -1,0 +1,280 @@
+import { blocks, markURL, type Draft } from './documentBrand.ts'
+
+const encoder = new TextEncoder()
+const xml = (s: string) =>
+  s
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;')
+const encoded = (s: string) => {
+  const bytes = encoder.encode(s)
+  let data = ''
+  for (let n = 0; n < bytes.length; n += 16000)
+    data += String.fromCharCode(...bytes.subarray(n, n + 16000))
+  return btoa(data)
+}
+const wrapBase64 = (s: string) => s.match(/.{1,76}/g)?.join('\r\n') ?? ''
+export const dateLabel = (s: string) =>
+  s && Number.isFinite(Date.parse(s))
+    ? new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : ''
+export function plainText(d: Draft) {
+  const { brand } = d
+  return [
+    brand.organisation,
+    brand.address,
+    brand.contact,
+    '',
+    [d.reference, dateLabel(d.date)].filter(Boolean).join('   ·   '),
+    d.recipient,
+    d.title,
+    '',
+    ...blocks(d.body).map((l) => (l.kind === 'page' ? '' : l.text)),
+    '',
+    d.closing,
+    d.signer,
+    d.role,
+    '',
+    brand.footer,
+  ].join('\n')
+}
+export const downloadDraft = (title: string, ext: string, data: Blob) => {
+  const link = document.createElement('a')
+  link.download = (title.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 72) || 'elcomware') + '.' + ext
+  link.href = URL.createObjectURL(data)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+
+export async function rasterLogo(src: string): Promise<string> {
+  if (!src) return ''
+  const img = new Image()
+  img.src = src
+  await img.decode()
+  if (!img.naturalHeight || !img.naturalWidth) throw Error()
+  for (const w of [392, 240, 144, 96]) {
+    const scale = Math.min(1, w / img.naturalWidth, Math.round(w * 0.5) / img.naturalHeight)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const data = canvas.toDataURL('image/png')
+    if (data.length <= 32000) return data
+  }
+  throw Error()
+}
+
+export function emailDraft(d: Draft, png: string) {
+  const b = d.brand
+  const badge = png
+    ? '<img height="42" src="cid:studio-logo@elcomware.example" alt="" style="vertical-align:middle"> '
+    : ''
+  const rows = blocks(d.body)
+    .map((l) =>
+      l.kind === 'heading'
+        ? '<h2 style="font-size:19px">' + xml(l.text) + '</h2>'
+        : l.kind === 'page'
+          ? '<hr>'
+          : xml(l.text) + '<br>',
+    )
+    .join('')
+  const band = b.layout === 'Band'
+  const html = `<!doctype html><html><body><div style="max-width:660px;color:${b.ink};font:16px/1.6 ${b.typeface},sans-serif"><div style="padding:12px;border-bottom:3px solid ${b.accent};${band ? 'background:' + b.ink + ';color:white' : ''}">${badge}<strong>${xml(b.organisation)}</strong></div><p style="font-size:13px">${xml(d.reference)} &nbsp; ${xml(dateLabel(d.date))}</p>${rows}<p>${xml(d.closing)}<br><strong>${xml(d.signer)}</strong><br>${xml(d.role)}</p><div style="border-top:1px solid ${b.accent};padding-top:12px;font-size:13px">${[b.address, b.contact, b.footer].map(xml).join('<br>')}</div></div></body></html>`
+  const outer = 'rel_' + crypto.randomUUID(),
+    alt = 'alt_' + crypto.randomUUID()
+  const lines = ['X-Unsent: 1', 'MIME-Version: 1.0', 'Date: ' + new Date().toUTCString()]
+  if (/^[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(d.email)) lines.push('To: ' + d.email)
+  const chunks: string[] = []
+  for (const c of d.title.replace(/[\r\n]+/g, ' ')) {
+    if (!chunks.length || encoder.encode(chunks[chunks.length - 1] + c).length > 42) chunks.push(c)
+    else chunks[chunks.length - 1] += c
+  }
+  lines.push(
+    'Subject: ' + chunks.map((c) => '=?UTF-8?B?' + encoded(c) + '?=').join('\r\n '),
+    'Content-Type: multipart/related; boundary="' + outer + '"',
+    '',
+    '--' + outer,
+    'Content-Type: multipart/alternative; boundary="' + alt + '"',
+    '',
+  )
+  for (const [type, text] of [
+    ['plain', plainText(d)],
+    ['html', html],
+  ])
+    lines.push(
+      '--' + alt,
+      'Content-Type: text/' + type + '; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      wrapBase64(encoded(text)),
+    )
+  lines.push('--' + alt + '--')
+  if (png)
+    lines.push(
+      '--' + outer,
+      'Content-Type: image/png',
+      'Content-ID: <studio-logo@elcomware.example>',
+      'Content-Disposition: inline; filename="logo.png"',
+      'Content-Transfer-Encoding: base64',
+      '',
+      wrapBase64(png.split(',')[1]),
+    )
+  lines.push('--' + outer + '--', '')
+  return lines.join('\r\n')
+}
+
+// Small uncompressed ZIP package. No dependency on remote rendering or third-party document services.
+function packageFiles(entries: Record<string, string | Uint8Array>) {
+  const body: Uint8Array[] = [],
+    dir: Uint8Array[] = []
+  let offset = 0
+  function packet(...fields: [number, number][]) {
+    const bytes = new Uint8Array(fields.reduce((n, [size]) => n + size, 0))
+    const view = new DataView(bytes.buffer)
+    let i = 0
+    for (const [size, value] of fields) {
+      if (size === 2) view.setUint16(i, value, true)
+      else view.setUint32(i, value, true)
+      i += size
+    }
+    return bytes
+  }
+  for (const [file, data] of Object.entries(entries)) {
+    const name = encoder.encode(file)
+    const bytes = typeof data === 'string' ? encoder.encode(data) : data
+    let crc = 0xffffffff
+    for (const byte of bytes) {
+      crc ^= byte
+      for (let i = 0; i < 8; i++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
+    }
+    const common = packet(
+      [2, 20],
+      [2, 0],
+      [2, 0],
+      [2, 0],
+      [2, 33],
+      [4, ~crc],
+      [4, bytes.length],
+      [4, bytes.length],
+      [2, name.length],
+      [2, 0],
+    )
+    body.push(packet([4, 0x04034b50]), common, name, bytes)
+    dir.push(
+      packet([4, 0x02014b50], [2, 20]),
+      common,
+      packet([2, 0], [2, 0], [2, 0], [4, 0], [4, offset]),
+      name,
+    )
+    offset += 4 + common.length + name.length + bytes.length
+  }
+  const count = Object.keys(entries).length
+  const end = packet(
+    [4, 0x06054b50],
+    [2, 0],
+    [2, 0],
+    [2, count],
+    [2, count],
+    [4, dir.reduce((n, b) => n + b.length, 0)],
+    [4, offset],
+    [2, 0],
+  )
+  return new Blob(
+    [...body, ...dir, end].map((a) => a.slice().buffer),
+    { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+  )
+}
+export function wordFile(d: Draft, png: string) {
+  const b = d.brand,
+    ink = b.ink.slice(1),
+    accent = b.accent.slice(1)
+  const ns = 'http://schemas.openxmlformats.org'
+  const rel = ns + '/officeDocument/2006/relationships'
+  const root = (name: string, body: string, attrs: string) =>
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><' +
+    name +
+    ' ' +
+    attrs +
+    '>' +
+    body +
+    '</' +
+    name +
+    '>'
+  const relationships = (type: string, target: string) =>
+    root(
+      'Relationships',
+      '<Relationship Id="rId1" Type="' + rel + '/' + type + '" Target="' + target + '"/>',
+      'xmlns="' + ns + '/package/2006/relationships"',
+    )
+  let picture = ''
+  const files: Record<string, string | Uint8Array> = {
+    '[Content_Types].xml': root(
+      'Types',
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+      'xmlns="' + ns + '/package/2006/content-types"',
+    ),
+    '_rels/.rels': relationships('officeDocument', 'word/document.xml'),
+  }
+  if (png) {
+    const bytes = Uint8Array.from(atob(png.split(',')[1]), (c) => c.charCodeAt(0))
+    const dv = new DataView(bytes.buffer)
+    const aspect = dv.getUint32(16) / dv.getUint32(20)
+    const width = Math.round(Math.min(1490000, 450000 * aspect)),
+      height = Math.round(width / aspect)
+    const dim = 'cx="' + width + '" cy="' + height + '"'
+    files['word/_rels/document.xml.rels'] = relationships('image', 'media/logo.png')
+    files['word/media/logo.png'] = bytes
+    picture = `<w:r><w:drawing><wp:inline><wp:extent ${dim}/><wp:docPr id="1" name="Logo"/><a:graphic><a:graphicData uri="${ns}/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="2" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${dim}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+  }
+  const para = (text: string, size = 22, bold = false, extra = '', pre = '', color = ink) =>
+    `<w:p><w:pPr>${bold ? '<w:keepNext/>' : ''}${extra}<w:spacing w:after="105" w:line="298" w:lineRule="auto"/></w:pPr>${pre}<w:r><w:rPr><w:rFonts w:ascii="${b.typeface}" w:hAnsi="${b.typeface}"/>${bold ? '<w:b/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(text).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`
+  const rule = (side: string) =>
+    `<w:pBdr><w:${side} w:val="single" w:sz="12" w:space="6" w:color="${accent}"/></w:pBdr>`
+  const band = b.layout === 'Band'
+  files['word/document.xml'] = root(
+    'w:document',
+    '<w:body>' +
+      [
+        para(
+          (picture ? '   ' : '') + b.organisation,
+          28,
+          true,
+          rule('bottom') + (band ? '<w:shd w:fill="' + ink + '"/>' : ''),
+          picture,
+          band ? 'FFFFFF' : ink,
+        ),
+        para([b.address, b.contact].filter(Boolean).join('   ·   '), 18),
+        para([d.kind, d.reference, dateLabel(d.date)].filter(Boolean).join('   /   '), 19),
+        d.recipient ? para(d.recipient) : '',
+        para(d.title, b.layout === 'Editorial' ? 46 : 35, true),
+        ...blocks(d.body).map((l) =>
+          l.kind === 'page'
+            ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+            : para(l.text, l.kind === 'heading' ? 27 : 22, l.kind === 'heading'),
+        ),
+        para(d.closing),
+        para(d.signer, 22, true),
+        para(d.role, 20),
+        para(b.footer, 18, false, rule('top')),
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1240" w:right="1180" w:bottom="1240" w:left="1180" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr>',
+      ].join('') +
+      '</w:body>',
+    `xmlns:w="${ns}/wordprocessingml/2006/main" xmlns:r="${rel}" xmlns:wp="${ns}/drawingml/2006/wordprocessingDrawing" xmlns:a="${ns}/drawingml/2006/main" xmlns:pic="${ns}/drawingml/2006/picture"`,
+  )
+  return packageFiles(files)
+}
+
+export async function exportDraft(d: Draft, ext: 'docx' | 'eml') {
+  const png = await rasterLogo(markURL(d.brand))
+  const blob =
+    ext === 'docx' ? wordFile(d, png) : new Blob([emailDraft(d, png)], { type: 'message/rfc822' })
+  downloadDraft(d.title, ext, blob)
+}

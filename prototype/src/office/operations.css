@@ -287,7 +287,7 @@
   background: #203532;
   border-color: #426961;
 }
-.op :is(input, select, textarea, .op-search) {
+.op :is(input, select, textarea, .op-search):where(:not(.ew-table *)) {
   background-color: #111924;
   color: #e8edf3;
   border: 1px solid #384759;
@@ -304,7 +304,7 @@
 .op :is(input, textarea)::placeholder {
   color: #96a5b7;
 }
-.op select {
+.op select:where(:not(.ew-table *)) {
   appearance: none;
   padding-right: 32px;
   cursor: pointer;
@@ -451,7 +451,7 @@
   .op .op-roster > button {
     padding: 12px;
   }
-  .op :is(select, input, textarea, .op-btn) {
+  .op :is(select, input, textarea, .op-btn):where(:not(.ew-table *)) {
     min-height: 42px;
   }
   .op .op-search input {
@@ -491,5 +491,51 @@
     margin: 28px 0;
     border: 0;
     border-top: 1px solid #a8acb4;
+  }
+}
+
+.op-aging {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.op-aging button {
+  display: grid;
+  text-align: start;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 7px;
+  padding: 14px;
+  gap: 5px;
+  box-shadow: var(--cut-frame);
+}
+.op-aging button[aria-pressed='true'],
+.op-aging button:hover {
+  border-color: var(--accent);
+}
+.op-aging span {
+  height: 4px;
+  border-radius: 3px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--rule);
+  margin-block-start: 9px;
+}
+.op-aging i {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+}
+.op-strip h2 {
+  min-width: 0;
+}
+.op .op-actions:has(select[aria-label='Project account']) {
+  min-width: 0;
+  justify-content: flex-start;
+}
+@container ops (max-width:700px) {
+  .op-aging {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 }

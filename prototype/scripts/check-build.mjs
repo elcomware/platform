@@ -41,7 +41,7 @@ for (const [route, { html }] of pages) {
     assert.ok(files.has(file), 'Broken link from ' + route + ' to ' + link)
     if (
       target === '/office/' &&
-      ['#crm', '#portal', '#ecosystem', '#ecosystem/journey', '#overview'].includes(url.hash)
+      ['#crm', '#careers', '#portal', '#ecosystem', '#ecosystem/journey', '#overview'].includes(url.hash)
     )
       continue
     if (url.hash)

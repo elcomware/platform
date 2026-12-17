@@ -9,6 +9,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react'
 import { Glyph } from './Glyph'
 import { ToolShowcase } from './ToolShowcase'
@@ -183,6 +185,47 @@ function Home({ lang, content }: PageProps) {
     scenes.findIndex((item) => item.id === scene),
   )
   const current = scenes[slide]
+  const hero = useRef<HTMLElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [onScreen, setOnScreen] = useState(false)
+  const [hoveringLink, setHoveringLink] = useState(false)
+  const rotating = playing && onScreen && !hoveringLink && !opened && scenes.length > 1
+  const nextScene = scenes[(slide + 1) % scenes.length].id
+  const playLabel = playing
+    ? t('Pause slideshow', 'Mettre le diaporama en pause')
+    : t('Play slideshow', 'Lancer le diaporama')
+  function choose(id: string) {
+    setPlaying(false)
+    setScene(id)
+  }
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const draft = new URLSearchParams(window.location.search).has('layout-preview')
+    const initial = () => setPlaying(!motion.matches && !draft)
+    initial()
+    motion.addEventListener('change', initial)
+    let visible = false
+    const observe = () => setOnScreen(visible && !document.hidden)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.4
+        observe()
+      },
+      { threshold: [0, 0.4] },
+    )
+    if (hero.current) observer.observe(hero.current)
+    document.addEventListener('visibilitychange', observe)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', observe)
+      motion.removeEventListener('change', initial)
+    }
+  }, [])
+  useEffect(() => {
+    if (!rotating) return
+    const timer = window.setTimeout(() => setScene(nextScene), 8500)
+    return () => window.clearTimeout(timer)
+  }, [rotating, nextScene])
   useEffect(() => {
     function hash() {
       // Keep shared links and existing CMS menus working after the homepage was shortened.
@@ -226,18 +269,41 @@ function Home({ lang, content }: PageProps) {
 
   return (
     <>
-      <section className={'fr-cover fr-scene-' + slide} aria-label={t('Our studio', 'Le studio')}>
-        <div className={'fr-art art-' + current.image} key={current.image}>
-          <Pic name={current.image} priority alt="" />
-        </div>
+      <section
+        ref={hero}
+        className={'fr-cover fr-scene-' + slide}
+        aria-label={t('Our studio', 'Le studio')}
+        data-rotating={rotating}
+        onFocusCapture={(event) => {
+          if (
+            event.target instanceof HTMLAnchorElement ||
+            (event.target.matches(':focus-visible') && !event.target.closest('.fr-play'))
+          )
+            setPlaying(false)
+        }}
+      >
+        {scenes.map(({ id, image }, index) => (
+          <div
+            className={'fr-art art-' + image + (index === slide ? ' is-current' : '')}
+            key={id}
+            aria-hidden="true"
+          >
+            <Pic name={image} priority={index === 0} alt="" />
+          </div>
+        ))}
         <div className="fr-inner wrap">
-          <div className="fr-lead" aria-live="polite" key={slide}>
+          <div className="fr-lead" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
             <p className="eyebrow">{current.eyebrow}</p>
-            <h1>
+            <h1 key={current.id}>
               {heroText.join(' ')} <em>{finalWord}</em>
             </h1>
             <p className="fr-intro">{current.summary}</p>
-            <div className="fr-links">
+            <div
+              className="fr-links"
+              onPointerEnter={() => setHoveringLink(true)}
+              onPointerLeave={() => setHoveringLink(false)}
+              onPointerCancel={() => setHoveringLink(false)}
+            >
               <a className="btn" href={slide ? brief(current.id) : root + 'contact/'}>
                 {t('Start a project', 'Parler d’un projet')}
               </a>
@@ -249,8 +315,19 @@ function Home({ lang, content }: PageProps) {
               </a>
             </div>
           </div>
-          <div className="fr-controls">
-            <div className="fr-pager">
+          <div className="fr-controls" hidden={scenes.length < 2}>
+            <div
+              className="fr-pager"
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+                event.preventDefault()
+                const rtl = document.documentElement.dir === 'rtl'
+                const step = (event.key === 'ArrowRight') !== rtl ? 1 : -1
+                const target = (slide + step + scenes.length) % scenes.length
+                choose(scenes[target].id)
+                event.currentTarget.querySelectorAll('button')[target]?.focus()
+              }}
+            >
               <span>{String(slide + 1).padStart(2, '0')}</span>
               {scenes.map(({ id, eyebrow: label }, i) => (
                 <button
@@ -259,7 +336,7 @@ function Home({ lang, content }: PageProps) {
                   title={label}
                   aria-label={label}
                   aria-pressed={slide === i}
-                  onClick={() => setScene(id)}
+                  onClick={() => choose(id)}
                 />
               ))}
               <span>{String(scenes.length).padStart(2, '0')}</span>
@@ -270,15 +347,21 @@ function Home({ lang, content }: PageProps) {
                 {current.label}
               </span>
               <button
+                type="button"
+                className="fr-play"
+                title={playLabel}
+                aria-label={playLabel}
+                onClick={() => setPlaying(!playing)}
+              >
+                {playing ? <Pause size={16} /> : <Play size={16} />}
+              </button>
+              <button
                 aria-label={t('Previous view', 'Vue précédente')}
-                onClick={() => setScene(scenes[(slide + scenes.length - 1) % scenes.length].id)}
+                onClick={() => choose(scenes[(slide + scenes.length - 1) % scenes.length].id)}
               >
                 <ChevronLeft size={19} />
               </button>
-              <button
-                aria-label={t('Next view', 'Vue suivante')}
-                onClick={() => setScene(scenes[(slide + 1) % scenes.length].id)}
-              >
+              <button aria-label={t('Next view', 'Vue suivante')} onClick={() => choose(nextScene)}>
                 <ChevronRight size={19} />
               </button>
             </div>

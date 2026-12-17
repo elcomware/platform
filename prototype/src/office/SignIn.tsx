@@ -1,130 +1,256 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
-  ChartNoAxesCombined,
-  CodeXml,
-  HandHeart,
-  Handshake,
-  LayoutDashboard,
-  ListChecks,
-  Megaphone,
-  UsersRound,
-  type LucideIcon,
+  Sun,
+  Moon,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Users,
+  Building2,
 } from 'lucide-react'
-import { roleNames } from '../../scripts/roles.mjs'
-import type { Member } from './model'
 import './signin.css'
 
-const icons: Record<string, LucideIcon> = {
-  'Executive Director': LayoutDashboard,
-  'Technology Officer': CodeXml,
-  'Marketing Officer': Megaphone,
-  'Operations Officer': ListChecks,
-  'Revenue Officer': ChartNoAxesCombined,
-  'Sales Officer': Handshake,
-  Volunteer: HandHeart,
+export type Scope = 'staff' | 'client'
+type Seat = { id: string; name: string; role: string; email: string; password: string }
+export type Session = { id: string; scope: Scope; token: string; expires: number }
+export function readSession(scope: Scope): Session | null {
+  try {
+    const current = JSON.parse(sessionStorage.getItem('ew-session-' + scope) || 'null')
+    return current?.scope === scope && current.expires > Date.now() && typeof current.token === 'string'
+      ? current
+      : null
+  } catch {
+    return null
+  }
 }
-
-export function SignIn({ enter }: { enter: (id: string) => void }) {
-  const [id, setId] = useState('')
-  const [people, setPeople] = useState<Member[]>([])
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    async function loadRoles() {
-      try {
-        const r = await fetch('/api/demo-team', { cache: 'no-store', signal: controller.signal })
-        if (!r.ok) throw Error()
-        const { members }: { members: Member[] } = await r.json()
-        if (!members.length) throw Error()
-        setPeople(members.sort((a, b) => roleNames.indexOf(a.role) - roleNames.indexOf(b.role)))
-      } catch {
-        if (!controller.signal.aborted) setFailed(true)
-      }
-    }
-    void loadRoles()
-    return () => controller.abort()
-  }, [attempt])
+export function remember(scope: Scope, s: Session | null) {
+  try {
+    sessionStorage.removeItem('ew-demo-member')
+    if (s) sessionStorage.setItem('ew-session-' + scope, JSON.stringify(s))
+    else sessionStorage.removeItem('ew-session-' + scope)
+  } catch {
+    /* In-memory access still works when storage is unavailable. */
+  }
+}
+export async function demoAccounts(scope: Scope): Promise<Seat[]> {
+  const response = await fetch('/api/accounts?scope=' + scope, { cache: 'no-store' })
+  if (!response.ok) throw Error('Demo accounts unavailable. Please try again.')
+  return (await response.json()).accounts
+}
+export async function login(scope: Scope, email: string, password: string): Promise<Session> {
+  const response = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scope, email, password }),
+  })
+  if (!response.ok)
+    throw Error(
+      response.status === 401
+        ? 'Email or password not recognised. Check the account and try again.'
+        : 'Sign-in is unavailable. Try again.',
+    )
+  return await response.json()
+}
+export function ThemeToggle() {
+  const [dark, set] = useState(document.documentElement.dataset.theme === 'dark')
+  function toggle() {
+    const theme = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('ew-theme', theme)
+    } catch {}
+    set(!dark)
+  }
   return (
-    <main className="ew-signin">
-      <div className="ew-signin-studio">
-        <a href="/en/" aria-label="Elcomware website">
-          <img src="/brand/elcomware.svg" alt="Elcomware" width="188" height="49" />
+    <button
+      className="ws-theme"
+      type="button"
+      title={dark ? 'Use light mode' : 'Use dark mode'}
+      aria-label={dark ? 'Use light mode' : 'Use dark mode'}
+      onClick={toggle}
+    >
+      {dark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  )
+}
+export function SignIn({ scope, enter }: { scope: Scope; enter: (s: Session) => void }) {
+  const client = scope === 'client'
+  const [email, address] = useState(''),
+    [password, code] = useState(''),
+    [show, reveal] = useState(false),
+    [busy, wait] = useState(false)
+  const [accounts, list] = useState<Seat[]>([]),
+    [selected, pick] = useState(''),
+    [error, report] = useState(''),
+    [failed, failure] = useState(false),
+    [retry, again] = useState(0)
+  useEffect(() => {
+    let live = true
+    demoAccounts(scope)
+      .then((x) => {
+        if (live) list(x)
+      })
+      .catch(() => {
+        if (live) failure(true)
+      })
+    return () => {
+      live = false
+    }
+  }, [scope, retry])
+  const seat = accounts.find((a) => a.id === selected)
+  return (
+    <main className={'ew-signin ' + (client ? 'ew-client-login' : '')}>
+      <aside>
+        <a href="/en/">
+          <img src="/brand/elcomware.svg" alt="Elcomware" width="193" height="48" />
         </a>
-        <div>
+        <section>
+          <div>{client ? 'Client portal' : 'Team workspace'}</div>
           <p>
-            Building customised solutions that help people <em>work better.</em>
+            {client ? (
+              <>
+                Your project, from the first brief to <em>handover.</em>
+              </>
+            ) : (
+              <>
+                Good work starts with a <em>shared plan.</em>
+              </>
+            )}
           </p>
           <span>
-            Discover <ArrowRight /> Develop <ArrowRight /> Deploy
+            {client
+              ? 'Follow progress, review files and ask for support.'
+              : 'Plan the work, help your team and see what changes for clients.'}
           </span>
-        </div>
-      </div>
-      <section aria-labelledby="signin-title">
-        <a className="ew-signin-back" href="/en/">
-          <ArrowLeft size={16} /> Back to website
-        </a>
+        </section>
+      </aside>
+      <section className="ew-login-side">
+        <header>
+          <a href="/en/">
+            <ArrowLeft size={16} /> Back to website
+          </a>
+          <ThemeToggle />
+        </header>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault()
-            if (people.some((person) => person.id === id)) enter(id)
+            if (busy) return
+            wait(true)
+            report('')
+            try {
+              enter(await login(scope, email, password))
+            } catch (err) {
+              report(err instanceof Error ? err.message : 'Sign-in unavailable.')
+              wait(false)
+            }
           }}
         >
-          <span className="ew-signin-kicker">Elcomware Workspace</span>
-          <h1 id="signin-title">Team sign-in</h1>
-          <p>Choose a demo role to explore its tools and permissions.</p>
-          {failed ? (
-            <div role="alert">
-              <p>Could not load the demo roles. Check your connection and try again.</p>
+          <div className="ew-login-kicker">
+            {client ? <Building2 size={18} /> : <Users size={18} />} Elcomware{' '}
+            {client ? 'Clients' : 'Workspace'}
+          </div>
+          <h1>{client ? 'Client sign-in' : 'Team sign-in'}</h1>
+          <p>
+            {client
+              ? 'Use the client account for your shared project.'
+              : 'Use a team account to open your workspace.'}
+          </p>
+          <label>
+            Email address
+            <input
+              required
+              autoComplete="username"
+              value={email}
+              type="email"
+              placeholder={client ? 'you@client.example' : 'you@team.example'}
+              onChange={(e) => {
+                address(e.target.value)
+                report('')
+              }}
+            />
+          </label>
+          <label htmlFor="ew-password">Password</label>
+          <div className="ew-password">
+            <input
+              id="ew-password"
+              type={show ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              value={password}
+              placeholder="Enter password"
+              onChange={(e) => {
+                code(e.target.value)
+                report('')
+              }}
+            />
+            <button
+              type="button"
+              aria-label={show ? 'Hide password' : 'Show password'}
+              onClick={() => reveal(!show)}
+            >
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          {error && (
+            <p className="ew-access-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="ew-enter" type="submit" disabled={busy || !email.trim() || !password}>
+            {busy ? 'Signing in…' : 'Sign in'}
+            <ArrowRight size={17} />
+          </button>
+          <div className="ew-examples">
+            <label>
+              Demo accounts
+              <select
+                disabled={busy || !accounts.length}
+                value={selected}
+                onChange={(e) => {
+                  const id = e.target.value
+                  const next = accounts.find((a) => a.id === id)
+                  pick(id)
+                  address(next?.email || '')
+                  code(next?.password || '')
+                  report('')
+                }}
+              >
+                <option value="">Choose {client ? 'a client project' : 'a team member'}</option>
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.role} · {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {failed ? (
               <button
                 type="button"
                 onClick={() => {
-                  setFailed(false)
-                  setAttempt((n) => n + 1)
+                  failure(false)
+                  again(retry + 1)
                 }}
               >
-                Retry
+                Retry loading accounts
               </button>
-            </div>
-          ) : !people.length ? (
-            <p role="status">Loading demo roles…</p>
-          ) : (
-            <>
-              <fieldset aria-label="Demo roles">
-                {people.map((person) => {
-                  const Icon = icons[person.role] || UsersRound
-                  return (
-                    <label key={person.id}>
-                      <Icon aria-hidden size={18} />
-                      <strong>{person.role}</strong>
-                      <span>{person.name}</span>
-                      <input
-                        type="radio"
-                        name="member"
-                        value={person.id}
-                        checked={person.id === id}
-                        onChange={() => setId(person.id)}
-                        required
-                      />
-                    </label>
-                  )
-                })}
-              </fieldset>
-              <button type="submit" disabled={!id}>
-                Sign in to demo <ArrowRight size={18} />
-              </button>
-            </>
-          )}
-          <small>Simulated access for this tab. Use fictional details only.</small>
+            ) : (
+              <small>
+                <LockKeyhole size={14} />
+                {seat
+                  ? 'Demo password · ' + seat.password
+                  : 'Choose an account to fill both fields. Use fictional details only.'}
+              </small>
+            )}
+          </div>
         </form>
-        <div className="ew-signin-client">
-          Here to review a project?{' '}
-          <a href="#portal">
-            Open client portal <ArrowRight size={14} />
+        <footer>
+          {client ? 'Working at Elcomware?' : 'Here to review a project?'}{' '}
+          <a href={client ? '#overview' : '#portal'}>
+            {client ? 'Team sign-in' : 'Client sign-in'} <ArrowRight size={14} />
           </a>
-        </div>
+        </footer>
       </section>
     </main>
   )

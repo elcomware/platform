@@ -1,3 +1,4 @@
+import { teamHeaders } from './demo'
 import { expect, test } from '@playwright/test'
 import { signIn } from './demo'
 import type { State } from '../src/office/model'
@@ -7,7 +8,7 @@ test('offer details are bilingual, previewable and private until published', asy
   request,
 }) => {
   await signIn(page)
-  const headers = { 'X-Demo-Member': 'm1' }
+  const headers = await teamHeaders(request)
   const read = async () => {
     const result = await request.get('/api/state', { headers })
     expect(result.ok()).toBeTruthy()

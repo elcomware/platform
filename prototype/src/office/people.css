@@ -1,0 +1,226 @@
+.people-desk {
+  overflow-wrap: anywhere;
+}
+.people-desk .suite-card {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.people-desk .suite-card p {
+  line-height: 1.65;
+  margin: 0;
+}
+.people-desk .hr-link {
+  color: var(--accent);
+  font-weight: 620;
+  text-align: start;
+  text-underline-offset: 4px;
+}
+.people-desk .hr-link:hover {
+  text-decoration: underline;
+}
+.hr-preserve {
+  white-space: pre-wrap;
+}
+.hr-rule {
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
+  padding-top: 14px;
+}
+.hr-flow {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.hr-flow li {
+  padding: 14px;
+  background: var(--chip);
+  display: grid;
+  gap: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--rule);
+  box-shadow: var(--cut-frame);
+}
+.hr-flow li[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.hr-flow small,
+.hr-node small {
+  color: var(--quiet);
+  display: block;
+  font-size: 0.8rem;
+}
+.hr-accept,
+.hr-accept label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.suite .hr-accept input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  appearance: auto;
+  accent-color: var(--accent);
+}
+.hr-org {
+  overflow: auto;
+}
+.hr-org ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.hr-org li {
+  display: grid;
+  gap: 12px;
+}
+.hr-org li ul {
+  margin-inline-start: 20px;
+  border-inline-start: 1px solid var(--rule);
+  box-shadow: var(--cut-start);
+  padding-inline-start: 22px;
+  position: relative;
+}
+.hr-node {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: start;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: var(--cut-frame);
+  padding: 11px 16px;
+  min-width: min(16rem, 100%);
+  max-width: 100%;
+  border-radius: 6px;
+  background: var(--canvas);
+  justify-self: start;
+  position: relative;
+}
+.hr-node:hover {
+  border-color: var(--accent);
+}
+.hr-org li ul .hr-node:before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -23px;
+  height: 1px;
+  width: 22px;
+  background: var(--rule);
+  box-shadow: var(--cut-hairline-h);
+}
+.hr-monogram {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-weight: 600;
+  background: var(--chip);
+  color: var(--accent);
+  border-radius: 50%;
+}
+.hr-breakdown {
+  margin: 0;
+}
+.hr-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
+  padding: 12px 0;
+}
+.hr-breakdown dt {
+  color: var(--quiet);
+}
+.hr-breakdown dd {
+  margin: 0;
+  font-weight: 630;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.hr-breakdown div:last-child dd {
+  color: var(--accent);
+}
+.hr-rule summary {
+  cursor: pointer;
+}
+.people-desk [role='alert'] {
+  padding: 12px;
+  color: var(--ink);
+  background: var(--chip);
+  border-inline-start: 3px solid var(--accent);
+}
+@media (max-width: 700px) {
+  .hr-org li ul {
+    margin-inline-start: 2px;
+    padding-inline-start: 10px;
+  }
+  .hr-org li ul .hr-node:before {
+    inset-inline-start: -11px;
+    width: 10px;
+  }
+  .hr-monogram {
+    display: none;
+  }
+}
+.suite.hr-careers {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(18px, 5vw, 56px) clamp(18px, 3.5vw, 40px);
+  color: var(--ink);
+}
+.hr-careers h1 {
+  font-size: clamp(1.65rem, 3vw, 2.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 0;
+}
+.hr-careers-cover {
+  padding: clamp(26px, 6vw, 80px);
+  background:
+    linear-gradient(90deg, #11151aef, #101317c2 54%, #12141622),
+    url('/images/studio-1024.webp') center 58% / cover;
+  color: #fffdf8;
+  border-radius: 6px;
+  box-shadow: var(--cut-frame);
+}
+.hr-careers-cover h1 {
+  font-size: clamp(2rem, 5.5vw, 4.6rem);
+  letter-spacing: -0.04em;
+  max-width: 14ch;
+  margin-block: 24px;
+}
+.hr-careers-cover span {
+  font-size: 0.77rem;
+  text-transform: uppercase;
+  color: #f1d397;
+  letter-spacing: 0.14em;
+}
+.hr-careers-cover p {
+  max-width: 43ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.hr-careers :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.hr-careers li {
+  padding-block: 3px;
+}
+@media (max-width: 500px) {
+  .hr-careers-cover {
+    background-image: linear-gradient(90deg, #11151ae8, #101317a8), url('/images/studio-640.webp');
+  }
+}

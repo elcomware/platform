@@ -1,3 +1,10 @@
+import { validControls } from './valid-controls.mjs'
+import { publicJobs, submitApplication, seedPeople } from './careers.mjs'
+import { accounts, session, startSession } from './sessions.mjs'
+import { validHR } from './hr.mjs'
+import { validStudio } from './studio.mjs'
+import { validStrategy } from './strategy.mjs'
+import { validUnits } from './units.mjs'
 import { upgradeTeam, visibleState, authorisedState, allowed } from './roles.mjs'
 import { portalState, portalUpdate } from './portal.mjs'
 import { upgrade, validSite, publicSite } from './site.mjs'
@@ -7,6 +14,11 @@ import { upgrade, validSite, publicSite } from './site.mjs'
 const MAX_STATE = 1_500_000
 const encoder = new TextEncoder()
 const routes = new Map([
+  ['/api/jobs', ['GET']],
+  ['/api/apply', ['POST']],
+  ['/api/accounts', ['GET']],
+  ['/api/login', ['POST']],
+  ['/api/logout', ['POST']],
   ['/api/state', ['GET', 'PUT']],
   ['/api/public', ['GET']],
   ['/api/demo-team', ['GET']],
@@ -60,6 +72,14 @@ function validState(s) {
   return (
     object(s) &&
     validSite(s) &&
+    validHR(s) &&
+    validStudio(s) &&
+    validStrategy(s) &&
+    validUnits(s) &&
+    (s.controls === undefined ||
+      (Array.isArray(s.projects) &&
+        Array.isArray(s.tasks) &&
+        validControls(s.controls, s.projects, s.tasks))) &&
     records(s.members, (m) => strings(m, 'name role')) &&
     s.members.length > 0 &&
     records(
@@ -132,6 +152,15 @@ function validState(s) {
         (i) =>
           strings(i, 'projectId due title') &&
           price(i.amount) &&
+          (i.payments === undefined ||
+            (records(
+              i.payments,
+              (p) =>
+                strings(p, 'date reference author') && Number.isSafeInteger(p.amount) && p.amount > 0,
+            ) &&
+              i.payments.reduce((sum, p) => sum + p.amount, 0) <= i.amount &&
+              (i.status !== 'Draft' || i.payments.length === 0) &&
+              (i.status !== 'Paid' || i.payments.reduce((sum, p) => sum + p.amount, 0) === i.amount))) &&
           ['Draft', 'Issued', 'Paid'].includes(i.status),
       )) &&
     (s.tickets === undefined ||
@@ -232,6 +261,7 @@ async function load(store, seed) {
     // Upgrade an existing private preview without replacing any edits. Only link
     // the additional examples to demo projects that are still present.
     const s = current.state
+    if (seed.members.some((m) => m.id === 'm11')) seedPeople(s)
     // Refresh the default home only when the previous demo copy is untouched.
     const home = s.entries.find((row) => row.kind === 'home')
     const fresh = seed.entries.find((row) => row.kind === 'home')
@@ -264,6 +294,7 @@ async function load(store, seed) {
     return current
   }
   const initial = structuredClone(seed)
+  if (seed.members.some((m) => m.id === 'm11')) seedPeople(initial)
   if (await store.write(0, initial)) return { rev: 1, state: initial }
   return store.read()
 }
@@ -384,14 +415,36 @@ export async function api(request, store, seed) {
     if (!methods) return error(404, 'Unknown endpoint.')
     if (!methods.includes(request.method)) return error(405, 'Method not allowed.')
     const portal = pathname === '/api/portal'
-    const demoMember = request.headers.get('X-Demo-Member')
+    if (pathname === '/api/logout') {
+      await session(store, request, true)
+      return json({ signedOut: true })
+    }
+    if (pathname === '/api/accounts' || pathname === '/api/login') {
+      const current = await load(store, seed)
+      if (!current) return conflict()
+      if (request.method === 'GET')
+        return json({
+          accounts: accounts(current.state, new URL(request.url).searchParams.get('scope')),
+        })
+      const body = await parse(request, 2048)
+      if (body instanceof Response) return body
+      const match = accounts(current.state, body.scope).find(
+        (a) => a.email === String(body.email).trim().toLowerCase() && a.password === body.password,
+      )
+      if (!match) return error(401, 'Check your email, password and sign-in page.')
+      return json(await startSession(store, body.scope, match.id))
+    }
+    const who = await session(store, request)
+    const demoMember = who?.scope === 'staff' ? who.id : undefined
+    if (portal && who?.scope !== 'client') return error(403, 'Client sign-in required.')
     const denied = () => error(403, 'This action is unavailable for the selected demo member.')
     if (request.method === 'GET') {
       const current = await load(store, seed)
       if (!current) return conflict()
+      if (pathname === '/api/jobs') return json({ jobs: publicJobs(current.state) })
       if (pathname === '/api/demo-team')
         return json({ members: current.state.members.map(({ id, role, name }) => ({ id, role, name })) })
-      if (portal) return json({ rev: current.rev, state: portalState(current.state) })
+      if (portal) return json({ rev: current.rev, state: portalState(current.state, who.id) })
       if (pathname === '/api/public')
         return json({
           rev: current.rev,
@@ -404,6 +457,15 @@ export async function api(request, store, seed) {
     }
     const body = await parse(request, portal || pathname === '/api/state' ? MAX_STATE + 2048 : 24_000)
     if (body instanceof Response) return body
+    if (pathname === '/api/apply') {
+      const current = await load(store, seed)
+      if (!current) return conflict()
+      if (!submitApplication(current.state, body) || !validState(current.state))
+        return error(400, 'Check the vacancy and your application details.')
+      if (tooLarge(current.state)) return error(413, 'Demo workspace is full.')
+      if (!(await store.write(current.rev, current.state))) return conflict()
+      return json({ ok: true })
+    }
     if (pathname === '/api/brief') {
       const brief = briefFields(body)
       if (!brief) return error(400, 'Please check your brief and contact details.')
@@ -418,9 +480,10 @@ export async function api(request, store, seed) {
     const reset = pathname === '/api/reset'
     if (reset && !allowed(member.role, 'settings')) return denied()
     const state = reset ? structuredClone(seed) : body.state
+    if (reset && seed.members.some((m) => m.id === 'm11')) seedPeople(state)
     if (!portal && !validState(state)) return error(400, 'Invalid workspace data.')
     const changed = portal
-      ? portalUpdate(current.state, state)
+      ? portalUpdate(current.state, state, who.id)
       : reset
         ? state
         : authorisedState(
@@ -437,7 +500,10 @@ export async function api(request, store, seed) {
     if (!validState(changed)) return error(400, 'Invalid workspace data.')
     if (tooLarge(changed)) return error(413, 'Demo workspace is full.')
     if (!(await store.write(rev, changed))) return conflict()
-    return json({ rev: rev + 1, state: portal ? portalState(changed) : visibleState(changed, member) })
+    return json({
+      rev: rev + 1,
+      state: portal ? portalState(changed, who.id) : visibleState(changed, member),
+    })
   } catch {
     return error(503, 'Workspace unavailable. Please try again.')
   }

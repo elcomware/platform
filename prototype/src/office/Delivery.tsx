@@ -39,6 +39,8 @@ import {
   type Version,
   type Member,
 } from './model'
+import { DataTable } from './DataTable'
+import { waitsFor, planFor, initialBase, approvedBase, measures } from './projectMeasures'
 import './delivery.css'
 
 const lanes: Task['status'][] = ['Backlog', 'To do', 'In progress', 'Review', 'Done']
@@ -357,6 +359,7 @@ export function EditForm({
   const project = modal.project
   if (modal.mode === 'project') {
     const current = modal.project
+    const governed = current && planFor(state, current.id).baseline
     return (
       <Editor
         title={current ? 'Edit project' : 'New project'}
@@ -375,8 +378,13 @@ export function EditForm({
           const saved = await update(
             (d) => {
               const found = d.projects.find((p) => p.id === id)
-              if (found) Object.assign(found, fields)
-              else if (!current)
+              if (found) {
+                if (found.stage === 'Complete' && fields.stage !== 'Complete') {
+                  const plan = planFor(d, found.id)
+                  if (plan.closure) delete plan.closure
+                }
+                Object.assign(found, fields)
+              } else if (!current)
                 d.projects.unshift({
                   ...fields,
                   id,
@@ -402,7 +410,15 @@ export function EditForm({
               <PeopleOptions members={state.members} />
             </select>
           </label>
-          <Field label="Delivery date" name="due" type="date" value={current?.due} />
+          {governed ? (
+            <label className="dl-field">
+              Delivery date
+              <input name="due" type="date" readOnly value={current?.due ?? ''} />
+              <small>Use project change control to adjust the baseline date.</small>
+            </label>
+          ) : (
+            <Field label="Delivery date" name="due" type="date" value={current?.due} />
+          )}
         </div>
         <label className="dl-field">
           Project stage
@@ -417,7 +433,9 @@ export function EditForm({
                 key={p}
                 disabled={
                   p === 'Complete' &&
-                  (!current || (current.stage !== 'Complete' && !readyForHandover(current, state.tasks)))
+                  (!current ||
+                    (current.stage !== 'Complete' &&
+                      (!!governed || !readyForHandover(current, state.tasks))))
                 }
               >
                 {p}
@@ -452,6 +470,8 @@ export function EditForm({
         onSubmit={async (form) => {
           const status = input(form, 'status') as Task['status']
           const blocked = input(form, 'blocked')
+          if (task && status === 'Done' && task.status !== 'Done' && waitsFor(state, task))
+            return 'Complete the linked predecessor first.'
           if (blocked && status === 'Done') return 'Clear the blocker before completing this task.'
           const fields: Task = {
             id: task?.id ?? uid(),
@@ -477,6 +497,9 @@ export function EditForm({
         }}
       >
         <p className="dl-meta">{project.name}</p>
+        {task && waitsFor(state, task) && (
+          <p className="dl-error">Waiting for {waitsFor(state, task)?.title}</p>
+        )}
         <Field label="Task title" name="title" value={task?.title} required max={180} />
         <Field
           label="Description"
@@ -643,14 +666,16 @@ function sprintNames(project: Project, tasks: Task[]) {
 
 type Desk = PanelProps & { show: Show }
 type Selected = Desk & { project: Project }
-function Directory({ state, show, go }: Desk) {
+function Directory({ state, show, go, update, member }: Desk) {
   const [phase, setPhase] = useState('')
-  const [text, setText] = useState('')
-  const projects = state.projects.filter(
-    (p) =>
-      (!phase || phase === p.stage) &&
-      (p.name + ' ' + p.client).toLowerCase().includes(text.trim().toLowerCase()),
-  )
+  const projects = state.projects.filter((p) => !phase || phase === p.stage)
+  const progress = (p: Project) => {
+    const tasks = state.tasks.filter((t) => t.projectId === p.id)
+    const plan = planFor(state, p.id)
+    return measures(tasks, plan, approvedBase(plan, initialBase(p, tasks, today())), today())
+  }
+  const lead = (p: Project) => state.members.find((m) => m.id === p.owner)
+
   return (
     <>
       <div className="dl-head">
@@ -694,68 +719,90 @@ function Directory({ state, show, go }: Desk) {
           )
         })}
       </div>
-      <div className="dl-toolbar">
-        <SearchInput text={text} setText={setText} label="Search projects or clients" />
-        <select aria-label="Project stage" value={phase} onChange={(e) => setPhase(e.target.value)}>
-          <option value="">All stages</option>
-          {phases.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </div>
-      <div className="dl-panel">
-        <div className="dl-project-line dl-caption" aria-hidden="true">
-          <span>Project & client</span>
-          <span>Stage</span>
-          <span>Lead</span>
-          <span>Progress</span>
-          <span>Delivery</span>
-        </div>
-        {projects.map((project) => (
-          <div className="dl-project-line" key={project.id}>
-            <button className="dl-inline dl-project-link" onClick={() => go('projects', project.id)}>
-              <span className="dl-folder">
-                <Folder size={19} />
-              </span>
-              <span>
-                <b>{project.name}</b>
-                <small>{project.client}</small>
-              </span>
-            </button>
-            <Phase stage={project.stage} />
-            <Person user={state.members.find((m) => m.id === project.owner)} />
-            <Progress tasks={state.tasks.filter((t) => t.projectId === project.id)} />
-            <span className="dl-inline dl-meta">
-              <CalendarDays size={15} />
-              {date(project.due, true)}
-            </span>
-            <button
-              className="dl-icon"
-              aria-label={'Sprint board for ' + project.name}
-              title="Sprint board"
-              onClick={() => go('board', project.id)}
-            >
-              <Kanban size={18} />
-            </button>
-          </div>
-        ))}
-        {!projects.length && (
-          <Empty title="No matching projects">
-            {state.projects.length ? (
-              <button
-                className="dl-link"
-                onClick={() => {
-                  setPhase('')
-                  setText('')
-                }}
-              >
-                Clear filters
-              </button>
-            ) : (
-              <p>Accept a proposal or create a project here to start planning.</p>
-            )}
-          </Empty>
-        )}
+      <div className="suite">
+        <DataTable
+          title="Projects"
+          rows={projects}
+          columns={[
+            {
+              key: 'project',
+              label: 'Project',
+              value: (p) => p.name,
+              render: (p) => (
+                <button className="dl-link dl-project-link" onClick={() => go('projects', p.id)}>
+                  {p.name}
+                </button>
+              ),
+            },
+            { key: 'client', label: 'Client', value: (p) => p.client, filter: true },
+            {
+              key: 'stage',
+              label: 'Stage',
+              value: (p) => p.stage,
+              filter: true,
+              render: (p) => <Phase stage={p.stage} />,
+            },
+            { key: 'lead', label: 'Lead', value: (p) => lead(p)?.name || 'Unassigned', filter: true },
+            {
+              key: 'progress',
+              label: 'Progress',
+              value: (p) => progress(p).delivered,
+              render: (p) => (
+                <span className="dl-inline">
+                  <progress
+                    aria-label={p.name + ' delivered'}
+                    max="100"
+                    value={progress(p).delivered}
+                    style={{ width: 72 }}
+                  />
+                  {progress(p).delivered}%
+                </span>
+              ),
+            },
+            { key: 'due', label: 'Delivery', value: (p) => p.due, render: (p) => date(p.due, true) },
+            {
+              key: 'health',
+              label: 'Schedule',
+              value: (p) =>
+                p.stage === 'Complete'
+                  ? 'Closed'
+                  : !p.due
+                    ? 'Unscheduled'
+                    : progress(p).forecast > p.due
+                      ? 'At risk'
+                      : 'On track',
+              filter: true,
+            },
+          ]}
+          actions={(p) => [
+            { label: 'Open project', run: () => go('projects', p.id) },
+            { label: 'Project controls & Gantt', run: () => go('control', p.id) },
+            { label: 'Sprint board', run: () => go('board', p.id) },
+            { label: 'Edit details', run: () => show({ mode: 'project', project: p }) },
+            {
+              label: 'Add task',
+              run: () => show({ mode: 'task', project: p }),
+              disabled: p.stage === 'Complete',
+            },
+            { label: 'Client preview', run: () => go('client', p.id) },
+          ]}
+          bulk={[
+            {
+              label: 'Assign lead to me',
+              run: (rows) => {
+                void update((d) => {
+                  for (const project of d.projects)
+                    if (rows.some((row) => row.id === project.id)) project.owner = member
+                }, 'Project leads updated')
+              },
+            },
+          ]}
+          empty={
+            phase
+              ? 'No projects in this stage. Select the stage again to clear it.'
+              : 'Accept a proposal or create a project to start planning.'
+          }
+        />
       </div>
     </>
   )
@@ -764,8 +811,10 @@ function Directory({ state, show, go }: Desk) {
 function StatusControl({
   task,
   change,
+  waiting,
 }: {
   task: Task
+  waiting?: Task
   change: (task: Task, status: Task['status']) => void
 }) {
   return (
@@ -776,7 +825,7 @@ function StatusControl({
       onChange={(e) => change(task, e.target.value as Task['status'])}
     >
       {lanes.map((s) => (
-        <option key={s} disabled={!!task.blocked && s === 'Done'}>
+        <option key={s} disabled={(!!task.blocked || !!waiting) && s === 'Done'}>
           {s}
         </option>
       ))}
@@ -866,6 +915,9 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
                   <ChevronRight size={14} />
                 </button>
               )}
+              {waitsFor(state, t) && (
+                <small className="dl-inline dl-error">Waiting for {waitsFor(state, t)?.title}</small>
+              )}
               {t.blocked && (
                 <span className="dl-inline dl-error">
                   <TriangleAlert size={14} />
@@ -875,7 +927,11 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
             </div>
             <TaskDate task={t} />
             {project && <AssignTask task={t} props={props} />}
-            <StatusControl task={t} change={(task, s) => move(props, task, s)} />
+            <StatusControl
+              task={t}
+              waiting={waitsFor(state, t)}
+              change={(task, s) => move(props, task, s)}
+            />
           </div>
         )
       })}
@@ -887,8 +943,8 @@ function TaskList({ props, tasks, project }: { props: Desk; tasks: Task[]; proje
     </div>
   )
 }
-function move({ update }: Desk, t: Task, status: Task['status']) {
-  if (t.status === status || (t.blocked && status === 'Done')) return
+function move({ update, state }: Desk, t: Task, status: Task['status']) {
+  if (t.status === status || ((t.blocked || waitsFor(state, t)) && status === 'Done')) return
   void update((d) => {
     const task = d.tasks.find((x) => x.id === t.id)!
     task.status = status
@@ -908,7 +964,7 @@ function MyWork(props: Desk) {
   const open = owned.filter((t) => t.status !== 'Done')
   const queues = [
     { name: 'Open', tasks: open },
-    { name: 'Blocked', tasks: open.filter((t) => t.blocked) },
+    { name: 'Blocked', tasks: open.filter((t) => t.blocked || waitsFor(state, t)) },
     { name: 'Overdue', tasks: open.filter(isLate) },
     { name: 'Done', tasks: owned.filter((t) => t.status === 'Done') },
   ]
@@ -1007,6 +1063,10 @@ function ProjectNav(props: Selected) {
         <button aria-pressed={view === 'board'} onClick={() => go('board', project.id)}>
           Sprint board
         </button>
+        <button onClick={() => go('control', project.id)}>
+          <CalendarDays size={16} />
+          Controls &amp; Gantt
+        </button>
         <button onClick={() => go('client', project.id)}>
           <Eye size={16} />
           Client preview
@@ -1037,7 +1097,7 @@ function Board(props: Selected) {
   const open = inScope.filter((t) => t.status !== 'Done')
   const groups = [
     { name: 'All', tasks: inScope },
-    { name: 'Blocked', tasks: open.filter((t) => t.blocked) },
+    { name: 'Blocked', tasks: open.filter((t) => t.blocked || waitsFor(state, t)) },
     { name: 'Overdue', tasks: open.filter(isLate) },
     { name: 'Unassigned', tasks: open.filter((t) => !t.assignee) },
     { name: 'Review', tasks: open.filter((t) => t.status === 'Review') },
@@ -1166,7 +1226,8 @@ function Board(props: Selected) {
                   e.preventDefault()
                   const t = matches.find((t) => t.id === dragging)
                   if (t) {
-                    if (t.blocked && lane === 'Done') show({ mode: 'task', task: t, project })
+                    if ((t.blocked || waitsFor(state, t)) && lane === 'Done')
+                      show({ mode: 'task', task: t, project })
                     else move(props, t, lane)
                   }
                   setTarget('')
@@ -1215,6 +1276,11 @@ function Board(props: Selected) {
                       >
                         {t.title}
                       </button>
+                      {waitsFor(state, t) && (
+                        <small className="dl-inline dl-error">
+                          Waiting for {waitsFor(state, t)?.title}
+                        </small>
+                      )}
                       {t.blocked && (
                         <p className="dl-error">
                           <TriangleAlert size={14} /> {t.blocked}
@@ -1231,7 +1297,11 @@ function Board(props: Selected) {
                           {owner ? initials(owner.name) : <UserRound size={15} />}
                         </span>
                       </div>
-                      <StatusControl task={t} change={(t, s) => move(props, t, s)} />
+                      <StatusControl
+                        task={t}
+                        waiting={waitsFor(state, t)}
+                        change={(t, s) => move(props, t, s)}
+                      />
                     </article>
                   )
                 })}
@@ -1432,7 +1502,11 @@ function Overview(props: Selected) {
             </div>
             {project.stage !== 'Complete' && (
               <div className="dl-footer">
-                {!readyForHandover(project, tasks) ? (
+                {planFor(state, project.id).baseline ? (
+                  <button className="dl-btn" onClick={() => go('control', project.id)}>
+                    Review handover checks
+                  </button>
+                ) : !readyForHandover(project, tasks) ? (
                   <small>Resolve outstanding tasks and requested changes before handover.</small>
                 ) : (
                   <button

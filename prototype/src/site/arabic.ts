@@ -10,6 +10,7 @@ import { arabicFront } from './arabicFront'
 import { arabicCatalog } from './arabicCatalog'
 import { arabicMenus } from './arabicMenus'
 const labels: Record<string, string> = {
+  Careers: 'الوظائف',
   'Site information': 'معلومات الموقع',
   'Privacy in this prototype': 'الخصوصية في هذا النموذج التجريبي',
   'This is a demonstration of the Elcomware website. Use fictional details whenever you try the project form.':

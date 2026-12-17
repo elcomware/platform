@@ -20,17 +20,20 @@ test('keyboard users can skip navigation and move directly to main content', asy
   await expect(page.locator('main')).toBeFocused()
 })
 
-test('theme changes, survives reload and can be switched back', async ({ page }) => {
+test('the theme starts light even on dark devices and remembers an explicit switch', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/en/')
   const root = page.locator('html')
   const theme = page.locator('#theme')
-  await expect(root).toHaveAttribute('data-theme', 'dark')
-  await theme.click()
   await expect(root).toHaveAttribute('data-theme', 'light')
+  await theme.click()
+  await expect(root).toHaveAttribute('data-theme', 'dark')
   await page.reload()
-  await expect(root).toHaveAttribute('data-theme', 'light')
-  await theme.click()
   await expect(root).toHaveAttribute('data-theme', 'dark')
+  await theme.click()
+  await expect(root).toHaveAttribute('data-theme', 'light')
 })
 
 test('language links preserve the project in both directions', async ({ page }) => {

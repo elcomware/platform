@@ -124,3 +124,48 @@ test('a standalone training plan keeps all amounts private until explicitly requ
     await expect(amounts).toHaveCount(0)
   }
 })
+
+test('the studio advances, pauses on request and keeps the chosen project action in sync', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install()
+  await page.goto('/en/')
+  const cover = page.locator('.fr-cover')
+  await expect(cover).toHaveAttribute('data-rotating', 'true')
+  await expect(page.getByRole('button', { name: 'Pause slideshow' })).toBeVisible()
+  await page.clock.fastForward(9000)
+  await expect(cover.locator('.btn')).toHaveAttribute('href', '/en/contact/?service=identity')
+  await page.getByRole('button', { name: 'Pause slideshow' }).click()
+  await expect(cover).toHaveAttribute('data-rotating', 'false')
+  await page.clock.fastForward(10000)
+  await expect(cover.locator('.fr-explore')).toHaveAttribute('href', '/en/services/identity/')
+  await page.getByRole('button', { name: 'Next view' }).click()
+  await expect(cover.locator('.fr-explore')).toHaveAttribute('href', '/en/services/technology/')
+  await page.getByRole('button', { name: 'Play slideshow' }).click()
+  await expect(cover).toHaveAttribute('data-rotating', 'true')
+})
+
+test('reduced motion keeps localized introductions still without disabling their controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 690 })
+  for (const [url, label] of [
+    ['/fr/', 'Lancer le diaporama'],
+    ['/en/?locale=ar', 'تشغيل عرض الشرائح'],
+  ]) {
+    await page.goto(url)
+    await expect(page.locator('#front')).toHaveAttribute('data-hydrated', 'true')
+    await expect(page.locator('.fr-cover')).toHaveAttribute('data-rotating', 'false')
+    await expect(page.getByRole('button', { name: label })).toBeVisible()
+    await page.locator('.fr-switch button').last().click()
+    await expect(page.locator('.fr-cover .fr-explore')).toHaveAttribute('href', /services\/identity\//)
+    const selected = page.locator('.fr-pager button[aria-pressed="true"]')
+    await selected.press(url.includes('locale=ar') ? 'ArrowLeft' : 'ArrowRight')
+    await expect(page.locator('.fr-cover .fr-explore')).toHaveAttribute('href', /services\/technology\//)
+    await expect(selected).toBeFocused()
+    expect(await page.locator('.fr-controls').evaluate((n) => n.scrollWidth <= n.clientWidth + 1)).toBe(
+      true,
+    )
+  }
+})

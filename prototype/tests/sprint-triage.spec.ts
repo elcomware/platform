@@ -1,11 +1,11 @@
+import { teamHeaders } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import type { State, Task } from '../src/office/model'
 import { signIn } from './demo'
 
-const headers = { 'X-Demo-Member': 'm1' }
 async function read(request: APIRequestContext): Promise<{ rev: number; state: State }> {
-  const response = await request.get('/api/state', { headers })
+  const response = await request.get('/api/state', { headers: await teamHeaders(request) })
   expect(response.ok()).toBeTruthy()
   return response.json()
 }
@@ -38,7 +38,9 @@ test('operations can triage, assign and move work from a narrow phone', async ({
   const complete: Task = { ...late, id: randomUUID(), title: prefix + ' finished', status: 'Done' }
   const additions = [complete, late, blocked]
   data.state.tasks.push(...additions)
-  expect((await request.put('/api/state', { headers, data })).ok()).toBeTruthy()
+  expect(
+    (await request.put('/api/state', { headers: await teamHeaders(request), data })).ok(),
+  ).toBeTruthy()
   try {
     await page.setViewportSize({ width: 320, height: 760 })
     await signIn(page, 'm5')
@@ -97,7 +99,9 @@ test('operations can triage, assign and move work from a narrow phone', async ({
   } finally {
     const after = await read(request)
     after.state.tasks = after.state.tasks.filter((t) => !additions.some((a) => a.id === t.id))
-    expect((await request.put('/api/state', { headers, data: after })).ok()).toBeTruthy()
+    expect(
+      (await request.put('/api/state', { headers: await teamHeaders(request), data: after })).ok(),
+    ).toBeTruthy()
   }
 })
 

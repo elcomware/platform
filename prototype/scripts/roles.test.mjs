@@ -1,3 +1,4 @@
+import { startSession } from './sessions.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { validMenus } from './site.mjs'
@@ -93,10 +94,23 @@ function demo(initial = seed) {
       return true
     },
   }
-  const request = (as, body, path = 'state') =>
+  const request = async (as, body, path = 'state') =>
     api(
       new Request('https://elcomware.invalid/api/' + path, {
-        headers: { 'Content-Type': 'application/json', ...(as ? { 'X-Demo-Member': as } : {}) },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(as || path === 'portal'
+            ? {
+                'X-Workspace-Session': (
+                  await startSession(
+                    store,
+                    path === 'portal' ? 'client' : 'staff',
+                    path === 'portal' ? 'p' : as,
+                  )
+                ).token,
+              }
+            : {}),
+        },
         method: path === 'reset' ? 'POST' : body ? 'PUT' : 'GET',
         body: body && JSON.stringify(body),
       }),
@@ -114,7 +128,7 @@ function demo(initial = seed) {
 test('office access requires a selected seat and reads its role from stored records', async () => {
   const { read, request } = demo()
   assert.equal((await request()).status, 403)
-  assert.equal((await request('m8')).status, 403)
+  assert.equal((await request('invalid')).status, 403)
   const volunteer = await read('m7')
   volunteer.state.members[6].role = 'Executive Director'
   assert.equal((await request('m7', volunteer)).status, 403)
@@ -229,7 +243,7 @@ test('upgrading four legacy seats preserves names, custom members and task edits
   members.push({ id: 'other', name: 'Contributor', role: 'Helper' })
   const { read } = demo({ ...seed, members })
   const { state } = await read('m1')
-  assert.equal(state.members.length, 8)
+  assert.equal(state.members.length, demoTeam.length + 1)
   assert.equal(state.members[0].name, 'Existing demo lead')
   assert.equal(state.members[0].role, 'Executive Director')
   assert.equal(state.members.find((m) => m.id === 'other').role, 'Volunteer')
@@ -291,7 +305,7 @@ const portalSeed = {
   ],
 }
 
-test('client projection excludes office and closed project records, even with a staff header', async () => {
+test('client projection excludes office and closed project records, for the selected project', async () => {
   const { request } = demo(portalSeed)
   const { state } = await (await request('m1', undefined, 'portal')).json()
   assert.deepEqual(Object.keys(state).sort(), [

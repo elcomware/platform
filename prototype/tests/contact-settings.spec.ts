@@ -1,3 +1,4 @@
+import { teamHeaders } from './demo'
 import { expect, test } from '@playwright/test'
 import { defaultMenus } from '../src/site/menus'
 import { signIn } from './demo'
@@ -6,7 +7,7 @@ test('Settings publishes contact details alone and shares the draft with Menu bu
   page,
   request,
 }) => {
-  const headers = { 'X-Demo-Member': 'm1' }
+  const headers = await teamHeaders(request)
   const read = async () => (await request.get('/api/state', { headers })).json()
   const before = await read()
   const original = before.state.menus

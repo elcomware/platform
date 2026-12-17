@@ -13,9 +13,9 @@ const version = ({ id, title, url, description, created, shared, status, comment
   status,
   comments: comments.map(activity),
 })
-export function portalState(state) {
+export function portalState(state, projectId) {
   const projects = state.projects
-    .filter((p) => p.clientAccess)
+    .filter((p) => p.clientAccess && p.id === projectId)
     .map(({ id, name, client, leadId, owner, due, stage, versions }) => ({
       id,
       name,
@@ -54,7 +54,10 @@ export function portalState(state) {
       .map(({ id, leadId, at, body, from, read }) => ({ id, leadId, at, body, from, read })),
     invoices: (state.invoices ?? [])
       .filter((i) => visible(i) && i.status !== 'Draft')
-      .map(({ id, projectId, title, due, amount, status }) => ({
+      .map(({ id, projectId, title, due, amount, status, payments }) => ({
+        ...(payments?.length
+          ? { balance: status === 'Paid' ? 0 : amount - payments.reduce((n, p) => n + p.amount, 0) }
+          : {}),
         id,
         projectId,
         title,
@@ -76,11 +79,13 @@ const validPost = (m) =>
 // Replay just one permitted change on the server's full record. Compare the
 // resulting projection with the submitted view to reject deletions, edits
 // to earlier posts, hidden records and any changes outside the client tools.
-export function portalUpdate(state, submitted) {
+export function portalUpdate(state, submitted, projectId) {
   if (!['projects', 'tickets', 'messages'].every((key) => Array.isArray(submitted?.[key]))) return null
-  const before = portalState(state)
+  const before = portalState(state, projectId)
   const next = structuredClone(state)
-  const shared = new Map(next.projects.filter((p) => p.clientAccess).map((p) => [p.id, p]))
+  const shared = new Map(
+    next.projects.filter((p) => p.clientAccess && p.id === projectId).map((p) => [p.id, p]),
+  )
   let event
   if (submitted.messages.length === before.messages.length + 1) {
     const msg = submitted.messages.at(-1)
@@ -133,7 +138,7 @@ export function portalUpdate(state, submitted) {
       event = 'Client reviewed a deliverable'
     }
   }
-  if (!event || !equal(portalState(next), submitted)) return null
+  if (!event || !equal(portalState(next, projectId), submitted)) return null
   next.events.unshift({
     id: crypto.randomUUID(),
     at: new Date().toISOString(),

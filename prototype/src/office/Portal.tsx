@@ -1,3 +1,4 @@
+import { ThemeToggle } from './SignIn'
 import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import {
   CalendarDays,
@@ -671,7 +672,10 @@ function ClientSpace(scene: Scene) {
                       <strong>{i.title}</strong>
                       <small>Due {date(i.due)}</small>
                     </div>
-                    <span>{money(i.amount)}</span>
+                    <span>
+                      {money(i.amount)}
+                      {i.balance !== undefined && <small>Balance · {money(i.balance)}</small>}
+                    </span>
                     <Status label={i.status} />
                   </div>
                 ))}
@@ -763,7 +767,7 @@ function ClientSpace(scene: Scene) {
   )
 }
 
-export function Portal(props: PanelProps) {
+export function Portal(props: PanelProps & { logout: () => void }) {
   const { state, id, go } = props
   const available = state.projects.filter((p) => p.clientAccess)
   const [initialProject] = useState(available[0]?.id)
@@ -792,9 +796,10 @@ export function Portal(props: PanelProps) {
               </select>
               <ChevronsUpDown />
             </label>
-            <a href="#overview" className="cp-btn">
-              Exit preview
-            </a>
+            <ThemeToggle />
+            <button type="button" className="cp-btn" onClick={props.logout}>
+              Sign out
+            </button>
           </div>
         </div>
       </header>
@@ -808,10 +813,13 @@ export function Portal(props: PanelProps) {
         ) : (
           <Empty>
             <h1>Client access is closed</h1>
-            <p>Choose an available project or enable access in the team workspace.</p>
-            <a className="cp-btn" href="#projects">
-              Open projects
-            </a>
+            <p>
+              This account cannot open the requested project. Select a shared project or sign in with
+              another account.
+            </p>
+            <button type="button" className="cp-btn" onClick={props.logout}>
+              Change account
+            </button>
           </Empty>
         )}
       </main>

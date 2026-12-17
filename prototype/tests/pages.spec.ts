@@ -1,3 +1,4 @@
+import { teamHeaders } from './demo'
 import { signIn } from './demo'
 import { expect, test, type Page, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
@@ -32,9 +33,8 @@ test('page links, layout validation and hidden content projection', () => {
   expect(validPages(config)).toBe(true)
   expect(JSON.stringify(publicPages(config))).not.toContain('A hidden')
 })
-const headers = { 'X-Demo-Member': 'm1' }
 async function latest(request: APIRequestContext) {
-  const response = await request.get('/api/state', { headers })
+  const response = await request.get('/api/state', { headers: await teamHeaders(request) })
   expect(response.ok()).toBeTruthy()
   return response.json()
 }
@@ -97,7 +97,9 @@ test('publish a bilingual custom page, preview before release, then take it offl
   } finally {
     const data = await latest(request)
     data.state.pages = original
-    expect((await request.put('/api/state', { headers, data })).ok()).toBeTruthy()
+    expect(
+      (await request.put('/api/state', { headers: await teamHeaders(request), data })).ok(),
+    ).toBeTruthy()
   }
 })
 

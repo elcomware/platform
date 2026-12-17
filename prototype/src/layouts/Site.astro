@@ -19,7 +19,7 @@ const studio = path === 'concepts/studio' || !path
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,7 +37,7 @@ const studio = path === 'concepts/studio' || !path
       const root = document.documentElement
       root.classList.add('js')
       try {
-        if (localStorage.getItem('ew-theme') === 'light') root.dataset.theme = 'light'
+        if (localStorage.getItem('ew-theme') === 'dark') root.dataset.theme = 'dark'
       } catch {}
     </script>
   </head>
@@ -78,7 +78,7 @@ const studio = path === 'concepts/studio' || !path
             id="theme"
             type="button"
             aria-label={t('Dark theme', 'Thème sombre')}
-            aria-pressed="true"
+            aria-pressed="false"
           >
             <Icon name="sun" size={19} />
             <Icon name="moon" size={19} />

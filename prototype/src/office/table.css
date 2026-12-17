@@ -1,0 +1,336 @@
+.ew-table.ew-table {
+  display: block;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--cut-frame);
+  font:
+    430 0.855rem/1.5 Inter,
+    system-ui,
+    sans-serif;
+  container-type: inline-size;
+  text-align: start;
+}
+.ew-table.ew-table :is(.et-tools, .et-filters, .et-pager, .et-bulk),
+.ew-table .et-tools > div,
+.ew-table .et-pager > div,
+.ew-table.ew-table label,
+.ew-table.ew-table .et-bulk span {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 9px;
+  min-width: 0;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
+  padding: 12px 15px;
+  color: var(--quiet);
+}
+.ew-table .et-tools > div {
+  margin-inline-end: auto;
+}
+.ew-table .et-tools strong {
+  color: var(--ink);
+  font-weight: 610;
+  font-size: 0.99rem;
+  letter-spacing: -0.015em;
+}
+.ew-table .et-tools span {
+  font-size: 0.76rem;
+  background: var(--chip);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.ew-table.ew-table :is(.et-tools, .et-filters, .et-bulk, .et-action, .et-pager, th) button,
+.ew-menu button {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 7px 10px;
+  background: var(--field);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  color: var(--ink);
+  font:
+    530 0.81rem/1.35 Inter,
+    system-ui,
+    sans-serif;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ew-table.ew-table label {
+  font-size: 0.805rem;
+  font-weight: 460;
+  color: var(--quiet);
+}
+.ew-table.ew-table :is(.et-tools, .et-pager, .et-filters) :is(input, select) {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+  min-height: 35px;
+  height: 35px;
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: none;
+  padding: 6px 9px;
+  font:
+    430 0.835rem/1.35 Inter,
+    system-ui,
+    sans-serif;
+}
+.ew-table .et-tools .et-search {
+  position: relative;
+  width: min(210px, 100%);
+}
+.ew-table .et-search > svg {
+  position: absolute;
+  inset-inline-start: 10px;
+  pointer-events: none;
+}
+.ew-table.ew-table .et-tools .et-search input {
+  padding-inline-start: 32px;
+  width: 100%;
+}
+.ew-table.ew-table .et-filters {
+  padding-top: 0;
+}
+.ew-table.ew-table .et-filters select {
+  max-width: min(220px, 80vw);
+}
+.ew-table.ew-table .et-bulk {
+  background: var(--chip);
+  border-block: 1px solid var(--rule);
+  box-shadow: var(--cut-block);
+}
+.ew-table.ew-table .et-bulk span {
+  margin-inline-end: auto;
+  color: var(--accent);
+  font-weight: 550;
+}
+.ew-table.ew-table .et-scroll {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  max-width: 100%;
+}
+.ew-table.ew-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  width: 100%;
+  table-layout: auto;
+  text-align: start;
+  font-size: 0.855rem;
+  color: inherit;
+}
+.ew-table.ew-table table :is(th, td) {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
+  padding: 12px 15px;
+  color: var(--ink);
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  max-width: 28rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ew-table.ew-table table td:not(.et-check, .et-action) {
+  min-width: 100px;
+}
+.ew-table.ew-table table th {
+  background: var(--chip);
+  padding-block: 6px;
+  font-size: 0.78rem;
+  color: var(--quiet);
+  font-weight: 560;
+}
+.ew-table.ew-table table th button {
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+.ew-table.ew-table table th[aria-sort]:not([aria-sort='none']) button {
+  color: var(--accent);
+}
+.ew-table.ew-table table [data-align='right'] {
+  text-align: end;
+}
+.ew-table.ew-table table .et-action {
+  position: sticky;
+  right: 0;
+  text-align: center;
+  box-shadow: var(--cut-top), var(--cut-left);
+  border-inline-start: 1px solid var(--rule);
+  width: 70px;
+  padding-inline: 10px;
+}
+.ew-table.ew-table table td.et-action {
+  background: var(--surface);
+}
+.ew-table.ew-table table .et-check {
+  width: 38px;
+  padding-inline-end: 0;
+}
+.ew-table.ew-table input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.ew-table.ew-table table tr[data-active='true'] td,
+.ew-table.ew-table table tbody tr:hover td {
+  background: var(--chip);
+}
+.ew-table.ew-table .et-action button,
+.ew-table.ew-table .et-pager button {
+  padding: 5px 7px;
+  min-width: 32px;
+}
+.ew-table.ew-table .et-pager {
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
+  font-size: 0.82rem;
+}
+.ew-table.ew-table .et-pager > span {
+  margin-inline-end: auto;
+}
+.ew-table.ew-table .et-pager > div {
+  gap: 4px;
+}
+.ew-table.ew-table .et-pager > div label {
+  margin-inline: 4px;
+  gap: 6px;
+}
+.ew-table.ew-table .et-pager svg {
+  width: 15px;
+  height: 15px;
+}
+.ew-table.ew-table .et-pager input {
+  width: 46px;
+  text-align: center;
+  appearance: textfield;
+  padding-inline: 3px;
+}
+.ew-table input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.ew-table.ew-table .et-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--quiet);
+}
+.ew-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 198px;
+  width: max-content;
+  max-width: min(310px, 94vw);
+  max-height: min(420px, 90dvh);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow:
+    var(--cut-frame),
+    0 14px 36px #080b113b;
+}
+.ew-menu::backdrop {
+  background: #0f121508;
+}
+.ew-menu > div {
+  padding: 5px;
+}
+.ew-menu header {
+  padding: 4px 5px 7px 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
+  margin-bottom: 4px;
+}
+.ew-menu header strong {
+  font-size: 0.8rem;
+  color: var(--quiet);
+  font-weight: 560;
+  max-width: 225px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ew-menu button {
+  border: 0;
+  background: transparent;
+  min-height: 37px;
+  white-space: normal;
+  text-align: start;
+}
+.ew-menu > div > button {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+}
+.ew-table.ew-table .et-tools button[aria-expanded='true'],
+.ew-menu button:hover,
+.ew-menu button:focus-visible,
+.ew-table.ew-table :is(.et-bulk, .et-tools, .et-pager, .et-action, th) button:enabled:hover {
+  background: var(--chip);
+  color: var(--accent);
+}
+.ew-menu button.danger,
+.ew-table.ew-table .et-bulk button.danger {
+  color: var(--danger);
+}
+.ew-menu button:disabled,
+.ew-table.ew-table button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@container (max-width:615px) {
+  .ew-table.ew-table .et-tools > div {
+    width: 100%;
+  }
+  .ew-table.ew-table .et-tools .et-search {
+    flex: 1 0 115px;
+  }
+  .ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
+    padding: 10px;
+    gap: 7px;
+  }
+  .ew-table.ew-table .et-pager > div {
+    width: 100%;
+    justify-content: center;
+  }
+  .ew-table.ew-table .et-pager > div label {
+    font-size: 0.78rem;
+    margin: 0;
+  }
+  .ew-table.ew-table .et-pager button {
+    min-width: 28px;
+    padding: 4px;
+  }
+  .ew-table.ew-table table .et-action {
+    padding-inline: 6px;
+  }
+}

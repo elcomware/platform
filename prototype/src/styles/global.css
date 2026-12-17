@@ -77,7 +77,7 @@
 :root[data-theme='light'] main :is(.fr-cover, .sc-identity) .btn {
   border-color: transparent;
 }
-:root[data-theme='light'] main :is(.sc-identity, .fr-cover, .fr-summary) :focus-visible,
+:root[data-theme='light'] main :is(.sc-identity, .fr-cover .fr-switch, .fr-summary) :focus-visible,
 :root[data-theme='light'] :is(.foot, .ew-rail) :focus-visible {
   outline-color: var(--gold);
   box-shadow: 0 0 0 2px #191c20;

@@ -3,6 +3,14 @@ export type Service = 'identity' | 'technology' | 'environment' | 'unsure'
 export type Member = { id: string; name: string; role: string }
 export type View =
   | 'overview'
+  | 'control'
+  | 'careers'
+  | 'people'
+  | 'payroll'
+  | 'reviews'
+  | 'strategy'
+  | 'studio'
+  | 'units'
   | 'ecosystem'
   | 'portal'
   | 'team'
@@ -130,6 +138,8 @@ export type Message = {
   read: boolean
 }
 export type Invoice = {
+  balance?: number
+  payments?: { id: string; amount: number; date: string; reference: string; author: string }[]
   id: string
   projectId: string
   amount: number
@@ -157,6 +167,14 @@ export type Campaign = {
 }
 type Publication<T> = { draft: T; published: T }
 export type State = {
+  people?: import('./People').PeopleState
+  payroll?: import('./People').PayrollState
+  reviews?: import('./Reviews').ReviewState
+  strategy?: import('./Strategy').StrategyState
+  strategyMetrics?: import('./Strategy').StrategyMetrics
+  studio?: import('./DocumentStudio').StudioState
+  controls?: import('./ProjectControl').ControlState
+  unitWork?: import('./Units').UnitWork[]
   documentContact?: Partial<
     Pick<import('../site/menus').PublicContact, 'organisation' | 'phone' | 'email' | 'address'>
   >

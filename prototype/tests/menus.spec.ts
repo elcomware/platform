@@ -1,3 +1,4 @@
+import { teamHeaders } from './demo'
 import { signIn } from './demo'
 import { expect, test } from '@playwright/test'
 import { menuHref } from '../src/site/menus'
@@ -25,7 +26,7 @@ test('language-aware menu paths reject unsafe and malformed destinations', () =>
 })
 
 test('header, footer and icons publish together without exposing drafts', async ({ page, request }) => {
-  const headers = { 'X-Demo-Member': 'm1' }
+  const headers = await teamHeaders(request)
   async function read() {
     const response = await request.get('/api/state', { headers })
     expect(response.ok()).toBeTruthy()

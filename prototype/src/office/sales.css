@@ -49,7 +49,7 @@
   height: 17px;
   stroke-width: 1.8;
 }
-.sales-root button {
+.sales-root button:where(:not(.ew-table *)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,7 +196,7 @@
   color: var(--sales-ink);
   background: #232e3c;
 }
-.sales-root label {
+.sales-root label:where(:not(.ew-table *)) {
   font-weight: 600;
   color: #d8e1ec;
   font-size: 0.875rem;
@@ -204,7 +204,7 @@
   gap: 6px;
   min-width: 0;
 }
-.sales-root :is(input, textarea, select) {
+.sales-root :is(input, textarea, select):where(:not(.ew-table *)) {
   display: block;
   width: 100%;
   padding: 9px 12px;
@@ -221,7 +221,7 @@
   color-scheme: dark;
   box-shadow: var(--cut-frame);
 }
-.sales-root select {
+.sales-root select:where(:not(.ew-table *)) {
   appearance: none;
   cursor: pointer;
   padding-right: 34px;
@@ -708,7 +708,7 @@
   letter-spacing: -0.015em;
 }
 .sales-root .sales-select,
-.sales-root :is(input, textarea, select) {
+.sales-root :is(input, textarea, select):where(:not(.ew-table *)) {
   background-color: #111821;
 }
 .sales-root :is(input, textarea, select)::placeholder {
@@ -965,7 +965,7 @@
   .sales-root .sales-quotes button > svg {
     display: none;
   }
-  .sales-root :is(input, textarea, select) {
+  .sales-root :is(input, textarea, select):where(:not(.ew-table *)) {
     font-size: 1rem;
   }
   .sales-dialog {
@@ -1020,4 +1020,86 @@
 .sales-request strong {
   color: #ebc781;
   font-variant-numeric: tabular-nums;
+}
+
+.sales-import,
+.sales-scope,
+.sales-progress {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sales-import .sales-between input {
+  flex: 1 1 220px;
+}
+.sales-preview {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.sales-preview > div,
+.sales-sources {
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--sales-line);
+  box-shadow: var(--cut-top);
+}
+.sales-sources summary,
+.sales-scope summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 570;
+  line-height: 1.6;
+  padding-block: 0.45rem;
+}
+.sales-sources .ew-table {
+  margin-block-start: 1rem;
+}
+.sales-scope details label {
+  padding-block: 8px;
+  cursor: pointer;
+  align-items: center;
+  grid-template-columns: 20px 1fr auto;
+  gap: 10px;
+}
+.sales-scope input[type='checkbox'] {
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  box-shadow: none;
+}
+.sales-progress ol {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  gap: 8px;
+}
+.sales-progress li {
+  padding: 8px 0;
+  border-top: 3px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--quiet);
+}
+.sales-progress [data-done='true'] {
+  border-color: var(--quiet);
+}
+.sales-progress [aria-current='step'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 640;
+}
+@container (max-width:480px) {
+  .sales-progress li {
+    font-size: 0.72rem;
+  }
+  .sales-progress ol {
+    gap: 4px;
+  }
+  .sales-scope details label {
+    grid-template-columns: 20px 1fr;
+  }
+  .sales-scope details label small {
+    grid-column: 2;
+  }
 }

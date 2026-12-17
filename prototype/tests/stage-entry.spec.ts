@@ -1,3 +1,4 @@
+import { clientSignIn } from './demo'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { signIn } from './demo'
@@ -61,6 +62,7 @@ test('mixed scope starts where the client chooses and progress reflects actual t
   const id = new URL(page.url()).hash.split('/')[1]
   await page.getByRole('button', { name: 'Enable client access' }).click()
   await expect(page.getByRole('button', { name: 'Revoke access' })).toBeVisible()
+  await clientSignIn(page, id)
   await page.goto('/office/#portal/' + id)
   const progress = page.locator('.cp-journey')
   await expect(progress).toContainText('Develop')

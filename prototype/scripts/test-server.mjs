@@ -18,7 +18,27 @@ db.exec(
 const select = db.prepare('SELECT rev,payload FROM workspace WHERE id=1')
 const insert = db.prepare('INSERT OR IGNORE INTO workspace(id,rev,payload) VALUES (1,1,?)')
 const update = db.prepare('UPDATE workspace SET rev=rev+1,payload=? WHERE id=1 AND rev=?')
+db.exec(
+  'CREATE TABLE IF NOT EXISTS demo_session (token TEXT PRIMARY KEY, scope TEXT NOT NULL, subject TEXT NOT NULL, expires INTEGER NOT NULL)',
+)
 const store = {
+  sessions: {
+    async get(token) {
+      return db.prepare('SELECT scope,subject AS id,expires FROM demo_session WHERE token=?').get(token)
+    },
+    async put(token, s) {
+      db.prepare('DELETE FROM demo_session WHERE expires<=?').run(Date.now())
+      db.prepare('INSERT INTO demo_session(token,scope,subject,expires) VALUES(?,?,?,?)').run(
+        token,
+        s.scope,
+        s.id,
+        s.expires,
+      )
+    },
+    async remove(token) {
+      db.prepare('DELETE FROM demo_session WHERE token=?').run(token)
+    },
+  },
   async read() {
     const row = select.get()
     return row ? { rev: row.rev, state: JSON.parse(row.payload) } : null
