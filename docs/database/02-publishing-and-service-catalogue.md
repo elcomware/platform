@@ -37,7 +37,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id, fallback_id` → [locales](02-publishing-and-service-catalogue.md#locales) `organization_id, id` · 0..1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id` → [organizations](00-starter.md#organizations) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [locales](02-publishing-and-service-catalogue.md#locales) · [menus](02-publishing-and-service-catalogue.md#menus) · [page_routes](02-publishing-and-service-catalogue.md#page_routes) · [site_locales](02-publishing-and-service-catalogue.md#site_locales) · [sites](02-publishing-and-service-catalogue.md#sites)
+**Referenced by** [locales](02-publishing-and-service-catalogue.md#locales) · [media_translations](10-shared-media-library.md#media_translations) · [menus](02-publishing-and-service-catalogue.md#menus) · [page_routes](02-publishing-and-service-catalogue.md#page_routes) · [site_locales](02-publishing-and-service-catalogue.md#site_locales) · [sites](02-publishing-and-service-catalogue.md#sites)
 
 ## sites
 
@@ -64,7 +64,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id, default_locale_id` → [locales](02-publishing-and-service-catalogue.md#locales) `organization_id, id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id` → [organizations](00-starter.md#organizations) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [enquiries](03-sales-and-relationships.md#enquiries) · [menus](02-publishing-and-service-catalogue.md#menus) · [page_routes](02-publishing-and-service-catalogue.md#page_routes) · [pages](02-publishing-and-service-catalogue.md#pages) · [site_locales](02-publishing-and-service-catalogue.md#site_locales)
+**Referenced by** [enquiries](03-sales-and-relationships.md#enquiries) · [media_publications](10-shared-media-library.md#media_publications) · [menus](02-publishing-and-service-catalogue.md#menus) · [page_routes](02-publishing-and-service-catalogue.md#page_routes) · [pages](02-publishing-and-service-catalogue.md#pages) · [site_locales](02-publishing-and-service-catalogue.md#site_locales)
 
 ## site_locales
 

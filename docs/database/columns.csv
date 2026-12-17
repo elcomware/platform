@@ -73,6 +73,7 @@ approval_steps,created_at,timestamp with time zone,required,now()
 approval_steps,updated_at,timestamp with time zone,required,now()
 assets,id,bigint,required,identity
 assets,organization_id,bigint,required,
+assets,disk,character varying(48),required,
 assets,object_key,character varying(512),required,
 assets,original_name,character varying(255),required,
 assets,media_type,character varying(127),required,
@@ -621,6 +622,258 @@ measurements,recorded_at,timestamp with time zone,required,
 measurements,evidence_id,bigint,optional,
 measurements,created_at,timestamp with time zone,required,now()
 measurements,updated_at,timestamp with time zone,required,now()
+media_attachments,id,bigint,required,identity
+media_attachments,organization_id,bigint,required,
+media_attachments,version_id,bigint,required,
+media_attachments,mediable_type,character varying(48),required,
+media_attachments,mediable_id,bigint,required,
+media_attachments,collection,character varying(64),required,
+media_attachments,position,integer,required,
+media_attachments,attached_by,bigint,optional,
+media_attachments,label_override,character varying(240),optional,
+media_attachments,crop,jsonb,optional,
+media_attachments,created_at,timestamp with time zone,required,now()
+media_attachments,updated_at,timestamp with time zone,required,now()
+media_collection_entries,id,bigint,required,identity
+media_collection_entries,organization_id,bigint,required,
+media_collection_entries,collection_id,bigint,required,
+media_collection_entries,item_id,bigint,required,
+media_collection_entries,position,integer,required,
+media_collection_entries,created_at,timestamp with time zone,required,now()
+media_collection_entries,updated_at,timestamp with time zone,required,now()
+media_collections,id,bigint,required,identity
+media_collections,organization_id,bigint,required,
+media_collections,title,character varying(180),required,
+media_collections,owner_id,bigint,required,
+media_collections,description,character varying(500),optional,
+media_collections,created_at,timestamp with time zone,required,now()
+media_collections,updated_at,timestamp with time zone,required,now()
+media_consents,id,bigint,required,identity
+media_consents,organization_id,bigint,required,
+media_consents,version_id,bigint,required,
+media_consents,subject_ref,character varying(100),required,
+media_consents,purpose,character varying(180),required,
+media_consents,evidence_id,bigint,required,
+media_consents,obtained_at,timestamp with time zone,required,
+media_consents,expires_at,timestamp with time zone,optional,
+media_consents,withdrawn_at,timestamp with time zone,optional,
+media_consents,created_at,timestamp with time zone,required,now()
+media_consents,updated_at,timestamp with time zone,required,now()
+media_events,id,bigint,required,identity
+media_events,organization_id,bigint,required,
+media_events,library_id,bigint,required,
+media_events,item_id,bigint,optional,
+media_events,member_id,bigint,optional,
+media_events,portal_id,bigint,optional,
+media_events,action,character varying(40),required,
+media_events,outcome,character varying(24),required,
+media_events,request_id,uuid,required,
+media_events,occurred_at,timestamp with time zone,required,
+media_events,context,jsonb,optional,
+media_events,created_at,timestamp with time zone,required,now()
+media_events,updated_at,timestamp with time zone,required,now()
+media_filing_rules,id,bigint,required,identity
+media_filing_rules,organization_id,bigint,required,
+media_filing_rules,library_id,bigint,required,
+media_filing_rules,module,character varying(48),required,
+media_filing_rules,collection,character varying(64),required,
+media_filing_rules,folder_id,bigint,required,
+media_filing_rules,allowed_types,jsonb,required,
+media_filing_rules,max_bytes,bigint,required,
+media_filing_rules,max_files,integer,optional,
+media_filing_rules,approval_required,boolean,required,
+media_filing_rules,version_policy,character varying(24),required,
+media_filing_rules,created_at,timestamp with time zone,required,now()
+media_filing_rules,updated_at,timestamp with time zone,required,now()
+media_folders,id,bigint,required,identity
+media_folders,organization_id,bigint,required,
+media_folders,library_id,bigint,required,
+media_folders,parent_id,bigint,optional,
+media_folders,name,character varying(180),required,
+media_folders,position,integer,required,
+media_folders,inherit_access,boolean,required,
+media_folders,created_by,bigint,required,
+media_folders,trashed_at,timestamp with time zone,optional,
+media_folders,created_at,timestamp with time zone,required,now()
+media_folders,updated_at,timestamp with time zone,required,now()
+media_grants,id,bigint,required,identity
+media_grants,organization_id,bigint,required,
+media_grants,library_id,bigint,required,
+media_grants,folder_id,bigint,optional,
+media_grants,item_id,bigint,optional,
+media_grants,member_id,bigint,optional,
+media_grants,role_id,bigint,optional,
+media_grants,team_id,bigint,optional,
+media_grants,unit_id,bigint,optional,
+media_grants,action,character varying(32),required,
+media_grants,effect,character varying(8),required,
+media_grants,granted_by,bigint,required,
+media_grants,starts_at,timestamp with time zone,required,
+media_grants,ends_at,timestamp with time zone,optional,
+media_grants,revoked_at,timestamp with time zone,optional,
+media_grants,created_at,timestamp with time zone,required,now()
+media_grants,updated_at,timestamp with time zone,required,now()
+media_holds,id,bigint,required,identity
+media_holds,organization_id,bigint,required,
+media_holds,item_id,bigint,required,
+media_holds,reason,character varying(500),required,
+media_holds,placed_by,bigint,required,
+media_holds,placed_at,timestamp with time zone,required,
+media_holds,released_by,bigint,optional,
+media_holds,released_at,timestamp with time zone,optional,
+media_holds,created_at,timestamp with time zone,required,now()
+media_holds,updated_at,timestamp with time zone,required,now()
+media_item_tags,id,bigint,required,identity
+media_item_tags,organization_id,bigint,required,
+media_item_tags,item_id,bigint,required,
+media_item_tags,tag_id,bigint,required,
+media_item_tags,created_at,timestamp with time zone,required,now()
+media_item_tags,updated_at,timestamp with time zone,required,now()
+media_items,id,bigint,required,identity
+media_items,organization_id,bigint,required,
+media_items,library_id,bigint,required,
+media_items,folder_id,bigint,required,
+media_items,title,character varying(240),required,
+media_items,kind,character varying(32),required,
+media_items,owner_id,bigint,required,
+media_items,status,character varying(24),required,
+media_items,public_id,uuid,required,
+media_items,retain_until,date,optional,
+media_items,trashed_at,timestamp with time zone,optional,
+media_items,trashed_by,bigint,optional,
+media_items,created_at,timestamp with time zone,required,now()
+media_items,updated_at,timestamp with time zone,required,now()
+media_items,current_version_id,bigint,optional,
+media_libraries,id,bigint,required,identity
+media_libraries,organization_id,bigint,required,
+media_libraries,code,character varying(48),required,
+media_libraries,title,character varying(160),required,
+media_libraries,classification,character varying(24),required,
+media_libraries,owner_id,bigint,required,
+media_libraries,default_retention_days,integer,optional,
+media_libraries,quota_bytes,bigint,optional,
+media_libraries,created_at,timestamp with time zone,required,now()
+media_libraries,updated_at,timestamp with time zone,required,now()
+media_publications,id,bigint,required,identity
+media_publications,organization_id,bigint,required,
+media_publications,attachment_id,bigint,required,
+media_publications,version_id,bigint,required,
+media_publications,rendition_id,bigint,required,
+media_publications,site_id,bigint,required,
+media_publications,rights_id,bigint,required,
+media_publications,approval_id,bigint,required,
+media_publications,published_by,bigint,required,
+media_publications,public_path,character varying(512),required,
+media_publications,published_at,timestamp with time zone,required,
+media_publications,expires_at,timestamp with time zone,optional,
+media_publications,withdrawn_at,timestamp with time zone,optional,
+media_publications,created_at,timestamp with time zone,required,now()
+media_publications,updated_at,timestamp with time zone,required,now()
+media_renditions,id,bigint,required,identity
+media_renditions,organization_id,bigint,required,
+media_renditions,version_id,bigint,required,
+media_renditions,asset_id,bigint,required,
+media_renditions,preset,character varying(64),required,
+media_renditions,job_status,character varying(24),required,
+media_renditions,width_px,integer,optional,
+media_renditions,height_px,integer,optional,
+media_renditions,generated_at,timestamp with time zone,optional,
+media_renditions,created_at,timestamp with time zone,required,now()
+media_renditions,updated_at,timestamp with time zone,required,now()
+media_rights,id,bigint,required,identity
+media_rights,organization_id,bigint,required,
+media_rights,version_id,bigint,required,
+media_rights,rights_holder,character varying(200),required,
+media_rights,license,character varying(120),required,
+media_rights,permitted_use,text,required,
+media_rights,public_use,boolean,required,
+media_rights,evidence_id,bigint,optional,
+media_rights,starts,date,required,
+media_rights,ends,date,optional,
+media_rights,revoked_at,timestamp with time zone,optional,
+media_rights,created_at,timestamp with time zone,required,now()
+media_rights,updated_at,timestamp with time zone,required,now()
+media_scans,id,bigint,required,identity
+media_scans,organization_id,bigint,required,
+media_scans,asset_id,bigint,required,
+media_scans,engine,character varying(80),required,
+media_scans,signature_version,character varying(80),required,
+media_scans,result,character varying(24),required,
+media_scans,scanned_at,timestamp with time zone,required,
+media_scans,details,character varying(500),optional,
+media_scans,created_at,timestamp with time zone,required,now()
+media_scans,updated_at,timestamp with time zone,required,now()
+media_shares,id,bigint,required,identity
+media_shares,organization_id,bigint,required,
+media_shares,version_id,bigint,required,
+media_shares,portal_id,bigint,optional,
+media_shares,issued_by,bigint,required,
+media_shares,token_hash,character(64),required,
+media_shares,expires_at,timestamp with time zone,required,
+media_shares,download_limit,integer,optional,
+media_shares,downloads,integer,required,
+media_shares,revoked_at,timestamp with time zone,optional,
+media_shares,created_at,timestamp with time zone,required,now()
+media_shares,updated_at,timestamp with time zone,required,now()
+media_tags,id,bigint,required,identity
+media_tags,organization_id,bigint,required,
+media_tags,label,character varying(100),required,
+media_tags,created_at,timestamp with time zone,required,now()
+media_tags,updated_at,timestamp with time zone,required,now()
+media_translations,id,bigint,required,identity
+media_translations,organization_id,bigint,required,
+media_translations,version_id,bigint,required,
+media_translations,locale_id,bigint,required,
+media_translations,title,character varying(240),required,
+media_translations,alt_text,character varying(1000),optional,
+media_translations,decorative,boolean,required,
+media_translations,caption,text,optional,
+media_translations,transcript_id,bigint,optional,
+media_translations,subtitles_id,bigint,optional,
+media_translations,created_at,timestamp with time zone,required,now()
+media_translations,updated_at,timestamp with time zone,required,now()
+media_upload_parts,id,bigint,required,identity
+media_upload_parts,organization_id,bigint,required,
+media_upload_parts,upload_id,bigint,required,
+media_upload_parts,part_number,integer,required,
+media_upload_parts,byte_count,bigint,required,
+media_upload_parts,etag,character varying(180),required,
+media_upload_parts,received_at,timestamp with time zone,required,
+media_upload_parts,created_at,timestamp with time zone,required,now()
+media_upload_parts,updated_at,timestamp with time zone,required,now()
+media_uploads,id,bigint,required,identity
+media_uploads,organization_id,bigint,required,
+media_uploads,library_id,bigint,required,
+media_uploads,folder_id,bigint,required,
+media_uploads,target_id,bigint,optional,
+media_uploads,requested_by,bigint,optional,
+media_uploads,portal_id,bigint,optional,
+media_uploads,submission_hash,character(64),optional,
+media_uploads,staging_key,character varying(512),required,
+media_uploads,client_name,character varying(255),required,
+media_uploads,declared_type,character varying(127),required,
+media_uploads,expected_bytes,bigint,required,
+media_uploads,received_bytes,bigint,required,
+media_uploads,status,character varying(24),required,
+media_uploads,expires_at,timestamp with time zone,required,
+media_uploads,finished_at,timestamp with time zone,optional,
+media_uploads,result_id,bigint,optional,
+media_uploads,created_at,timestamp with time zone,required,now()
+media_uploads,updated_at,timestamp with time zone,required,now()
+media_versions,id,bigint,required,identity
+media_versions,organization_id,bigint,required,
+media_versions,item_id,bigint,required,
+media_versions,asset_id,bigint,required,
+media_versions,revision,integer,required,
+media_versions,change_note,character varying(500),optional,
+media_versions,width_px,integer,optional,
+media_versions,height_px,integer,optional,
+media_versions,duration_ms,bigint,optional,
+media_versions,pages,integer,optional,
+media_versions,metadata,jsonb,required,
+media_versions,created_by,bigint,optional,
+media_versions,created_at,timestamp with time zone,required,now()
+media_versions,updated_at,timestamp with time zone,required,now()
 member_profiles,id,bigint,required,identity
 member_profiles,organization_id,bigint,required,
 member_profiles,member_id,bigint,required,

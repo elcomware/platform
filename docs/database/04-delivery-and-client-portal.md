@@ -446,7 +446,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id, project_id` → [projects](04-delivery-and-client-portal.md#projects) `organization_id, id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 - `user_id` → [users](00-starter.md#users) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [client_decisions](04-delivery-and-client-portal.md#client_decisions) · [tickets](04-delivery-and-client-portal.md#tickets)
+**Referenced by** [client_decisions](04-delivery-and-client-portal.md#client_decisions) · [media_events](10-shared-media-library.md#media_events) · [media_shares](10-shared-media-library.md#media_shares) · [media_uploads](10-shared-media-library.md#media_uploads) · [tickets](04-delivery-and-client-portal.md#tickets)
 
 ## deliverables
 

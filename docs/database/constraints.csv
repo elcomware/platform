@@ -75,9 +75,9 @@ invitations,invitations_organization_id_role_id_fkey,"FOREIGN KEY (organization_
 invitations,invitations_organization_id_token_hash_key,"UNIQUE (organization_id, token_hash)"
 invitations,invitations_pkey,PRIMARY KEY (id)
 assets,assets_bytes_check,CHECK ((bytes >= 0))
+assets,assets_organization_id_disk_object_key_key,"UNIQUE (organization_id, disk, object_key)"
 assets,assets_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
 assets,assets_organization_id_id_key,"UNIQUE (organization_id, id)"
-assets,assets_organization_id_object_key_key,"UNIQUE (organization_id, object_key)"
 assets,assets_organization_id_uploaded_by_fkey,"FOREIGN KEY (organization_id, uploaded_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
 assets,assets_pkey,PRIMARY KEY (id)
 member_profiles,member_profiles_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
@@ -849,3 +849,191 @@ report_runs,report_runs_organization_id_id_key,"UNIQUE (organization_id, id)"
 report_runs,report_runs_organization_id_report_id_fkey,"FOREIGN KEY (organization_id, report_id) REFERENCES reports(organization_id, id) ON DELETE RESTRICT"
 report_runs,report_runs_organization_id_requested_by_fkey,"FOREIGN KEY (organization_id, requested_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
 report_runs,report_runs_pkey,PRIMARY KEY (id)
+media_libraries,media_libraries_check,CHECK (((quota_bytes > 0) AND (default_retention_days >= 0)))
+media_libraries,media_libraries_classification_check,"CHECK (((classification)::text = ANY ((ARRAY['internal'::character varying, 'restricted'::character varying, 'publishable'::character varying, 'client'::character varying])::text[])))"
+media_libraries,media_libraries_organization_id_code_key,"UNIQUE (organization_id, code)"
+media_libraries,media_libraries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_libraries,media_libraries_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_libraries,media_libraries_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_libraries,media_libraries_pkey,PRIMARY KEY (id)
+media_folders,media_folders_check,CHECK ((parent_id <> id))
+media_folders,media_folders_check1,"CHECK (((length(btrim((name)::text)) > 0) AND (""position"" >= 0)))"
+media_folders,media_folders_organization_id_created_by_fkey,"FOREIGN KEY (organization_id, created_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_folders,media_folders_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_folders,media_folders_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_folders,media_folders_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_folders,media_folders_organization_id_library_id_id_key,"UNIQUE (organization_id, library_id, id)"
+media_folders,media_folders_organization_id_library_id_parent_id_fkey,"FOREIGN KEY (organization_id, library_id, parent_id) REFERENCES media_folders(organization_id, library_id, id)"
+media_folders,media_folders_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES media_folders(organization_id, id) ON DELETE RESTRICT"
+media_folders,media_folders_pkey,PRIMARY KEY (id)
+media_filing_rules,media_filing_rules_check,CHECK (((max_bytes > 0) AND (max_files > 0) AND (jsonb_typeof(allowed_types) = 'array'::text)))
+media_filing_rules,media_filing_rules_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_filing_rules,media_filing_rules_organization_id_folder_id_fkey,"FOREIGN KEY (organization_id, folder_id) REFERENCES media_folders(organization_id, id) ON DELETE RESTRICT"
+media_filing_rules,media_filing_rules_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_filing_rules,media_filing_rules_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_filing_rules,media_filing_rules_organization_id_library_id_folder_id_fkey,"FOREIGN KEY (organization_id, library_id, folder_id) REFERENCES media_folders(organization_id, library_id, id)"
+media_filing_rules,media_filing_rules_organization_id_library_id_module_collec_key,"UNIQUE (organization_id, library_id, module, collection)"
+media_filing_rules,media_filing_rules_pkey,PRIMARY KEY (id)
+media_filing_rules,media_filing_rules_version_policy_check,"CHECK (((version_policy)::text = ANY ((ARRAY['pinned'::character varying, 'latest_approved'::character varying])::text[])))"
+media_items,media_items_check,CHECK ((((status)::text <> 'ready'::text) OR (current_version_id IS NOT NULL)))
+media_items,media_items_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_items,media_items_organization_id_folder_id_fkey,"FOREIGN KEY (organization_id, folder_id) REFERENCES media_folders(organization_id, id) ON DELETE RESTRICT"
+media_items,media_items_organization_id_id_current_version_id_fkey,"FOREIGN KEY (organization_id, id, current_version_id) REFERENCES media_versions(organization_id, item_id, id)"
+media_items,media_items_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_items,media_items_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_items,media_items_organization_id_library_id_folder_id_fkey,"FOREIGN KEY (organization_id, library_id, folder_id) REFERENCES media_folders(organization_id, library_id, id)"
+media_items,media_items_organization_id_library_id_folder_id_id_key,"UNIQUE (organization_id, library_id, folder_id, id)"
+media_items,media_items_organization_id_library_id_id_key,"UNIQUE (organization_id, library_id, id)"
+media_items,media_items_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_items,media_items_organization_id_public_id_key,"UNIQUE (organization_id, public_id)"
+media_items,media_items_organization_id_trashed_by_fkey,"FOREIGN KEY (organization_id, trashed_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_items,media_items_pkey,PRIMARY KEY (id)
+media_items,media_items_status_check,"CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'processing'::character varying, 'ready'::character varying, 'blocked'::character varying, 'archived'::character varying, 'trashed'::character varying])::text[])))"
+media_uploads,media_uploads_check,"CHECK ((num_nonnulls(requested_by, portal_id, submission_hash) = 1))"
+media_uploads,media_uploads_check1,CHECK (((expected_bytes > 0) AND ((received_bytes >= 0) AND (received_bytes <= expected_bytes))))
+media_uploads,media_uploads_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_uploads,media_uploads_organization_id_folder_id_fkey,"FOREIGN KEY (organization_id, folder_id) REFERENCES media_folders(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_uploads,media_uploads_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_organization_id_library_id_folder_id_fkey,"FOREIGN KEY (organization_id, library_id, folder_id) REFERENCES media_folders(organization_id, library_id, id)"
+media_uploads,media_uploads_organization_id_library_id_folder_id_target__fkey,"FOREIGN KEY (organization_id, library_id, folder_id, target_id) REFERENCES media_items(organization_id, library_id, folder_id, id)"
+media_uploads,media_uploads_organization_id_portal_id_fkey,"FOREIGN KEY (organization_id, portal_id) REFERENCES portal_access(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_organization_id_requested_by_fkey,"FOREIGN KEY (organization_id, requested_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_organization_id_result_id_fkey,"FOREIGN KEY (organization_id, result_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_organization_id_staging_key_key,"UNIQUE (organization_id, staging_key)"
+media_uploads,media_uploads_organization_id_target_id_fkey,"FOREIGN KEY (organization_id, target_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_uploads,media_uploads_pkey,PRIMARY KEY (id)
+media_uploads,media_uploads_status_check,"CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'uploading'::character varying, 'quarantined'::character varying, 'scanning'::character varying, 'accepted'::character varying, 'rejected'::character varying, 'expired'::character varying])::text[])))"
+media_upload_parts,media_upload_parts_check,CHECK (((part_number > 0) AND (byte_count > 0)))
+media_upload_parts,media_upload_parts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_upload_parts,media_upload_parts_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_upload_parts,media_upload_parts_organization_id_upload_id_fkey,"FOREIGN KEY (organization_id, upload_id) REFERENCES media_uploads(organization_id, id) ON DELETE RESTRICT"
+media_upload_parts,media_upload_parts_organization_id_upload_id_part_number_key,"UNIQUE (organization_id, upload_id, part_number)"
+media_upload_parts,media_upload_parts_pkey,PRIMARY KEY (id)
+media_scans,media_scans_organization_id_asset_id_fkey,"FOREIGN KEY (organization_id, asset_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_scans,media_scans_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_scans,media_scans_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_scans,media_scans_pkey,PRIMARY KEY (id)
+media_versions,media_versions_check,CHECK (((width_px > 0) AND (height_px > 0) AND (duration_ms >= 0) AND (pages > 0)))
+media_versions,media_versions_organization_id_asset_id_fkey,"FOREIGN KEY (organization_id, asset_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_versions,media_versions_organization_id_asset_id_key,"UNIQUE (organization_id, asset_id)"
+media_versions,media_versions_organization_id_created_by_fkey,"FOREIGN KEY (organization_id, created_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_versions,media_versions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_versions,media_versions_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_versions,media_versions_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_versions,media_versions_organization_id_item_id_id_key,"UNIQUE (organization_id, item_id, id)"
+media_versions,media_versions_organization_id_item_id_revision_key,"UNIQUE (organization_id, item_id, revision)"
+media_versions,media_versions_pkey,PRIMARY KEY (id)
+media_versions,media_versions_revision_check,CHECK ((revision > 0))
+media_renditions,media_renditions_organization_id_asset_id_fkey,"FOREIGN KEY (organization_id, asset_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_renditions,media_renditions_organization_id_asset_id_key,"UNIQUE (organization_id, asset_id)"
+media_renditions,media_renditions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_renditions,media_renditions_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_renditions,media_renditions_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_renditions,media_renditions_organization_id_version_id_id_key,"UNIQUE (organization_id, version_id, id)"
+media_renditions,media_renditions_organization_id_version_id_preset_key,"UNIQUE (organization_id, version_id, preset)"
+media_renditions,media_renditions_pkey,PRIMARY KEY (id)
+media_translations,media_translations_check,CHECK (((NOT decorative) OR (alt_text IS NULL)))
+media_translations,media_translations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_translations,media_translations_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_translations,media_translations_organization_id_locale_id_fkey,"FOREIGN KEY (organization_id, locale_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+media_translations,media_translations_organization_id_subtitles_id_fkey,"FOREIGN KEY (organization_id, subtitles_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_translations,media_translations_organization_id_transcript_id_fkey,"FOREIGN KEY (organization_id, transcript_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_translations,media_translations_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_translations,media_translations_organization_id_version_id_locale_id_key,"UNIQUE (organization_id, version_id, locale_id)"
+media_translations,media_translations_pkey,PRIMARY KEY (id)
+media_tags,media_tags_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_tags,media_tags_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_tags,media_tags_organization_id_label_key,"UNIQUE (organization_id, label)"
+media_tags,media_tags_pkey,PRIMARY KEY (id)
+media_item_tags,media_item_tags_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_item_tags,media_item_tags_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_item_tags,media_item_tags_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_item_tags,media_item_tags_organization_id_item_id_tag_id_key,"UNIQUE (organization_id, item_id, tag_id)"
+media_item_tags,media_item_tags_organization_id_tag_id_fkey,"FOREIGN KEY (organization_id, tag_id) REFERENCES media_tags(organization_id, id) ON DELETE RESTRICT"
+media_item_tags,media_item_tags_pkey,PRIMARY KEY (id)
+media_collections,media_collections_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_collections,media_collections_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_collections,media_collections_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_collections,media_collections_pkey,PRIMARY KEY (id)
+media_collection_entries,media_collection_entries_organization_id_collection_id_fkey,"FOREIGN KEY (organization_id, collection_id) REFERENCES media_collections(organization_id, id) ON DELETE RESTRICT"
+media_collection_entries,media_collection_entries_organization_id_collection_id_item_key,"UNIQUE (organization_id, collection_id, item_id)"
+media_collection_entries,media_collection_entries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_collection_entries,media_collection_entries_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_collection_entries,media_collection_entries_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_collection_entries,media_collection_entries_pkey,PRIMARY KEY (id)
+media_grants,media_grants_action_check,"CHECK (((action)::text = ANY ((ARRAY['list'::character varying, 'preview'::character varying, 'download'::character varying, 'upload'::character varying, 'edit'::character varying, 'create_folder'::character varying, 'move'::character varying, 'attach'::character varying, 'version'::character varying, 'publish'::character varying, 'share'::character varying, 'trash'::character varying, 'restore'::character varying, 'purge'::character varying, 'manage_access'::character varying])::text[])))"
+media_grants,media_grants_check,"CHECK (((num_nonnulls(member_id, role_id, team_id, unit_id) = 1) AND (num_nonnulls(folder_id, item_id) <= 1)))"
+media_grants,media_grants_check1,"CHECK ((((effect)::text = ANY ((ARRAY['allow'::character varying, 'deny'::character varying])::text[])) AND (ends_at > starts_at)))"
+media_grants,media_grants_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_grants,media_grants_organization_id_folder_id_fkey,"FOREIGN KEY (organization_id, folder_id) REFERENCES media_folders(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_granted_by_fkey,"FOREIGN KEY (organization_id, granted_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_grants,media_grants_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_library_id_folder_id_fkey,"FOREIGN KEY (organization_id, library_id, folder_id) REFERENCES media_folders(organization_id, library_id, id)"
+media_grants,media_grants_organization_id_library_id_item_id_fkey,"FOREIGN KEY (organization_id, library_id, item_id) REFERENCES media_items(organization_id, library_id, id)"
+media_grants,media_grants_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_role_id_fkey,"FOREIGN KEY (organization_id, role_id) REFERENCES roles(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_team_id_fkey,"FOREIGN KEY (organization_id, team_id) REFERENCES teams(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+media_grants,media_grants_pkey,PRIMARY KEY (id)
+media_rights,media_rights_check,CHECK ((ends >= starts))
+media_rights,media_rights_organization_id_evidence_id_fkey,"FOREIGN KEY (organization_id, evidence_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_rights,media_rights_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_rights,media_rights_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_rights,media_rights_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_rights,media_rights_organization_id_version_id_id_key,"UNIQUE (organization_id, version_id, id)"
+media_rights,media_rights_pkey,PRIMARY KEY (id)
+media_consents,media_consents_organization_id_evidence_id_fkey,"FOREIGN KEY (organization_id, evidence_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+media_consents,media_consents_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_consents,media_consents_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_consents,media_consents_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_consents,media_consents_pkey,PRIMARY KEY (id)
+media_attachments,media_attachments_check,"CHECK (((""position"" >= 0) AND (mediable_id > 0)))"
+media_attachments,media_attachments_mediable_type_check,"CHECK (((mediable_type)::text = ANY ((ARRAY['content_block'::character varying, 'resource'::character varying, 'offer'::character varying, 'campaign'::character varying, 'membership'::character varying, 'opportunity'::character varying, 'proposal'::character varying, 'contract'::character varying, 'project'::character varying, 'task'::character varying, 'deliverable_version'::character varying, 'message'::character varying, 'ticket'::character varying, 'document_version'::character varying, 'application'::character varying, 'employment_contract'::character varying, 'onboarding_task'::character varying, 'payslip'::character varying, 'goal_evidence'::character varying, 'measurement'::character varying, 'invoice'::character varying, 'voucher'::character varying, 'report_run'::character varying])::text[])))"
+media_attachments,media_attachments_organization_id_attached_by_fkey,"FOREIGN KEY (organization_id, attached_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_attachments,media_attachments_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_attachments,media_attachments_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_attachments,media_attachments_organization_id_mediable_type_mediable_id_key,"UNIQUE (organization_id, mediable_type, mediable_id, collection, ""position"")"
+media_attachments,media_attachments_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_attachments,media_attachments_organization_id_version_id_id_key,"UNIQUE (organization_id, version_id, id)"
+media_attachments,media_attachments_pkey,PRIMARY KEY (id)
+media_publications,media_publications_check,CHECK ((expires_at > published_at))
+media_publications,media_publications_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_attachment_id_fkey,"FOREIGN KEY (organization_id, attachment_id) REFERENCES media_attachments(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_publications,media_publications_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_publications,media_publications_organization_id_published_by_fkey,"FOREIGN KEY (organization_id, published_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_rendition_id_fkey,"FOREIGN KEY (organization_id, rendition_id) REFERENCES media_renditions(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_rights_id_fkey,"FOREIGN KEY (organization_id, rights_id) REFERENCES media_rights(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_site_id_public_path_key,"UNIQUE (organization_id, site_id, public_path)"
+media_publications,media_publications_organization_id_version_id_attachment_i_fkey,"FOREIGN KEY (organization_id, version_id, attachment_id) REFERENCES media_attachments(organization_id, version_id, id)"
+media_publications,media_publications_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_publications,media_publications_organization_id_version_id_rendition_id_fkey,"FOREIGN KEY (organization_id, version_id, rendition_id) REFERENCES media_renditions(organization_id, version_id, id)"
+media_publications,media_publications_organization_id_version_id_rights_id_fkey,"FOREIGN KEY (organization_id, version_id, rights_id) REFERENCES media_rights(organization_id, version_id, id)"
+media_publications,media_publications_pkey,PRIMARY KEY (id)
+media_shares,media_shares_check,CHECK (((downloads >= 0) AND (download_limit > 0) AND (downloads <= download_limit)))
+media_shares,media_shares_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_shares,media_shares_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_shares,media_shares_organization_id_issued_by_fkey,"FOREIGN KEY (organization_id, issued_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_shares,media_shares_organization_id_portal_id_fkey,"FOREIGN KEY (organization_id, portal_id) REFERENCES portal_access(organization_id, id) ON DELETE RESTRICT"
+media_shares,media_shares_organization_id_token_hash_key,"UNIQUE (organization_id, token_hash)"
+media_shares,media_shares_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES media_versions(organization_id, id) ON DELETE RESTRICT"
+media_shares,media_shares_pkey,PRIMARY KEY (id)
+media_holds,media_holds_check,CHECK ((((released_by IS NULL) = (released_at IS NULL)) AND (released_at >= placed_at)))
+media_holds,media_holds_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_holds,media_holds_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_holds,media_holds_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_holds,media_holds_organization_id_placed_by_fkey,"FOREIGN KEY (organization_id, placed_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_holds,media_holds_organization_id_released_by_fkey,"FOREIGN KEY (organization_id, released_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_holds,media_holds_pkey,PRIMARY KEY (id)
+media_events,media_events_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+media_events,media_events_organization_id_id_key,"UNIQUE (organization_id, id)"
+media_events,media_events_organization_id_item_id_fkey,"FOREIGN KEY (organization_id, item_id) REFERENCES media_items(organization_id, id) ON DELETE RESTRICT"
+media_events,media_events_organization_id_library_id_fkey,"FOREIGN KEY (organization_id, library_id) REFERENCES media_libraries(organization_id, id) ON DELETE RESTRICT"
+media_events,media_events_organization_id_library_id_item_id_fkey,"FOREIGN KEY (organization_id, library_id, item_id) REFERENCES media_items(organization_id, library_id, id)"
+media_events,media_events_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+media_events,media_events_organization_id_portal_id_fkey,"FOREIGN KEY (organization_id, portal_id) REFERENCES portal_access(organization_id, id) ON DELETE RESTRICT"
+media_events,media_events_pkey,PRIMARY KEY (id)

@@ -33,6 +33,28 @@ BEGIN
     RAISE EXCEPTION 'Double-sided journal line accepted';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
+  INSERT INTO media_libraries(organization_id,code,title,classification,owner_id)
+    SELECT a,'studio','Studio','publishable',id FROM memberships WHERE organization_id=a RETURNING id INTO x;
+  INSERT INTO media_folders(organization_id,library_id,name,position,inherit_access,created_by)
+    SELECT a,x,'Photos',0,true,id FROM memberships WHERE organization_id=a RETURNING id INTO y;
+  BEGIN
+    INSERT INTO media_folders(organization_id,library_id,name,position,inherit_access,created_by)
+      SELECT a,x,'PHOTOS',1,true,id FROM memberships WHERE organization_id=a;
+    RAISE EXCEPTION 'Duplicate folder accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO media_grants(organization_id,library_id,action,effect,granted_by,starts_at)
+      SELECT a,x,'publish','allow',id,now() FROM memberships WHERE organization_id=a;
+    RAISE EXCEPTION 'Unassigned media grant accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO media_items(organization_id,library_id,folder_id,title,kind,owner_id,status,public_id)
+      SELECT a,x,y,'Unscanned','photo',id,'ready',gen_random_uuid() FROM memberships WHERE organization_id=a;
+    RAISE EXCEPTION 'Ready item without a version accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
 END;
 $check$;
 ROLLBACK;

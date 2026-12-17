@@ -59,7 +59,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id, location_id` → [locations](01-access-and-governance.md#locations) `organization_id, id` · 0..1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id, parent_id` → [units](01-access-and-governance.md#units) `organization_id, id` · 0..1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [annual_plans](07-strategy-and-performance.md#annual_plans) · [journal_lines](08-finance-and-operations.md#journal_lines) · [positions](06-people-and-recruitment.md#positions) · [role_assignments](01-access-and-governance.md#role_assignments) · [teams](01-access-and-governance.md#teams) · [units](01-access-and-governance.md#units)
+**Referenced by** [annual_plans](07-strategy-and-performance.md#annual_plans) · [journal_lines](08-finance-and-operations.md#journal_lines) · [media_grants](10-shared-media-library.md#media_grants) · [positions](06-people-and-recruitment.md#positions) · [role_assignments](01-access-and-governance.md#role_assignments) · [teams](01-access-and-governance.md#teams) · [units](01-access-and-governance.md#units)
 
 ## teams
 
@@ -85,7 +85,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id, lead_id` → [memberships](00-starter.md#memberships) `organization_id, id` · 0..1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id, unit_id` → [units](01-access-and-governance.md#units) `organization_id, id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [team_members](01-access-and-governance.md#team_members)
+**Referenced by** [media_grants](10-shared-media-library.md#media_grants) · [team_members](01-access-and-governance.md#team_members)
 
 ## team_members
 
@@ -134,7 +134,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 
 - `organization_id` → [organizations](00-starter.md#organizations) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [invitations](01-access-and-governance.md#invitations) · [project_members](04-delivery-and-client-portal.md#project_members) · [role_assignments](01-access-and-governance.md#role_assignments) · [role_permissions](01-access-and-governance.md#role_permissions)
+**Referenced by** [invitations](01-access-and-governance.md#invitations) · [media_grants](10-shared-media-library.md#media_grants) · [project_members](04-delivery-and-client-portal.md#project_members) · [role_assignments](01-access-and-governance.md#role_assignments) · [role_permissions](01-access-and-governance.md#role_permissions)
 
 ## permissions
 
@@ -245,6 +245,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 |---|---|---|---|
 | `id` | bigint | required | `identity` |
 | `organization_id` | bigint | required | — |
+| `disk` | character varying(48) | required | — |
 | `object_key` | character varying(512) | required | — |
 | `original_name` | character varying(255) | required | — |
 | `media_type` | character varying(127) | required | — |
@@ -258,8 +259,8 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 ### Keys and checks
 
 - `CHECK ((bytes >= 0))`
+- `UNIQUE (organization_id, disk, object_key)`
 - `UNIQUE (organization_id, id)`
-- `UNIQUE (organization_id, object_key)`
 - `PRIMARY KEY (id)`
 
 ### Foreign keys
@@ -267,7 +268,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id` → [organizations](00-starter.md#organizations) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id, uploaded_by` → [memberships](00-starter.md#memberships) `organization_id, id` · 0..1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [applications](06-people-and-recruitment.md#applications) · [brand_profiles](05-documents-and-communication.md#brand_profiles) · [content_blocks](02-publishing-and-service-catalogue.md#content_blocks) · [contracts](03-sales-and-relationships.md#contracts) · [deliverable_versions](04-delivery-and-client-portal.md#deliverable_versions) · [document_versions](05-documents-and-communication.md#document_versions) · [employment_contracts](06-people-and-recruitment.md#employment_contracts) · [goal_evidence](07-strategy-and-performance.md#goal_evidence) · [measurements](07-strategy-and-performance.md#measurements) · [member_profiles](01-access-and-governance.md#member_profiles) · [messages](04-delivery-and-client-portal.md#messages) · [onboarding_tasks](06-people-and-recruitment.md#onboarding_tasks) · [payslips](06-people-and-recruitment.md#payslips) · [report_runs](09-technology-and-reporting.md#report_runs) · [resources](02-publishing-and-service-catalogue.md#resources) · [review_decisions](07-strategy-and-performance.md#review_decisions)
+**Referenced by** [applications](06-people-and-recruitment.md#applications) · [brand_profiles](05-documents-and-communication.md#brand_profiles) · [content_blocks](02-publishing-and-service-catalogue.md#content_blocks) · [contracts](03-sales-and-relationships.md#contracts) · [deliverable_versions](04-delivery-and-client-portal.md#deliverable_versions) · [document_versions](05-documents-and-communication.md#document_versions) · [employment_contracts](06-people-and-recruitment.md#employment_contracts) · [goal_evidence](07-strategy-and-performance.md#goal_evidence) · [measurements](07-strategy-and-performance.md#measurements) · [media_consents](10-shared-media-library.md#media_consents) · [media_renditions](10-shared-media-library.md#media_renditions) · [media_rights](10-shared-media-library.md#media_rights) · [media_scans](10-shared-media-library.md#media_scans) · [media_translations](10-shared-media-library.md#media_translations) · [media_uploads](10-shared-media-library.md#media_uploads) · [media_versions](10-shared-media-library.md#media_versions) · [member_profiles](01-access-and-governance.md#member_profiles) · [messages](04-delivery-and-client-portal.md#messages) · [onboarding_tasks](06-people-and-recruitment.md#onboarding_tasks) · [payslips](06-people-and-recruitment.md#payslips) · [report_runs](09-technology-and-reporting.md#report_runs) · [resources](02-publishing-and-service-catalogue.md#resources) · [review_decisions](07-strategy-and-performance.md#review_decisions)
 
 ## member_profiles
 
@@ -346,7 +347,7 @@ Status — Proposed for a later module. See [PostgreSQL design](proposed.sql).
 - `organization_id` → [organizations](00-starter.md#organizations) `id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 - `organization_id, requested_by` → [memberships](00-starter.md#memberships) `organization_id, id` · 1 parent per row · 0..many children per parent · delete RESTRICT
 
-**Referenced by** [applications](06-people-and-recruitment.md#applications) · [appraisals](07-strategy-and-performance.md#appraisals) · [approval_steps](01-access-and-governance.md#approval_steps) · [change_requests](04-delivery-and-client-portal.md#change_requests) · [document_versions](05-documents-and-communication.md#document_versions) · [leave_requests](06-people-and-recruitment.md#leave_requests) · [page_versions](02-publishing-and-service-catalogue.md#page_versions) · [pay_runs](06-people-and-recruitment.md#pay_runs) · [project_baselines](04-delivery-and-client-portal.md#project_baselines) · [proposals](03-sales-and-relationships.md#proposals) · [purchase_orders](08-finance-and-operations.md#purchase_orders) · [time_entries](04-delivery-and-client-portal.md#time_entries) · [vouchers](08-finance-and-operations.md#vouchers)
+**Referenced by** [applications](06-people-and-recruitment.md#applications) · [appraisals](07-strategy-and-performance.md#appraisals) · [approval_steps](01-access-and-governance.md#approval_steps) · [change_requests](04-delivery-and-client-portal.md#change_requests) · [document_versions](05-documents-and-communication.md#document_versions) · [leave_requests](06-people-and-recruitment.md#leave_requests) · [media_publications](10-shared-media-library.md#media_publications) · [page_versions](02-publishing-and-service-catalogue.md#page_versions) · [pay_runs](06-people-and-recruitment.md#pay_runs) · [project_baselines](04-delivery-and-client-portal.md#project_baselines) · [proposals](03-sales-and-relationships.md#proposals) · [purchase_orders](08-finance-and-operations.md#purchase_orders) · [time_entries](04-delivery-and-client-portal.md#time_entries) · [vouchers](08-finance-and-operations.md#vouchers)
 
 ## approval_steps
 

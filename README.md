@@ -2,7 +2,7 @@
 
 Building customised solutions that help people work better.
 
-This repository is the Laravel starter for the public site, team workspace and future client portal. The application runs at the repository root. [Development setup](docs/Setup.md) · [Architecture](docs/Architecture.md) · [Database design](docs/database/README.md) · [Version 11 reference](docs/prototype-v11/README.md)
+This repository is the Laravel starter for the public site, team workspace and future client portal. The application runs at the repository root. [Development setup](docs/Setup.md) · [Architecture](docs/Architecture.md) · [Database design](docs/database/README.md) · [Media plan](docs/Media.md) · [Version 11 reference](docs/prototype-v11/README.md)
 
 ## What runs now
 
@@ -15,13 +15,13 @@ This repository is the Laravel starter for the public site, team workspace and f
 
 Install PHP 8.4 with the extensions listed in the [setup guide](docs/Setup.md), Composer 2, Node.js 24 and Docker Compose v2. Start from a fresh checkout with available ports. These commands work in PowerShell and Bash.
 
-~~~sh
+```sh
 composer install
 php -r "file_exists('.env') || copy('.env.example','.env');"
 docker compose up -d --wait pgsql redis mailpit
 composer setup
 php artisan serve --host=127.0.0.1 --port=8000
-~~~
+```
 
 Open [localhost:8000](http://localhost:8000), register and use [Mailpit](http://localhost:8025) to verify the account. Use a local database only. For Laragon without Docker, storage configuration, tests, shutdown and troubleshooting see [Setup](docs/Setup.md).
 

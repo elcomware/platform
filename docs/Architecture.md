@@ -23,11 +23,12 @@ An authenticated, email-verified user creates a Tiptap JSON note. The controller
 ## First delivery sequence
 
 1. **Access.** Organisation bootstrap, invitation redemption, membership scopes, role permissions, consent, audit and recovery. Demonstrate two isolated organisations and one person with different permissions in each.
-2. **Publishing.** Rebuild the page, menu and locale editors with drafts, review, scheduled publication, rollback, media and accessible previews. Migrate approved public content separately.
-3. **Sales.** Capture one website brief, qualify it, create a versioned proposal, accept it and start a project without copying contact details. Prove retries do not duplicate the conversion.
-4. **Delivery.** Implement boards, dependencies, cost and quality forecasts, versioned deliverables and client approval. Demonstrate that one client cannot request another client's files by changing IDs.
-5. **Documents and people.** Add letterheads, templates, reviewed correspondence, hiring stages, employee conversion, onboarding owners, goal evidence and appraisal sign-off.
-6. **Finance and strategy.** Validate the chart of accounts, period controls and local payroll rules with accountable specialists. Connect financial and stakeholder indicators to strategic plans, annual unit plans and offer performance.
-7. **Operations.** Add provider adapters, signed webhook validation, delivery retries, recovery drills, deployment monitoring and tested exports. Pilot with fictional records before importing any live data.
+2. **Shared media.** Complete the [media foundation](Media.md) before the CMS picker. All domains share the same policies, file versions, usage checks and retention pipeline.
+3. **Publishing.** Rebuild the page, menu and locale editors with drafts, review, scheduled publication, rollback, media and accessible previews. Migrate approved public content separately.
+4. **Sales.** Capture one website brief, qualify it, create a versioned proposal, accept it and start a project without copying contact details. Prove retries do not duplicate the conversion.
+5. **Delivery.** Implement boards, dependencies, cost and quality forecasts, versioned deliverables and client approval. Demonstrate that one client cannot request another client's files by changing IDs.
+6. **Documents and people.** Add letterheads, templates, reviewed correspondence, hiring stages, employee conversion, onboarding owners, goal evidence and appraisal sign-off.
+7. **Finance and strategy.** Validate the chart of accounts, period controls and local payroll rules with accountable specialists. Connect financial and stakeholder indicators to strategic plans, annual unit plans and offer performance.
+8. **Operations.** Add provider adapters, signed webhook validation, delivery retries, recovery drills, deployment monitoring and tested exports. Pilot with fictional records before importing any live data.
 
 Use the archived [workflow walkthrough](prototype-v11/docs/Prototype-Walkthrough.md) as a UX reference. No prior fixture, access token or demo password should be migrated.

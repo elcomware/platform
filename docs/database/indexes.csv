@@ -36,10 +36,11 @@ approval_steps,approval_steps_organization_id_approver_id_idx,"CREATE INDEX appr
 approval_steps,approval_steps_organization_id_id_key,"CREATE UNIQUE INDEX approval_steps_organization_id_id_key ON public.approval_steps USING btree (organization_id, id)"
 approval_steps,approval_steps_organization_id_request_id_sequence_approver_key,"CREATE UNIQUE INDEX approval_steps_organization_id_request_id_sequence_approver_key ON public.approval_steps USING btree (organization_id, request_id, sequence, approver_id)"
 approval_steps,approval_steps_pkey,CREATE UNIQUE INDEX approval_steps_pkey ON public.approval_steps USING btree (id)
+assets,assets_organization_id_disk_object_key_key,"CREATE UNIQUE INDEX assets_organization_id_disk_object_key_key ON public.assets USING btree (organization_id, disk, object_key)"
 assets,assets_organization_id_id_key,"CREATE UNIQUE INDEX assets_organization_id_id_key ON public.assets USING btree (organization_id, id)"
-assets,assets_organization_id_object_key_key,"CREATE UNIQUE INDEX assets_organization_id_object_key_key ON public.assets USING btree (organization_id, object_key)"
 assets,assets_organization_id_uploaded_by_idx,"CREATE INDEX assets_organization_id_uploaded_by_idx ON public.assets USING btree (organization_id, uploaded_by)"
 assets,assets_pkey,CREATE UNIQUE INDEX assets_pkey ON public.assets USING btree (id)
+assets,media_hash,"CREATE INDEX media_hash ON public.assets USING btree (organization_id, sha256, bytes)"
 audit_events,audit_events_organization_id_actor_id_idx,"CREATE INDEX audit_events_organization_id_actor_id_idx ON public.audit_events USING btree (organization_id, actor_id)"
 audit_events,audit_events_organization_id_id_key,"CREATE UNIQUE INDEX audit_events_organization_id_id_key ON public.audit_events USING btree (organization_id, id)"
 audit_events,audit_events_pkey,CREATE UNIQUE INDEX audit_events_pkey ON public.audit_events USING btree (id)
@@ -280,6 +281,130 @@ measurements,measurements_organization_id_indicator_id_period_end_key,"CREATE UN
 measurements,measurements_organization_id_recorded_by_idx,"CREATE INDEX measurements_organization_id_recorded_by_idx ON public.measurements USING btree (organization_id, recorded_by)"
 measurements,measurements_pkey,CREATE UNIQUE INDEX measurements_pkey ON public.measurements USING btree (id)
 measurements,metric_history,"CREATE INDEX metric_history ON public.measurements USING btree (organization_id, period_end)"
+media_attachments,media_attachments_organization_id_attached_by_idx,"CREATE INDEX media_attachments_organization_id_attached_by_idx ON public.media_attachments USING btree (organization_id, attached_by)"
+media_attachments,media_attachments_organization_id_id_key,"CREATE UNIQUE INDEX media_attachments_organization_id_id_key ON public.media_attachments USING btree (organization_id, id)"
+media_attachments,media_attachments_organization_id_mediable_type_mediable_id_key,"CREATE UNIQUE INDEX media_attachments_organization_id_mediable_type_mediable_id_key ON public.media_attachments USING btree (organization_id, mediable_type, mediable_id, collection, ""position"")"
+media_attachments,media_attachments_organization_id_version_id_id_key,"CREATE UNIQUE INDEX media_attachments_organization_id_version_id_id_key ON public.media_attachments USING btree (organization_id, version_id, id)"
+media_attachments,media_attachments_organization_id_version_id_idx,"CREATE INDEX media_attachments_organization_id_version_id_idx ON public.media_attachments USING btree (organization_id, version_id)"
+media_attachments,media_attachments_pkey,CREATE UNIQUE INDEX media_attachments_pkey ON public.media_attachments USING btree (id)
+media_collection_entries,media_collection_entries_organization_id_collection_id_item_key,"CREATE UNIQUE INDEX media_collection_entries_organization_id_collection_id_item_key ON public.media_collection_entries USING btree (organization_id, collection_id, item_id)"
+media_collection_entries,media_collection_entries_organization_id_id_key,"CREATE UNIQUE INDEX media_collection_entries_organization_id_id_key ON public.media_collection_entries USING btree (organization_id, id)"
+media_collection_entries,media_collection_entries_organization_id_item_id_idx,"CREATE INDEX media_collection_entries_organization_id_item_id_idx ON public.media_collection_entries USING btree (organization_id, item_id)"
+media_collection_entries,media_collection_entries_pkey,CREATE UNIQUE INDEX media_collection_entries_pkey ON public.media_collection_entries USING btree (id)
+media_collections,media_collections_organization_id_id_key,"CREATE UNIQUE INDEX media_collections_organization_id_id_key ON public.media_collections USING btree (organization_id, id)"
+media_collections,media_collections_organization_id_owner_id_idx,"CREATE INDEX media_collections_organization_id_owner_id_idx ON public.media_collections USING btree (organization_id, owner_id)"
+media_collections,media_collections_pkey,CREATE UNIQUE INDEX media_collections_pkey ON public.media_collections USING btree (id)
+media_consents,media_consents_organization_id_evidence_id_idx,"CREATE INDEX media_consents_organization_id_evidence_id_idx ON public.media_consents USING btree (organization_id, evidence_id)"
+media_consents,media_consents_organization_id_id_key,"CREATE UNIQUE INDEX media_consents_organization_id_id_key ON public.media_consents USING btree (organization_id, id)"
+media_consents,media_consents_organization_id_version_id_idx,"CREATE INDEX media_consents_organization_id_version_id_idx ON public.media_consents USING btree (organization_id, version_id)"
+media_consents,media_consents_pkey,CREATE UNIQUE INDEX media_consents_pkey ON public.media_consents USING btree (id)
+media_events,media_events_organization_id_id_key,"CREATE UNIQUE INDEX media_events_organization_id_id_key ON public.media_events USING btree (organization_id, id)"
+media_events,media_events_organization_id_item_id_idx,"CREATE INDEX media_events_organization_id_item_id_idx ON public.media_events USING btree (organization_id, item_id)"
+media_events,media_events_organization_id_library_id_idx,"CREATE INDEX media_events_organization_id_library_id_idx ON public.media_events USING btree (organization_id, library_id)"
+media_events,media_events_organization_id_member_id_idx,"CREATE INDEX media_events_organization_id_member_id_idx ON public.media_events USING btree (organization_id, member_id)"
+media_events,media_events_organization_id_portal_id_idx,"CREATE INDEX media_events_organization_id_portal_id_idx ON public.media_events USING btree (organization_id, portal_id)"
+media_events,media_events_pkey,CREATE UNIQUE INDEX media_events_pkey ON public.media_events USING btree (id)
+media_filing_rules,media_filing_rules_organization_id_folder_id_idx,"CREATE INDEX media_filing_rules_organization_id_folder_id_idx ON public.media_filing_rules USING btree (organization_id, folder_id)"
+media_filing_rules,media_filing_rules_organization_id_id_key,"CREATE UNIQUE INDEX media_filing_rules_organization_id_id_key ON public.media_filing_rules USING btree (organization_id, id)"
+media_filing_rules,media_filing_rules_organization_id_library_id_module_collec_key,"CREATE UNIQUE INDEX media_filing_rules_organization_id_library_id_module_collec_key ON public.media_filing_rules USING btree (organization_id, library_id, module, collection)"
+media_filing_rules,media_filing_rules_pkey,CREATE UNIQUE INDEX media_filing_rules_pkey ON public.media_filing_rules USING btree (id)
+media_folders,media_active_folder,"CREATE UNIQUE INDEX media_active_folder ON public.media_folders USING btree (organization_id, library_id, parent_id, lower((name)::text)) NULLS NOT DISTINCT WHERE (trashed_at IS NULL)"
+media_folders,media_folders_organization_id_created_by_idx,"CREATE INDEX media_folders_organization_id_created_by_idx ON public.media_folders USING btree (organization_id, created_by)"
+media_folders,media_folders_organization_id_id_key,"CREATE UNIQUE INDEX media_folders_organization_id_id_key ON public.media_folders USING btree (organization_id, id)"
+media_folders,media_folders_organization_id_library_id_id_key,"CREATE UNIQUE INDEX media_folders_organization_id_library_id_id_key ON public.media_folders USING btree (organization_id, library_id, id)"
+media_folders,media_folders_organization_id_library_id_idx,"CREATE INDEX media_folders_organization_id_library_id_idx ON public.media_folders USING btree (organization_id, library_id)"
+media_folders,media_folders_organization_id_parent_id_idx,"CREATE INDEX media_folders_organization_id_parent_id_idx ON public.media_folders USING btree (organization_id, parent_id)"
+media_folders,media_folders_pkey,CREATE UNIQUE INDEX media_folders_pkey ON public.media_folders USING btree (id)
+media_grants,media_acl,"CREATE INDEX media_acl ON public.media_grants USING btree (organization_id, library_id, action) WHERE (revoked_at IS NULL)"
+media_grants,media_grants_organization_id_folder_id_idx,"CREATE INDEX media_grants_organization_id_folder_id_idx ON public.media_grants USING btree (organization_id, folder_id)"
+media_grants,media_grants_organization_id_granted_by_idx,"CREATE INDEX media_grants_organization_id_granted_by_idx ON public.media_grants USING btree (organization_id, granted_by)"
+media_grants,media_grants_organization_id_id_key,"CREATE UNIQUE INDEX media_grants_organization_id_id_key ON public.media_grants USING btree (organization_id, id)"
+media_grants,media_grants_organization_id_item_id_idx,"CREATE INDEX media_grants_organization_id_item_id_idx ON public.media_grants USING btree (organization_id, item_id)"
+media_grants,media_grants_organization_id_library_id_idx,"CREATE INDEX media_grants_organization_id_library_id_idx ON public.media_grants USING btree (organization_id, library_id)"
+media_grants,media_grants_organization_id_member_id_idx,"CREATE INDEX media_grants_organization_id_member_id_idx ON public.media_grants USING btree (organization_id, member_id)"
+media_grants,media_grants_organization_id_role_id_idx,"CREATE INDEX media_grants_organization_id_role_id_idx ON public.media_grants USING btree (organization_id, role_id)"
+media_grants,media_grants_organization_id_team_id_idx,"CREATE INDEX media_grants_organization_id_team_id_idx ON public.media_grants USING btree (organization_id, team_id)"
+media_grants,media_grants_organization_id_unit_id_idx,"CREATE INDEX media_grants_organization_id_unit_id_idx ON public.media_grants USING btree (organization_id, unit_id)"
+media_grants,media_grants_pkey,CREATE UNIQUE INDEX media_grants_pkey ON public.media_grants USING btree (id)
+media_holds,media_holds_organization_id_id_key,"CREATE UNIQUE INDEX media_holds_organization_id_id_key ON public.media_holds USING btree (organization_id, id)"
+media_holds,media_holds_organization_id_item_id_idx,"CREATE INDEX media_holds_organization_id_item_id_idx ON public.media_holds USING btree (organization_id, item_id)"
+media_holds,media_holds_organization_id_placed_by_idx,"CREATE INDEX media_holds_organization_id_placed_by_idx ON public.media_holds USING btree (organization_id, placed_by)"
+media_holds,media_holds_organization_id_released_by_idx,"CREATE INDEX media_holds_organization_id_released_by_idx ON public.media_holds USING btree (organization_id, released_by)"
+media_holds,media_holds_pkey,CREATE UNIQUE INDEX media_holds_pkey ON public.media_holds USING btree (id)
+media_item_tags,media_item_tags_organization_id_id_key,"CREATE UNIQUE INDEX media_item_tags_organization_id_id_key ON public.media_item_tags USING btree (organization_id, id)"
+media_item_tags,media_item_tags_organization_id_item_id_tag_id_key,"CREATE UNIQUE INDEX media_item_tags_organization_id_item_id_tag_id_key ON public.media_item_tags USING btree (organization_id, item_id, tag_id)"
+media_item_tags,media_item_tags_organization_id_tag_id_idx,"CREATE INDEX media_item_tags_organization_id_tag_id_idx ON public.media_item_tags USING btree (organization_id, tag_id)"
+media_item_tags,media_item_tags_pkey,CREATE UNIQUE INDEX media_item_tags_pkey ON public.media_item_tags USING btree (id)
+media_items,media_browse,"CREATE INDEX media_browse ON public.media_items USING btree (organization_id, folder_id, lower((title)::text)) WHERE (trashed_at IS NULL)"
+media_items,media_items_organization_id_folder_id_idx,"CREATE INDEX media_items_organization_id_folder_id_idx ON public.media_items USING btree (organization_id, folder_id)"
+media_items,media_items_organization_id_id_key,"CREATE UNIQUE INDEX media_items_organization_id_id_key ON public.media_items USING btree (organization_id, id)"
+media_items,media_items_organization_id_library_id_folder_id_id_key,"CREATE UNIQUE INDEX media_items_organization_id_library_id_folder_id_id_key ON public.media_items USING btree (organization_id, library_id, folder_id, id)"
+media_items,media_items_organization_id_library_id_id_key,"CREATE UNIQUE INDEX media_items_organization_id_library_id_id_key ON public.media_items USING btree (organization_id, library_id, id)"
+media_items,media_items_organization_id_library_id_idx,"CREATE INDEX media_items_organization_id_library_id_idx ON public.media_items USING btree (organization_id, library_id)"
+media_items,media_items_organization_id_owner_id_idx,"CREATE INDEX media_items_organization_id_owner_id_idx ON public.media_items USING btree (organization_id, owner_id)"
+media_items,media_items_organization_id_public_id_key,"CREATE UNIQUE INDEX media_items_organization_id_public_id_key ON public.media_items USING btree (organization_id, public_id)"
+media_items,media_items_organization_id_trashed_by_idx,"CREATE INDEX media_items_organization_id_trashed_by_idx ON public.media_items USING btree (organization_id, trashed_by)"
+media_items,media_items_pkey,CREATE UNIQUE INDEX media_items_pkey ON public.media_items USING btree (id)
+media_libraries,media_libraries_organization_id_code_key,"CREATE UNIQUE INDEX media_libraries_organization_id_code_key ON public.media_libraries USING btree (organization_id, code)"
+media_libraries,media_libraries_organization_id_id_key,"CREATE UNIQUE INDEX media_libraries_organization_id_id_key ON public.media_libraries USING btree (organization_id, id)"
+media_libraries,media_libraries_organization_id_owner_id_idx,"CREATE INDEX media_libraries_organization_id_owner_id_idx ON public.media_libraries USING btree (organization_id, owner_id)"
+media_libraries,media_libraries_pkey,CREATE UNIQUE INDEX media_libraries_pkey ON public.media_libraries USING btree (id)
+media_publications,media_publications_organization_id_approval_id_idx,"CREATE INDEX media_publications_organization_id_approval_id_idx ON public.media_publications USING btree (organization_id, approval_id)"
+media_publications,media_publications_organization_id_attachment_id_idx,"CREATE INDEX media_publications_organization_id_attachment_id_idx ON public.media_publications USING btree (organization_id, attachment_id)"
+media_publications,media_publications_organization_id_id_key,"CREATE UNIQUE INDEX media_publications_organization_id_id_key ON public.media_publications USING btree (organization_id, id)"
+media_publications,media_publications_organization_id_published_by_idx,"CREATE INDEX media_publications_organization_id_published_by_idx ON public.media_publications USING btree (organization_id, published_by)"
+media_publications,media_publications_organization_id_rendition_id_idx,"CREATE INDEX media_publications_organization_id_rendition_id_idx ON public.media_publications USING btree (organization_id, rendition_id)"
+media_publications,media_publications_organization_id_rights_id_idx,"CREATE INDEX media_publications_organization_id_rights_id_idx ON public.media_publications USING btree (organization_id, rights_id)"
+media_publications,media_publications_organization_id_site_id_public_path_key,"CREATE UNIQUE INDEX media_publications_organization_id_site_id_public_path_key ON public.media_publications USING btree (organization_id, site_id, public_path)"
+media_publications,media_publications_organization_id_version_id_idx,"CREATE INDEX media_publications_organization_id_version_id_idx ON public.media_publications USING btree (organization_id, version_id)"
+media_publications,media_publications_pkey,CREATE UNIQUE INDEX media_publications_pkey ON public.media_publications USING btree (id)
+media_renditions,media_renditions_organization_id_asset_id_key,"CREATE UNIQUE INDEX media_renditions_organization_id_asset_id_key ON public.media_renditions USING btree (organization_id, asset_id)"
+media_renditions,media_renditions_organization_id_id_key,"CREATE UNIQUE INDEX media_renditions_organization_id_id_key ON public.media_renditions USING btree (organization_id, id)"
+media_renditions,media_renditions_organization_id_version_id_id_key,"CREATE UNIQUE INDEX media_renditions_organization_id_version_id_id_key ON public.media_renditions USING btree (organization_id, version_id, id)"
+media_renditions,media_renditions_organization_id_version_id_preset_key,"CREATE UNIQUE INDEX media_renditions_organization_id_version_id_preset_key ON public.media_renditions USING btree (organization_id, version_id, preset)"
+media_renditions,media_renditions_pkey,CREATE UNIQUE INDEX media_renditions_pkey ON public.media_renditions USING btree (id)
+media_rights,media_rights_organization_id_evidence_id_idx,"CREATE INDEX media_rights_organization_id_evidence_id_idx ON public.media_rights USING btree (organization_id, evidence_id)"
+media_rights,media_rights_organization_id_id_key,"CREATE UNIQUE INDEX media_rights_organization_id_id_key ON public.media_rights USING btree (organization_id, id)"
+media_rights,media_rights_organization_id_version_id_id_key,"CREATE UNIQUE INDEX media_rights_organization_id_version_id_id_key ON public.media_rights USING btree (organization_id, version_id, id)"
+media_rights,media_rights_organization_id_version_id_idx,"CREATE INDEX media_rights_organization_id_version_id_idx ON public.media_rights USING btree (organization_id, version_id)"
+media_rights,media_rights_pkey,CREATE UNIQUE INDEX media_rights_pkey ON public.media_rights USING btree (id)
+media_scans,media_scans_organization_id_asset_id_idx,"CREATE INDEX media_scans_organization_id_asset_id_idx ON public.media_scans USING btree (organization_id, asset_id)"
+media_scans,media_scans_organization_id_id_key,"CREATE UNIQUE INDEX media_scans_organization_id_id_key ON public.media_scans USING btree (organization_id, id)"
+media_scans,media_scans_pkey,CREATE UNIQUE INDEX media_scans_pkey ON public.media_scans USING btree (id)
+media_shares,media_shares_organization_id_id_key,"CREATE UNIQUE INDEX media_shares_organization_id_id_key ON public.media_shares USING btree (organization_id, id)"
+media_shares,media_shares_organization_id_issued_by_idx,"CREATE INDEX media_shares_organization_id_issued_by_idx ON public.media_shares USING btree (organization_id, issued_by)"
+media_shares,media_shares_organization_id_portal_id_idx,"CREATE INDEX media_shares_organization_id_portal_id_idx ON public.media_shares USING btree (organization_id, portal_id)"
+media_shares,media_shares_organization_id_token_hash_key,"CREATE UNIQUE INDEX media_shares_organization_id_token_hash_key ON public.media_shares USING btree (organization_id, token_hash)"
+media_shares,media_shares_organization_id_version_id_idx,"CREATE INDEX media_shares_organization_id_version_id_idx ON public.media_shares USING btree (organization_id, version_id)"
+media_shares,media_shares_pkey,CREATE UNIQUE INDEX media_shares_pkey ON public.media_shares USING btree (id)
+media_tags,media_tags_organization_id_id_key,"CREATE UNIQUE INDEX media_tags_organization_id_id_key ON public.media_tags USING btree (organization_id, id)"
+media_tags,media_tags_organization_id_label_key,"CREATE UNIQUE INDEX media_tags_organization_id_label_key ON public.media_tags USING btree (organization_id, label)"
+media_tags,media_tags_pkey,CREATE UNIQUE INDEX media_tags_pkey ON public.media_tags USING btree (id)
+media_translations,media_translations_organization_id_id_key,"CREATE UNIQUE INDEX media_translations_organization_id_id_key ON public.media_translations USING btree (organization_id, id)"
+media_translations,media_translations_organization_id_locale_id_idx,"CREATE INDEX media_translations_organization_id_locale_id_idx ON public.media_translations USING btree (organization_id, locale_id)"
+media_translations,media_translations_organization_id_subtitles_id_idx,"CREATE INDEX media_translations_organization_id_subtitles_id_idx ON public.media_translations USING btree (organization_id, subtitles_id)"
+media_translations,media_translations_organization_id_transcript_id_idx,"CREATE INDEX media_translations_organization_id_transcript_id_idx ON public.media_translations USING btree (organization_id, transcript_id)"
+media_translations,media_translations_organization_id_version_id_locale_id_key,"CREATE UNIQUE INDEX media_translations_organization_id_version_id_locale_id_key ON public.media_translations USING btree (organization_id, version_id, locale_id)"
+media_translations,media_translations_pkey,CREATE UNIQUE INDEX media_translations_pkey ON public.media_translations USING btree (id)
+media_upload_parts,media_upload_parts_organization_id_id_key,"CREATE UNIQUE INDEX media_upload_parts_organization_id_id_key ON public.media_upload_parts USING btree (organization_id, id)"
+media_upload_parts,media_upload_parts_organization_id_upload_id_part_number_key,"CREATE UNIQUE INDEX media_upload_parts_organization_id_upload_id_part_number_key ON public.media_upload_parts USING btree (organization_id, upload_id, part_number)"
+media_upload_parts,media_upload_parts_pkey,CREATE UNIQUE INDEX media_upload_parts_pkey ON public.media_upload_parts USING btree (id)
+media_uploads,media_expiry,CREATE INDEX media_expiry ON public.media_uploads USING btree (expires_at) WHERE (finished_at IS NULL)
+media_uploads,media_uploads_organization_id_folder_id_idx,"CREATE INDEX media_uploads_organization_id_folder_id_idx ON public.media_uploads USING btree (organization_id, folder_id)"
+media_uploads,media_uploads_organization_id_id_key,"CREATE UNIQUE INDEX media_uploads_organization_id_id_key ON public.media_uploads USING btree (organization_id, id)"
+media_uploads,media_uploads_organization_id_library_id_idx,"CREATE INDEX media_uploads_organization_id_library_id_idx ON public.media_uploads USING btree (organization_id, library_id)"
+media_uploads,media_uploads_organization_id_portal_id_idx,"CREATE INDEX media_uploads_organization_id_portal_id_idx ON public.media_uploads USING btree (organization_id, portal_id)"
+media_uploads,media_uploads_organization_id_requested_by_idx,"CREATE INDEX media_uploads_organization_id_requested_by_idx ON public.media_uploads USING btree (organization_id, requested_by)"
+media_uploads,media_uploads_organization_id_result_id_idx,"CREATE INDEX media_uploads_organization_id_result_id_idx ON public.media_uploads USING btree (organization_id, result_id)"
+media_uploads,media_uploads_organization_id_staging_key_key,"CREATE UNIQUE INDEX media_uploads_organization_id_staging_key_key ON public.media_uploads USING btree (organization_id, staging_key)"
+media_uploads,media_uploads_organization_id_target_id_idx,"CREATE INDEX media_uploads_organization_id_target_id_idx ON public.media_uploads USING btree (organization_id, target_id)"
+media_uploads,media_uploads_pkey,CREATE UNIQUE INDEX media_uploads_pkey ON public.media_uploads USING btree (id)
+media_versions,media_versions_organization_id_asset_id_key,"CREATE UNIQUE INDEX media_versions_organization_id_asset_id_key ON public.media_versions USING btree (organization_id, asset_id)"
+media_versions,media_versions_organization_id_created_by_idx,"CREATE INDEX media_versions_organization_id_created_by_idx ON public.media_versions USING btree (organization_id, created_by)"
+media_versions,media_versions_organization_id_id_key,"CREATE UNIQUE INDEX media_versions_organization_id_id_key ON public.media_versions USING btree (organization_id, id)"
+media_versions,media_versions_organization_id_item_id_id_key,"CREATE UNIQUE INDEX media_versions_organization_id_item_id_id_key ON public.media_versions USING btree (organization_id, item_id, id)"
+media_versions,media_versions_organization_id_item_id_revision_key,"CREATE UNIQUE INDEX media_versions_organization_id_item_id_revision_key ON public.media_versions USING btree (organization_id, item_id, revision)"
+media_versions,media_versions_pkey,CREATE UNIQUE INDEX media_versions_pkey ON public.media_versions USING btree (id)
 member_profiles,member_profiles_organization_id_id_key,"CREATE UNIQUE INDEX member_profiles_organization_id_id_key ON public.member_profiles USING btree (organization_id, id)"
 member_profiles,member_profiles_organization_id_member_id_key,"CREATE UNIQUE INDEX member_profiles_organization_id_member_id_key ON public.member_profiles USING btree (organization_id, member_id)"
 member_profiles,member_profiles_organization_id_photo_id_idx,"CREATE INDEX member_profiles_organization_id_photo_id_idx ON public.member_profiles USING btree (organization_id, photo_id)"

@@ -415,3 +415,100 @@ report_runs,"organization_id, file_id",assets,"organization_id, id",0..many,0..1
 report_runs,organization_id,organizations,id,0..many,1,RESTRICT,report_runs_organization_id_fkey
 report_runs,"organization_id, report_id",reports,"organization_id, id",0..many,1,RESTRICT,report_runs_organization_id_report_id_fkey
 report_runs,"organization_id, requested_by",memberships,"organization_id, id",0..many,1,RESTRICT,report_runs_organization_id_requested_by_fkey
+media_libraries,organization_id,organizations,id,0..many,1,RESTRICT,media_libraries_organization_id_fkey
+media_libraries,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,media_libraries_organization_id_owner_id_fkey
+media_folders,"organization_id, created_by",memberships,"organization_id, id",0..many,1,RESTRICT,media_folders_organization_id_created_by_fkey
+media_folders,organization_id,organizations,id,0..many,1,RESTRICT,media_folders_organization_id_fkey
+media_folders,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_folders_organization_id_library_id_fkey
+media_folders,"organization_id, library_id, parent_id",media_folders,"organization_id, library_id, id",0..many,0..1,NO ACTION,media_folders_organization_id_library_id_parent_id_fkey
+media_folders,"organization_id, parent_id",media_folders,"organization_id, id",0..many,0..1,RESTRICT,media_folders_organization_id_parent_id_fkey
+media_filing_rules,organization_id,organizations,id,0..many,1,RESTRICT,media_filing_rules_organization_id_fkey
+media_filing_rules,"organization_id, folder_id",media_folders,"organization_id, id",0..many,1,RESTRICT,media_filing_rules_organization_id_folder_id_fkey
+media_filing_rules,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_filing_rules_organization_id_library_id_fkey
+media_filing_rules,"organization_id, library_id, folder_id",media_folders,"organization_id, library_id, id",0..many,1,NO ACTION,media_filing_rules_organization_id_library_id_folder_id_fkey
+media_items,organization_id,organizations,id,0..many,1,RESTRICT,media_items_organization_id_fkey
+media_items,"organization_id, folder_id",media_folders,"organization_id, id",0..many,1,RESTRICT,media_items_organization_id_folder_id_fkey
+media_items,"organization_id, id, current_version_id",media_versions,"organization_id, item_id, id",0..many,0..1,NO ACTION,media_items_organization_id_id_current_version_id_fkey
+media_items,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_items_organization_id_library_id_fkey
+media_items,"organization_id, library_id, folder_id",media_folders,"organization_id, library_id, id",0..many,1,NO ACTION,media_items_organization_id_library_id_folder_id_fkey
+media_items,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,media_items_organization_id_owner_id_fkey
+media_items,"organization_id, trashed_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_items_organization_id_trashed_by_fkey
+media_uploads,organization_id,organizations,id,0..many,1,RESTRICT,media_uploads_organization_id_fkey
+media_uploads,"organization_id, folder_id",media_folders,"organization_id, id",0..many,1,RESTRICT,media_uploads_organization_id_folder_id_fkey
+media_uploads,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_uploads_organization_id_library_id_fkey
+media_uploads,"organization_id, library_id, folder_id",media_folders,"organization_id, library_id, id",0..many,1,NO ACTION,media_uploads_organization_id_library_id_folder_id_fkey
+media_uploads,"organization_id, library_id, folder_id, target_id",media_items,"organization_id, library_id, folder_id, id",0..many,0..1,NO ACTION,media_uploads_organization_id_library_id_folder_id_target__fkey
+media_uploads,"organization_id, portal_id",portal_access,"organization_id, id",0..many,0..1,RESTRICT,media_uploads_organization_id_portal_id_fkey
+media_uploads,"organization_id, requested_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_uploads_organization_id_requested_by_fkey
+media_uploads,"organization_id, result_id",assets,"organization_id, id",0..many,0..1,RESTRICT,media_uploads_organization_id_result_id_fkey
+media_uploads,"organization_id, target_id",media_items,"organization_id, id",0..many,0..1,RESTRICT,media_uploads_organization_id_target_id_fkey
+media_upload_parts,organization_id,organizations,id,0..many,1,RESTRICT,media_upload_parts_organization_id_fkey
+media_upload_parts,"organization_id, upload_id",media_uploads,"organization_id, id",0..many,1,RESTRICT,media_upload_parts_organization_id_upload_id_fkey
+media_scans,"organization_id, asset_id",assets,"organization_id, id",0..many,1,RESTRICT,media_scans_organization_id_asset_id_fkey
+media_scans,organization_id,organizations,id,0..many,1,RESTRICT,media_scans_organization_id_fkey
+media_versions,"organization_id, asset_id",assets,"organization_id, id",0..1,1,RESTRICT,media_versions_organization_id_asset_id_fkey
+media_versions,"organization_id, created_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_versions_organization_id_created_by_fkey
+media_versions,organization_id,organizations,id,0..many,1,RESTRICT,media_versions_organization_id_fkey
+media_versions,"organization_id, item_id",media_items,"organization_id, id",0..many,1,RESTRICT,media_versions_organization_id_item_id_fkey
+media_renditions,"organization_id, asset_id",assets,"organization_id, id",0..1,1,RESTRICT,media_renditions_organization_id_asset_id_fkey
+media_renditions,organization_id,organizations,id,0..many,1,RESTRICT,media_renditions_organization_id_fkey
+media_renditions,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_renditions_organization_id_version_id_fkey
+media_translations,organization_id,organizations,id,0..many,1,RESTRICT,media_translations_organization_id_fkey
+media_translations,"organization_id, locale_id",locales,"organization_id, id",0..many,1,RESTRICT,media_translations_organization_id_locale_id_fkey
+media_translations,"organization_id, subtitles_id",assets,"organization_id, id",0..many,0..1,RESTRICT,media_translations_organization_id_subtitles_id_fkey
+media_translations,"organization_id, transcript_id",assets,"organization_id, id",0..many,0..1,RESTRICT,media_translations_organization_id_transcript_id_fkey
+media_translations,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_translations_organization_id_version_id_fkey
+media_tags,organization_id,organizations,id,0..many,1,RESTRICT,media_tags_organization_id_fkey
+media_item_tags,organization_id,organizations,id,0..many,1,RESTRICT,media_item_tags_organization_id_fkey
+media_item_tags,"organization_id, item_id",media_items,"organization_id, id",0..many,1,RESTRICT,media_item_tags_organization_id_item_id_fkey
+media_item_tags,"organization_id, tag_id",media_tags,"organization_id, id",0..many,1,RESTRICT,media_item_tags_organization_id_tag_id_fkey
+media_collections,organization_id,organizations,id,0..many,1,RESTRICT,media_collections_organization_id_fkey
+media_collections,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,media_collections_organization_id_owner_id_fkey
+media_collection_entries,"organization_id, collection_id",media_collections,"organization_id, id",0..many,1,RESTRICT,media_collection_entries_organization_id_collection_id_fkey
+media_collection_entries,organization_id,organizations,id,0..many,1,RESTRICT,media_collection_entries_organization_id_fkey
+media_collection_entries,"organization_id, item_id",media_items,"organization_id, id",0..many,1,RESTRICT,media_collection_entries_organization_id_item_id_fkey
+media_grants,organization_id,organizations,id,0..many,1,RESTRICT,media_grants_organization_id_fkey
+media_grants,"organization_id, folder_id",media_folders,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_folder_id_fkey
+media_grants,"organization_id, granted_by",memberships,"organization_id, id",0..many,1,RESTRICT,media_grants_organization_id_granted_by_fkey
+media_grants,"organization_id, item_id",media_items,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_item_id_fkey
+media_grants,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_grants_organization_id_library_id_fkey
+media_grants,"organization_id, library_id, folder_id",media_folders,"organization_id, library_id, id",0..many,0..1,NO ACTION,media_grants_organization_id_library_id_folder_id_fkey
+media_grants,"organization_id, library_id, item_id",media_items,"organization_id, library_id, id",0..many,0..1,NO ACTION,media_grants_organization_id_library_id_item_id_fkey
+media_grants,"organization_id, member_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_member_id_fkey
+media_grants,"organization_id, role_id",roles,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_role_id_fkey
+media_grants,"organization_id, team_id",teams,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_team_id_fkey
+media_grants,"organization_id, unit_id",units,"organization_id, id",0..many,0..1,RESTRICT,media_grants_organization_id_unit_id_fkey
+media_rights,"organization_id, evidence_id",assets,"organization_id, id",0..many,0..1,RESTRICT,media_rights_organization_id_evidence_id_fkey
+media_rights,organization_id,organizations,id,0..many,1,RESTRICT,media_rights_organization_id_fkey
+media_rights,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_rights_organization_id_version_id_fkey
+media_consents,"organization_id, evidence_id",assets,"organization_id, id",0..many,1,RESTRICT,media_consents_organization_id_evidence_id_fkey
+media_consents,organization_id,organizations,id,0..many,1,RESTRICT,media_consents_organization_id_fkey
+media_consents,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_consents_organization_id_version_id_fkey
+media_attachments,"organization_id, attached_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_attachments_organization_id_attached_by_fkey
+media_attachments,organization_id,organizations,id,0..many,1,RESTRICT,media_attachments_organization_id_fkey
+media_attachments,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_attachments_organization_id_version_id_fkey
+media_publications,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_approval_id_fkey
+media_publications,"organization_id, attachment_id",media_attachments,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_attachment_id_fkey
+media_publications,organization_id,organizations,id,0..many,1,RESTRICT,media_publications_organization_id_fkey
+media_publications,"organization_id, published_by",memberships,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_published_by_fkey
+media_publications,"organization_id, rendition_id",media_renditions,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_rendition_id_fkey
+media_publications,"organization_id, rights_id",media_rights,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_rights_id_fkey
+media_publications,"organization_id, site_id",sites,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_site_id_fkey
+media_publications,"organization_id, version_id, attachment_id",media_attachments,"organization_id, version_id, id",0..many,1,NO ACTION,media_publications_organization_id_version_id_attachment_i_fkey
+media_publications,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_publications_organization_id_version_id_fkey
+media_publications,"organization_id, version_id, rendition_id",media_renditions,"organization_id, version_id, id",0..many,1,NO ACTION,media_publications_organization_id_version_id_rendition_id_fkey
+media_publications,"organization_id, version_id, rights_id",media_rights,"organization_id, version_id, id",0..many,1,NO ACTION,media_publications_organization_id_version_id_rights_id_fkey
+media_shares,organization_id,organizations,id,0..many,1,RESTRICT,media_shares_organization_id_fkey
+media_shares,"organization_id, issued_by",memberships,"organization_id, id",0..many,1,RESTRICT,media_shares_organization_id_issued_by_fkey
+media_shares,"organization_id, portal_id",portal_access,"organization_id, id",0..many,0..1,RESTRICT,media_shares_organization_id_portal_id_fkey
+media_shares,"organization_id, version_id",media_versions,"organization_id, id",0..many,1,RESTRICT,media_shares_organization_id_version_id_fkey
+media_holds,organization_id,organizations,id,0..many,1,RESTRICT,media_holds_organization_id_fkey
+media_holds,"organization_id, item_id",media_items,"organization_id, id",0..many,1,RESTRICT,media_holds_organization_id_item_id_fkey
+media_holds,"organization_id, placed_by",memberships,"organization_id, id",0..many,1,RESTRICT,media_holds_organization_id_placed_by_fkey
+media_holds,"organization_id, released_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_holds_organization_id_released_by_fkey
+media_events,organization_id,organizations,id,0..many,1,RESTRICT,media_events_organization_id_fkey
+media_events,"organization_id, item_id",media_items,"organization_id, id",0..many,0..1,RESTRICT,media_events_organization_id_item_id_fkey
+media_events,"organization_id, library_id",media_libraries,"organization_id, id",0..many,1,RESTRICT,media_events_organization_id_library_id_fkey
+media_events,"organization_id, library_id, item_id",media_items,"organization_id, library_id, id",0..many,0..1,NO ACTION,media_events_organization_id_library_id_item_id_fkey
+media_events,"organization_id, member_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,media_events_organization_id_member_id_fkey
+media_events,"organization_id, portal_id",portal_access,"organization_id, id",0..many,0..1,RESTRICT,media_events_organization_id_portal_id_fkey

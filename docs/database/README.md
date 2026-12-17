@@ -1,11 +1,11 @@
 # Elcomware Workspace database guide
 
-This is the review baseline for a Laravel modular monolith. The [starter migrations](../../database/migrations) install 12 tables, excluding Laravel’s migration ledger. The [design SQL](proposed.sql) adds 131 candidate tables to a disposable copy only. No application route depends on those proposals. Review each domain before promoting it to migrations.
+This is the review baseline for a Laravel modular monolith. The [starter migrations](../../database/migrations) install 12 tables, excluding Laravel’s migration ledger. The [design SQL](proposed.sql) adds 153 candidate tables to a disposable copy only. No application route depends on those proposals. Review each domain before promoting it to migrations.
 
 | Module | Tables | Fields | Foreign keys |
 |---|---:|---:|---:|
 | [Starter](00-starter.md) | 12 | 78 | 4 |
-| [Access and governance](01-access-and-governance.md) | 14 | 122 | 36 |
+| [Access and governance](01-access-and-governance.md) | 14 | 123 | 36 |
 | [Publishing and service catalogue](02-publishing-and-service-catalogue.md) | 16 | 150 | 47 |
 | [Sales and relationships](03-sales-and-relationships.md) | 13 | 131 | 40 |
 | [Delivery and client portal](04-delivery-and-client-portal.md) | 21 | 206 | 75 |
@@ -14,11 +14,16 @@ This is the review baseline for a Laravel modular monolith. The [starter migrati
 | [Strategy and performance](07-strategy-and-performance.md) | 18 | 171 | 58 |
 | [Finance and operations](08-finance-and-operations.md) | 15 | 151 | 50 |
 | [Technology and reporting](09-technology-and-reporting.md) | 6 | 58 | 14 |
-| **Total** | **143** | **1,339** | **416** |
+| [Shared media library](10-shared-media-library.md) | 22 | 252 | 97 |
+| **Total** | **165** | **1,592** | **513** |
 
 ### Read or import
 
-The ten chapters list every column, length or precision, default, nullability, primary key, unique key, check, and incoming and outgoing relationship. Use [columns.csv](columns.csv), [relationships.csv](relationships.csv), [constraints.csv](constraints.csv) and [indexes.csv](indexes.csv) for filtering. These exports reflect a PostgreSQL 18.7 catalogue. Composite foreign keys count once per constraint. A simple and a composite constraint may guard the same link at different scopes.
+The eleven chapters list every column, length or precision, default, nullability, primary key, unique key, check, and incoming and outgoing relationship. Use [columns.csv](columns.csv), [relationships.csv](relationships.csv), [constraints.csv](constraints.csv) and [indexes.csv](indexes.csv) for filtering. These exports reflect a PostgreSQL 18.7 catalogue. Composite foreign keys count once per constraint. A simple and a composite constraint may guard the same link at different scopes.
+
+### Media management
+
+Read the [shared media plan](../Media.md) alongside the [22 media tables](10-shared-media-library.md) and the shared assets table. The media_usage view is additional to the table count. It resolves current direct business file pointers and polymorphic attachments.
 
 ### Suggested first implementation
 
