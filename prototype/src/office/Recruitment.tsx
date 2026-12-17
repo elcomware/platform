@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { ArrowRight, BriefcaseBusiness, Plus } from 'lucide-react'
 import { DataTable } from './DataTable'
+import { HelpTip } from './HelpTip'
+import { onboardingPlan } from '../../scripts/hr.mjs'
+import { OwnerPicker } from './Onboarding'
 import { prepareDocument } from './documentBrand'
 import { money, now, today, uid, type PanelProps } from './model'
 import {
@@ -233,8 +236,8 @@ export function Hiring({
       <>
         <div className="suite-head">
           <h2>Open roles</h2>
-          <a className="suite-btn" href="/office/#careers">
-            Candidate view <ArrowRight size={15} />
+          <a className="suite-btn" href="/en/careers/">
+            View public careers <ArrowRight size={15} />
           </a>
         </div>
         {!people.jobs.some(openJob) && (
@@ -278,16 +281,22 @@ export function Hiring({
   return (
     <>
       <div className="suite-head">
-        <div>
+        <div className="suite-row">
           <h2>Hiring pipeline</h2>
-          <p className="suite-muted">
-            Publish a role to the demo careers page, record applicants and review the evidence together.
-          </p>
+          <HelpTip label="Hiring process">
+            Publish a position, review applications and record interview evidence. On acceptance, choose
+            the manager and onboarding owner before creating the employee record.
+          </HelpTip>
         </div>
-        <button className="suite-btn primary" onClick={() => visit('role')}>
-          <Plus size={16} />
-          New position
-        </button>
+        <div className="suite-row">
+          <a className="suite-btn" href="/en/careers/">
+            View public careers <ArrowRight size={15} />
+          </a>
+          <button className="suite-btn primary" onClick={() => visit('role')}>
+            <Plus size={16} />
+            New position
+          </button>
+        </div>
       </div>
       <div className="suite-stats">
         {[
@@ -767,14 +776,16 @@ function ReviewCandidate({
         <section className="suite-card">
           <h3>Accepted offer</h3>
           <p>
-            Use the saved offer of {money(c.salary)} per month from {c.start}. The new employee will have
-            a draft contract and no automatic system access.
+            {money(c.salary)} per month · Starts {c.start}
           </p>
           <form
-            className="hr-accept"
+            className="suite-form"
             onSubmit={async (e) => {
               e.preventDefault()
               const employee = uid()
+              const f = new FormData(e.currentTarget)
+              const manager = String(f.get('manager'))
+              const owner = String(f.get('owner'))
               const ok = await p.update((s) => {
                 const rec = editPeople(s)
                 const applicant = rec.candidates.find((x) => x.id === c.id)!
@@ -787,8 +798,10 @@ function ReviewCandidate({
                   team: job.unit,
                   branch: 'Elcomware',
                   location: job.location,
-                  manager: s.members[0].id,
+                  manager,
                 })
+                const plans = (rec.onboarding ??= [])
+                plans.unshift(onboardingPlan(s.members, employee, owner, c.start, manager))
                 rec.contracts.unshift({
                   ...newContract(employee),
                   email: c.email,
@@ -798,14 +811,32 @@ function ReviewCandidate({
                 })
                 applicant.status = 'Hired'
                 applicant.employee = employee
-              }, 'Employee created with a draft contract')
+              }, 'Employee, draft contract and onboarding plan created')
               if (ok) openPerson(employee)
             }}
           >
             <label>
-              <input type="checkbox" required /> Candidate acceptance recorded
+              Line manager
+              <select name="manager" required defaultValue={p.state.members[0].id}>
+                {p.state.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} · {m.role}
+                  </option>
+                ))}
+              </select>
             </label>
-            <button className="suite-btn primary">Convert to employee</button>
+            <OwnerPicker p={p} employee="" />
+            <div className="wide suite-row hr-accept">
+              <label>
+                <input type="checkbox" required /> Candidate acceptance recorded
+              </label>
+              <button className="suite-btn primary">Convert to employee</button>
+              <HelpTip label="What conversion creates">
+                Create a draft contract and a six-step onboarding plan. The owner coordinates the start
+                and each assignee sees their own tasks. Team sign-in needs a signed contract and separate
+                approval.
+              </HelpTip>
+            </div>
           </form>
         </section>
       )}

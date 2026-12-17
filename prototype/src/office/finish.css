@@ -299,3 +299,15 @@
     }
   }
 }
+
+@media screen {
+  html .ws-root .ws-group-toggle[data-active] {
+    color: var(--accent);
+    background: var(--well);
+    border-radius: 6px;
+    box-shadow: var(--well-shadow);
+  }
+  html .ws-root .ws-group-toggle[aria-expanded='true'] {
+    color: var(--accent);
+  }
+}

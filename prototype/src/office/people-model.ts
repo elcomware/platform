@@ -98,7 +98,25 @@ export type Voucher = {
   comment: string
   trail: { at: string; by: string; status: string; note: string }[]
 }
+export type OnboardingTask = {
+  id: string
+  title: string
+  assignee: string
+  due: string
+  status: 'To do' | 'In progress' | 'Blocked' | 'Done'
+  note: string
+  completedBy: string
+  completedOn: string
+}
+export type OnboardingPlan = {
+  id: string
+  employee: string
+  owner: string
+  starts: string
+  tasks: OnboardingTask[]
+}
 export type PeopleState = {
+  onboarding?: OnboardingPlan[]
   staff: Employee[]
   jobs: Job[]
   candidates: Candidate[]

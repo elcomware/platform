@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import type { ReactNode } from 'react'
 export type DataColumn<T> = {
   key: string
@@ -20,6 +21,7 @@ export type DataProps<T> = {
   actions?: (row: T) => DataAction[]
   bulk?: DataBulk<T>[]
   title?: string
+  help?: string
   empty?: string
   pageSize?: number
 }
@@ -158,6 +160,7 @@ export function DataTable<T extends { id: string }>({
   rows,
   columns,
   title = 'Records',
+  help,
   empty = 'No records yet.',
   bulk = [],
   actions,
@@ -238,6 +241,7 @@ export function DataTable<T extends { id: string }>({
             {filtered.length}
             {filtered.length !== rows.length ? ' / ' + rows.length : ''}
           </span>
+          {help && <HelpTip label={title}>{help}</HelpTip>}
         </div>
         <label className="et-search">
           <Search size={16} />

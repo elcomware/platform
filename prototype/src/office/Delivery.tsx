@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useBoardCards } from './BoardCards'
 import { useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react'
 import {
@@ -723,6 +724,7 @@ function Directory({ state, show, go, update, member }: Desk) {
       <div className="suite">
         <DataTable
           title="Projects"
+          help="Progress counts completed points, or completed tasks when no points have been assigned. An open project is at risk if its forecast finish is later than the agreed date."
           rows={projects}
           columns={[
             {
@@ -1131,6 +1133,10 @@ function Board(props: Selected) {
               </span>
               {completed} / {points} points delivered
             </small>
+            <HelpTip label="Sprint progress">
+              Completed points reflect tasks marked Done in this sprint. The filters below change which
+              cards you see and leave the sprint total unchanged.
+            </HelpTip>
           </div>
           <p>{project.sprintGoal || 'Set a goal and select the tasks to work on together.'}</p>
         </div>

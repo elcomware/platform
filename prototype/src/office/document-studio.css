@@ -1,6 +1,146 @@
 .ds-studio {
   container: studio / inline-size;
 }
+.ds-studio [role='tabpanel'] {
+  min-width: 0;
+}
+.ds-studio [role='tabpanel'][hidden] {
+  display: none;
+}
+.ds-compose-tools,
+.ds-draft-status,
+.ds-save-actions,
+.ds-label,
+.ds-output,
+.ds-writing-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.ds-compose-tools {
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.ds-save-actions {
+  margin-inline-start: auto;
+}
+.ds-save-actions .suite-btn {
+  padding-inline: 10px;
+  min-height: 36px;
+}
+.ds-draft-status,
+.ds-writing-title > span,
+.ds-output {
+  color: var(--quiet);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.ds-label > svg,
+.ds-writing-title > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.ds-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+.ds-studio .ds-details .ds-controls {
+  gap: 15px;
+  padding: clamp(16px, 2cqi, 24px);
+}
+.ds-details .ds-controls > .ds-label {
+  padding-bottom: 14px;
+  margin: 0;
+  min-height: 40px;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
+}
+.ds-controls .suite-form > label {
+  width: 100%;
+}
+.ds-controls select {
+  text-overflow: ellipsis;
+}
+.ds-continue {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: flex-end;
+}
+.ds-continue .suite-btn {
+  min-height: 42px;
+}
+.ds-writing {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: 124px;
+}
+.ds-writing-title {
+  flex-wrap: nowrap;
+}
+.ds-writing-title strong {
+  font-weight: 580;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  margin-inline-end: auto;
+}
+.ds-writing-title :is(strong, span) {
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ds-writing-title > span {
+  max-width: 35%;
+}
+.ds-writing .ew-editor:not(.re-large) {
+  box-shadow: var(--tile);
+  border-radius: 8px;
+}
+.ds-writing .ew-editor:not(.re-large) :is(.re-code textarea, .re-pad) {
+  min-height: 330px;
+  height: clamp(330px, 100dvh - 370px, 82dvh);
+  max-height: 90dvh;
+  padding: clamp(18px, 3cqi, 44px) clamp(18px, calc((100% - 76ch) / 2), 24%);
+  font-size: 1.075rem;
+  line-height: 1.68;
+}
+.ds-writing .ew-editor:not(.re-large) .re-code textarea {
+  font-size: 0.93rem;
+  padding-inline: clamp(16px, 3cqi, 36px);
+}
+.ds-writing .ew-editor .re-tools :is(button, select) {
+  min-height: 36px;
+}
+.ds-writing .ew-editor .re-tools button {
+  min-width: 34px;
+}
+.ds-writing .ew-editor .re-tools select {
+  font-size: 0.82rem;
+  max-width: 14rem;
+}
+.ds-writing .ew-editor .re-tools {
+  padding: 6px 10px;
+  gap: 5px 10px;
+}
+.ds-output {
+  justify-content: space-between;
+}
+.ds-review {
+  color: var(--accent);
+}
+.ds-output .ds-actions {
+  flex: 0 1 auto;
+}
+.ds-output .ds-actions .suite-btn {
+  white-space: nowrap;
+  font-size: 0.84rem;
+  padding-inline: 11px;
+}
 .ds-studio .ds-split {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
@@ -115,31 +255,29 @@
 .ds-link > label {
   flex: 1 1 140px;
 }
-.ds-proof {
+.ds-split .ds-proof {
   position: sticky;
   top: calc(var(--ws-header, 65px) + 1rem);
   gap: 12px;
 }
-.ds-proof .ds-desk {
-  max-height: calc(100dvh - 285px);
-  min-height: 320px;
-  overflow: auto;
-  background: var(--chip);
-  border: 1px solid var(--rule);
-  box-shadow: var(--cut-frame);
-  padding: clamp(12px, 2vw, 24px);
-  border-radius: 7px;
-  container: paper / inline-size;
+.ds-proof {
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-sheets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  user-select: text;
 }
 .ds-actions > .suite-btn {
   flex: 1 1 auto;
   justify-content: center;
 }
 .ds-paper {
-  max-width: 740px;
   width: 100%;
-  margin: auto;
-  min-height: min(141.4cqw, 1046px);
+  min-height: 1123px;
   box-sizing: border-box;
   box-shadow:
     0 8px 22px #0002,
@@ -147,23 +285,24 @@
   display: flex;
   flex-direction: column;
   color-scheme: light;
-  background: #fffdf9;
+  background: #fff;
   color: var(--d-ink);
   font-family: var(--d-type), serif;
-  font-size: clamp(12px, 2.33cqw, 16px);
+  font-size: 11pt;
   line-height: 1.57;
-  padding: 8%;
+  padding: 17mm 18mm;
   overflow-wrap: anywhere;
 }
 .ds-paper header {
   display: flex;
-  gap: 1em;
+  gap: 1.5em;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  border-bottom: 2px solid var(--d-accent);
-  padding-bottom: 1.5em;
-  margin-bottom: 1.8em;
+  border-bottom: 1px solid color-mix(in srgb, var(--d-ink) 22%, transparent);
+  background: linear-gradient(var(--d-accent), var(--d-accent)) left bottom/5.5em 3px no-repeat;
+  padding-bottom: 1.65em;
+  margin-bottom: 1.7em;
 }
 .ds-paper header > div {
   display: flex;
@@ -173,8 +312,8 @@
 }
 .ds-paper header img {
   display: block;
-  max-width: 6.5em;
-  max-height: 3.25em;
+  max-width: 6em;
+  max-height: 3em;
   object-fit: contain;
 }
 .ds-paper header strong {
@@ -182,12 +321,14 @@
     740 1.18em/1.18 Arial,
     sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 .ds-paper header small {
   color: inherit;
   white-space: pre-line;
   max-width: 22em;
+  margin-inline-start: auto;
+  text-align: end;
   font:
     normal 0.8em/1.42 Arial,
     sans-serif;
@@ -195,23 +336,21 @@
 .ds-paper.ds-Band header {
   background: var(--d-ink);
   color: white;
-  margin: -9.52% -9.52% 2.5em;
-  padding: 7.5% 9.52% 6%;
-  border-bottom-width: 5px;
-}
-.ds-paper.ds-Editorial {
-  border-top: 4px solid var(--d-accent);
+  padding: 5%;
+  border-bottom: 4px solid var(--d-accent);
 }
 .ds-paper.ds-Editorial header {
-  border-bottom-style: double;
-  border-bottom-width: 4px;
+  background: none;
+  border-block: 1px solid var(--d-accent);
+  border-top-width: 4px;
+  padding-top: 1.5em;
 }
 .ds-code {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 2.6em;
+  margin-bottom: 2.8em;
   text-transform: uppercase;
   letter-spacing: 0.075em;
   font:
@@ -223,9 +362,7 @@
   font-weight: 700;
   margin-bottom: 1.1em;
 }
-.ds-sheet .ds-paper h2,
-.ds-studio .ds-paper h2,
-.ds-print .ds-paper h2 {
+.ds-sheets .ds-paper h2 {
   font:
     700 1.58em/1.16 var(--d-type),
     serif;
@@ -234,18 +371,19 @@
   margin: 0 0 1em;
   text-wrap: balance;
 }
-.ds-studio .ds-paper.ds-Editorial h2,
-.ds-print .ds-paper.ds-Editorial h2 {
+.ds-sheets .ds-paper.ds-Editorial h2 {
   font-size: 2.35em;
 }
-.ds-studio .ds-paper h3,
-.ds-print .ds-paper h3 {
+.ds-sheets .ds-paper h3 {
   font:
     700 1.12em/1.28 var(--d-type),
     serif;
   margin: 1.35em 0 0.38em;
   color: inherit;
   break-after: avoid;
+}
+.ds-sheets .ds-paper .ds-copy > :first-child {
+  margin-top: 0;
 }
 .ds-paper .ds-copy p {
   white-space: pre-wrap;
@@ -269,16 +407,21 @@
   border-block: 1px dashed var(--d-accent);
 }
 .ds-signature {
-  margin: 1.7em 0 3em;
+  margin: 2.1em 0 3.4em;
   display: grid;
   break-inside: avoid;
 }
 .ds-signature strong {
-  margin-top: 0.55em;
+  margin-top: 0.75em;
+}
+.ds-signature span {
+  font:
+    normal 0.87em/1.56 Arial,
+    sans-serif;
 }
 .ds-paper footer {
   margin-top: auto;
-  padding-top: 1em;
+  padding-top: 1.1em;
   border-top: 1px solid var(--d-accent);
   display: grid;
   gap: 0.45em;
@@ -290,29 +433,100 @@
 .ds-print {
   display: none;
 }
-@container studio (max-width:850px) {
-  .ds-studio .ds-split {
+@container studio (max-width:900px) {
+  .ds-studio .ds-split,
+  .ds-details {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ds-proof {
+  .ds-split .ds-proof {
     position: static;
   }
-  .ds-proof .ds-desk {
-    max-height: none;
+  .ds-writing .ew-editor:not(.re-large) .re-pad {
+    padding: 24px;
   }
 }
-@container studio (max-width:460px) {
+@container studio (max-width:650px) {
+  .ds-studio .ds-studio-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 8px;
+  }
+  html .ws-root .ds-studio-head .suite-tabs {
+    display: flex;
+    gap: 2px;
+    flex-wrap: nowrap;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+  }
+  html .ws-root .ds-studio-head .suite-tabs button {
+    flex: auto;
+    font-size: 0.78rem;
+    min-height: 40px;
+    min-width: 0;
+    padding: 7px 4px;
+    white-space: nowrap;
+  }
+  .ds-studio-head .ds-blank {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .ds-blank span {
+    display: none;
+  }
+  .ds-studio .ds-compose-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-compose-tools .ds-save-actions {
+    margin: 0;
+  }
+  .ds-save-actions .suite-btn {
+    flex: 1 0 auto;
+    min-height: 40px;
+  }
+  .ds-writing .ew-editor:not(.re-large) .re-pad {
+    padding: 16px;
+    min-height: 260px;
+    height: max(260px, 48dvh);
+    font-size: 1rem;
+  }
+  .ds-writing .ew-editor .re-tools {
+    padding: 5px;
+    gap: 4px;
+  }
+  .ds-writing .ew-editor .re-tools select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .ds-writing-title > span {
+    display: none;
+  }
   .ds-controls .suite-form {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ds-paper header {
+  .ds-continue .suite-btn {
+    width: 100%;
+  }
+  .ds-output .ds-actions {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
-  .ds-paper header strong {
-    font-size: 1em;
+  .ds-output .ds-actions .suite-btn {
+    white-space: normal;
   }
-  .ds-code {
-    margin-bottom: 1.55em;
+}
+@container studio (max-width: 440px) {
+  .ds-studio-head .suite-tabs svg {
+    display: none;
+  }
+}
+@container studio (max-width: 318px) {
+  html .ws-root .ds-studio-head .suite-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media print {
@@ -334,12 +548,18 @@
     display: block;
     page: studio;
   }
-  .ds-print .ds-paper {
+  .ds-print .ds-sheets {
     display: block;
+  }
+  .ds-print .ds-paper + .ds-paper {
+    break-before: page;
+  }
+  .ds-print .ds-paper {
+    display: flex;
     margin: 0;
     padding: 0;
     max-width: none;
-    min-height: 0;
+    min-height: 262mm;
     box-shadow: none;
     font-size: 11pt;
     background: #fff;

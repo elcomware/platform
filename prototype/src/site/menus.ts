@@ -1,3 +1,4 @@
+import { careersLink } from '../../scripts/careers.mjs'
 import type { Lang } from '../office/model'
 
 type Translation = Record<Lang, string>
@@ -31,6 +32,7 @@ export const publicContact = {
 }
 export type PublicContact = typeof publicContact
 export type MenuConfig = {
+  careersAdded?: boolean
   contact?: PublicContact
   header: MenuGroup[]
   footer: MenuGroup[]
@@ -279,6 +281,7 @@ const about = group('about', 'About us', 'À propos', 'people', '/en/about/', [
     ),
   ]),
   column('contact', 'Work with us', 'Travailler ensemble', 'briefcase', '/en/contact/', [
+    careersLink('header'),
     link(
       'brief',
       'Start a project',
@@ -399,6 +402,7 @@ function directory(id: string, en: string, fr: string, icon: string, href: strin
   return group(id, en, fr, icon, href, [column(id + '-links', en, fr, icon, href, links)])
 }
 export const defaultMenus: MenuConfig = {
+  careersAdded: true,
   contact: publicContact,
   header: [services, work, about, journal, workspace],
   footer: [
@@ -419,6 +423,7 @@ export const defaultMenus: MenuConfig = {
       link('foot-about', 'About us', 'À propos', 'people', '/en/about/'),
       link('foot-work', 'Explore our work', 'Nos projets', 'folder', '/en/work/'),
       link('foot-journal', 'Studio journal', 'Journal du studio', 'pen', '/en/insights/'),
+      careersLink('footer'),
       link('foot-method', 'How we work', 'Notre méthode', 'compass', '/en/about/#method'),
     ]),
     directory('foot-resources', 'Resources', 'Ressources', 'book', '/en/resources/', [

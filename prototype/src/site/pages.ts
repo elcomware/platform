@@ -305,6 +305,17 @@ export const templates: Template[] = [
     stage('develop', 'Develop', 1),
     stage('deploy', 'Deploy', 2),
   ]),
+  template(
+    'careers',
+    'Careers',
+    'Carrières',
+    [
+      intro,
+      { id: 'roles', name: 'Open positions and applications', selector: '#open-positions' },
+      { id: 'joining', name: 'Joining the team', selector: '.career-welcome', title: 'h2', text: 'p' },
+    ],
+    '.career-page',
+  ),
   template('insights', 'Journal', 'Journal', [
     intro,
     { id: 'articles', name: 'Article list', selector: '[data-insights]', edit: 'cms' },

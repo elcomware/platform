@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import {
   ArrowDown,
@@ -453,9 +454,6 @@ function Editor({
             onChange={(e) => onValue(e.target.value)}
           />
         )}
-        {k === 'text' && !native && (
-          <small>Use a blank line for paragraphs. Start each list item with “- ”.</small>
-        )}
       </label>
     )
   }
@@ -630,6 +628,11 @@ function Editor({
             <span>
               <FilePenLine size={17} />
               Section editor
+              <HelpTip label="Section editor">
+                {native
+                  ? 'Leave fields empty to keep the original wording. Use the outline to move or hide this section and preview the result.'
+                  : 'Separate paragraphs with a blank line. Start each list item with a hyphen and a space. Empty French fields use the English version.'}
+              </HelpTip>
             </span>
             <div className="pg-tabs" role="group" aria-label="Editing language">
               {(['en', 'fr'] as const).map((code) => (
@@ -707,9 +710,7 @@ function Editor({
                       </div>
                     </div>
                   )}
-                  {!!(native.marker || native.title || native.text) && (
-                    <p>Leave a field empty to keep the original wording.</p>
-                  )}
+
                   {native.marker && field('marker')}
                   {native.title && field('title')}
                   {native.text && field('text')}
@@ -753,7 +754,6 @@ function Editor({
                   </div>
                   {tab === 'copy' ? (
                     <div className="pg-form pg-flush">
-                      {lang === 'fr' && <p>Any empty field uses the English version.</p>}
                       {chosen.kind === 'download' && (
                         <label>
                           Document

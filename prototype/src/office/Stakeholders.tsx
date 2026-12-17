@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, type SubmitEvent } from 'react'
 import { ArrowLeft, ArrowRight, ChartColumn, Plus, UsersRound } from 'lucide-react'
 import { methods, stakeResult } from '../../scripts/strategy.mjs'
@@ -635,11 +636,13 @@ export function Stakeholders({
     <>
       <div className="suite-head">
         <div>
-          <h3>Who benefits from better work?</h3>
-          <p className="suite-muted">
-            We build customised solutions that help people work better. Each commitment connects that
-            purpose to an annual objective.
-          </p>
+          <div className="suite-row">
+            <h3>Who benefits from better work?</h3>
+            <HelpTip label="Stakeholder commitments">
+              Link each group’s interest to an annual objective. For example, record dividends as a
+              shareholder outcome and review the underlying statements in Finance.
+            </HelpTip>
+          </div>
         </div>
         {admin && (
           <div className="suite-row">
@@ -680,6 +683,7 @@ export function Stakeholders({
       <StakeholderSummary rows={selected} />
       <DataTable
         title="Stakeholder interests"
+        help="A positive gap means the result exceeded the target, including measures where lower is better. Percentage gaps use percentage points (pp). A result of 81% against an 85% minimum is 4 pp short."
         rows={selected}
         empty={
           !goals.length
@@ -730,10 +734,6 @@ export function Stakeholders({
           ...(admin ? [{ label: 'Edit stake', run: () => open('form', r) }] : []),
         ]}
       />
-      <small>
-        Positive gaps show performance beyond the target. Percentage gaps use percentage points (pp).
-        Dividend outcomes belong to shareholders. Financial statements and ratios are in Finance.
-      </small>
     </>
   )
 }

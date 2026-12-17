@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { ContactFields, menuDraftKey } from './ContactFields'
 import { contactIssue } from '../../scripts/contact.mjs'
 import { useMemo, useRef, useState } from 'react'
@@ -790,11 +791,12 @@ function Builder({ state, member, update, go }: PanelProps) {
         <p className="cms-help">
           <Globe2 size={16} />
           <span>
-            Both menus share their structure across languages. For regional translations, open{' '}
+            <HelpTip label="Menu translations">
+              All languages use the same menu structure. Edit the regional wording in Locales.
+            </HelpTip>{' '}
             <button type="button" className="cms-link" onClick={() => go('locales')}>
               Locales
             </button>
-            .
           </span>
         </p>
       </fieldset>

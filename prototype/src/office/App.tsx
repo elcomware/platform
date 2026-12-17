@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, type SubmitEvent } from 'reac
 import { createRoot } from 'react-dom/client'
 import {
   Building2,
+  ClipboardCheck,
   Target,
   ChartGantt,
   Contact,
@@ -58,7 +59,8 @@ import {
 } from './SignIn'
 import { People } from './People'
 import { Careers } from './Careers'
-import { Strategy, StrategyPulse } from './Strategy'
+import { Strategy } from './Strategy'
+import { HelpTip, WorkspaceTooltips } from './HelpTip'
 import { Reviews } from './Reviews'
 import { Units } from './Units'
 import { DocumentStudio } from './DocumentStudio'
@@ -218,10 +220,9 @@ function Workspace({
     [notice, setNotice] = useState(''),
     [search, setSearch] = useState('')
   const [compact, setCompact] = useState(false)
-  const [expanded, setExpanded] = useState<string | undefined>(() => groupFor(path.view) || undefined)
+  const [expanded, setExpanded] = useState(() => groupFor(path.view) || '')
   useEffect(() => {
-    const section = groupFor(path.view)
-    if (section) setExpanded(section)
+    setExpanded(groupFor(path.view) || '')
     setOpen(false)
     setSearch('')
   }, [path])
@@ -339,7 +340,7 @@ function Workspace({
   const me = state.members.find((x) => x.id === member)
   const can = (target: View) => (portal ? target === 'portal' : !!me && allowed(me.role, target))
   const director = can('settings')
-  const currentGroup = expanded ?? (can('board') ? 'Delivery' : can('cms') ? 'Publishing' : 'CRM')
+  const onboarding = view === 'people' && (id === 'onboarding' || id.startsWith('onboarding-'))
   const authorised = can(view)
   const visibleSections = sections
     .map((section) => ({
@@ -394,6 +395,7 @@ function Workspace({
   if (portal)
     return (
       <div className="ws-portal-root">
+        <WorkspaceTooltips />
         {error && (
           <div className="ws-error" role="alert">
             {error} <button onClick={refresh}>Refresh</button>
@@ -415,9 +417,13 @@ function Workspace({
         <button onClick={() => enter(null)}>Sign out</button>
       </div>
     )
-  const title = items.find(([v]) => v === view)![1]
+  const title = onboarding ? 'Onboarding' : items.find(([v]) => v === view)![1]
   const unread = state.messages.filter((x) => !x.read && x.from === 'client').length
   const results: [string, View, string][] = [
+    ['Onboarding', 'people', 'onboarding'],
+    ...(director || me.role === 'People Officer'
+      ? [['Hiring and applications', 'people', 'hiring'] as [string, View, string]]
+      : []),
     ...items.filter(([v]) => v !== 'client').map(([v, name]) => [name, v, ''] as [string, View, string]),
     ...(state.tickets || []).map((x) => [x.title, 'support', x.id] as [string, View, string]),
     ...state.quotes.map((x) => [x.title, 'proposals', x.id] as [string, View, string]),
@@ -444,6 +450,7 @@ function Workspace({
   const client = authorised && view === 'client'
   return (
     <div className={'ws-root' + (client ? ' ws-preview' : compact ? ' ws-compact' : '')}>
+      <WorkspaceTooltips key={view + id} />
       {!client && (
         <>
           {open && (
@@ -462,7 +469,9 @@ function Workspace({
             aria-label="Workspace menu"
             onKeyDown={(event) => {
               if (!open || event.key !== 'Tab') return
-              const links = event.currentTarget.querySelectorAll('a')
+              const links = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>('a,button'),
+              ).filter((control) => control.getClientRects().length && !control.matches(':disabled'))
               const first = links[0],
                 last = links[links.length - 1]
               if (event.shiftKey && event.target === first) {
@@ -485,12 +494,13 @@ function Workspace({
             </div>
             <nav aria-label="Workspace navigation">
               {visibleSections.map(({ name, links }, index) => {
-                const visible = currentGroup === name || !name
+                const visible = expanded === name || !name
                 return (
                   <div key={name} className="ws-group">
                     {name && (
                       <button
                         className="ws-group-toggle"
+                        data-active={(groupFor(view) === name && !visible) || undefined}
                         aria-controls={'ws-group-' + index}
                         aria-expanded={visible}
                         onClick={() => setExpanded(visible ? '' : name)}
@@ -503,20 +513,36 @@ function Workspace({
                       id={'ws-group-' + index}
                       className={visible ? 'ws-group-links' : 'ws-group-links folded'}
                     >
-                      {links.map(([key, label, Icon]) => (
-                        <a
-                          key={key}
-                          onClick={() => setOpen(false)}
-                          title={label}
-                          aria-label={label}
-                          href={'#' + key}
-                          aria-current={key === view ? 'page' : undefined}
-                        >
-                          <Icon size={17} />
-                          <span>{label}</span>
-                          {key === 'inbox' && unread > 0 && <b>{unread}</b>}
-                        </a>
-                      ))}
+                      {links.flatMap(([key, label, Icon]) => {
+                        const link = (
+                          name: string,
+                          href: string,
+                          Glyph: LucideIcon,
+                          current: boolean,
+                        ) => (
+                          <a
+                            key={href}
+                            onClick={() => setOpen(false)}
+                            data-tip={compact ? name : undefined}
+                            aria-label={name}
+                            href={href}
+                            aria-current={current ? 'page' : undefined}
+                          >
+                            <Glyph size={17} />
+                            <span>{name}</span>
+                            {key === 'inbox' && unread > 0 && <b>{unread}</b>}
+                          </a>
+                        )
+                        const main = link(
+                          label,
+                          key === 'careers' ? '/en/careers/' : '#' + key,
+                          Icon,
+                          key === view && !onboarding,
+                        )
+                        return key === 'people'
+                          ? [main, link('Onboarding', '#people/onboarding', ClipboardCheck, onboarding)]
+                          : [main]
+                      })}
                     </div>
                   </div>
                 )
@@ -626,7 +652,7 @@ function Workspace({
             {can('ecosystem') && (
               <a
                 className="ws-guide"
-                title="How the workspace works"
+                data-tip="How the workspace works"
                 aria-label="Workspace walkthrough"
                 href="#ecosystem/journey"
               >
@@ -637,7 +663,7 @@ function Workspace({
               <a
                 className="ws-alert"
                 href="#inbox"
-                title="View inbox"
+                data-tip="View inbox"
                 aria-label={'Inbox, ' + unread + ' unread'}
               >
                 <Bell size={18} />
@@ -681,7 +707,7 @@ function Workspace({
             </label>
             <button
               className="ws-signout"
-              title="Sign out"
+              data-tip="Sign out"
               aria-label="Sign out"
               disabled={busy}
               onClick={() => switchMember('')}
@@ -712,12 +738,11 @@ function Workspace({
           {!authorised ? (
             <AccessDenied role={me.role} title={title} />
           ) : view === 'overview' ? (
-            <>
-              {director ? <Dashboard {...props} /> : <RoleDesk {...props} links={items} />}
-              <div style={{ marginTop: 20 }}>
-                <StrategyPulse {...props} />
-              </div>
-            </>
+            director ? (
+              <Dashboard {...props} />
+            ) : (
+              <RoleDesk {...props} links={items} />
+            )
           ) : view === 'strategy' ? (
             <Strategy {...props} />
           ) : view === 'units' ? (
@@ -829,7 +854,13 @@ function Preferences({ state, member, update, reset, id, go }: PanelProps & { re
         {active === 'access' && (
           <section>
             <div className="suite-head">
-              <h2>Team access</h2>
+              <div className="suite-row">
+                <h2>Team access</h2>
+                <HelpTip label="team access">
+                  Each role controls the screens and records a team member can use. Select a name in the
+                  workspace header to try that person’s view.
+                </HelpTip>
+              </div>
               <input
                 type="search"
                 placeholder="Find name or role"
@@ -838,10 +869,7 @@ function Preferences({ state, member, update, reset, id, go }: PanelProps & { re
                 onChange={(e) => filter(e.target.value)}
               />
             </div>
-            <p>
-              Choose a role for each person. Use the team selector in the header to try their workspace.
-              Changes save immediately. All identities are simulated in this private demo.
-            </p>
+            <p>Role changes save immediately. All accounts are simulated.</p>
             <div className="ws-seat-grid">
               {state.members
                 .filter((m) => (m.name + ' ' + m.role).toLowerCase().includes(term.trim().toLowerCase()))

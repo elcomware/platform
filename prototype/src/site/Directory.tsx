@@ -140,7 +140,7 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
     const { cta } = config
     if (
       cta.hidden ||
-      ['contact', 'discover', 'develop', 'deploy', 'letterhead', 'pricing'].includes(path)
+      ['contact', 'careers', 'discover', 'develop', 'deploy', 'letterhead', 'pricing'].includes(path)
     )
       return null
     return (
@@ -247,7 +247,6 @@ export function Directory({ slot, lang, path, config }: DirectoryProps) {
         <span>
           © {new Date().getUTCFullYear()} {info.organisation || 'Elcomware'}
         </span>
-        <a href="/office/#careers">{fr ? 'Carrières' : 'Careers'}</a>
         <a href={home + 'privacy/'}>{fr ? 'Confidentialité' : 'Privacy'}</a>
         <a href="#top" className="foot-up">
           {fr ? 'Haut de page' : 'Back to top'}

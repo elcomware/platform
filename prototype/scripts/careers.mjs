@@ -91,3 +91,52 @@ export function submitApplication(state, body) {
   })
   return true
 }
+
+// The public header and footer share one destination, including menus stored
+// by earlier releases when the only careers link pointed at the staff portal.
+export function careersLink(zone) {
+  return {
+    id: zone === 'header' ? 'careers' : 'foot-careers',
+    en: 'Careers',
+    fr: 'Carrières',
+    href: '/en/careers/',
+    icon: 'briefcase',
+    hidden: false,
+    ...(zone === 'header'
+      ? {
+          desc: {
+            en: 'Find an open role and see how we hire.',
+            fr: 'Découvrez nos offres et les étapes du recrutement.',
+          },
+        }
+      : {}),
+  }
+}
+
+export function upgradeCareersLinks(menu) {
+  if (menu.careersAdded) return
+  const groups = [...menu.header, ...menu.footer]
+  const columns = groups.flatMap((g) => g.columns)
+  const existing = new Set(
+    [menu.cta, ...groups, ...columns, ...columns.flatMap((c) => c.links)].map((i) => i.id),
+  )
+  for (const [zone, parent, column, prior] of [
+    ['header', 'about', 'contact', 'brief,client'],
+    ['footer', 'foot-studio', 'foot-studio-links', 'foot-about,foot-work,foot-journal,foot-method'],
+  ]) {
+    const group = menu[zone].find((g) => g.id === parent)
+    const links = group?.columns.find((c) => c.id === column)?.links
+    const entry = careersLink(zone)
+    // Keep customised menus and intentional removals intact. Only upgrade the
+    // original columns and skip any area with a separate careers destination.
+    if (!links || links.map((l) => l.id).join(',') !== prior || existing.has(entry.id)) continue
+    if (
+      menu[zone].some((g) =>
+        g.columns.some((c) => c.links.some((l) => /^\/(?:en|fr)\/careers\//.test(l.href))),
+      )
+    )
+      continue
+    links.splice(zone === 'header' ? 0 : 3, 0, entry)
+  }
+  menu.careersAdded = true
+}

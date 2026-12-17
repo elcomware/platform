@@ -14,7 +14,8 @@ import {
 } from 'lucide-react'
 import { layouts } from '../site/pages'
 import { allowed, profile } from '../../scripts/roles.mjs'
-import { DayPlan } from './DayPlan'
+import { DashboardGrid } from './dashboard-layout'
+import { HelpTip } from './HelpTip'
 import { type PanelProps, type Task, type View } from './model'
 
 type Links = [View, string, LucideIcon, string?][]
@@ -151,6 +152,9 @@ export function ProjectProgress({ state, id }: PanelProps) {
       <header>
         <h2>
           <Eye size={17} /> Delivery progress
+          <HelpTip label="About project access">
+            The delivery team manages project details and assignments.
+          </HelpTip>
         </h2>
         {id ? (
           <a href="#projects">
@@ -160,7 +164,6 @@ export function ProjectProgress({ state, id }: PanelProps) {
           <small>Read-only</small>
         )}
       </header>
-      <p>The delivery team manages project details and assignments.</p>
       {projects.map((p) => {
         const tasks = state.tasks.filter((t) => t.projectId === p.id)
         const count = tasks.filter((t) => t.status === 'Done').length
@@ -197,10 +200,41 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
   const { state } = props
   const info = profile(me.role)
   const has = (view: View) => allowed(me.role, view)
-  const summaries: [View, string, number, number][] = []
-  const measure = <T,>(view: View, label: string, rows: T[], check: (row: T) => boolean) => {
+  const summaries: [View, string, number, number, string][] = []
+  const measure = <T,>(view: View, label: string, rows: T[], check: (row: T) => boolean, path = '') => {
     if (has(view) && summaries.length < 4)
-      summaries.push([view, label, rows.filter(check).length, rows.length])
+      summaries.push([view, label, rows.filter(check).length, rows.length, path])
+  }
+  if (me.role === 'People Officer') {
+    measure(
+      'people',
+      'Applications in review',
+      state.people?.candidates ?? [],
+      (c) => c.status === 'In review',
+      '/hiring',
+    )
+    measure(
+      'people',
+      'Active onboarding',
+      state.people?.onboarding ?? [],
+      (p) => p.tasks.some((t) => t.status !== 'Done'),
+      '/onboarding',
+    )
+    measure(
+      'people',
+      'Leave requests',
+      state.people?.leave ?? [],
+      (l) => l.status === 'Requested',
+      '/leave',
+    )
+  }
+  if (me.role === 'Finance Officer') {
+    measure(
+      'payroll',
+      'Awaiting approval',
+      state.payroll?.vouchers ?? [],
+      (v) => v.status === 'Submitted',
+    )
   }
   measure('finance', 'Open invoices', state.invoices || [], (i) => i.status !== 'Paid')
   measure('crm', 'Open enquiries', state.leads, (l) => !['Won', 'Lost'].includes(l.stage))
@@ -219,6 +253,13 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
   )
   const mine = state.tasks.filter((t) => t.assignee === props.member)
   measure('mine', 'My open tasks', mine, (t) => t.status !== 'Done')
+  if (me.role !== 'People Officer') {
+    const actions = (state.people?.onboarding ?? []).flatMap((p) =>
+      p.tasks.filter((t) => t.assignee === me.id),
+    )
+    if (actions.length)
+      measure('people', 'Onboarding tasks', actions, (t) => t.status !== 'Done', '/onboarding')
+  }
   const shortcuts = links.filter(
     ([view]) => has(view) && !['overview', 'mine', 'client', 'portal'].includes(view),
   )
@@ -240,50 +281,46 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
           </div>
         )}
       </div>
-      {shortcuts.length ? (
-        <div className="db-layout">
-          <div className="db-main">
-            <div className="db-totals">
-              {summaries.map(([view, label, n, total]) => {
-                const Icon = links.find(([id]) => id === view)![2]
-                return (
-                  <a key={view} href={'#' + view} className="db-box">
-                    <span>
-                      {label}
-                      <Icon size={16} />
-                    </span>
-                    <strong>
-                      {n} <small>/ {total}</small>
-                    </strong>
-                    <span className="db-meter">
-                      <span style={{ width: total ? (n / total) * 100 + '%' : '0%' }} />
-                    </span>
-                  </a>
-                )
-              })}
-            </div>
-            <DayPlan {...props} />
-            <Assignments {...props} />
-          </div>
-          <aside className="ra-panel ra-access">
-            <h2>My access</h2>
-            <p>{info.summary}</p>
-            {shortcuts.map(([view, label, Icon]) => (
-              <a href={'#' + view} key={view}>
-                <Icon size={16} />
+      <div className="db-totals">
+        {summaries.map(([view, label, n, total, path]) => {
+          const Icon = links.find(([id]) => id === view)![2]
+          return (
+            <a key={view + path} href={'#' + view + path} className="db-box" title={n + ' of ' + total}>
+              <span>
                 {label}
-                <ArrowRight size={14} />
-              </a>
-            ))}
-          </aside>
-        </div>
-      ) : (
-        <div className="ra-volunteer">
-          <p>{info.summary}</p>
-          <DayPlan {...props} />
-          <Assignments {...props} />
-        </div>
-      )}
+                <Icon size={16} />
+              </span>
+              <strong>
+                {n} <small>/ {total}</small>
+              </strong>
+              <span className="db-meter">
+                <span style={{ width: total ? (n / total) * 100 + '%' : '0%' }} />
+              </span>
+            </a>
+          )
+        })}
+      </div>
+      <DashboardGrid
+        panel={props}
+        work={<Assignments {...props} />}
+        insight={
+          <section className="ra-panel ra-access">
+            <div className="db-caption">
+              <h2>My access</h2>
+              <HelpTip label="About this role">{info.summary}</HelpTip>
+            </div>
+            <div className="ra-links">
+              {shortcuts.map(([view, label, Icon]) => (
+                <a href={'#' + view} key={view}>
+                  <Icon size={16} />
+                  {label}
+                  <ArrowRight size={14} />
+                </a>
+              ))}
+            </div>
+          </section>
+        }
+      />
     </div>
   )
 }
@@ -291,8 +328,12 @@ export function RoleDesk({ links, ...props }: PanelProps & { links: Links }) {
 export function Permissions({ roles, links }: { roles: string[]; links: Links }) {
   return (
     <section className="ra-matrix">
-      <h2>Role permissions</h2>
-      <p>Expand a role to see the tools its members can open.</p>
+      <div className="db-caption">
+        <h2>Role permissions</h2>
+        <HelpTip label="About role permissions">
+          Expand a role to see the tools its members can open.
+        </HelpTip>
+      </div>
       {roles.map((role) => {
         const views = links.filter(([id]) => id !== 'client' && allowed(role, id))
         return (

@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
   Activity,
@@ -293,7 +294,14 @@ function Health({ s, jump }: { s: Result; jump: (key: string) => void }) {
         />
         <section className="suite-card">
           <div className="suite-head">
-            <h3>Key ratios</h3>
+            <div className="suite-row">
+              <h3>Key ratios</h3>
+              <HelpTip label="Key ratios">
+                The current ratio compares current assets with current liabilities. Net margin shows
+                profit as a share of revenue. Debt to equity compares borrowing with equity. A dash means
+                the denominator is zero or negative.
+              </HelpTip>
+            </div>
             <button className="suite-btn" onClick={() => jump('Ratios')}>
               All ratios <ChevronRight size={14} />
             </button>
@@ -306,7 +314,6 @@ function Health({ s, jump }: { s: Result; jump: (key: string) => void }) {
                 <strong>{percent(v.value, v.unit)}</strong>
               </div>
             ))}
-          <small>— indicates no positive denominator.</small>
         </section>
       </div>
     </>
@@ -772,20 +779,12 @@ function Accounts(p: Props) {
               )}
               {tab === 'Project ROI' && (
                 <>
-                  <section className="suite-card">
-                    <h3>Return on recorded project costs</h3>
-                    <p>
-                      ROI divides invoiced revenue less direct costs by direct costs for this period.
-                      Margin divides the same result by revenue. Amounts due are closing balances. Shared
-                      overhead and unallocated payroll are excluded.
-                    </p>
-                    <small>
-                      Use a project cost or project supplier bill in the journal. A missing cost gives no
-                      return figure.
-                    </small>
-                  </section>
+                  <small className="suite-muted">
+                    Direct project costs only. Shared overheads and unallocated payroll are excluded.
+                  </small>
                   <DataTable
                     title="Project returns"
+                    help="Subtract direct costs from invoiced revenue. Divide that result by direct costs for ROI or by revenue for margin. To see ROI, record a project cost or supplier bill in the journal. Amounts due are closing balances."
                     rows={s.projectRows}
                     columns={[
                       { key: 'name', label: 'Project', value: (r) => r.name },
@@ -855,12 +854,9 @@ function Accounts(p: Props) {
               )}
               {tab === 'Ratios' && (
                 <>
-                  <p className="suite-muted">
-                    Results use period activity and closing balances, without annualisation. A dash
-                    indicates a zero or negative denominator.
-                  </p>
                   <DataTable
                     title="Financial ratios"
+                    help="Ratios use activity in the selected period and balances at its close. Results are not annualised. A dash means the denominator is zero or negative."
                     rows={s.ratios}
                     columns={[
                       { key: 'id', label: 'Measure', value: (r) => r.id },

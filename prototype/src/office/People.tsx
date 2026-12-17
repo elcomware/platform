@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { OrgChart } from './OrgChart'
+import { Onboarding, OnboardingSummary } from './Onboarding'
+import { HelpTip } from './HelpTip'
 import {
   UsersRound,
+  ClipboardCheck,
   FolderKanban,
   Network,
   CalendarDays,
@@ -31,24 +34,25 @@ import './people.css'
 export type { PeopleState, PayrollState, Employee } from './people-model'
 export { staffDirectory } from './people-model'
 
-type Section = 'Directory' | 'Organisation' | 'Hiring' | 'Open roles' | 'Annual leave'
 const tabs = [
-  ['Directory', UsersRound],
-  ['Organisation', Network],
-  ['Hiring', FolderKanban],
-  ['Open roles', BriefcaseBusiness],
-  ['Annual leave', CalendarDays],
+  ['Directory', UsersRound, ''],
+  ['Organisation', Network, 'organisation'],
+  ['Hiring', FolderKanban, 'hiring'],
+  ['Open roles', BriefcaseBusiness, 'roles'],
+  ['Onboarding', ClipboardCheck, 'onboarding'],
+  ['Annual leave', CalendarDays, 'leave'],
 ] as const
 export function People(p: PanelProps) {
   const { hr, staff } = context(p)
-  const [tab, setTab] = useState<Section>(p.id === 'organisation' ? 'Organisation' : 'Directory')
-  const [chartFocus, focus] = useState('')
-  const [selected, setSelected] = useState(p.id)
-  const select = (id: string) => {
-    setSelected(id)
-    setTab('Directory')
-  }
-  const person = staff.find((m) => m.id === selected)
+  const available = tabs.filter(([key]) => key !== 'Hiring' || hr)
+  const tab =
+    available.find(
+      ([, , route]) =>
+        p.id === route ||
+        ((route === 'onboarding' || route === 'organisation') && p.id.startsWith(route + '-')),
+    )?.[0] ?? 'Directory'
+  const select = (id: string) => p.go('people', id)
+  const person = staff.find((m) => m.id === p.id)
   if (p.view === 'payroll')
     return (
       <div className="suite people-desk">
@@ -59,21 +63,12 @@ export function People(p: PanelProps) {
     <div className="suite people-desk">
       <div className="suite-head">
         <div className="suite-tabs" aria-label="People views">
-          {tabs
-            .filter(([key]) => key !== 'Hiring' || hr)
-            .map(([key, Icon]) => (
-              <button
-                key={key}
-                aria-pressed={tab === key}
-                onClick={() => {
-                  setSelected('')
-                  setTab(key)
-                }}
-              >
-                <Icon size={15} />
-                {key}
-              </button>
-            ))}
+          {available.map(([key, Icon, route]) => (
+            <button key={key} aria-pressed={tab === key} onClick={() => select(route)}>
+              <Icon size={15} />
+              {key}
+            </button>
+          ))}
         </div>
         <button className="suite-btn" onClick={() => p.go('payroll')}>
           <ReceiptText size={16} />
@@ -83,7 +78,9 @@ export function People(p: PanelProps) {
       {tab === 'Hiring' || tab === 'Open roles' ? (
         <Hiring key={tab} p={p} board={tab === 'Open roles'} openPerson={select} />
       ) : tab === 'Organisation' ? (
-        <OrgChart p={p} select={select} initial={chartFocus} onFocus={focus} />
+        <OrgChart p={p} select={select} initial={p.id.slice('organisation-'.length)} />
+      ) : tab === 'Onboarding' ? (
+        <Onboarding p={p} employee={p.id.slice('onboarding-'.length)} />
       ) : tab === 'Annual leave' ? (
         <Leave p={p} />
       ) : person ? (
@@ -92,10 +89,7 @@ export function People(p: PanelProps) {
           p={p}
           e={person}
           select={select}
-          showChart={() => {
-            focus(person.id)
-            setTab('Organisation')
-          }}
+          showChart={() => select('organisation-' + person.id)}
         />
       ) : (
         <Directory p={p} select={select} />
@@ -109,11 +103,12 @@ function Directory({ p, select }: Browse) {
   return (
     <>
       <div className="suite-head">
-        <div>
+        <div className="suite-row">
           <h2>People directory</h2>
-          <p className="suite-muted">
-            Open a colleague’s name to see their reporting line, team and location.
-          </p>
+          <HelpTip label="About the directory">
+            Open a name to see the team and reporting line. An accepted offer creates an employee profile
+            and a named onboarding owner. Workspace access is managed separately.
+          </HelpTip>
         </div>
         <button className="suite-btn" onClick={() => select(p.member)}>
           My profile <ArrowRight size={16} />
@@ -162,15 +157,12 @@ function Directory({ p, select }: Browse) {
           ...(hr || e.id === p.member || e.manager === p.member
             ? [{ label: 'Performance reviews', run: () => p.go('reviews', e.id) }]
             : []),
+          ...(hr || people.onboarding?.some((plan) => plan.employee === e.id)
+            ? [{ label: 'Onboarding', run: () => select('onboarding-' + e.id) }]
+            : []),
           ...(hr ? [{ label: 'Employment terms', run: () => select(e.id) }] : []),
         ]}
       />
-      {hr && (
-        <p className="suite-muted">
-          New hires enter the directory after accepting an offer. Team sign-in permissions are managed
-          separately.
-        </p>
-      )}
     </>
   )
 }
@@ -288,6 +280,7 @@ function EmployeeCard({ p, e, select, showChart }: Browse & { e: Employee; showC
           </div>
         )}
       </section>
+      <OnboardingSummary p={p} employee={e.id} />
       {(hr || mine) && <Employment p={p} e={e} source={source} />}
       {hr && (
         <section className="suite-card">

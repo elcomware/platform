@@ -59,6 +59,33 @@ function catalogue(content: PublicEntry[]) {
 export function Front({ lang, view = 'home' }: FrontProps) {
   const [content, setContent] = useState(entries)
   const [offline, setOffline] = useState(false)
+  // A same-origin CMS preview may replace one record in memory. Keep the
+  // override across normal public refreshes and never send it to the API.
+  const [proof, setProof] = useState<Pick<PublicEntry, 'id' | 'published'> | null>(null)
+  useEffect(() => {
+    const token = window.parent !== window && new URLSearchParams(location.search).get('layout-preview')
+    if (!token || view !== 'home') return
+    const receive = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== window.parent || e.data?.layoutToken !== token)
+        return
+      const draft = e.data.proof
+      if (!draft || !['home', 'story'].includes(draft.id)) return
+      const text = draft.content?.[lang]
+      if (
+        !text ||
+        [text.title, text.summary, text.body, draft.content.image].some(
+          (value) => typeof value !== 'string',
+        )
+      )
+        return
+      setProof({ id: draft.id, published: draft.content })
+    }
+    window.addEventListener('message', receive)
+    return () => window.removeEventListener('message', receive)
+  }, [lang, view])
+  useEffect(() => {
+    if (proof) document.dispatchEvent(new Event('ew:content-ready'))
+  }, [proof])
   useEffect(() => {
     document.getElementById('front')?.setAttribute('data-hydrated', 'true')
     document.dispatchEvent(new Event('ew:hydrated'))
@@ -101,7 +128,16 @@ export function Front({ lang, view = 'home' }: FrontProps) {
       {view === 'pricing' ? (
         <Planner lang={lang} content={content} />
       ) : (
-        <Home lang={lang} content={content} />
+        <Home
+          lang={lang}
+          content={
+            proof
+              ? content.map((entry) =>
+                  entry.id === proof.id ? { ...entry, published: proof.published } : entry,
+                )
+              : content
+          }
+        />
       )}
     </div>
   )
@@ -450,11 +486,15 @@ function Home({ lang, content }: PageProps) {
         <div className="fr-statement">
           <p className="eyebrow">{story[lang].title}</p>
           <h2>{story[lang].summary}</h2>
-          <div>
-            {story[lang].body.split('\n\n').map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+          {hasRichMarkup(story[lang].body) ? (
+            <div className="ew-prose" dangerouslySetInnerHTML={{ __html: bodyHTML(story[lang].body) }} />
+          ) : (
+            <div>
+              {story[lang].body.split('\n\n').map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          )}
           <a className="text-link" href={root + 'about/'}>
             {t('About Elcomware', 'À propos d’Elcomware')}
           </a>
@@ -472,7 +512,14 @@ function Home({ lang, content }: PageProps) {
             <Glyph name={story.icon || 'building'} size={22} />
             <div>
               <strong>{t('A school admissions desk', 'Le bureau des admissions')}</strong>
-              <p>{home[lang].body}</p>
+              {hasRichMarkup(home[lang].body) ? (
+                <div
+                  className="ew-prose"
+                  dangerouslySetInnerHTML={{ __html: bodyHTML(home[lang].body) }}
+                />
+              ) : (
+                <p>{home[lang].body}</p>
+              )}
             </div>
           </figcaption>
         </figure>

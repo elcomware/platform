@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, type SubmitEvent, type ReactNode } from 'react'
 import {
   ArrowUpRight,
@@ -199,10 +200,6 @@ function Translations({ state, c, patch }: { state: State; c: LocaleConfig; patc
   }
   return (
     <div className="lc-trans">
-      <p>
-        Use the exact wording from the {c.source === 'en' ? 'English' : 'French'} site. A change applies
-        wherever the same phrase appears. Untranslated text stays in the source language.
-      </p>
       <details className="lc-new-phrase">
         <summary>
           <Plus size={16} /> Add a phrase
@@ -400,9 +397,6 @@ function Settings({
           onSelect={(zone) => patch({ zone })}
           wide
         />
-        <p className="lc-wide">
-          A delivery date stays on the same calendar day. Only timestamps change with the time zone.
-        </p>
       </div>
     )
   if (tab === 2)
@@ -452,10 +446,7 @@ function Settings({
             onChange={(e) => patch({ rate: Number(e.target.value) })}
           />
         </Field>
-        <p className="lc-wide">
-          All prices and calculations use West African CFA francs (XOF). Other currencies show an
-          estimate alongside the original amount. Check and update the rate manually before publishing.
-        </p>
+        <p className="lc-wide">Check the exchange rate manually before publishing.</p>
       </div>
     )
   if (tab === 1)
@@ -499,9 +490,6 @@ function Settings({
           change={(maximum) => patch({ maximum })}
         />
         <Digits label="Percentage decimals" value={c.percent} change={(percent) => patch({ percent })} />
-        <p className="lc-wide">
-          Separators apply to numbers, percentages and currency. Each format keeps its own precision.
-        </p>
       </div>
     )
   return (
@@ -549,10 +537,7 @@ function Settings({
         />
         <span>Show in language menu</span>
       </label>
-      <p className="lc-wide">
-        The language tag defines regional formatting. Use Translations to adapt the wording for this
-        audience. The link stays stable when you edit regional preferences.
-      </p>
+
       <code className="lc-wide">{publicPath(c)}</code>
     </div>
   )
@@ -735,7 +720,22 @@ export function Locales({ state, update }: PanelProps) {
               <Globe2 size={17} />
               <bdi>{c.label || c.id}</bdi>
             </h2>
-            <span>{c.tag}</span>
+            <span>
+              {c.tag}{' '}
+              <HelpTip label={tabs[tab][0] + ' settings'}>
+                {
+                  [
+                    'The language tag sets regional formatting. Use Translations to customise wording. Your link stays the same when you update regional preferences.',
+                    'Separators apply to numbers, percentages and currency. Set the number of decimal places for each format independently.',
+                    'Calculations use West African CFA francs (XOF). Other currencies show an estimate alongside the original amount.',
+                    'Changing the time zone affects timestamps. Delivery dates stay on the same calendar day.',
+                    'Use the exact wording from the ' +
+                      (c.source === 'en' ? 'English' : 'French') +
+                      ' site. Changes apply wherever that phrase occurs. Untranslated text uses the source language.',
+                  ][tab]
+                }
+              </HelpTip>
+            </span>
           </div>
           <div className="lc-tabs">
             {tabs.map(([name, Icon], i) => (

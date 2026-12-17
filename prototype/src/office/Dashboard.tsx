@@ -1,6 +1,10 @@
 import { useId, useState } from 'react'
 import {
   CalendarDays,
+  CalendarRange,
+  ChartColumn,
+  ChartSpline,
+  ListTree,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -16,10 +20,10 @@ import {
   CircleAlert,
   type LucideIcon,
 } from 'lucide-react'
-import { DayPlan } from './DayPlan'
+import { DashboardGrid, DashboardSwitch } from './dashboard-layout'
+import { HelpTip } from './HelpTip'
 import { EditForm } from './Delivery'
 import { type PanelProps, type Task, type Project, today } from './model'
-import './dashboard.css'
 
 const formatDay = (
   date: string,
@@ -120,9 +124,9 @@ function Timeline({
   const dates = Array.from({ length: 7 }, (_, i) => shift(start, i))
   const rows = tasks.filter((t) => t.due >= start && t.due <= dates[6])
   const dateIndex = (t: Task) => dates.indexOf(t.due)
-  const heights = Math.max(6, rows.length)
+  const heights = Math.max(4, rows.length)
   return (
-    <section className="db-box db-calendar" aria-label="Delivery timeline">
+    <section className="db-calendar" aria-label="Delivery timeline">
       <div className="db-row db-calendar-top">
         <div className="db-switch">
           <FolderClosed size={16} aria-hidden="true" />
@@ -239,7 +243,7 @@ function Timeline({
 function Register({ state }: PanelProps) {
   const projects = state.projects.filter((p) => p.stage !== 'Complete')
   return (
-    <section className="db-box db-register">
+    <section className="db-register">
       <div className="db-row">
         <h2>Project delivery</h2>
         <a href="#projects">
@@ -307,15 +311,19 @@ function Performance({ state }: PanelProps) {
     ['Points delivered', points(tasks.filter(complete)), points(tasks), 'projects'],
   ]
   return (
-    <section className="db-box db-performance">
-      <h2>Portfolio metrics</h2>
+    <section className="db-performance">
+      <div className="db-caption">
+        <h2>Portfolio metrics</h2>
+        <HelpTip label="How portfolio metrics are calculated">
+          Compare wins with all enquiries, started tasks with all tasks, and completed points with total
+          points across projects. Started tasks include work in progress, in review and done.
+        </HelpTip>
+      </div>
       {stats.map(([label, part, total, v]) => (
         <a key={v} href={'#' + v} title={part + ' of ' + total}>
-          <span className="db-row">
-            <span>{label}</span>
-            <strong>{ratio(part, total)}%</strong>
-          </span>
+          <span>{label}</span>
           <Meter value={ratio(part, total)} />
+          <strong>{ratio(part, total)}%</strong>
         </a>
       ))}
     </section>
@@ -334,8 +342,7 @@ function Workload({ state }: PanelProps) {
   })
   const scale = Math.max(2, ...rows.map((m) => Math.ceil(Math.max(m.open, m.done) / 2) * 2))
   return (
-    <section className="db-box db-workload">
-      <h2>Team workload</h2>
+    <section className="db-workload" aria-label="Team workload">
       <div className="db-key">
         <span>Done</span>
         <span>Open points</span>
@@ -373,8 +380,7 @@ function Forecast({ state }: PanelProps) {
   const path = coords.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x + ' ' + y).join(' ')
   const summary = dates.map((d, i) => formatDay(d) + ' · ' + values[i] + ' points').join(', ')
   return (
-    <section className="db-box db-forecast">
-      <h2>Upcoming deadlines</h2>
+    <section className="db-forecast" aria-label="Upcoming deadlines">
       <p>
         <b>{points(tasks)} pts</b> due in the next 7 days
       </p>
@@ -417,8 +423,45 @@ function Forecast({ state }: PanelProps) {
   )
 }
 
+function OverviewCharts(props: PanelProps) {
+  const [showTeam, setShowTeam] = useState(false)
+  const id = useId()
+  return (
+    <section className="db-box db-charts" aria-label="Portfolio and workload">
+      <Performance {...props} />
+      <div className="db-row db-chart-head">
+        <DashboardSwitch
+          label="Chart"
+          choices={[
+            { label: 'Deadlines', icon: ChartSpline, controls: id + '-due' },
+            { label: 'Workload', icon: ChartColumn, controls: id + '-team' },
+          ]}
+          selected={showTeam}
+          change={setShowTeam}
+        />
+        <HelpTip label="How to read this chart">
+          {showTeam
+            ? 'Compare completed and outstanding task points for each colleague. Open Team for individual assignments.'
+            : 'The line shows points due each day for unfinished tasks across all projects.'}
+        </HelpTip>
+      </div>
+      <div id={id + '-due'} hidden={showTeam}>
+        <Forecast {...props} />
+      </div>
+      <div id={id + '-team'} hidden={!showTeam}>
+        <Workload {...props} />
+        <a href="#team" className="db-team-link">
+          Open Team
+        </a>
+      </div>
+    </section>
+  )
+}
+
 export function Dashboard(props: PanelProps) {
   const { state } = props
+  const [showProjects, setShowProjects] = useState(false)
+  const id = useId()
   const [projectId, setProjectId] = useState('')
   const [modal, setModal] = useState<Editor>()
   const project =
@@ -447,29 +490,50 @@ export function Dashboard(props: PanelProps) {
           )}
         </div>
       </div>
-      <div className="db-layout">
-        <div className="db-main">
-          <Totals {...props} />
-          <DayPlan {...props} />
-          {project ? (
-            <Timeline
-              project={project}
-              choose={setProjectId}
-              key={project.id}
-              state={state}
-              edit={(task) => setModal({ mode: 'task', project, task })}
-            />
-          ) : (
-            <section className="db-box db-empty">Create your first project to see its timeline.</section>
-          )}
-          <Register {...props} />
-        </div>
-        <aside className="db-aside" aria-label="Business performance">
-          <Performance {...props} />
-          <Workload {...props} />
-          <Forecast {...props} />
-        </aside>
-      </div>
+      <Totals {...props} />
+      <DashboardGrid
+        panel={props}
+        insight={<OverviewCharts {...props} />}
+        work={
+          <section className="db-box db-delivery">
+            <div className="db-row db-delivery-head">
+              <div className="db-caption">
+                <h2>Delivery</h2>
+                <HelpTip label="About delivery">
+                  {showProjects
+                    ? 'Completion is the share of finished tasks in each active project. Open a project to see the full record.'
+                    : 'Each marker shows the points due on that day. Select a task to edit it or select the date range to return to today.'}
+                </HelpTip>
+              </div>
+              <DashboardSwitch
+                label="Delivery view"
+                choices={[
+                  { label: 'Timeline', icon: CalendarRange, controls: id + '-timeline' },
+                  { label: 'Projects', icon: ListTree, controls: id + '-register' },
+                ]}
+                selected={showProjects}
+                change={setShowProjects}
+              />
+            </div>
+            <div id={id + '-timeline'} hidden={showProjects}>
+              {project ? (
+                <Timeline
+                  project={project}
+                  choose={setProjectId}
+                  key={project.id}
+                  state={state}
+                  edit={(task) => setModal({ mode: 'task', project, task })}
+                />
+              ) : (
+                <section className="db-empty">Create your first project to see its timeline.</section>
+              )}
+            </div>
+            <div id={id + '-register'} hidden={!showProjects}>
+              <Register {...props} />
+            </div>
+          </section>
+        }
+      />
       {modal && (
         <div className="dl">
           <EditForm {...props} modal={modal} close={() => setModal(undefined)} />

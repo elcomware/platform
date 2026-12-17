@@ -1,3 +1,4 @@
+import { upgradeCareersLinks } from './careers.mjs'
 import { contactIssue } from './contact.mjs'
 import { validLocales } from './valid-locales.mjs'
 import { validPages, publicPages } from './valid-pages.mjs'
@@ -34,6 +35,7 @@ export function validMenus(v, live = true) {
   const group = (g) => link(g) && list(g.columns, 12, col)
   return (
     v &&
+    (v.careersAdded === undefined || typeof v.careersAdded === 'boolean') &&
     (v.contact === undefined || !contactIssue(v.contact)) &&
     pair(v.tagline, 200) &&
     link(v.cta) &&
@@ -106,6 +108,7 @@ const serviceLinks = {
 }
 function refreshNavigation(menu) {
   if (!menu) return
+  upgradeCareersLinks(menu)
   for (const group of [...menu.header, ...menu.footer])
     for (const column of group.columns) {
       for (const item of [column, ...column.links]) {

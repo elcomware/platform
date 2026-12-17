@@ -61,11 +61,164 @@ const assessment = (a) =>
   )
 const names = (a) => list(a, (s) => string(s) && s.trim()) && a.length > 0 && a.length <= 30
 const unique = (rows, field) => new Set(rows.map(field)).size === rows.length
-export function validHR({ people: p, payroll: b }) {
+// Responsibility is independent of the reporting line. An onboarding owner must
+// have an active workspace seat. A new starter can receive tasks before sign-in.
+const currentDay = () => new Date().toISOString().slice(0, 10)
+export function onboardingPlan(members, employee, owner, starts, manager) {
+  const seat = (id) => members.some((m) => m.id === id)
+  const lead = seat(manager) ? manager : owner
+  const technology = members.find((m) => m.role === 'Technology Officer')?.id ?? owner
+  const task = (id, title, assignee, offset) => {
+    const due = new Date(starts)
+    due.setUTCDate(due.getUTCDate() + offset)
+    return {
+      id,
+      title,
+      assignee,
+      due: due.toISOString().slice(0, 10),
+      status: /** @type {'To do'|'In progress'|'Blocked'|'Done'} */ ('To do'),
+      note: '',
+      completedBy: '',
+      completedOn: '',
+    }
+  }
+  return {
+    id: employee,
+    employee,
+    owner,
+    starts,
+    tasks: [
+      task('welcome', 'Confirm the start date and send the welcome pack', owner, -3),
+      task('access', 'Prepare equipment and arrange account access', technology, -1),
+      task('team', 'Review team contacts and working agreements', employee, 0),
+      task('priorities', 'Agree the first week’s priorities together', lead, 2),
+      task('support', 'Review the first week and identify support needs', owner, 7),
+      task('month', 'Hold the first-month check-in', lead, 30),
+    ],
+  }
+}
+export function seedOnboarding(s) {
+  if (!s.people || s.people.onboarding !== undefined) return
+  const sample =
+    s.members.some((m) => m.id === 'm7' && m.role === 'Volunteer' && m.name === 'Sena Dovi') &&
+    s.members.some((m) => m.id === 'm8' && m.role === 'People Officer' && m.name === 'Mina Agbo')
+  if (!sample) return
+  const plan = onboardingPlan(s.members, 'm7', 'm8', currentDay(), 'm1')
+  for (const task of plan.tasks.slice(0, 3))
+    Object.assign(task, { status: 'Done', completedBy: task.assignee, completedOn: task.due })
+  plan.tasks[3].status = 'In progress'
+  s.people.onboarding = [plan]
+}
+
+function validPlans(p, members) {
+  if (p.onboarding === undefined) return true
+  const seats = new Set(Array.isArray(members) ? members.map((m) => m?.id) : [])
+  const staff = new Set(p.staff.map((m) => m.id))
+  const seat = (id) => !members || seats.has(id)
+  return records(
+    p.onboarding,
+    (plan) =>
+      Object.keys(plan).length === 5 &&
+      strings(plan, 'employee owner starts') &&
+      plan.id === plan.employee &&
+      (staff.has(plan.employee) || seat(plan.employee)) &&
+      plan.owner.trim() &&
+      plan.owner !== plan.employee &&
+      seat(plan.owner) &&
+      date(plan.starts) &&
+      records(
+        plan.tasks,
+        (t) =>
+          Object.keys(t).length === 8 &&
+          strings(t, 'title assignee due status note completedBy completedOn') &&
+          t.title.trim() &&
+          t.title.length <= 140 &&
+          t.note.length <= 1000 &&
+          t.assignee.trim() &&
+          (seat(t.assignee) || t.assignee === plan.employee) &&
+          date(t.due) &&
+          ['To do', 'In progress', 'Blocked', 'Done'].includes(t.status) &&
+          (t.status !== 'Blocked' || t.note.trim()) &&
+          (t.status === 'Done'
+            ? t.completedBy.trim() &&
+              (t.completedBy === plan.employee || seat(t.completedBy)) &&
+              date(t.completedOn) &&
+              t.completedOn <= currentDay()
+            : !t.completedBy && !t.completedOn),
+      ) &&
+      plan.tasks.length > 0 &&
+      plan.tasks.length <= 60,
+  )
+}
+
+function visiblePlans(p, id) {
+  if (p.onboarding === undefined) return {}
+  const reports = new Set(p.staff.filter((m) => m.manager === id).map((m) => m.id))
+  return {
+    onboarding: p.onboarding.flatMap((plan) => {
+      if (plan.employee === id || plan.owner === id || reports.has(plan.employee)) return [plan]
+      const tasks = plan.tasks.filter((t) => t.assignee === id)
+      return tasks.length ? [{ ...plan, tasks }] : []
+    }),
+  }
+}
+
+// A non-HR owner can coordinate milestones on their plan. Contributors can
+// record their own work only. Merge updates back into the complete plan so a
+// restricted view can never erase colleagues' tasks or employment records.
+function applyPlans(people, visible, plans, id) {
+  const old = people.onboarding
+  if (!Array.isArray(plans) || !visible || !old || plans.length !== visible.length) return null
+  const proposed = new Map(plans.map((plan) => [plan.id, plan]))
+  const merged = []
+  for (const plan of old) {
+    const edit = proposed.get(plan.id)
+    if (!edit) {
+      merged.push(plan)
+      continue
+    }
+    if (edit.owner !== plan.owner || edit.employee !== plan.employee || edit.starts !== plan.starts)
+      return null
+    const manages = plan.owner === id
+    const known = new Map(plan.tasks.map((task) => [task.id, task]))
+    const changes = new Map()
+    for (const task of edit.tasks) {
+      const original = known.get(task.id)
+      if (same(original, task)) continue
+      if (
+        !manages &&
+        (!original ||
+          original.assignee !== id ||
+          task.assignee !== id ||
+          task.due !== original.due ||
+          task.title !== original.title)
+      )
+        return null
+      if (task.status === 'Done') {
+        if (original?.status === 'Done') {
+          if (task.completedBy !== original.completedBy || task.completedOn !== original.completedOn)
+            return null
+        } else if (task.completedBy !== id || task.completedOn !== currentDay()) return null
+      }
+      changes.set(task.id, task)
+    }
+    if (manages) {
+      const ids = new Set(edit.tasks.map((t) => t.id))
+      if (plan.tasks.some((t) => !ids.has(t.id))) return null
+      merged.push(edit)
+    } else {
+      merged.push({ ...plan, tasks: plan.tasks.map((t) => changes.get(t.id) ?? t) })
+    }
+  }
+  return same(visiblePlans({ ...people, onboarding: merged }, id).onboarding, plans) ? merged : null
+}
+
+export function validHR({ people: p, payroll: b, members }) {
   if (p !== undefined) {
     if (
       !isObj(p) ||
       !records(p.staff, (o) => strings(o, 'name role unit team branch location manager')) ||
+      !validPlans(p, members) ||
       !records(
         p.jobs,
         (j) =>
@@ -142,6 +295,7 @@ export function visibleHR(state, member) {
         jobs: p.jobs.filter((j) => j.status === 'Published'),
         candidates: [],
         leave: p.leave.filter((l) => l.employee === id),
+        ...visiblePlans(p, id),
       }
   }
   if (state.payroll) {
@@ -194,6 +348,18 @@ export function applyHR(next, before, submitted, member) {
     if (role === hr) {
       if (!submitted.people) return false
       next.people = submitted.people
+    } else if (!same(visible.people?.onboarding, submitted.people?.onboarding)) {
+      if (!before.people || !submitted.people || !validPlans(submitted.people, before.members))
+        return false
+      const onboarding = applyPlans(
+        before.people,
+        visible.people?.onboarding,
+        submitted.people.onboarding,
+        id,
+      )
+      if (!onboarding) return false
+      next.people = { ...before.people, onboarding }
+      if (!same(visibleHR(next, member).people, submitted.people)) return false
     } else {
       const old = before.people ?? { staff: [], jobs: [], candidates: [], contracts: [], leave: [] }
       const addition = submitted.people?.leave[0]

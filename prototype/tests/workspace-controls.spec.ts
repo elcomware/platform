@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test'
+import { signIn } from './demo'
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
+
+test('navigation starts closed and follows grouped and ungrouped destinations', async ({ page }) => {
+  await page.goto('/office/#overview')
+  const sidebar = page.getByRole('navigation', { name: 'Workspace navigation' })
+  const delivery = sidebar.getByRole('button', { name: 'Delivery', exact: true })
+  await expect(delivery).toHaveAttribute('aria-expanded', 'false')
+  await expect(sidebar.getByRole('button', { expanded: true })).toHaveCount(0)
+  await delivery.click()
+  await sidebar.getByRole('link', { name: 'Projects', exact: true }).click()
+  await expect(delivery).toHaveAttribute('aria-expanded', 'true')
+  await delivery.click()
+  await expect(sidebar.getByRole('link', { name: 'Sprint board' })).toBeHidden()
+  await page.goto('/office/#board')
+  await expect(delivery).toHaveAttribute('aria-expanded', 'true')
+  await sidebar.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(delivery).toHaveAttribute('aria-expanded', 'false')
+  await page.setViewportSize({ width: 375, height: 760 })
+  const open = page.getByRole('button', { name: 'Open navigation' })
+  await open.click()
+  await sidebar.getByRole('button', { name: 'People', exact: true }).click()
+  await sidebar.getByRole('link', { name: 'Onboarding', exact: true }).click()
+  await expect(page).toHaveURL('/office/#people/onboarding')
+  await expect(open).toHaveAttribute('aria-expanded', 'false')
+  await open.click()
+  await expect(sidebar.getByRole('link', { name: 'Onboarding', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(delivery).toHaveAttribute('aria-expanded', 'false')
+})
+test('help opens on hover, keyboard focus or tap and dismisses on Escape or click away', async ({
+  page,
+}) => {
+  await page.goto('/office/#crm')
+  const tip = page.getByRole('button', { name: 'Help with Sales stages' })
+  const popup = page.getByRole('tooltip')
+  await tip.hover()
+  await expect(popup).toContainText('Open an enquiry')
+  await page.mouse.move(10, 10)
+  await expect(popup).toHaveCount(0)
+  await tip.focus()
+  await expect(popup).toBeVisible()
+  await tip.press('Escape')
+  await expect(popup).toHaveCount(0)
+  await page.setViewportSize({ width: 350, height: 770 })
+  await tip.click()
+  await expect(popup).toBeInViewport()
+  const rect = await popup.boundingBox()
+  expect(rect!.x).toBeGreaterThanOrEqual(0)
+  expect(rect!.x + rect!.width).toBeLessThanOrEqual(350)
+  await page.getByLabel('Search enquiries').click()
+  await expect(popup).toHaveCount(0)
+})
+test('preview grips resize with a pointer and keyboard, retain size and reset without losing the draft', async ({
+  page,
+}) => {
+  await page.goto('/office/#studio')
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true })
+  await tab('Preview').click()
+  const width = page.getByRole('separator', { name: 'Preview width' })
+  const height = page.getByRole('separator', { name: 'Preview height' })
+  const value = async (handle: typeof height) => Number(await handle.getAttribute('aria-valuenow'))
+  await expect(width).toBeVisible()
+  const old = await value(width)
+  const grip = (await width.boundingBox())!
+  const x = grip.x + grip.width / 2,
+    y = grip.y + grip.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 90, y, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => value(width)).toBeLessThan(old - 100)
+  const saved = await value(width)
+  await height.press('ArrowDown')
+  await expect(height).toHaveAttribute('aria-valuenow', '624')
+  await tab('Details').click()
+  await tab('Preview').click()
+  await expect.poll(() => value(width)).toBe(saved)
+  await page.getByRole('button', { name: 'Reset preview size' }).click()
+  await expect.poll(() => value(width)).toBe(old)
+  await expect(height).toHaveAttribute('aria-valuenow', '600')
+  await page.getByRole('button', { name: 'Expand preview' }).click()
+  await expect(page.getByRole('dialog', { name: 'Document preview' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Expand preview' })).toBeVisible()
+})

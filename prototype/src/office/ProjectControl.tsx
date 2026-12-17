@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, useRef, useLayoutEffect, type ReactNode, type SubmitEvent } from 'react'
 import {
   Activity,
@@ -130,18 +131,37 @@ function SaveForm({
     </form>
   )
 }
-function Box({ title, children }: { title: string; children: ReactNode }) {
+function Box({ title, children, help }: { title: string; children: ReactNode; help?: string }) {
   return (
     <section className="suite-card pc-box">
-      <h3>{title}</h3>
+      {help ? (
+        <div className="suite-row">
+          <h3>{title}</h3>
+          <HelpTip label={title}>{help}</HelpTip>
+        </div>
+      ) : (
+        <h3>{title}</h3>
+      )}
       {children}
     </section>
   )
 }
-function Stat({ label, value, hint }: { label: string; value: ReactNode; hint: string }) {
+function Stat({
+  label,
+  value,
+  hint,
+  help,
+}: {
+  label: string
+  value: ReactNode
+  hint: string
+  help: string
+}) {
   return (
     <div>
-      <small>{label}</small>
+      <small>
+        {label} <HelpTip label={label}>{help}</HelpTip>
+      </small>
       <strong>{value}</strong>
       <small>{hint}</small>
     </div>
@@ -467,7 +487,14 @@ function Gantt(c: Context) {
         <div className="pc-gantt" data-inspect={!!active}>
           <div className="suite-card pc-schedule">
             <div className="suite-head">
-              <h3>Gantt schedule</h3>
+              <div className="suite-row">
+                <h3>Gantt schedule</h3>
+                <HelpTip label="Gantt schedule">
+                  Select a row to inspect its dates. Lines connect each predecessor to the next task. A
+                  late predecessor shifts the start to the following day. Task points and daily capacity
+                  determine effort. Missing due dates use the project target.
+                </HelpTip>
+              </div>
               <small>
                 {fmt(min)} – {fmt(max)} · {span} days · {subset.filter((t) => t.warnings.length).length}{' '}
                 to review
@@ -569,14 +596,6 @@ function Gantt(c: Context) {
               <small>◆ Milestone</small>
               <small>┄ Today</small>
             </div>
-            <details>
-              <summary>Reading this schedule</summary>
-              <p>
-                Choose a row to view or adjust its dates. Connectors show finish-to-start dependencies.
-                Estimates use task points and daily capacity. Missing due dates default to the project
-                target.
-              </p>
-            </details>
           </div>
           {active && (
             <div ref={panel} className="suite-card pc-inspector">
@@ -849,8 +868,10 @@ function Forecast(c: Context) {
       {page === 'Scenario' && (
         <>
           <div className="suite-grid">
-            <Box title="Time, cost and quality">
-              <small>Explore trade-offs without changing the approved plan.</small>
+            <Box
+              title="Time, cost and quality"
+              help="Adjust these assumptions to compare possible outcomes. The approved budget and deadline stay in place until a change request is approved."
+            >
               {slider('budget', 'Cost ceiling', 0, maxBudget, 1, 'FCFA')}
               {slider('daily', 'Team capacity', 1, Math.max(40, base.daily), 1, 'h / day')}
               {slider('hours', 'Build time per point', 0.25, Math.max(10, base.hours), 0.25, 'hours')}
@@ -872,7 +893,10 @@ function Forecast(c: Context) {
                 Reset scenario
               </button>
             </Box>
-            <Box title="Scenario impact">
+            <Box
+              title="Scenario impact"
+              help="Forecast cost includes logged costs and estimated remaining labour. Available time includes weekends. The maximum review allowance reflects the tighter of the budget and time limits."
+            >
               <div role="status" className="pc-box">
                 <ValueBar
                   title="Forecast cost"
@@ -972,44 +996,31 @@ function Forecast(c: Context) {
           <div className="suite-stats">
             <Stat
               label="Earned value"
+              help="The budget multiplied by the share of work completed. If the project has no task points, the calculation uses task counts."
               value={money(initial.earned)}
               hint={initial.delivered + '% of task points complete'}
             />
             <Stat
               label="Cost index"
+              help="Earned value divided by actual costs. Below 1 means the work completed so far cost more than planned."
               value={ratio(initial.cpi)}
               hint={'Spend · ' + (logged ? money(initial.actual) : 'No records')}
             />
             <Stat
               label="Schedule index"
+              help="Earned value divided by planned value. A result below 1 means less work is complete than expected. Planned value spreads the budget evenly across calendar days."
               value={ratio(initial.spi)}
               hint={'Planned value · ' + money(initial.planned)}
             />
             <Stat
               label="Quality"
+              help="The share of logged checks that passed. Changing the review allowance changes estimated effort, not the recorded results."
               value={initial.quality === null ? 'Untested' : initial.quality.toFixed(1) + '%'}
               hint={
                 initial.passed + ' / ' + initial.tested + ' checks passed · target ' + base.quality + '%'
               }
             />
           </div>
-          <details>
-            <summary>How the estimates work</summary>
-            <p>
-              Forecast cost adds logged costs to remaining points × hours per point × (1 + review
-              allowance) × hourly rate. Unpointed work adds no labour. The finish is the later of
-              scheduled open work and the date when available team hours cover the effort. Calendar days
-              include weekends. A late predecessor pushes its successor to the next day. Inspect overlaps
-              and blockers on the Gantt chart.
-            </p>
-            <p>
-              Earned value uses completed points, falling back to task count. Planned value accrues
-              evenly across the approved calendar. The indices divide earned value by actual cost or
-              planned value. A value below 1 flags a variance. Before baseline approval, figures use
-              suggested assumptions. Quality is measured from logged checks. Changing review effort
-              cannot guarantee a pass rate.
-            </p>
-          </details>
         </Box>
       )}
       <div className="pc-log" hidden={page !== 'Delivery log'}>
@@ -1291,6 +1302,7 @@ function Register(c: Context) {
         )}
         <DataTable
           title="Risk & issue register"
+          help="Exposure is likelihood multiplied by impact. An existing issue gets the maximum likelihood score. Resolve issues and reduce or close high risks before formal handover."
           rows={plan.risks}
           columns={[
             { key: 'title', label: 'Item', value: (t) => (t.issue ? 'Issue · ' : 'Risk · ') + t.title },
@@ -1314,10 +1326,7 @@ function Register(c: Context) {
               : undefined
           }
         />
-        <small>
-          Exposure multiplies likelihood and impact. Issues count as certain. Unresolved issues and open
-          risks scoring 15 or higher prevent formal handover.
-        </small>
+        <small>Unresolved issues and open risks scoring 15 or more block handover.</small>
       </div>
       <div className="pc-log" hidden={page !== 'Change requests'}>
         <Box title="Change control">
@@ -1444,11 +1453,10 @@ function Matrix({ state, project, plan, member, can, write }: Context) {
   const complete = plan.cells.filter((x) => x.state === 'Verified').length
   return (
     <>
-      <Box title="Project controls by process group">
-        <small>
-          Use the cells that apply to this project. The five groups describe activities that can repeat
-          or overlap. These are Elcomware’s own checks, arranged by traditional knowledge area.
-        </small>
+      <Box
+        title="Project controls by process group"
+        help="Choose the checks relevant to this project. Each row covers one knowledge area. The five process groups can overlap or repeat. Elcomware defines the checks."
+      >
         <div className="suite-row">
           <span className="suite-pill">{complete} verified</span>
           <span>{plan.cells.length} reviewed of 50</span>
@@ -1828,6 +1836,7 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
           <div className="suite-stats">
             <Stat
               label="Work delivered"
+              help="Completed points divided by all task points. If there are no points, this uses the share of tasks completed."
               value={metric.delivered + '%'}
               hint={
                 tasks.filter((t) => t.status === 'Done').length +
@@ -1838,6 +1847,7 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
             />
             <Stat
               label="Forecast finish"
+              help="For open work, take the later of the scheduled finish and the day the team has enough hours to finish. This estimate includes weekends. Handover fixes the actual finish date."
               value={metric.forecast}
               hint={
                 metric.dayDelta > 0
@@ -1847,6 +1857,7 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
             />
             <Stat
               label="Forecast cost"
+              help="Add recorded costs to remaining labour. Labour is open points multiplied by hours per point, adjusted for review time and multiplied by the hourly rate. Tasks with no points add no estimated labour."
               value={money(metric.estimatedCost)}
               hint={
                 plan.baseline
@@ -1857,6 +1868,7 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
             />
             <Stat
               label="Checks passed"
+              help="Passed checks divided by all tests recorded in the delivery log. Compare this percentage with the agreed target."
               value={metric.quality === null ? 'Untested' : metric.quality.toFixed(1) + '%'}
               hint={metric.passed + ' / ' + metric.tested + ' · target ' + baseline.quality + '%'}
             />

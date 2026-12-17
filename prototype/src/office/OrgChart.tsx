@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -131,7 +132,13 @@ export function OrgChart({ p, select, initial = '', onFocus }: Props) {
   return (
     <section className="org-chart" aria-label="Organisation chart">
       <div className="suite-head org-heading">
-        <h2>Organisation chart</h2>
+        <div className="suite-row">
+          <h2>Organisation chart</h2>
+          <HelpTip label="Organisation chart">
+            Select a colleague to follow their reporting line. The number beside a manager shows direct
+            reports. Switch the grouping to explore teams, departments, locations or branches.
+          </HelpTip>
+        </div>
         <div className="suite-row org-tools">
           <label className="org-search">
             <Search size={15} aria-hidden="true" />

@@ -96,3 +96,97 @@ test('the phone drawer returns focus and search supports keyboard navigation', a
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(1)
 })
+
+test('dashboard shows both columns on desktop and preserves views when switching on phones', async ({
+  page,
+}) => {
+  await signIn(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/office/#overview')
+  const queue = page.getByRole('region', { name: 'Daily priorities' })
+  const insights = page.getByRole('complementary', { name: 'Business performance' })
+  await expect(queue).toBeVisible()
+  await expect(insights).toBeVisible()
+  const left = (await queue.boundingBox())!
+  const right = (await insights.boundingBox())!
+  expect(left.x + left.width).toBeLessThan(right.x)
+  expect(Math.abs(left.y - right.y)).toBeLessThan(2)
+  await page
+    .getByRole('group', { name: 'Delivery view' })
+    .getByRole('button', { name: 'Projects', exact: true })
+    .click()
+  await page
+    .getByRole('group', { name: 'Chart', exact: true })
+    .getByRole('button', { name: 'Workload' })
+    .click()
+  const projects = page.getByRole('heading', { name: 'Project delivery' })
+  const workload = page.getByRole('region', { name: 'Team workload' })
+  await expect(projects).toBeVisible()
+  await expect(workload).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  const toggle = page.getByRole('group', { name: 'Dashboard view' })
+  await expect(toggle).toBeVisible()
+  await expect(projects).toBeVisible()
+  await expect(insights).toBeHidden()
+  await toggle.getByRole('button', { name: 'Insights' }).click()
+  await expect(workload).toBeVisible()
+  await expect(queue).toBeHidden()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(1)
+  await toggle.getByRole('button', { name: 'Priorities' }).click()
+  await expect(projects).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(1)
+})
+
+test('onboarding owners can follow a blocked milestone from priorities to its plan', async ({
+  page,
+}) => {
+  await signIn(page)
+  await page.route('**/api/state', async (route) => {
+    const response = await route.fetch()
+    const json: { rev: number; state: State } = await response.json()
+    const milestone = {
+      id: 'badge',
+      title: 'Pick up badge',
+      assignee: 'm7',
+      due: '2026-12-01',
+      note: 'Card printer unavailable',
+      completedBy: '',
+      completedOn: '',
+    }
+    json.state.people!.onboarding = [
+      {
+        id: 'start-7',
+        employee: 'm7',
+        owner: 'm1',
+        starts: '2026-12-01',
+        tasks: [
+          { ...milestone, status: 'Blocked' },
+          {
+            ...milestone,
+            id: 'welcome',
+            title: 'Meet the team',
+            note: '',
+            status: 'Done',
+            completedBy: 'm1',
+            completedOn: '2026-12-01',
+          },
+        ],
+      },
+    ]
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/office/#overview')
+  const queue = page.getByRole('region', { name: 'Daily priorities' })
+  await queue.getByLabel('Filter by work type').selectOption('Onboarding')
+  await expect(queue.getByRole('link')).toHaveCount(1)
+  await expect(queue.getByRole('link')).toContainText('Card printer unavailable')
+  await queue.getByRole('link').click()
+  await expect(page).toHaveURL('/office/#people/onboarding-m7')
+  await expect(
+    page.locator('.people-desk').getByRole('listitem').filter({ hasText: 'Pick up badge' }),
+  ).toBeVisible()
+})

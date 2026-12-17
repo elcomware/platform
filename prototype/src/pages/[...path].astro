@@ -8,6 +8,7 @@ import PublicHome from '../components/PublicHome.astro'
 import Site from '../layouts/Site.astro'
 import Home from '../components/Home.astro'
 import Interior from '../components/Interior.astro'
+import Careers from '../components/Careers.astro'
 import Brief from '../components/Brief.astro'
 import { editorial } from '../data/editorial'
 import type { GetStaticPaths } from 'astro'
@@ -30,6 +31,7 @@ export const getStaticPaths = (() => {
       'deploy',
       'letterhead',
       'contact',
+      'careers',
       'page',
       'privacy',
       'about',
@@ -67,6 +69,7 @@ const names: Record<string, string> = {
   deploy: t('Launch readiness check', 'Vérification avant lancement'),
   discover: t('Identity discovery', 'Diagnostic d’identité'),
   letterhead: t('Letterhead designer', 'Créateur de papier à en-tête'),
+  careers: t('Careers', 'Carrières'),
   contact: t('Project brief', 'Demande de projet'),
   privacy: t('Privacy', 'Confidentialité'),
   services: 'Services',
@@ -83,11 +86,16 @@ const detail = ['work', 'services', 'insights'].includes(section)
 const title = detail?.title ?? names[path]
 if (!title) throw new Error('Missing translation for ' + lang + '/' + path)
 const description =
-  detail?.intro ??
-  t(
-    'Custom identity systems, software and ergonomic spaces for institutions.',
-    'Identités de marque, logiciels et espaces ergonomiques sur mesure pour les institutions.',
-  )
+  path === 'careers'
+    ? t(
+        'Browse open positions at Elcomware, see how we hire and try a sample application.',
+        'Découvrez les postes ouverts chez Elcomware et notre processus de recrutement. Essayez une candidature de démonstration.',
+      )
+    : (detail?.intro ??
+      t(
+        'Custom identity systems, software and ergonomic spaces for institutions.',
+        'Identités de marque, logiciels et espaces ergonomiques sur mesure pour les institutions.',
+      ))
 ---
 
 <Site {lang} {path} {title} {description}>
@@ -105,6 +113,8 @@ const description =
     <StageTool {lang} stage={path} />
   ) : path === 'letterhead' ? (
     <Letterhead {lang} />
+  ) : path === 'careers' ? (
+    <Careers {lang} />
   ) : path === 'contact' ? (
     <Brief {lang} />
   ) : !path ? (

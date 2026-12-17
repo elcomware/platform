@@ -215,3 +215,121 @@ test('no one can approve a voucher they prepared or one payable to them, includi
     assert.equal(!!decided, who === finance)
   }
 })
+
+import { onboardingPlan, seedOnboarding } from './hr.mjs'
+import { demoTeam } from './roles.mjs'
+
+function joinFixture() {
+  const x = fixture()
+  x.members = structuredClone(demoTeam)
+  x.people.staff = [
+    {
+      id: 'm3',
+      name: 'New starter',
+      role: 'Analyst',
+      unit: 'Marketing',
+      team: 'Research',
+      branch: 'Elcomware',
+      location: 'Lomé',
+      manager: 'm4',
+    },
+  ]
+  x.people.onboarding = [onboardingPlan(x.members, 'm3', 'm5', '2026-12-31', 'm4')]
+  return x
+}
+test('onboarding assigns the owner, manager, technology and the starter across the first month', () => {
+  const x = joinFixture()
+  const [plan] = x.people.onboarding
+  assert.deepEqual(
+    plan.tasks.map((t) => t.assignee),
+    ['m5', 'm2', 'm3', 'm4', 'm5', 'm4'],
+  )
+  assert.equal(plan.tasks.at(-1).due, '2027-01-30')
+  assert.equal(visibleHR(x, finance).people.onboarding.length, 0)
+  assert.equal(visibleHR(x, { id: 'm2' }).people.onboarding[0].tasks.length, 1)
+  for (const id of ['m3', 'm4', 'm5']) {
+    assert.equal(visibleHR(x, { id }).people.onboarding[0].tasks.length, 6)
+  }
+  assert.ok(validHR(x))
+  for (const change of [
+    (plan) => (plan.owner = 'm3'),
+    (plan) => (plan.owner = 'missing'),
+    (plan) => (plan.tasks[0].assignee = 'missing'),
+    (plan) => (plan.tasks[0].status = 'Done'),
+    (plan) => (plan.tasks[0].status = 'Blocked'),
+    (plan) => (plan.tasks[0].due = '2027-02-29'),
+    (plan) => plan.tasks.push({ ...plan.tasks[0] }),
+  ]) {
+    const broken = structuredClone(x)
+    change(broken.people.onboarding[0])
+    assert.equal(validHR(broken), false)
+  }
+})
+test('assigned work can be updated without exposing or erasing the rest of the plan', () => {
+  const x = joinFixture()
+  const tech = x.members.find((m) => m.id === 'm2')
+  const ready = provision(x, tech, (s) => {
+    const [task] = s.people.onboarding[0].tasks
+    Object.assign(task, {
+      status: 'Done',
+      completedBy: tech.id,
+      completedOn: new Date().toISOString().slice(0, 10),
+      note: 'Laptop tested.',
+    })
+  })
+  assert.equal(ready.people.onboarding[0].tasks.length, 6)
+  assert.equal(ready.people.onboarding[0].tasks[1].note, 'Laptop tested.')
+  assert.equal(x.people.onboarding[0].tasks[1].note, '')
+  for (const patch of [
+    (p) => (p.owner = 'm2'),
+    (p) => (p.tasks[0].assignee = 'm5'),
+    (p) => (p.tasks[0].title = 'New name'),
+    (p) => (p.tasks[0].completedBy = 'm5'),
+    (p) => (p.tasks[0].due = '2026-01-01'),
+    (p) => p.tasks.push({ ...p.tasks[0], id: 'another' }),
+  ])
+    assert.equal(
+      provision(ready, tech, (s) => patch(s.people.onboarding[0])),
+      null,
+    )
+  const own = provision(ready, employee, (s) => {
+    const t = s.people.onboarding[0].tasks[2]
+    t.status = 'Blocked'
+    t.note = 'I need access to the team channel.'
+  })
+  assert.equal(own.people.onboarding[0].tasks[2].status, 'Blocked')
+  assert.equal(
+    provision(ready, employee, (s) => (s.people.onboarding[0].tasks[0].note = 'Forbidden')),
+    null,
+  )
+  const owner = x.members.find((m) => m.id === 'm5')
+  const coordinated = provision(ready, owner, (s) => {
+    s.people.onboarding[0].tasks.push({ ...s.people.onboarding[0].tasks[0], id: 'new', assignee: 'm9' })
+  })
+  assert.equal(coordinated.people.onboarding[0].tasks.length, 7)
+  assert.equal(visibleHR(coordinated, finance).people.onboarding[0].tasks.length, 1)
+  assert.equal(
+    provision(ready, owner, (s) => s.people.onboarding[0].tasks.pop()),
+    null,
+  )
+  assert.equal(
+    provision(ready, owner, (s) => (s.people.onboarding[0].owner = 'm4')),
+    null,
+  )
+})
+test('sample onboarding is idempotent and leaves custom plans alone', () => {
+  const x = joinFixture()
+  delete x.people.onboarding
+  seedOnboarding(x)
+  const [plan] = x.people.onboarding
+  assert.equal(plan.employee, 'm7')
+  assert.equal(plan.owner, 'm8')
+  assert.equal(plan.tasks.filter((t) => t.status === 'Done').length, 3)
+  assert.ok(validHR(x))
+  plan.owner = 'm2'
+  seedOnboarding(x)
+  assert.equal(x.people.onboarding[0].owner, 'm2')
+  x.people.onboarding = []
+  seedOnboarding(x)
+  assert.deepEqual(x.people.onboarding, [])
+})

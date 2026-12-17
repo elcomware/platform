@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, useRef, useEffect, type SubmitEvent } from 'react'
 import {
   CheckCheck,
@@ -165,12 +166,15 @@ function Integrations({ state, update, id, go }: PanelProps) {
         </nav>
         <section className="comm-provider" aria-label={provider.name + ' simulation'}>
           <div className="comm-row">
-            <h2>
-              <span className={'comm-symbol comm-' + provider.key}>
-                <provider.Icon size={20} />
-              </span>
-              {provider.name}
-            </h2>
+            <div className="comm-row">
+              <h2>
+                <span className={'comm-symbol comm-' + provider.key}>
+                  <provider.Icon size={20} />
+                </span>
+                {provider.name}
+              </h2>
+              <HelpTip label={provider.name + ' simulation workflow'}>{provider.summary}</HelpTip>
+            </div>
             <button
               role="switch"
               aria-label={provider.name + ' simulation'}
@@ -183,7 +187,7 @@ function Integrations({ state, update, id, go }: PanelProps) {
               {enabled ? 'Enabled' : 'Disabled'}
             </button>
           </div>
-          <p className="comm-muted">{provider.summary}</p>
+
           <div className="comm-flow" aria-label="Integration workflow">
             <div>
               <Activity size={17} />
@@ -584,7 +588,13 @@ function SharedInbox({ state, update, go, id, member }: PanelProps) {
                   }}
                 />
                 <div className="comm-row">
-                  <small>Demo only · Ctrl or ⌘ + Enter to send here</small>
+                  <small>
+                    Demo only{' '}
+                    <HelpTip label="Sending replies">
+                      Press Ctrl + Enter or ⌘ + Enter to send a reply within this workspace. External
+                      messages are disabled.
+                    </HelpTip>
+                  </small>
                   <button
                     className="comm-button comm-primary"
                     type="submit"

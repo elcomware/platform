@@ -1,5 +1,9 @@
+import { EditorTabs } from './EditorTabs'
+import { HelpTip } from './HelpTip'
+import { PreviewFrame } from './PreviewFrame'
+import { layouts, type PageConfig } from '../site/pages'
 import { RichEditor, RichText } from './RichEditor'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   BookOpenText,
   Check,
@@ -12,6 +16,8 @@ import {
   Globe2,
   History,
   Images,
+  Monitor,
+  Smartphone,
   LayoutGrid,
   Rows3,
   PencilLine,
@@ -195,6 +201,10 @@ export function CMS(props: PanelProps) {
               <b>{all.filter((item) => status(item) !== 'Published').length}</b> with drafts
             </span>
             <span>{pricing ? 'Illustrative prices in FCFA' : 'English & French'}</span>
+            <HelpTip label="Publishing help">
+              Save a draft to keep changes private. Publish to replace the version visitors see in both
+              languages.
+            </HelpTip>
           </p>
         </div>
         <div className="cms-actions">
@@ -355,17 +365,134 @@ export function CMS(props: PanelProps) {
           </div>
         )}
       </div>
-      <div className="cms-help">
-        <Globe2 size={17} />
-        <span>
-          Published changes appear on the site. Saving a draft keeps the current public version in place.
-        </span>
-      </div>
     </section>
   )
 }
 
+// Use the same public page as visitors. A one-use preview token scopes the
+// in-memory handoff to our own iframe. Draft copy never enters a URL or storage here.
+function HomepageProof({
+  content,
+  lang,
+  kind,
+  publishedPages,
+  narrow,
+}: {
+  content: Content
+  lang: Lang
+  kind: 'home' | 'story'
+  publishedPages?: PageConfig
+  narrow: boolean
+}) {
+  const [token] = useState(uid)
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const frame = useRef<HTMLIFrameElement>(null)
+  useEffect(() => {
+    if (loaded) return
+    const timeout = window.setTimeout(() => setFailed(true), 12000)
+    return () => window.clearTimeout(timeout)
+  }, [loaded])
+  const jump = (section: 'hero' | 'story') => {
+    const doc = frame.current?.contentDocument
+    const viewport = doc?.defaultView
+    const target = doc?.querySelector(section === 'story' ? '#story' : '.fr-cover')
+    if (!doc || !viewport || !target) return
+    // Keep the preview toolbar in place while moving inside the public page.
+    const inset = parseFloat(viewport.getComputedStyle(doc.documentElement).scrollPaddingTop) || 0
+    viewport.scrollTo({ top: target.getBoundingClientRect().top + viewport.scrollY - inset })
+  }
+  const layout = layouts(publishedPages).find((p) => p.id === 'home')
+  const url = '/' + lang + '/?layout-preview=' + token
+  return (
+    <div className="cms-proof-site">
+      <div className="cms-proof-strip">
+        <span>{lang === 'en' ? 'Homepage' : 'Accueil'}</span>
+        <div className="cms-actions">
+          {(['hero', 'story'] as const).map((section) => {
+            const block = layout?.blocks.find((b) => b.id === section)
+            const label = section === 'hero' ? 'Hero' : 'Our story'
+            if (block?.visible === false)
+              return <span key={section}>{label} hidden in Page builder</span>
+            return (
+              <button
+                type="button"
+                className="cms-link"
+                key={section}
+                disabled={!loaded}
+                onClick={() => jump(section)}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      {!loaded && (
+        <div className="cms-proof-load" role="status">
+          {failed ? 'Unable to load this preview. Reopen the preview to retry.' : 'Preparing preview…'}
+        </div>
+      )}
+      <iframe
+        ref={frame}
+        title="Homepage canvas"
+        src={url}
+        className={narrow ? 'cms-phone' : ''}
+        data-ready={loaded}
+        onLoad={(event) => {
+          const el = event.currentTarget
+          const doc = el.contentDocument
+          const root = doc?.getElementById('front')
+          if (
+            !doc ||
+            !root ||
+            doc.location.origin !== location.origin ||
+            new URLSearchParams(doc.location.search).get('layout-preview') !== token
+          ) {
+            setFailed(true)
+            return
+          }
+          const show = () => {
+            if (frame.current !== el) return
+            doc.addEventListener(
+              'ew:content-ready',
+              () => {
+                setLoaded(true)
+                if (kind === 'story') requestAnimationFrame(() => jump('story'))
+              },
+              { once: true },
+            )
+            el.contentWindow?.postMessage(
+              { layoutToken: token, layout, proof: { id: kind, content } },
+              location.origin,
+            )
+          }
+          if (root.dataset.hydrated) show()
+          else doc.addEventListener('ew:hydrated', show, { once: true })
+        }}
+      />
+    </div>
+  )
+}
+
+function ArticleProof({ content, lang }: { content: Content; lang: Lang }) {
+  const text = content[lang]
+  return (
+    <article className="cms-reading" lang={lang}>
+      <header>
+        <Glyph name={content.icon || 'journal'} size={20} />
+        {lang === 'en' ? 'Studio journal' : 'Journal du studio'}
+      </header>
+      <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
+      <p>{text.summary}</p>
+      <img src={photo(content.image)} alt="" />
+      <RichText value={text.body} />
+    </article>
+  )
+}
+
 function Editor({
+  state,
   item,
   kind,
   member,
@@ -394,6 +521,18 @@ function Editor({
   const [askDiscard, setAskDiscard] = useState(false)
   const [restore, setRestore] = useState<Content | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const tabbed = kind === 'home' || kind === 'story' || kind === 'article'
+  const [tab, setTab] = useState(0)
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 700px)').matches)
+  const tabPanel = (index: number) =>
+    tabbed
+      ? {
+          id: 'cms-panel-' + index,
+          role: 'tabpanel',
+          'aria-labelledby': 'cms-tab-' + index,
+          hidden: tab !== index,
+        }
+      : {}
   const form = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLElement>(null)
   const changed = !same(stored, draft)
@@ -431,14 +570,18 @@ function Editor({
   const discard = () => {
     setBase(item?.updated ?? '')
     change(stored)
+    if (tab === 2) setTab(0)
     setAskDiscard(false)
   }
   const warn = (message: string, field: string, language?: Lang) => {
     if (language) setLang(language)
+    if (tabbed) setTab(0)
     setError(message)
-    requestAnimationFrame(() =>
-      form.current?.querySelector<HTMLElement>('[name="' + field + '"]')?.focus(),
-    )
+    requestAnimationFrame(() => {
+      const selector =
+        tabbed && field === 'body' ? '.re-pad, .re-code textarea' : '[name="' + field + '"]'
+      form.current?.querySelector<HTMLElement>(selector)?.focus()
+    })
   }
   async function save(action: 'draft' | 'publish' | 'hide') {
     if (saving || stale) return
@@ -515,18 +658,31 @@ function Editor({
   }
   const selected = compare && live ? live : draft
   const text = selected[lang]
-  return (
-    <section className="cms-area cms-editor">
-      <div className="cms-breadcrumb">
-        <button type="button" className="cms-link" disabled={saving} onClick={() => go(view)}>
-          {view === 'offers' ? 'Offers & pricing' : 'Website content'}
+  const languageTabs = (
+    <div className="cms-languages" role="group" aria-label="Editing language">
+      {languages.map((locale) => (
+        <button
+          type="button"
+          key={locale}
+          aria-pressed={lang === locale}
+          onClick={() => setLang(locale)}
+        >
+          {languageNames[locale]}
         </button>
-        <span>/</span>
-        <span>{names[kind]}</span>
-      </div>
+      ))}
+    </div>
+  )
+  return (
+    <section className={'cms-area cms-editor' + (tabbed ? ' cms-tabbed' : '')}>
       <div className="cms-head">
-        <div>
-          <h2>{title}</h2>
+        <div className="cms-title">
+          <div className="cms-breadcrumb">
+            <button type="button" className="cms-link" disabled={saving} onClick={() => go(view)}>
+              {view === 'offers' ? 'Offers & pricing' : 'Website content'}
+            </button>
+            <span aria-hidden="true">/</span>
+            <h2>{title}</h2>
+          </div>
           <div className="cms-actions">
             {item && (
               <span className={'cms-pill ' + (status(item) === 'Published' ? 'cms-live' : '')}>
@@ -536,6 +692,10 @@ function Editor({
             <span className="cms-note">
               {changed ? 'Unsaved changes' : item ? 'Saved ' + timestamp(item.updated) : 'Unpublished'}
             </span>
+            <HelpTip label="Draft and publication help">
+              Edits stay in this tab until you save a shared draft. Publishing updates both languages and
+              archives the previous version.
+            </HelpTip>
           </div>
         </div>
         <div className="cms-actions">
@@ -544,103 +704,63 @@ function Editor({
               <ExternalLink size={16} /> View live
             </a>
           )}
-          <button
-            type="button"
-            className="cms-button cms-mobile-preview"
-            onClick={() => preview.current?.scrollIntoView({ block: 'start' })}
-          >
-            <Eye size={16} /> Preview
-          </button>
+          {!tabbed && (
+            <button
+              type="button"
+              className="cms-button cms-mobile-preview"
+              onClick={() => preview.current?.scrollIntoView({ block: 'start' })}
+            >
+              <Eye size={16} /> Preview
+            </button>
+          )}
         </div>
       </div>
+      {tabbed && (
+        <div className="cms-workbar">
+          <EditorTabs id="cms" tabs={['Content', 'Design', 'Preview']} active={tab} onChange={setTab} />
+          {languageTabs}
+        </div>
+      )}
       <div className="cms-editor-grid">
-        <div className="cms-edit-body" ref={form}>
-          <fieldset disabled={saving} className="cms-panel cms-section">
-            <div className="cms-languages" role="group" aria-label="Editing language">
-              {languages.map((locale) => (
-                <button
-                  type="button"
-                  key={locale}
-                  aria-pressed={lang === locale}
-                  onClick={() => setLang(locale)}
-                >
-                  {languageNames[locale]}
-                </button>
-              ))}
+        <div className="cms-edit-body" ref={form} hidden={tabbed && tab === 2}>
+          <fieldset {...tabPanel(0)} disabled={saving} className="cms-panel cms-section">
+            {!tabbed && languageTabs}
+            <div className="cms-copy-fields">
+              <label>
+                Title
+                <input
+                  lang={lang}
+                  name="title"
+                  value={copy.title}
+                  onChange={(ev) => edit('title', ev.target.value)}
+                  placeholder={lang === 'en' ? 'Write a title' : 'Saisir un titre'}
+                />
+              </label>
+              <label>
+                Summary
+                <textarea
+                  lang={lang}
+                  name="summary"
+                  rows={3}
+                  value={copy.summary}
+                  onChange={(ev) => edit('summary', ev.target.value)}
+                  placeholder={lang === 'en' ? 'Introduce the subject' : 'Présenter le sujet'}
+                />
+              </label>
             </div>
-            <label>
-              Title
-              <input
-                lang={lang}
-                name="title"
-                value={copy.title}
-                onChange={(ev) => edit('title', ev.target.value)}
-                placeholder={lang === 'en' ? 'Write a title' : 'Saisir un titre'}
-              />
-            </label>
-            <label>
-              Summary
-              <textarea
-                lang={lang}
-                name="summary"
-                rows={3}
-                value={copy.summary}
-                onChange={(ev) => edit('summary', ev.target.value)}
-                placeholder={lang === 'en' ? 'Introduce the subject' : 'Présenter le sujet'}
-              />
-            </label>
-            {kind === 'home' && (
-              <fieldset className="ew-hero-options">
-                <legend>Homepage hero</legend>
-                <label>
-                  Presentation
-                  <select
-                    value={draft.heroStyle ?? 'film'}
-                    onChange={(e) =>
-                      change({ ...draft, heroStyle: e.target.value as Content['heroStyle'] })
-                    }
-                  >
-                    <option value="film">Studio film · full width</option>
-                    <option value="gallery">Slideshow · full width</option>
-                    <option value="cover">Still image · full width</option>
-                    <option value="split">Editorial slideshow · split in light mode</option>
-                  </select>
-                </label>
-                {draft.heroStyle !== 'split' && (
-                  <label>
-                    Text backdrop · {draft.heroShade ?? 64}%
-                    <input
-                      type="range"
-                      min="30"
-                      max="85"
-                      value={draft.heroShade ?? 64}
-                      onChange={(e) => change({ ...draft, heroShade: +e.target.value })}
-                    />
-                  </label>
-                )}
-                {(draft.heroStyle ?? 'film') === 'film' ? (
-                  <p>
-                    The muted studio film loops automatically. Visitors can pause it. A still frame
-                    appears when reduced motion is enabled.
-                  </p>
-                ) : (
-                  <p>
-                    Choose the opening photograph under Cover image. The title and introduction appear
-                    over the full-width layouts.
-                  </p>
-                )}
-              </fieldset>
-            )}
-            {kind === 'article' ? (
+            {tabbed ? (
               <RichEditor
-                label="Article text"
+                key={lang}
+                label={
+                  kind === 'home' ? 'Story caption' : kind === 'story' ? 'Story text' : 'Article text'
+                }
                 value={copy.body}
                 onChange={(body) => edit('body', body)}
                 maxLength={18000}
               />
             ) : (
               <label>
-                {kind === 'home' ? 'Story caption' : bodyTitle}
+                {bodyTitle}
                 <textarea
                   lang={lang}
                   name="body"
@@ -650,227 +770,312 @@ function Editor({
                 />
               </label>
             )}
-            {kind === 'offer' && (
-              <fieldset className="cms-scope-fields">
-                <legend>Client experience</legend>
+            {kind === 'home' && (
+              <div className="cms-actions">
+                <button type="button" className="cms-link" onClick={() => go('cms', 'story')}>
+                  <FilePenLine size={16} />
+                  Edit the story and photograph
+                </button>
+                <HelpTip label="Where is the caption?">
+                  The title and summary open the homepage. The caption sits underneath the photograph in
+                  Our story. Edit the story itself in its own record.
+                </HelpTip>
+              </div>
+            )}
+          </fieldset>
+          <section {...tabPanel(1)} className="cms-design">
+            <fieldset disabled={saving} className="cms-panel cms-section">
+              {kind === 'home' && (
+                <fieldset className="ew-hero-options">
+                  <legend>Homepage hero</legend>
+                  <div className="cms-hero-controls">
+                    <label>
+                      Presentation
+                      <select
+                        value={draft.heroStyle ?? 'film'}
+                        onChange={(e) =>
+                          change({ ...draft, heroStyle: e.target.value as Content['heroStyle'] })
+                        }
+                      >
+                        <option value="film">Studio film · full width</option>
+                        <option value="gallery">Slideshow · full width</option>
+                        <option value="cover">Still image · full width</option>
+                        <option value="split">Editorial slideshow · split in light mode</option>
+                      </select>
+                    </label>
+                    {draft.heroStyle !== 'split' && (
+                      <label>
+                        Text backdrop · {draft.heroShade ?? 64}%
+                        <input
+                          type="range"
+                          min="30"
+                          max="85"
+                          value={draft.heroShade ?? 64}
+                          onChange={(e) => change({ ...draft, heroShade: +e.target.value })}
+                        />
+                      </label>
+                    )}
+                    <HelpTip label="Choosing a hero">
+                      The film loops silently and respects reduced motion. For the other layouts, select
+                      an opening photograph below. The slideshow also includes published services.
+                    </HelpTip>
+                  </div>
+                </fieldset>
+              )}
+
+              {kind === 'offer' && (
+                <fieldset className="cms-scope-fields" aria-label="Client experience">
+                  <legend>
+                    Client experience{' '}
+                    <HelpTip label="Offer details">
+                      Describe this offer on its own. Leave a field blank to omit that section in the
+                      selected language.
+                    </HelpTip>
+                  </legend>
+                  {scopeFields.map((field) => (
+                    <label key={field.key} lang={lang}>
+                      <span>
+                        <Glyph name={field.icon} size={17} />
+                        {field[lang]}
+                      </span>
+                      <textarea
+                        name={field.key}
+                        rows={3}
+                        maxLength={500}
+                        placeholder={field.hint[lang]}
+                        value={copy[field.key] ?? ''}
+                        onChange={(ev) => edit(field.key, ev.target.value)}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {['work', 'service'].includes(kind) && (
+                <div className="cms-actions">
+                  <span>Body formatting</span>
+                  <HelpTip label="Body formatting help">
+                    Separate paragraphs with a blank line. Start each deliverable with a hyphen and a
+                    space.
+                  </HelpTip>
+                </div>
+              )}
+              {kind === 'work' && (
+                <label>
+                  Portfolio category
+                  <span className="cms-select">
+                    <select
+                      aria-label="Portfolio category"
+                      value={draft.category ?? 'identity'}
+                      onChange={(e) =>
+                        change({ ...draft, category: e.target.value as Content['category'] })
+                      }
+                    >
+                      <option value="identity">Brand identity</option>
+                      <option value="website">Websites</option>
+                      <option value="technology">Software</option>
+                      <option value="environment">Workspaces</option>
+                    </select>
+                    <ChevronDown size={16} />
+                  </span>
+                </label>
+              )}
+              {kind === 'offer' && (
+                <label>
+                  Starting fee in FCFA
+                  <input
+                    type="number"
+                    name="price"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    value={draft.price || ''}
+                    onChange={(ev) => change({ ...draft, price: Number(ev.target.value) })}
+                  />
+                  <small>Illustrative amount, shared across languages.</small>
+                </label>
+              )}
+              {linked && (
+                <label>
+                  Related service
+                  <span className="cms-select">
+                    <select
+                      aria-label="Related service"
+                      value={draft.service}
+                      onChange={(ev) => change({ ...draft, service: ev.target.value as Service })}
+                    >
+                      {Object.entries(serviceNames)
+                        .filter(([id]) => kind !== 'offer' || id !== 'unsure')
+                        .map(([value, name]) => (
+                          <option value={value} key={value}>
+                            {name}
+                          </option>
+                        ))}
+                    </select>
+                    <ChevronDown size={16} />
+                  </span>
+                </label>
+              )}
+              {kind === 'work' && (
                 <p className="cms-note">
-                  Describe this offer on its own. Leave a field blank to omit that section in the
-                  selected language.
+                  Use a fictional design study. Leave out client names and identifying details.
                 </p>
-                {scopeFields.map((field) => (
-                  <label key={field.key} lang={lang}>
-                    <span>
-                      <Glyph name={field.icon} size={17} />
-                      {field[lang]}
-                    </span>
-                    <textarea
-                      name={field.key}
-                      rows={3}
-                      maxLength={500}
-                      placeholder={field.hint[lang]}
-                      value={copy[field.key] ?? ''}
-                      onChange={(ev) => edit(field.key, ev.target.value)}
-                    />
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            {['work', 'service'].includes(kind) && (
-              <p className="cms-note">
-                Separate paragraphs with a blank line. Start each deliverable with a hyphen and a space.
-              </p>
-            )}
-            {kind === 'work' && (
-              <label>
-                Portfolio category
-                <span className="cms-select">
-                  <select
-                    aria-label="Portfolio category"
-                    value={draft.category ?? 'identity'}
-                    onChange={(e) =>
-                      change({ ...draft, category: e.target.value as Content['category'] })
-                    }
-                  >
-                    <option value="identity">Brand identity</option>
-                    <option value="website">Websites</option>
-                    <option value="technology">Software</option>
-                    <option value="environment">Workspaces</option>
-                  </select>
+              )}
+              <details className="cms-symbols">
+                <summary>
+                  <Glyph name={draft.icon} size={22} />
+                  Content icon <strong>{draft.icon ?? 'layers'}</strong>
                   <ChevronDown size={16} />
-                </span>
-              </label>
-            )}
-            {kind === 'offer' && (
-              <label>
-                Starting fee in FCFA
-                <input
-                  type="number"
-                  name="price"
-                  min={1}
-                  step={1}
-                  inputMode="numeric"
-                  value={draft.price || ''}
-                  onChange={(ev) => change({ ...draft, price: Number(ev.target.value) })}
-                />
-                <small>Illustrative amount, shared across languages.</small>
-              </label>
-            )}
-            {linked && (
-              <label>
-                Related service
-                <span className="cms-select">
-                  <select
-                    aria-label="Related service"
-                    value={draft.service}
-                    onChange={(ev) => change({ ...draft, service: ev.target.value as Service })}
-                  >
-                    {Object.entries(serviceNames)
-                      .filter(([id]) => kind !== 'offer' || id !== 'unsure')
-                      .map(([value, name]) => (
-                        <option value={value} key={value}>
-                          {name}
-                        </option>
-                      ))}
-                  </select>
-                  <ChevronDown size={16} />
-                </span>
-              </label>
-            )}
-            {kind === 'work' && (
-              <p className="cms-note">
-                Use a fictional design study. Leave out client names and identifying details.
-              </p>
-            )}
-            <details className="cms-symbols">
-              <summary>
-                <Glyph name={draft.icon} size={22} />
-                Content icon <strong>{draft.icon ?? 'layers'}</strong>
-                <ChevronDown size={16} />
-              </summary>
-              <div role="group" aria-label="Select an icon">
-                {Object.keys(icons).map((name) => (
+                </summary>
+                <div role="group" aria-label="Select an icon">
+                  {Object.keys(icons).map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-label={'Use icon ' + name}
+                      title={name}
+                      aria-pressed={draft.icon === name}
+                      onClick={() => change({ ...draft, icon: name })}
+                    >
+                      <Glyph name={name} size={20} />
+                    </button>
+                  ))}
+                </div>
+              </details>
+              <div className="cms-cover-label">
+                <Images size={17} /> Cover image
+                {kind === 'home' && (draft.heroStyle ?? 'film') === 'film' && (
+                  <HelpTip label="Film cover image">
+                    The film uses its first frame as the poster. Your photograph is kept for the
+                    slideshow and still layouts.
+                  </HelpTip>
+                )}
+              </div>
+              <div className="cms-pictures" role="group" aria-label="Choose a cover image">
+                {Object.entries(photos).map(([value, label]) => (
                   <button
-                    key={name}
+                    key={value}
                     type="button"
-                    aria-label={'Use icon ' + name}
-                    title={name}
-                    aria-pressed={draft.icon === name}
-                    onClick={() => change({ ...draft, icon: name })}
+                    aria-pressed={draft.image === value}
+                    onClick={() => change({ ...draft, image: value })}
                   >
-                    <Glyph name={name} size={20} />
+                    <img src={photo(value)} alt="" />
+                    {draft.image === value && <Check size={18} />}
+                    <span>{label}</span>
                   </button>
                 ))}
               </div>
-            </details>
-            <div className="cms-cover-label">
-              <Images size={17} /> Cover image
-            </div>
-            <div className="cms-pictures" role="group" aria-label="Choose a cover image">
-              {Object.entries(photos).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={draft.image === value}
-                  onClick={() => change({ ...draft, image: value })}
-                >
-                  <img src={photo(value)} alt="" />
-                  {draft.image === value && <Check size={18} />}
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          {!!item?.history.length && (
-            <details className="cms-panel cms-history">
-              <summary>
-                <History size={17} /> Previous versions ({item.history.length})<ChevronDown size={17} />
-              </summary>
-              <p className="cms-note">
-                Restoring brings a past publication into the editor. Publish to replace the live version.
-              </p>
-              {item.history.map(({ at, content }) => (
-                <div key={at}>
-                  <span>
-                    <strong>{heading(content)}</strong>
-                    <small>Replaced {timestamp(at)}</small>
-                  </span>
-                  <button
-                    className="cms-button"
-                    type="button"
-                    disabled={saving || stale}
-                    onClick={() => {
-                      if (changed) {
-                        setRestore(content)
-                      } else {
-                        change(content)
-                        form.current?.scrollIntoView({ block: 'start' })
-                      }
-                    }}
-                  >
-                    <RotateCcw size={15} /> Restore
-                  </button>
-                </div>
-              ))}
-              {restore && (
-                <div>
-                  <p>Replace unsaved edits with this version?</p>
-                  <button type="button" className="cms-button" onClick={() => setRestore(null)}>
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="cms-button cms-danger"
-                    disabled={stale || saving}
-                    onClick={() => {
-                      change(restore)
-                      form.current?.scrollIntoView({ block: 'start' })
-                    }}
-                  >
-                    Replace edits
-                  </button>
-                </div>
-              )}
-            </details>
-          )}
-          {live && canHide && (
-            <div className="cms-panel cms-unpublish">
-              {!askHide ? (
-                <button
-                  type="button"
-                  className="cms-link"
-                  disabled={stale || saving}
-                  onClick={() => setAskHide(true)}
-                >
-                  Unpublish {names[kind].toLowerCase()}
-                </button>
-              ) : (
-                <>
-                  <p>
-                    Remove this {names[kind].toLowerCase()} from the site and keep your edits as a draft?
-                  </p>
-                  <div className="cms-actions">
-                    <button type="button" className="cms-button" onClick={() => setAskHide(false)}>
+            </fieldset>
+            {!!item?.history.length && (
+              <details className="cms-panel cms-history">
+                <summary>
+                  <History size={17} /> Previous versions ({item.history.length})
+                  <ChevronDown size={17} />
+                </summary>
+                <p className="cms-note">
+                  Restoring brings a past publication into the editor. Publish to replace the live
+                  version.
+                </p>
+                {item.history.map(({ at, content }) => (
+                  <div key={at}>
+                    <span>
+                      <strong>{heading(content)}</strong>
+                      <small>Replaced {timestamp(at)}</small>
+                    </span>
+                    <button
+                      className="cms-button"
+                      type="button"
+                      disabled={saving || stale}
+                      onClick={() => {
+                        if (changed) {
+                          setRestore(content)
+                        } else {
+                          change(content)
+                          form.current?.scrollIntoView({ block: 'start' })
+                        }
+                      }}
+                    >
+                      <RotateCcw size={15} /> Restore
+                    </button>
+                  </div>
+                ))}
+                {restore && (
+                  <div>
+                    <p>Replace unsaved edits with this version?</p>
+                    <button type="button" className="cms-button" onClick={() => setRestore(null)}>
                       Cancel
                     </button>
                     <button
                       type="button"
-                      disabled={saving || stale}
                       className="cms-button cms-danger"
-                      onClick={() => save('hide')}
+                      disabled={stale || saving}
+                      onClick={() => {
+                        change(restore)
+                        form.current?.scrollIntoView({ block: 'start' })
+                      }}
                     >
-                      Confirm unpublish
+                      Replace edits
                     </button>
                   </div>
-                </>
-              )}
-            </div>
-          )}
+                )}
+              </details>
+            )}
+            {live && canHide && (
+              <div className="cms-panel cms-unpublish">
+                {!askHide ? (
+                  <button
+                    type="button"
+                    className="cms-link"
+                    disabled={stale || saving}
+                    onClick={() => setAskHide(true)}
+                  >
+                    Unpublish {names[kind].toLowerCase()}
+                  </button>
+                ) : (
+                  <>
+                    <p>
+                      Remove this {names[kind].toLowerCase()} from the site and keep your edits as a
+                      draft?
+                    </p>
+                    <div className="cms-actions">
+                      <button type="button" className="cms-button" onClick={() => setAskHide(false)}>
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving || stale}
+                        className="cms-button cms-danger"
+                        onClick={() => save('hide')}
+                      >
+                        Confirm unpublish
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
         </div>
-        <aside className="cms-panel cms-preview" ref={preview} aria-label="Content preview">
+        <aside
+          {...tabPanel(2)}
+          className={tabbed ? 'cms-stage' : 'cms-panel cms-preview'}
+          ref={preview}
+          aria-label={tabbed ? undefined : 'Content preview'}
+        >
           <div className="cms-preview-heading">
-            <strong>
-              <Eye size={17} /> Preview · {lang.toUpperCase()}
-            </strong>
+            {tabbed ? (
+              <div className="cms-versions" role="group" aria-label="Preview device">
+                <button type="button" aria-pressed={!narrow} onClick={() => setNarrow(false)}>
+                  <Monitor size={16} /> Desktop
+                </button>
+                <button type="button" aria-pressed={narrow} onClick={() => setNarrow(true)}>
+                  <Smartphone size={16} /> Phone
+                </button>
+              </div>
+            ) : (
+              <strong>
+                <Eye size={17} /> Preview · {lang.toUpperCase()}
+              </strong>
+            )}
             {live && (
               <div className="cms-versions" role="group" aria-label="Preview source">
                 <button type="button" aria-pressed={!compare} onClick={() => setCompare(false)}>
@@ -882,100 +1087,97 @@ function Editor({
               </div>
             )}
           </div>
-          <div className={'cms-sheet' + (kind === 'offer' ? ' cms-offer-sheet' : '')}>
-            {kind === 'home' ? (
-              <div
-                className="ew-hero-proof"
-                data-layout={selected.heroStyle ?? 'film'}
-                style={{ '--shade': (selected.heroShade ?? 64) / 100 } as React.CSSProperties}
+          {tabbed ? (
+            tab === 2 && (
+              <PreviewFrame
+                label={kind === 'article' ? 'Article preview' : 'Homepage preview'}
+                storageKey={kind === 'article' ? 'cms-article' : 'cms-home'}
+                pageWidth={narrow ? 390 : kind === 'article' ? 850 : 1366}
               >
-                {(selected.heroStyle ?? 'film') === 'film' ? (
-                  <video
-                    aria-label="Studio film preview"
-                    muted
-                    playsInline
-                    loop
-                    controls
-                    preload="none"
-                    poster="/images/elcomware-film.webp"
-                  >
-                    <source src="/images/elcomware.mp4" type="video/mp4" />
-                    <source src="/images/elcomware.webm" type="video/webm" />
-                  </video>
+                {kind === 'article' ? (
+                  <ArticleProof content={selected} lang={lang} />
                 ) : (
-                  <img src={photo(selected.image)} alt="" />
+                  <HomepageProof
+                    key={lang + '-' + compare}
+                    content={selected}
+                    lang={lang}
+                    kind={kind}
+                    narrow={narrow}
+                    publishedPages={state.pages?.published}
+                  />
                 )}
-                <strong>{text.title}</strong>
+              </PreviewFrame>
+            )
+          ) : (
+            <>
+              <div className={'cms-sheet' + (kind === 'offer' ? ' cms-offer-sheet' : '')}>
+                <img src={photo(selected.image)} alt="" />
+                <article lang={lang}>
+                  <Glyph name={selected.icon} size={24} className="cms-sample-glyph" />
+                  <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
+                  <p>{text.summary}</p>
+                  {kind === 'offer' ? (
+                    <>
+                      <dl className="cms-scope-preview">
+                        {scopeFields.map(
+                          (field) =>
+                            text[field.key]?.trim() && (
+                              <div key={field.key}>
+                                <dt>
+                                  <Glyph name={field.icon} size={17} />
+                                  {field[lang]}
+                                </dt>
+                                <dd>{text[field.key]}</dd>
+                              </div>
+                            ),
+                        )}
+                      </dl>
+                      {text.body.trim() && (
+                        <details
+                          className="cms-inclusions"
+                          open={!scopeFields.some(({ key }) => text[key]?.trim())}
+                        >
+                          <summary>
+                            {lang === 'en' ? 'Full list of inclusions' : 'Détail des éléments inclus'}
+                          </summary>
+                          <ul>
+                            {text.body
+                              .split('\n')
+                              .filter((line) => line.trim())
+                              .map((value, i) => (
+                                <li key={i}>{value}</li>
+                              ))}
+                          </ul>
+                        </details>
+                      )}
+                      {selected.price > 0 && (
+                        <strong className="cms-fee">
+                          {lang === 'en' ? 'Example starting price · ' : 'Tarif de départ indicatif · '}
+                          {money(selected.price)}
+                        </strong>
+                      )}
+                    </>
+                  ) : (
+                    <p className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>
+                      {text.body}
+                    </p>
+                  )}
+                </article>
+                {kind !== 'offer' && text.body.length > 230 && (
+                  <button type="button" className="cms-link" onClick={() => setExpanded(!expanded)}>
+                    {expanded ? 'Show less' : 'Read full text'}
+                  </button>
+                )}
               </div>
-            ) : (
-              <img src={photo(selected.image)} alt="" />
-            )}
-            <article lang={lang}>
-              <Glyph name={selected.icon} size={24} className="cms-sample-glyph" />
-              <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
-              <p>{text.summary}</p>
-              {kind === 'offer' ? (
-                <>
-                  <dl className="cms-scope-preview">
-                    {scopeFields.map(
-                      (field) =>
-                        text[field.key]?.trim() && (
-                          <div key={field.key}>
-                            <dt>
-                              <Glyph name={field.icon} size={17} />
-                              {field[lang]}
-                            </dt>
-                            <dd>{text[field.key]}</dd>
-                          </div>
-                        ),
-                    )}
-                  </dl>
-                  {text.body.trim() && (
-                    <details
-                      className="cms-inclusions"
-                      open={!scopeFields.some(({ key }) => text[key]?.trim())}
-                    >
-                      <summary>
-                        {lang === 'en' ? 'Full list of inclusions' : 'Détail des éléments inclus'}
-                      </summary>
-                      <ul>
-                        {text.body
-                          .split('\n')
-                          .filter((line) => line.trim())
-                          .map((value, i) => (
-                            <li key={i}>{value}</li>
-                          ))}
-                      </ul>
-                    </details>
-                  )}
-                  {selected.price > 0 && (
-                    <strong className="cms-fee">
-                      {lang === 'en' ? 'Example starting price · ' : 'Tarif de départ indicatif · '}
-                      {money(selected.price)}
-                    </strong>
-                  )}
-                </>
-              ) : kind === 'article' ? (
-                <div className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>
-                  <RichText value={text.body} />
-                </div>
-              ) : (
-                <p className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>{text.body}</p>
-              )}
-            </article>
-            {kind !== 'offer' && text.body.length > 230 && (
-              <button type="button" className="cms-link" onClick={() => setExpanded(!expanded)}>
-                {expanded ? 'Show less' : 'Read full text'}
+              <button
+                type="button"
+                className="cms-link cms-mobile-preview"
+                onClick={() => form.current?.scrollIntoView({ block: 'start' })}
+              >
+                <FilePenLine size={16} /> Back to editing
               </button>
-            )}
-          </div>
-          <button
-            type="button"
-            className="cms-link cms-mobile-preview"
-            onClick={() => form.current?.scrollIntoView({ block: 'start' })}
-          >
-            <FilePenLine size={16} /> Back to editing
-          </button>
+            </>
+          )}
         </aside>
       </div>
       <div className="cms-panel cms-savebar">

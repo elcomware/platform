@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState } from 'react'
 import { calculatePay } from '../../scripts/hr.mjs'
 import { DataTable } from './DataTable'
@@ -279,14 +280,16 @@ export function PayDesk({ p }: { p: PanelProps }) {
     <>
       <div className="suite-head">
         <div>
-          <h2>{hr || finance ? 'Payroll and approvals' : 'My payslips'}</h2>
-          <span className="suite-muted">
-            {hr
-              ? 'Prepare one voucher per signed contract each month.'
-              : finance
-                ? 'Review submitted vouchers before recording a payment.'
-                : 'Your payslips are available after approval.'}
-          </span>
+          <div className="suite-row">
+            <h2>{hr || finance ? 'Payroll and approvals' : 'My payslips'}</h2>
+            <HelpTip label="Pay period">
+              {hr
+                ? 'Prepare one voucher per signed contract each month.'
+                : finance
+                  ? 'Review submitted vouchers before recording a payment.'
+                  : 'Your payslips are available after approval.'}
+            </HelpTip>
+          </div>
         </div>
         <label>
           Pay period
@@ -443,16 +446,19 @@ function PayEditor({
   return (
     <div className="suite-grid">
       <section className="suite-card">
-        <h3>Contract and adjustments</h3>
+        <div className="suite-row">
+          <h3>Contract and adjustments</h3>
+          <HelpTip label="Contract and adjustments">
+            Employee and employer insurance use the monthly base salary. Tax uses gross cash. Non-cash
+            benefits increase employer cost. The example uses the entered rates for a full month without
+            proration.
+          </HelpTip>
+        </div>
         <p>
           {money(contract.base)} monthly base · {contract.insurance}% employee insurance ·{' '}
           {contract.companyInsurance}% employer insurance · {contract.tax}% tax
         </p>
-        <p className="suite-muted">
-          Illustrative full month. The configured insurance percentages use the base salary. Tax uses
-          gross cash. Non-cash benefits add to employer cost. No statutory rates or proration are
-          assumed.
-        </p>
+
         <label>
           One-time bonus in FCFA
           <input

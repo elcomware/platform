@@ -1,3 +1,4 @@
+import { arabicCareers } from './careersText'
 import { arabicOfferScope } from './offerScope'
 import { arabicStages } from './arabicStages'
 import { arabicInterior } from './arabicInterior'
@@ -154,6 +155,7 @@ export const arabic: Record<string, string> = {
   ...arabicInterior,
   ...arabicShowcase,
   ...arabicMenus,
+  ...arabicCareers,
   ...arabicOfferScope,
   'Brand & identity': 'العلامة والهوية',
   'Give your team the words, logo and everyday documents to explain what you do and who you serve.':

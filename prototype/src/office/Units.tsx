@@ -517,6 +517,7 @@ export function Units(p: PanelProps) {
         key={unit + year}
         rows={list}
         title="Action register"
+        help="Open a row’s actions to review the owner, due date and supporting evidence. The register follows the selected business unit and plan year."
         empty="No actions in this unit for the selected year."
         columns={[
           { key: 'title', label: 'Action', value: (r) => r.title },

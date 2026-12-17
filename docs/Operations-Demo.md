@@ -9,6 +9,18 @@ Use fictional details in a private demo. Start at `/en/`, switch language and tr
 3. Try the same check at `/office/#portal` in another tab. Select a client project. Check which files and conversations the client can see. **Client preview** in the team workspace is a staff tool for reviewing shared content.
 4. Sign out of the team workspace and try **Volunteer**. Check **My work** and open `/office/#finance` to verify the restriction. Return as the director for the tour.
 
+## Work from the dashboard
+
+At `/office/#overview` the sidebar starts with its groups closed. A deep link opens the group for that screen. Select the same group a second time to close it. Find onboarding from **People → Onboarding** or search the workspace for “onboarding”.
+
+On larger screens, compare priorities and delivery with performance in the adjacent column. Phones switch between **Priorities** and **Insights**. Selections stay in place while switching. Hover over a question mark, focus it with Tab or tap it to read the explanation. Press Escape or tap outside to dismiss it.
+
+## Write and review
+
+- In `/office/#studio`, use **Details** for the recipient and stationery, **Write** for the text and **Preview** for the branded A4 sheet. Insert a page break to inspect another sheet. The browser print dialog determines the final automatic breaks.
+- At `/office/#cms/home`, edit the headline and caption in **Content**, then choose the hero in **Design**. Open **Preview** to compare the draft and published copy on desktop and phone. Changing a preview does not publish the draft.
+- Drag the right or bottom grip on either preview. A keyboard user can focus the grip and use arrow keys, Shift with an arrow for larger steps, or Home and End. Use **Fit width** to scale the content, **Expand** for more room or **Reset preview size** to restore the default. Size preferences are stored locally.
+
 ## Follow a brief through delivery
 
 1. Submit a fictional brief on the public site. Find it in **Inbox**, review the need in **Sales pipeline** and create a proposal. Check that the chosen offers carried over. Share the draft, accept it in **Client preview** and open the project.
@@ -21,7 +33,9 @@ On tables with selection controls, filter and sort before selecting rows. Try a 
 ## Follow the people and the plan
 
 - In **Strategy**, break a multiyear plan into annual targets. Record an indicator reading and compare unit progress in **Business units**.
-- As **People Officer**, open **People & hiring**, define interview stages, record scores and prepare a decision letter. Convert an accepted candidate into an employee and review contract terms.
+- Open **About us → Careers** at `/en/careers/` or `/fr/careers/`. Apply with fictional details. As **People Officer**, review the application in `/office/#people/hiring`, record interview scores and prepare a decision letter.
+- When converting an accepted candidate, choose a line manager and an onboarding owner. The named owner coordinates the plan. Individual assignees handle their own milestones. The employee profile, draft contract and onboarding plan are created together.
+- At `/office/#people/onboarding`, choose a plan to see six initial milestones, deadlines and progress. The People team can also start a plan for an existing employee. Try adding a milestone, recording a blocker and checking a completed task. An unmodified demo includes Sena Dovi’s example, coordinated by Mina Agbo. Changes here belong to the shared demo.
 - After signing a contract, open the new employee profile as Executive Director and use **Enable employee demo**. The new sign-in uses the same record as the contract, reviews, leave and payslips. It starts with self-service permissions.
 - Prepare a payroll voucher in **Payroll & slips**. Sign in as **Finance Officer** to review it. Check the approval status back in payroll.
 - In **Performance**, connect an objective to the plan, add evidence and compare self, peer and manager feedback before recording a decision.

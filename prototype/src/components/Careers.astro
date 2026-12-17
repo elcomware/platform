@@ -1,0 +1,57 @@
+---
+import ShortHero from './ShortHero.astro'
+import Icon from './Symbol.astro'
+import { careerText } from '../site/careersText'
+import '../site/careers.css'
+interface Props {
+  lang: 'en' | 'fr'
+}
+const { lang } = Astro.props
+const t = careerText(lang)
+const root = '/' + lang + '/'
+---
+
+<div class="wrap career-page">
+  <ShortHero
+    icon="briefcase"
+    eyebrow={t('Careers at Elcomware')}
+    title={t('Make everyday work easier.')}
+    description={t(
+      'Help a school simplify admissions, design a clearer identity or adapt a workspace to the people who use it.',
+    )}
+  />
+  <div id="open-positions" data-source={lang}>
+    <noscript>{t('Enable JavaScript to load positions and try the application form.')}</noscript>
+  </div>
+  <section class="career-welcome">
+    <img src="/images/studio-640.webp" loading="lazy" alt="" width="640" height="360" />
+    <div>
+      <h2>{t('Your first days with us')}</h2>
+      <p>
+        {t(
+          'A named colleague coordinates your arrival. Together you plan your first assignments, set up your tools and agree when to review progress.',
+        )}
+      </p>
+      <nav aria-label={t('Careers at Elcomware')}>
+        <a href={root + 'about/'}>
+          <Icon name="people" size={18} />
+          {t('Meet the studio')}
+        </a>
+        <a href={root + 'work/'}>
+          <Icon name="folder" size={18} />
+          {t('Explore our work')}
+        </a>
+      </nav>
+    </div>
+  </section>
+</div>
+<script>
+  import { createElement } from 'react'
+  import { createRoot } from 'react-dom/client'
+  import { OpenRoles } from '../site/OpenRoles'
+  const target = document.getElementById('open-positions')
+  if (target)
+    createRoot(target).render(
+      createElement(OpenRoles, { lang: target.dataset.source === 'fr' ? 'fr' : 'en', publicPage: true }),
+    )
+</script>

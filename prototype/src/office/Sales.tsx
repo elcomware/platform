@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useBoardCards } from './BoardCards'
 import { DocumentContact } from './ContactFields'
 import { DataTable } from './DataTable'
@@ -607,11 +608,10 @@ function SourceReport({ s }: { s: State }) {
       <summary>
         Source performance · {sources.length} {sources.length === 1 ? 'channel' : 'channels'}
       </summary>
-      <p className="sales-help">
-        Across the full pipeline. Win rate counts decided opportunities. Revenue uses accepted proposals.
-      </p>
+
       <DataTable
         title="Acquisition channels"
+        help="Win rate counts won enquiries as a share of all decided enquiries. Accepted value comes from approved proposals across the full pipeline."
         rows={sources}
         columns={[
           { key: 'source', label: 'Channel', value: (r) => r.source },
@@ -1013,6 +1013,10 @@ function Directory({ p }: { p: PanelProps }) {
                 <span>
                   <Handshake /> <strong>{records.filter((l) => l.stage === 'Won').length}</strong> won
                 </span>
+                <HelpTip label="Sales stages">
+                  Open an enquiry to edit its stage. When the client accepts a shared proposal, the
+                  enquiry moves to Won and a project opens.
+                </HelpTip>
               </>
             )}
           </div>
@@ -1217,9 +1221,8 @@ function Directory({ p }: { p: PanelProps }) {
               )
             })}
           </div>
-          <div className="sales-foot">
-            <span>Open an enquiry to edit its stage. Accept a proposal to move it to Won.</span>
-            {lost > 0 && (
+          {lost > 0 && (
+            <div className="sales-foot">
               <button
                 className="sales-link"
                 onClick={() => {
@@ -1229,8 +1232,8 @@ function Directory({ p }: { p: PanelProps }) {
               >
                 Lost enquiries ({lost})
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
       {!contacts && !!state.leads.length && <SourceReport s={state} />}

@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { ReportCharts } from './ReportCharts'
 import { TeamDesk as Team } from './TeamDesk'
 import { FinanceDesk } from './FinanceDesk'
@@ -82,10 +83,12 @@ function Metrics({ items }: { items: [string, number | string, LucideIcon][] }) 
     </div>
   )
 }
-function Strip({ children, caption }: { children: ReactNode; caption: string }) {
+function Strip({ children, caption, title }: { children: ReactNode; caption: string; title: string }) {
   return (
     <div className="op-strip">
-      <p>{caption}</p>
+      <p>
+        <strong>{title}</strong> <HelpTip label={title}>{caption}</HelpTip>
+      </p>
       {children}
     </div>
   )
@@ -258,7 +261,10 @@ function Documents({ state: s, member, update, id, go }: PanelProps) {
   }
   return (
     <>
-      <Strip caption="Review files across projects and choose which versions clients can see.">
+      <Strip
+        title="Document sharing"
+        caption="Review files across projects and choose which versions clients can see. Check the original file’s access settings before sharing."
+      >
         {allowed(s.members.find((m) => m.id === member)!.role, 'studio') && (
           <button className="op-btn" onClick={() => go('studio')}>
             <FileText size={16} />
@@ -607,7 +613,10 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
   }, [printed])
   return (
     <>
-      <Strip caption="Review agreed work, bill in stages and reconcile receipts in FCFA. No bills or funds are sent.">
+      <Strip
+        title="Billing demo · FCFA"
+        caption="Bill in stages and reconcile receipts against each invoice. No bills or funds are sent."
+      >
         {canPayroll && (
           <button className="op-btn" onClick={() => go('payroll')}>
             Payroll approvals · {vouchers.length}
@@ -1074,7 +1083,10 @@ function Marketing({ state: s, go, update }: PanelProps) {
     )
   return (
     <>
-      <Strip caption="Plan campaigns around your journal. Status changes stay in this workspace.">
+      <Strip
+        title="Campaign planning"
+        caption="Plan campaigns around journal articles. Updating a campaign here does not publish it on another platform."
+      >
         {articles.length ? (
           <Action icon={Plus} onClick={() => setEdit('new')}>
             New campaign
@@ -1323,7 +1335,10 @@ function Reports({ state: s, member, go }: PanelProps) {
     ])
   return (
     <>
-      <Strip caption="Current totals across all clients, projects and sprints. Download a project breakdown for review.">
+      <Strip
+        title="Portfolio overview"
+        caption="These totals cover all clients, projects and sprints. The project and period filters apply to the billing chart. Export the project breakdown for review."
+      >
         <button
           className="op-btn"
           onClick={() =>

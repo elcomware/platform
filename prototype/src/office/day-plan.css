@@ -15,7 +15,11 @@
   padding-inline: var(--db-pad);
 }
 .dp-plan header {
-  padding-block: 0.9rem 0.75rem;
+  flex-wrap: wrap;
+  padding-block: 0.65rem;
+}
+.dp-plan header .db-caption {
+  gap: 0.2rem;
 }
 .dp-plan h2 {
   font-size: 1rem;
@@ -35,7 +39,7 @@
 .dp-filters {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0 var(--db-pad) 0.8rem;
+  margin: 0 var(--db-pad) 0.6rem;
   background: #111923;
   padding: 3px;
   border-radius: 7px;
@@ -72,7 +76,7 @@
   align-items: center;
   gap: 0.7rem;
   min-width: 0;
-  padding: 0.7rem var(--db-pad);
+  padding: 0.52rem var(--db-pad);
   border-top: 1px solid var(--dp-line);
   box-shadow: var(--cut-top);
 }
@@ -97,6 +101,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
   gap: 2px;
+}
+.dp-text > * {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .dp-text strong {
   font-size: 0.875rem;
@@ -128,13 +138,13 @@
   color: #7ed5af;
 }
 .dp-plan footer {
-  min-height: 2.8rem;
+  min-height: 2.5rem;
   flex-wrap: wrap;
   border-top: 1px solid var(--dp-line);
   box-shadow: var(--cut-top);
 }
 .dp-plan footer button {
-  min-height: 40px;
+  min-height: 38px;
   margin-left: auto;
   font-weight: 550;
 }
@@ -142,14 +152,31 @@
   cursor: pointer;
   background: transparent;
   border: 0;
-  min-height: 40px;
+  min-height: 38px;
   padding-right: 0.25rem;
+  max-width: 100%;
+  color: var(--db-sub);
 }
 .dp-plan footer button:hover,
 .dp-plan footer label:hover {
   color: white;
 }
-@container day (max-width:605px) {
+.dp-plan .dp-filters button[data-urgent='true'] b {
+  color: var(--danger);
+}
+.dp-plan .dp-rows[data-expanded='true'] {
+  overflow-y: auto;
+  max-height: 24rem;
+  scrollbar-width: thin;
+}
+.dp-plan footer select option {
+  background: var(--field);
+  color: var(--ink);
+}
+.dp-plan .dp-item > time {
+  white-space: nowrap;
+}
+@container day (width < 555px) {
   .dp-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -184,7 +211,7 @@
     gap: 0.25rem;
   }
 }
-@container day (max-width:300px) {
+@container day (max-width:345px) {
   .dp-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

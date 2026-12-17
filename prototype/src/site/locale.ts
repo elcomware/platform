@@ -10,7 +10,7 @@ function translatedURL(c: LocaleConfig) {
     'link[rel=alternate][hreflang=' + c.source + ']',
   )
   const url = new URL(canonical?.href ?? '/' + c.source + '/', current.origin)
-  for (const key of ['service', 'goal', 'offers', 'slug', 'category']) {
+  for (const key of ['service', 'goal', 'offers', 'slug', 'category', 'job']) {
     const value = current.searchParams.get(key)
     if (value && /^[a-zA-Z0-9_,-]{1,700}$/.test(value)) url.searchParams.set(key, value)
   }

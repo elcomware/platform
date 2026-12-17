@@ -153,6 +153,7 @@ export function TeamDesk(p: PanelProps) {
           </div>
           <DataTable
             title="Workload by person"
+            help="Open points estimate the effort still needed. The longest bar is the highest open workload in the current team."
             rows={list}
             pageSize={5}
             columns={[
@@ -195,10 +196,6 @@ export function TeamDesk(p: PanelProps) {
               },
             ]}
           />
-          <small className="suite-muted">
-            Bars compare outstanding task points with the highest current load. Points measure estimated
-            effort.
-          </small>
         </>
       ) : (
         <div className="td-layout">

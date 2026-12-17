@@ -1,7 +1,7 @@
 import { validControls } from './valid-controls.mjs'
 import { publicJobs, submitApplication, seedPeople } from './careers.mjs'
 import { accounts, session, startSession } from './sessions.mjs'
-import { validHR } from './hr.mjs'
+import { validHR, seedOnboarding } from './hr.mjs'
 import { validStudio } from './studio.mjs'
 import { validStrategy } from './strategy.mjs'
 import { validUnits } from './units.mjs'
@@ -272,7 +272,10 @@ async function load(store, seed) {
     // Upgrade an existing private preview without replacing any edits. Only link
     // the additional examples to demo projects that are still present.
     const s = current.state
-    if (seed.members.some((m) => m.id === 'm11')) seedPeople(s)
+    if (seed.members.some((m) => m.id === 'm11')) {
+      seedPeople(s)
+      seedOnboarding(s)
+    }
     // Refresh the default home only when the previous demo copy is untouched.
     const home = s.entries.find((row) => row.kind === 'home')
     const fresh = seed.entries.find((row) => row.kind === 'home')
@@ -307,7 +310,10 @@ async function load(store, seed) {
   }
   const initial = structuredClone(seed)
   upgradeStrategy(initial)
-  if (seed.members.some((m) => m.id === 'm11')) seedPeople(initial)
+  if (seed.members.some((m) => m.id === 'm11')) {
+    seedPeople(initial)
+    seedOnboarding(initial)
+  }
   if (await store.write(0, initial)) return { rev: 1, state: initial }
   return store.read()
 }
@@ -493,7 +499,10 @@ export async function api(request, store, seed) {
     const reset = pathname === '/api/reset'
     if (reset && !allowed(member.role, 'settings')) return denied()
     const state = reset ? structuredClone(seed) : body.state
-    if (reset && seed.members.some((m) => m.id === 'm11')) seedPeople(state)
+    if (reset && seed.members.some((m) => m.id === 'm11')) {
+      seedPeople(state)
+      seedOnboarding(state)
+    }
     if (reset) upgradeStrategy(state)
     if (!portal && !validState(state)) return error(400, 'Invalid workspace data.')
     const changed = portal

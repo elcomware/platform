@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, type SubmitEvent } from 'react'
 import {
   ArrowUpRight,
@@ -136,7 +137,13 @@ function Indicators({
             </div>
             <Meter value={level} />
             <span className="suite-muted">
-              {['Capability and wellbeing', 'Reliability and delivery', 'Outcomes for stakeholders'][i]}
+              <span className="str-caption">
+                {
+                  ['Capability and wellbeing', 'Reliability and delivery', 'Outcomes for stakeholders'][
+                    i
+                  ]
+                }
+              </span>
               {stakes.length > 0 && (
                 <span className="stake-count">
                   {stakes.filter((r) => r.status === 'Met').length} of {stakes.length} commitments met
@@ -158,7 +165,13 @@ export function StrategyPulse({ state, go, member }: PanelProps) {
   return (
     <section className="suite suite-card str-pulse">
       <div className="suite-head">
-        <h3>Strategy · {year}</h3>
+        <div className="suite-row">
+          <h3>Strategy · {year}</h3>
+          <HelpTip label="Strategy progress">
+            Each percentage averages reported objectives in that area. Progress runs from 0% at the
+            baseline to 100% at the annual target. Each objective contributes at most 100%.
+          </HelpTip>
+        </div>
         <button className="suite-btn" onClick={() => go('strategy')}>
           Annual scorecard <ArrowRight size={15} />
         </button>
@@ -712,6 +725,7 @@ export function Strategy(props: PanelProps) {
               </div>
               <DataTable
                 title="Annual objectives"
+                help="Progress tracks the change from the baseline towards the target. Each pillar averages reported objectives, counting up to 100% per objective. Missing reports are excluded. The log identifies sample results."
                 rows={rows}
                 empty="No objectives for this selection."
                 columns={[
@@ -756,11 +770,6 @@ export function Strategy(props: PanelProps) {
                   { label: 'Annual plan', run: () => see(g, 'Annual plans') },
                 ]}
               />
-              <p className="suite-muted">
-                Progress measures the change from baseline towards the target. Each group averages
-                reported objectives, capped at 100% each. Missing returns are excluded. Illustrative
-                returns are marked in the log.
-              </p>
             </>
           )}
           {tab === 'Annual plans' && (
@@ -963,10 +972,13 @@ export function Strategy(props: PanelProps) {
             <>
               <div className="suite-grid">
                 <section className="suite-card">
-                  <h3>Accepted work · {year}</h3>
-                  <p className="suite-muted">
-                    Value of accepted proposal lines by the year each proposal was created.
-                  </p>
+                  <div className="suite-row">
+                    <h3>Accepted work · {year}</h3>
+                    <HelpTip label="Accepted work">
+                      Each accepted item counts in the year its proposal was created. Items without an
+                      exact offer match still count towards a known service group.
+                    </HelpTip>
+                  </div>
                   {phases.map(([service, phase]) => (
                     <div key={service} className="str-phase">
                       <div className="suite-head">
@@ -983,14 +995,19 @@ export function Strategy(props: PanelProps) {
                   {lineTotal('unsure') > 0 && <p>Combined scope · {money(lineTotal('unsure'))}</p>}
                 </section>
                 <section className="suite-card">
-                  <h3>Competitive position</h3>
+                  <div className="suite-row">
+                    <h3>Competitive position</h3>
+                    <HelpTip label="Competitive position">
+                      This compares the offers in the selected plan. Delivery checks provide the revenue,
+                      direct costs and quality scores. Contribution is recorded revenue less direct
+                      costs.
+                    </HelpTip>
+                  </div>
                   <p>
                     {p.approach} · {p.intent}
                   </p>
                   <p className="suite-muted">
-                    {wins.filter((l) => !l.offer).length} accepted lines have no exact offer match. Their
-                    value counts towards the service group when known. Revenue, direct costs and quality
-                    come from recorded delivery checks.
+                    {wins.filter((l) => !l.offer).length} accepted items without an exact offer match
                   </p>
                   {positioning.map((group) => (
                     <div className="str-phase" key={group.approach}>
@@ -1006,10 +1023,6 @@ export function Strategy(props: PanelProps) {
                       </small>
                     </div>
                   ))}
-                  <p className="suite-muted">
-                    Groups use the current plan. Contribution equals recorded revenue less direct costs.
-                    These comparisons show observed results only.
-                  </p>
                 </section>
               </div>
               <DataTable

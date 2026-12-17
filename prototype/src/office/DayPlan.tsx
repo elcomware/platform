@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   CalendarDays,
+  UserRoundCheck,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react'
 import { allowed, equal } from '../../scripts/roles.mjs'
 import { money, today, type PanelProps, type View } from './model'
+import { HelpTip } from './HelpTip'
 import './day-plan.css'
 
 type Work = {
@@ -69,6 +71,29 @@ function priorityList({ state, member }: PanelProps, day: string) {
       blocker: task.blocked.trim(),
       review: task.status === 'Review',
     })
+  }
+  if (has('people')) {
+    for (const plan of state.people?.onboarding ?? []) {
+      const colleague =
+        state.people?.staff.find((p) => p.id === plan.employee)?.name ??
+        owners.get(plan.employee) ??
+        'New colleague'
+      const coordinator = plan.owner === member
+      for (const task of plan.tasks) {
+        if (task.status === 'Done' || (!coordinator && task.assignee !== member)) continue
+        rows.push({
+          key: 'onboarding-' + JSON.stringify([plan.id, task.id]),
+          href: '#people/onboarding-' + plan.employee,
+          group: 'Onboarding',
+          icon: UserRoundCheck,
+          title: task.title,
+          date: task.due,
+          owner: task.assignee,
+          blocker: task.status === 'Blocked' ? task.note.trim() || 'Needs attention' : undefined,
+          detail: ['Onboarding', colleague, owner(task.assignee)].join(' · '),
+        })
+      }
+    }
   }
   if (has('crm')) {
     const unread = new Map<string, number>()
@@ -258,7 +283,13 @@ export function DayPlan(props: PanelProps) {
   return (
     <section className="db-box dp-plan" aria-labelledby="daily-plan-title">
       <header>
-        <h2 id="daily-plan-title">Daily priorities</h2>
+        <div className="db-caption">
+          <h2 id="daily-plan-title">Daily priorities</h2>
+          <HelpTip label="How work is prioritised">
+            Blocked items come first, then overdue work and items due today. A blocked item can also be
+            overdue. Mine shows work assigned to you.
+          </HelpTip>
+        </div>
         <time dateTime={day}>
           <CalendarDays size={15} />
           {dayLabel(day, true)}
@@ -270,6 +301,7 @@ export function DayPlan(props: PanelProps) {
             key={label}
             type="button"
             aria-pressed={label === filter}
+            data-urgent={list.length > 0 && (label === 'Blocked' || label === 'Overdue')}
             onClick={() => {
               setFilter(label)
               setExpanded(false)
@@ -279,12 +311,18 @@ export function DayPlan(props: PanelProps) {
           </button>
         ))}
       </div>
-      <div className="dp-rows" aria-live="polite">
+      <div className="dp-rows" aria-live="polite" key={filter + ':' + group} data-expanded={expanded}>
         {matches.slice(0, expanded ? undefined : limit).map((row) => {
           const Icon = row.blocker ? OctagonAlert : row.icon
           const late = row.date && row.date < day
           return (
-            <a key={row.key} href={row.href} className="dp-item" data-blocked={!!row.blocker}>
+            <a
+              key={row.key}
+              href={row.href}
+              className="dp-item"
+              data-blocked={!!row.blocker}
+              title={[row.title, row.detail, row.blocker].filter(Boolean).join(' · ')}
+            >
               <span className="dp-icon">
                 <Icon size={17} />
               </span>

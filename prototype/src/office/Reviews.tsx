@@ -1,3 +1,4 @@
+import { HelpTip } from './HelpTip'
 import { useState, type SubmitEvent } from 'react'
 import { ArrowLeft, Check, FileText, Plus, Download, Paperclip } from 'lucide-react'
 import { assignedStep, reviewSteps } from '../../scripts/strategy.mjs'
@@ -252,7 +253,13 @@ function Setup({ state, member, update, pick, onOpen, onBack }: SetupProps) {
         </label>
       </div>
       <div className="suite-head rev-heading">
-        <h3>Objectives and evidence</h3>
+        <div className="suite-row">
+          <h3>Objectives and evidence</h3>
+          <HelpTip label="Objectives and evidence">
+            Choose an annual priority or write a personal objective. Adding or removing an objective
+            resets the weights to equal shares. Adjust them to total 100% before opening the cycle.
+          </HelpTip>
+        </div>
         <button
           type="button"
           disabled={objectives.length >= 12}
@@ -262,10 +269,7 @@ function Setup({ state, member, update, pick, onOpen, onBack }: SetupProps) {
           <Plus size={14} /> Add objective
         </button>
       </div>
-      <p className="suite-muted">
-        Start with an annual unit priority or set a personal objective. Adding or removing an objective
-        shares the weight equally. Adjust the split before opening the cycle.
-      </p>
+
       {objectives.map((o, i) => (
         <section key={o.id} className="suite-form suite-card">
           <div className="wide suite-head">
@@ -336,7 +340,13 @@ function Setup({ state, member, update, pick, onOpen, onBack }: SetupProps) {
           </label>
         </section>
       ))}
-      <h3 className="rev-heading">Reviewer weights</h3>
+      <div className="suite-row rev-heading">
+        <h3>Reviewer weights</h3>
+        <HelpTip label="Reviewer weights">
+          The three reviewers score each objective from 1 to 5. Their weighted scores inform the final
+          decision, which requires human approval.
+        </HelpTip>
+      </div>
       <div className="rev-grid">
         {names.map((n, i) => (
           <label key={n}>
@@ -356,10 +366,7 @@ function Setup({ state, member, update, pick, onOpen, onBack }: SetupProps) {
           ))}
         </div>
       </details>
-      <p className="suite-muted">
-        The three reviewers assess each objective on a 1–5 scale. Weightings and criteria are fixed when
-        you open the review. A person approves the final result.
-      </p>
+      <p className="suite-muted">Opening the review locks the weights and criteria.</p>
       {warning && (
         <p role="alert" className="str-warning">
           {warning}
@@ -407,9 +414,6 @@ export function Reviews(props: PanelProps) {
         <div className="suite-head">
           <div>
             <h3>Annual reviews</h3>
-            <p className="suite-muted">
-              Objectives, evidence, feedback and the final letter for each colleague.
-            </p>
           </div>
           {hr && (
             <button className="suite-btn primary" onClick={() => setSetup(true)}>
@@ -484,7 +488,13 @@ export function Reviews(props: PanelProps) {
           actions={(c) => [{ label: 'Open review', run: () => open(c.id) }]}
         />
         <section className="suite-card">
-          <h3>Assessment process</h3>
+          <div className="suite-row">
+            <h3>Assessment process</h3>
+            <HelpTip label="Assessment process">
+              People staff may enter feedback on behalf of a reviewer. Each response names the recorder.
+              Managers see their assigned reviews. Peers see only shared evidence and their own feedback.
+            </HelpTip>
+          </div>
           <ol className="rev-steps">
             {reviewSteps.map((name, i) => (
               <li key={name}>
@@ -493,11 +503,6 @@ export function Reviews(props: PanelProps) {
               </li>
             ))}
           </ol>
-          <p className="suite-muted">
-            People can record feedback on behalf of a reviewer, including colleagues without a workspace
-            account. Each response names the person recording it. A manager sees their assigned reviews
-            and a peer sees only shared evidence and their own feedback.
-          </p>
         </section>
       </div>
     )

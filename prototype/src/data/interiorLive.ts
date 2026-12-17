@@ -398,7 +398,13 @@ export function initInterior(root: HTMLElement) {
         applyIcon(story, current.icon)
         story.querySelector('h2')!.textContent = current[lang].title
         story.querySelector('p')!.textContent = current[lang].summary
-        story.querySelector('.copy')!.textContent = current[lang].body
+        const body = current[lang].body
+        const rich = hasRichMarkup(body)
+        const copy = document.createElement(rich ? 'div' : 'p')
+        copy.className = rich ? 'copy ew-prose' : 'copy'
+        if (rich) copy.innerHTML = bodyHTML(body)
+        else copy.textContent = body
+        story.querySelector('.copy')!.replaceWith(copy)
         photo(story, current.image)
       }
     }

@@ -10,6 +10,9 @@ import {
   FileText,
   History,
   LibraryBig,
+  ContactRound,
+  FileCheck2,
+  ShieldCheck,
   Mail,
   Palette,
   Plus,
@@ -18,6 +21,9 @@ import {
   Stamp,
   Undo2,
 } from 'lucide-react'
+import { EditorTabs } from './EditorTabs'
+import { HelpTip } from './HelpTip'
+import { PreviewFrame } from './PreviewFrame'
 import { RichEditor, RichText } from './RichEditor'
 import { plainBody, escaped } from './documentMarkup'
 import { DataTable } from './DataTable'
@@ -120,55 +126,83 @@ const hasGap = (s: string) => /\{\{\w+\}\}|\[[^\]]{1,110}\]/.test(s)
 const stamp = () => 'EW-' + today().replaceAll('-', '') + '-' + uid().slice(0, 4).toUpperCase()
 function StudioPaper({ d }: { d: Draft }) {
   const b = d.brand
+  // Keep explicit page breaks in the proof and the print view. Long sections
+  // can flow beyond a single sheet and paginate at the printer’s font metrics.
+  const sheets = d.body
+    .split(/(?:^|\r?\n)(?::(?:left|center|right|justify): )?[^\S\r\n]*---[^\S\r\n]*(?=\r?\n|$)/)
+    .filter((section) => section.trim())
+  if (!sheets.length) sheets.push('')
   return (
-    <article
-      className={'ds-paper ds-' + b.layout}
-      style={{ '--d-ink': b.ink, '--d-accent': b.accent, '--d-type': b.typeface } as CSSProperties}
-      aria-label="Document preview"
-    >
-      <header>
-        <div>
-          {b.logo && <img alt="" src={markURL(b)} />}
-          <strong>{b.organisation}</strong>
-        </div>
-        <small>{b.address}</small>
-      </header>
-      <div className="ds-code">
-        <span>
-          {d.kind}
-          {d.reference && '  /  ' + d.reference}
-        </span>
-        <span>{dateLabel(d.date)}</span>
-      </div>
-      {d.recipient && <div className="ds-recipient">{d.recipient}</div>}
-      <h2 dir="auto">{d.title}</h2>
-      <RichText value={d.body} className="ds-copy" />
-      <div className="ds-signature">
-        {d.closing}
-        <strong>{d.signer}</strong>
-        <span>{d.role}</span>
-      </div>
-      <footer>
-        <b>{b.footer}</b>
-        <span>{b.contact}</span>
-      </footer>
-    </article>
+    <div className="ds-sheets">
+      {sheets.map((body, index) => (
+        <article
+          className={'ds-paper ds-' + b.layout}
+          style={{ '--d-ink': b.ink, '--d-accent': b.accent, '--d-type': b.typeface } as CSSProperties}
+          aria-label="Document sheet"
+          key={index}
+        >
+          <header>
+            <div>
+              {b.logo && <img alt="" src={markURL(b)} />}
+              <strong>{b.organisation}</strong>
+            </div>
+            <small>{b.address}</small>
+          </header>
+          <div className="ds-code">
+            <span>
+              {d.kind}
+              {d.reference && '  /  ' + d.reference}
+            </span>
+            <span>{dateLabel(d.date)}</span>
+          </div>
+          {index === 0 && (
+            <>
+              {d.recipient && <div className="ds-recipient">{d.recipient}</div>}
+              {d.title && <h2 dir="auto">{d.title}</h2>}
+            </>
+          )}
+          <RichText value={index === 0 ? body : body.replace(/^\r?\n/, '')} className="ds-copy" />
+          {index === sheets.length - 1 && (
+            <div className="ds-signature">
+              {d.closing}
+              <strong>{d.signer}</strong>
+              <span>{d.role}</span>
+            </div>
+          )}
+          <footer>
+            <b>{b.footer}</b>
+            <span>{b.contact}</span>
+          </footer>
+        </article>
+      ))}
+    </div>
   )
 }
 
-function Paper({ d, tools }: { d: Draft; tools?: ReactNode }) {
+function Paper({ d, tools, active = true }: { d: Draft; tools?: ReactNode; active?: boolean }) {
+  const words = active ? plainBody(d.body).trim().split(/\s+/).filter(Boolean).length : 0
   return (
     <div className="ds-proof">
-      <div className="suite-head">
-        <b>Live preview</b>
-        <small className="suite-muted">
-          {plainBody(d.body).trim().split(/\s+/).filter(Boolean).length} words · A4
-        </small>
-      </div>
-      <div className="ds-desk">
-        <StudioPaper d={d} />
-      </div>
-      {tools}
+      {active && (
+        <>
+          <div className="ds-output">
+            <div className="ds-label">
+              {templateIcons(d.kind)}
+              <span>
+                {d.kind} · A4 · {words.toLocaleString()} {words === 1 ? 'word' : 'words'}
+              </span>
+              <HelpTip label="About the document proof">
+                The preview uses your letterhead and shows manual page breaks. Long text flows onto
+                additional sheets when printed. Check the final page breaks in Print / PDF.
+              </HelpTip>
+            </div>
+            {tools}
+          </div>
+          <PreviewFrame label="Document preview" storageKey="studio" pageWidth={794}>
+            <StudioPaper d={d} />
+          </PreviewFrame>
+        </>
+      )}
       {createPortal(
         <div className="ds-print">
           <StudioPaper d={d} />
@@ -265,6 +299,8 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   }
   const [draft, setDraft] = useState(() => create(starters[0], incoming))
   const [tab, setTab] = useState<(typeof tabs)[number]>('Compose')
+  const [section, setSection] = useState(incoming ? 1 : 0)
+  const [history, toggleHistory] = useState(false)
   const [recordId, selectRecord] = useState('')
   const [source, setSource] = useState('')
   const [template, setTemplate] = useState<Template>({ ...starters[0], id: '', name: '' })
@@ -331,6 +367,8 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     setDraft(draft)
     setRevision(rev)
     setTab('Compose')
+    setSection(recordId ? 1 : 0)
+    toggleHistory(false)
     notify('')
     mark(false)
   }
@@ -359,7 +397,10 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     setSource('')
   }
   async function save(ready: boolean) {
-    if (validation) return notify(validation)
+    if (validation) {
+      setSection(!plainBody(draft.body).trim() && draft.title.trim() ? 1 : 0)
+      return notify(validation)
+    }
     if (ready && incomplete)
       return notify('Replace all bracketed placeholders before marking this document ready.')
     if (record && latest(record).number !== revision)
@@ -480,6 +521,16 @@ function StudioSession({ state, update, member, id }: PanelProps) {
       notify('The export could not finish. Check the logo or your browser permissions and try again.')
     }
   }
+  const goToWriting = () => {
+    setSection(1)
+    requestAnimationFrame(() => {
+      const panel = document.getElementById('studio-panel-1')
+      panel?.scrollIntoView({ block: 'nearest' })
+      panel
+        ?.querySelector<HTMLElement>('[contenteditable=true],textarea')
+        ?.focus({ preventScroll: true })
+    })
+  }
   const bodyEditor = (isTemplate = false) => (
     <div className="wide">
       <RichEditor
@@ -523,12 +574,11 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     </div>
   )
   const custom = storage.brands.some((x) => x.id === brand.id)
-  const [history, toggleHistory] = useState(false)
   const currentBrand =
     tab === 'Templates' ? defaultBrand(template.brandId) : tab === 'Letterheads' ? brand : draft.brand
   return (
     <div className="suite ds-studio">
-      <div className="suite-head">
+      <div className="suite-head ds-studio-head">
         <nav className="suite-tabs" aria-label="Document studio">
           {tabs.map((t, i) => {
             const Icon = icons[i]
@@ -549,11 +599,12 @@ function StudioSession({ state, update, member, id }: PanelProps) {
           })}
         </nav>
         <button
-          className="suite-btn"
+          className="suite-btn ds-blank"
+          aria-label="Blank document"
           onClick={() => replace({ ...create(starters[0]), title: '', body: '', brand: draft.brand })}
         >
           <Plus size={16} />
-          Blank document
+          <span>Blank document</span>
         </button>
       </div>
       {note && (
@@ -585,14 +636,25 @@ function StudioSession({ state, update, member, id }: PanelProps) {
       )}
       {tab === 'Compose' && (
         <>
-          <div className="suite-head">
-            <div>
-              <span className="suite-pill">
+          <div className="ds-compose-tools">
+            <EditorTabs
+              id="studio"
+              tabs={['Details', 'Write', 'Preview']}
+              active={section}
+              onChange={setSection}
+            />
+            <div className="ds-draft-status">
+              <span>
                 {record ? 'Version ' + revision + ' · ' + record.status : 'New document'}
                 {dirty && ' · Unsaved'}
               </span>
+              <HelpTip label="Saving and sharing documents">
+                Only the author and the executive director can read saved correspondence. Save draft
+                keeps a version in the library. Mark ready records your review. Email export creates a
+                draft for you to send.
+              </HelpTip>
             </div>
-            <div className="suite-row">
+            <div className="ds-save-actions">
               {record && (
                 <button
                   className="suite-btn"
@@ -648,8 +710,18 @@ function StudioSession({ state, update, member, id }: PanelProps) {
               ))}
             </div>
           )}
-          <div className="ds-split">
-            <div className="suite-card ds-controls">
+          <div
+            id="studio-panel-0"
+            role="tabpanel"
+            aria-labelledby="studio-tab-0"
+            hidden={section !== 0}
+            className="ds-details"
+          >
+            <section className="suite-card ds-controls">
+              <h3 className="ds-label">
+                <FileText size={18} />
+                Document details
+              </h3>
               <div className="suite-form">
                 <label>
                   Starting template
@@ -669,35 +741,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                   </select>
                 </label>
                 <BrandChooser rows={brands} brand={draft.brand} change={(brand) => pick({ brand })} />
-                {draft.imported && (
-                  <small className="wide suite-muted">
-                    Record details inserted. Choose a fresh template for another recipient.
-                  </small>
-                )}
-                {options.length > 0 && !draft.imported && (
-                  <div className="wide ds-link">
-                    <label>
-                      Insert details from
-                      <select value={source} onChange={(e) => setSource(e.target.value)}>
-                        <option value="">Choose a record</option>
-                        {groups
-                          .filter((g) => g.rows.length)
-                          .map((g) => (
-                            <optgroup key={g.name} label={g.name}>
-                              {g.rows.map((r) => (
-                                <option key={r.key} value={r.key}>
-                                  {r.label}
-                                </option>
-                              ))}
-                            </optgroup>
-                          ))}
-                      </select>
-                    </label>
-                    <button className="suite-btn" disabled={!linked} onClick={applySource}>
-                      Insert details
-                    </button>
-                  </div>
-                )}
                 <label>
                   Document type
                   <select
@@ -733,6 +776,58 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                     onChange={(e) => pick({ title: e.target.value })}
                   />
                 </label>
+                <label className="wide">
+                  Reference
+                  <input
+                    maxLength={255}
+                    value={draft.reference}
+                    onChange={(e) => pick({ reference: e.target.value })}
+                  />
+                </label>
+              </div>
+            </section>
+            <section className="suite-card ds-controls">
+              <h3 className="ds-label">
+                <ContactRound size={18} />
+                Recipient and signature
+                <HelpTip label="Inserting details">
+                  Choose a contact, proposal or project and select Insert details. The editor fills in
+                  matching fields. You can edit the result before saving.
+                </HelpTip>
+              </h3>
+              <div className="suite-form">
+                {draft.imported && (
+                  <div className="wide ds-label">
+                    <Check size={15} /> Record inserted
+                    <HelpTip label="Changing records">
+                      Start from a fresh template to insert details for a different recipient.
+                    </HelpTip>
+                  </div>
+                )}
+                {options.length > 0 && !draft.imported && (
+                  <div className="wide ds-link">
+                    <label>
+                      Insert details from
+                      <select value={source} onChange={(e) => setSource(e.target.value)}>
+                        <option value="">Choose a record</option>
+                        {groups
+                          .filter((g) => g.rows.length)
+                          .map((g) => (
+                            <optgroup key={g.name} label={g.name}>
+                              {g.rows.map((r) => (
+                                <option key={r.key} value={r.key}>
+                                  {r.label}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                      </select>
+                    </label>
+                    <button className="suite-btn" disabled={!linked} onClick={applySource}>
+                      Insert details
+                    </button>
+                  </div>
+                )}
                 <label>
                   Recipient
                   <input
@@ -750,21 +845,12 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                     onChange={(e) => pick({ email: e.target.value })}
                   />
                 </label>
-                {bodyEditor()}
-                <label>
+                <label className="wide">
                   Sign-off
                   <input
                     maxLength={255}
                     value={draft.closing}
                     onChange={(e) => pick({ closing: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Reference
-                  <input
-                    maxLength={255}
-                    value={draft.reference}
-                    onChange={(e) => pick({ reference: e.target.value })}
                   />
                 </label>
                 <label>
@@ -784,22 +870,48 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                   />
                 </label>
               </div>
-              <small className="suite-muted">
-                Only you and the executive director can access saved correspondence. Email files open as
-                drafts. No messages are sent here.
-              </small>
+            </section>
+            <div className="ds-continue">
+              <button type="button" className="suite-btn primary" onClick={goToWriting}>
+                <FilePenLine size={16} /> Write document
+              </button>
             </div>
+          </div>
+          <div
+            id="studio-panel-1"
+            role="tabpanel"
+            aria-labelledby="studio-tab-1"
+            hidden={section !== 1}
+            className="ds-writing"
+          >
+            <div className="ds-writing-title">
+              {templateIcons(draft.kind)}
+              <strong dir="auto">{readyDraft.title || 'Untitled ' + draft.kind.toLowerCase()}</strong>
+              <span>{draft.brand.name}</span>
+              <HelpTip label="Writing with merge fields">
+                Choose Insert field in the toolbar to add a placeholder. In Details, insert a contact,
+                project or proposal to complete matching fields. You can also replace fields by hand.
+              </HelpTip>
+            </div>
+            {bodyEditor()}
+          </div>
+          <div id="studio-panel-2" role="tabpanel" aria-labelledby="studio-tab-2" hidden={section !== 2}>
             <Paper
               d={readyDraft}
+              active={section === 2}
               tools={
                 <>
-                  {exports}
                   {incomplete && (
-                    <small className="suite-muted">
-                      Some fields still need review. Fill in the text between brackets before marking
-                      ready.
-                    </small>
+                    <div className="ds-label ds-review">
+                      <FileCheck2 size={16} />
+                      Fields to review
+                      <HelpTip label="Review unfinished fields">
+                        Replace the bracketed text in the document or letterhead before you mark it
+                        ready.
+                      </HelpTip>
+                    </div>
                   )}
+                  {exports}
                 </>
               }
             />
@@ -878,6 +990,7 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                 onClick={() => {
                   pick({ brand })
                   setTab('Compose')
+                  setSection(0)
                 }}
               >
                 Apply to draft
@@ -904,9 +1017,14 @@ function StudioSession({ state, update, member, id }: PanelProps) {
               ))}
             </div>
             {!publisher ? (
-              <small className="suite-muted">
-                Communications and the executive director manage the team’s stationery.
-              </small>
+              <div className="ds-label">
+                <ShieldCheck size={16} />
+                View only
+                <HelpTip label="Letterhead permissions">
+                  Communications and the executive director manage the team’s stationery. You can apply
+                  any saved design to your document.
+                </HelpTip>
+              </div>
             ) : (
               <>
                 <div className="suite-form">
@@ -1011,7 +1129,15 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                   </button>
                 </div>
                 <fieldset className="ds-defaults">
-                  <legend>Default letterhead for</legend>
+                  <legend>
+                    <span className="ds-label">
+                      Default letterhead for
+                      <HelpTip label="Letterhead defaults">
+                        Defaults apply to new drafts and imported records. Saved versions and custom
+                        templates keep their own stationery.
+                      </HelpTip>
+                    </span>
+                  </legend>
                   <div>
                     {formats.map((kind) => (
                       <label key={kind}>
@@ -1030,10 +1156,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                       </label>
                     ))}
                   </div>
-                  <small>
-                    Applies to new drafts and imported records. Saved versions and custom templates keep
-                    their own stationery.
-                  </small>
                 </fieldset>
                 <div className="suite-row">
                   {custom && (
@@ -1057,10 +1179,13 @@ function StudioSession({ state, update, member, id }: PanelProps) {
           <>
             <div className="suite-head">
               <div>
-                <h3>Start with a template</h3>
-                <small className="suite-muted">
-                  Choose a layout and insert a client, proposal or project from your workspace.
-                </small>
+                <h3 className="ds-label">
+                  Start with a template
+                  <HelpTip label="Using a template">
+                    Choose a layout and insert a client, proposal or project from your workspace in
+                    Details.
+                  </HelpTip>
+                </h3>
               </div>
               {publisher && (
                 <button
@@ -1115,7 +1240,13 @@ function StudioSession({ state, update, member, id }: PanelProps) {
           <div className="ds-split">
             <div className="suite-card ds-controls">
               <div className="suite-head">
-                <h3>Shared template</h3>
+                <h3 className="ds-label">
+                  Shared template
+                  <HelpTip label="Template privacy">
+                    All staff can see saved templates. Use merge fields for names, fees and other private
+                    details.
+                  </HelpTip>
+                </h3>
                 <button className="suite-btn" onClick={() => editTemplate(false)}>
                   Back to templates
                 </button>
@@ -1163,10 +1294,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
                   />
                 </label>
               </div>
-              <small className="suite-muted">
-                All staff can see saved templates. Use merge fields for names, fees and other private
-                details.
-              </small>
               <button className="suite-btn primary" disabled={busy} onClick={saveTemplate}>
                 Save team template
               </button>
