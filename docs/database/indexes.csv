@@ -1,0 +1,604 @@
+tablename,indexname,indexdef
+accounts,accounts_organization_id_id_key,"CREATE UNIQUE INDEX accounts_organization_id_id_key ON public.accounts USING btree (organization_id, id)"
+accounts,accounts_organization_id_owner_id_idx,"CREATE INDEX accounts_organization_id_owner_id_idx ON public.accounts USING btree (organization_id, owner_id)"
+accounts,accounts_pkey,CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id)
+allocations,allocations_organization_id_id_key,"CREATE UNIQUE INDEX allocations_organization_id_id_key ON public.allocations USING btree (organization_id, id)"
+allocations,allocations_organization_id_invoice_id_idx,"CREATE INDEX allocations_organization_id_invoice_id_idx ON public.allocations USING btree (organization_id, invoice_id)"
+allocations,allocations_organization_id_payment_id_invoice_id_key,"CREATE UNIQUE INDEX allocations_organization_id_payment_id_invoice_id_key ON public.allocations USING btree (organization_id, payment_id, invoice_id)"
+allocations,allocations_pkey,CREATE UNIQUE INDEX allocations_pkey ON public.allocations USING btree (id)
+annual_plans,annual_plans_organization_id_id_key,"CREATE UNIQUE INDEX annual_plans_organization_id_id_key ON public.annual_plans USING btree (organization_id, id)"
+annual_plans,annual_plans_organization_id_owner_id_idx,"CREATE INDEX annual_plans_organization_id_owner_id_idx ON public.annual_plans USING btree (organization_id, owner_id)"
+annual_plans,annual_plans_organization_id_plan_id_year_unit_id_key,"CREATE UNIQUE INDEX annual_plans_organization_id_plan_id_year_unit_id_key ON public.annual_plans USING btree (organization_id, plan_id, year, unit_id)"
+annual_plans,annual_plans_organization_id_unit_id_idx,"CREATE INDEX annual_plans_organization_id_unit_id_idx ON public.annual_plans USING btree (organization_id, unit_id)"
+annual_plans,annual_plans_pkey,CREATE UNIQUE INDEX annual_plans_pkey ON public.annual_plans USING btree (id)
+answers,answers_organization_id_enquiry_id_question_id_key,"CREATE UNIQUE INDEX answers_organization_id_enquiry_id_question_id_key ON public.answers USING btree (organization_id, enquiry_id, question_id)"
+answers,answers_organization_id_id_key,"CREATE UNIQUE INDEX answers_organization_id_id_key ON public.answers USING btree (organization_id, id)"
+answers,answers_organization_id_question_id_idx,"CREATE INDEX answers_organization_id_question_id_idx ON public.answers USING btree (organization_id, question_id)"
+answers,answers_pkey,CREATE UNIQUE INDEX answers_pkey ON public.answers USING btree (id)
+applications,applications_organization_id_candidate_id_idx,"CREATE INDEX applications_organization_id_candidate_id_idx ON public.applications USING btree (organization_id, candidate_id)"
+applications,applications_organization_id_cv_id_idx,"CREATE INDEX applications_organization_id_cv_id_idx ON public.applications USING btree (organization_id, cv_id)"
+applications,applications_organization_id_decision_id_idx,"CREATE INDEX applications_organization_id_decision_id_idx ON public.applications USING btree (organization_id, decision_id)"
+applications,applications_organization_id_id_key,"CREATE UNIQUE INDEX applications_organization_id_id_key ON public.applications USING btree (organization_id, id)"
+applications,applications_organization_id_stage_id_idx,"CREATE INDEX applications_organization_id_stage_id_idx ON public.applications USING btree (organization_id, stage_id)"
+applications,applications_organization_id_vacancy_id_candidate_id_key,"CREATE UNIQUE INDEX applications_organization_id_vacancy_id_candidate_id_key ON public.applications USING btree (organization_id, vacancy_id, candidate_id)"
+applications,applications_pkey,CREATE UNIQUE INDEX applications_pkey ON public.applications USING btree (id)
+appraisals,appraisals_organization_id_approval_id_idx,"CREATE INDEX appraisals_organization_id_approval_id_idx ON public.appraisals USING btree (organization_id, approval_id)"
+appraisals,appraisals_organization_id_band_id_idx,"CREATE INDEX appraisals_organization_id_band_id_idx ON public.appraisals USING btree (organization_id, band_id)"
+appraisals,appraisals_organization_id_cycle_id_employee_id_key,"CREATE UNIQUE INDEX appraisals_organization_id_cycle_id_employee_id_key ON public.appraisals USING btree (organization_id, cycle_id, employee_id)"
+appraisals,appraisals_organization_id_employee_id_idx,"CREATE INDEX appraisals_organization_id_employee_id_idx ON public.appraisals USING btree (organization_id, employee_id)"
+appraisals,appraisals_organization_id_id_key,"CREATE UNIQUE INDEX appraisals_organization_id_id_key ON public.appraisals USING btree (organization_id, id)"
+appraisals,appraisals_organization_id_manager_id_idx,"CREATE INDEX appraisals_organization_id_manager_id_idx ON public.appraisals USING btree (organization_id, manager_id)"
+appraisals,appraisals_pkey,CREATE UNIQUE INDEX appraisals_pkey ON public.appraisals USING btree (id)
+approval_requests,approval_requests_organization_id_id_key,"CREATE UNIQUE INDEX approval_requests_organization_id_id_key ON public.approval_requests USING btree (organization_id, id)"
+approval_requests,approval_requests_organization_id_requested_by_idx,"CREATE INDEX approval_requests_organization_id_requested_by_idx ON public.approval_requests USING btree (organization_id, requested_by)"
+approval_requests,approval_requests_pkey,CREATE UNIQUE INDEX approval_requests_pkey ON public.approval_requests USING btree (id)
+approval_steps,approval_steps_organization_id_approver_id_idx,"CREATE INDEX approval_steps_organization_id_approver_id_idx ON public.approval_steps USING btree (organization_id, approver_id)"
+approval_steps,approval_steps_organization_id_id_key,"CREATE UNIQUE INDEX approval_steps_organization_id_id_key ON public.approval_steps USING btree (organization_id, id)"
+approval_steps,approval_steps_organization_id_request_id_sequence_approver_key,"CREATE UNIQUE INDEX approval_steps_organization_id_request_id_sequence_approver_key ON public.approval_steps USING btree (organization_id, request_id, sequence, approver_id)"
+approval_steps,approval_steps_pkey,CREATE UNIQUE INDEX approval_steps_pkey ON public.approval_steps USING btree (id)
+assets,assets_organization_id_id_key,"CREATE UNIQUE INDEX assets_organization_id_id_key ON public.assets USING btree (organization_id, id)"
+assets,assets_organization_id_object_key_key,"CREATE UNIQUE INDEX assets_organization_id_object_key_key ON public.assets USING btree (organization_id, object_key)"
+assets,assets_organization_id_uploaded_by_idx,"CREATE INDEX assets_organization_id_uploaded_by_idx ON public.assets USING btree (organization_id, uploaded_by)"
+assets,assets_pkey,CREATE UNIQUE INDEX assets_pkey ON public.assets USING btree (id)
+audit_events,audit_events_organization_id_actor_id_idx,"CREATE INDEX audit_events_organization_id_actor_id_idx ON public.audit_events USING btree (organization_id, actor_id)"
+audit_events,audit_events_organization_id_id_key,"CREATE UNIQUE INDEX audit_events_organization_id_id_key ON public.audit_events USING btree (organization_id, id)"
+audit_events,audit_events_pkey,CREATE UNIQUE INDEX audit_events_pkey ON public.audit_events USING btree (id)
+bank_accounts,bank_accounts_organization_id_id_key,"CREATE UNIQUE INDEX bank_accounts_organization_id_id_key ON public.bank_accounts USING btree (organization_id, id)"
+bank_accounts,bank_accounts_organization_id_ledger_account_id_idx,"CREATE INDEX bank_accounts_organization_id_ledger_account_id_idx ON public.bank_accounts USING btree (organization_id, ledger_account_id)"
+bank_accounts,bank_accounts_pkey,CREATE UNIQUE INDEX bank_accounts_pkey ON public.bank_accounts USING btree (id)
+bank_transactions,bank_transactions_organization_id_bank_id_reference_key,"CREATE UNIQUE INDEX bank_transactions_organization_id_bank_id_reference_key ON public.bank_transactions USING btree (organization_id, bank_id, reference)"
+bank_transactions,bank_transactions_organization_id_entry_id_idx,"CREATE INDEX bank_transactions_organization_id_entry_id_idx ON public.bank_transactions USING btree (organization_id, entry_id)"
+bank_transactions,bank_transactions_organization_id_id_key,"CREATE UNIQUE INDEX bank_transactions_organization_id_id_key ON public.bank_transactions USING btree (organization_id, id)"
+bank_transactions,bank_transactions_pkey,CREATE UNIQUE INDEX bank_transactions_pkey ON public.bank_transactions USING btree (id)
+board_columns,board_columns_organization_id_id_key,"CREATE UNIQUE INDEX board_columns_organization_id_id_key ON public.board_columns USING btree (organization_id, id)"
+board_columns,board_columns_organization_id_project_id_id_key,"CREATE UNIQUE INDEX board_columns_organization_id_project_id_id_key ON public.board_columns USING btree (organization_id, project_id, id)"
+board_columns,board_columns_organization_id_project_id_position_key,"CREATE UNIQUE INDEX board_columns_organization_id_project_id_position_key ON public.board_columns USING btree (organization_id, project_id, ""position"")"
+board_columns,board_columns_pkey,CREATE UNIQUE INDEX board_columns_pkey ON public.board_columns USING btree (id)
+brand_profiles,brand_profiles_organization_id_id_key,"CREATE UNIQUE INDEX brand_profiles_organization_id_id_key ON public.brand_profiles USING btree (organization_id, id)"
+brand_profiles,brand_profiles_organization_id_letterhead_id_idx,"CREATE INDEX brand_profiles_organization_id_letterhead_id_idx ON public.brand_profiles USING btree (organization_id, letterhead_id)"
+brand_profiles,brand_profiles_organization_id_logo_id_idx,"CREATE INDEX brand_profiles_organization_id_logo_id_idx ON public.brand_profiles USING btree (organization_id, logo_id)"
+brand_profiles,brand_profiles_pkey,CREATE UNIQUE INDEX brand_profiles_pkey ON public.brand_profiles USING btree (id)
+cache,cache_expiration_index,CREATE INDEX cache_expiration_index ON public.cache USING btree (expiration)
+cache,cache_pkey,CREATE UNIQUE INDEX cache_pkey ON public.cache USING btree (key)
+cache_locks,cache_locks_expiration_index,CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (expiration)
+cache_locks,cache_locks_pkey,CREATE UNIQUE INDEX cache_locks_pkey ON public.cache_locks USING btree (key)
+campaigns,campaigns_organization_id_id_key,"CREATE UNIQUE INDEX campaigns_organization_id_id_key ON public.campaigns USING btree (organization_id, id)"
+campaigns,campaigns_organization_id_owner_id_idx,"CREATE INDEX campaigns_organization_id_owner_id_idx ON public.campaigns USING btree (organization_id, owner_id)"
+campaigns,campaigns_pkey,CREATE UNIQUE INDEX campaigns_pkey ON public.campaigns USING btree (id)
+candidates,candidates_organization_id_id_key,"CREATE UNIQUE INDEX candidates_organization_id_id_key ON public.candidates USING btree (organization_id, id)"
+candidates,candidates_pkey,CREATE UNIQUE INDEX candidates_pkey ON public.candidates USING btree (id)
+change_requests,change_requests_organization_id_approval_id_idx,"CREATE INDEX change_requests_organization_id_approval_id_idx ON public.change_requests USING btree (organization_id, approval_id)"
+change_requests,change_requests_organization_id_id_key,"CREATE UNIQUE INDEX change_requests_organization_id_id_key ON public.change_requests USING btree (organization_id, id)"
+change_requests,change_requests_organization_id_project_id_idx,"CREATE INDEX change_requests_organization_id_project_id_idx ON public.change_requests USING btree (organization_id, project_id)"
+change_requests,change_requests_organization_id_raised_by_idx,"CREATE INDEX change_requests_organization_id_raised_by_idx ON public.change_requests USING btree (organization_id, raised_by)"
+change_requests,change_requests_pkey,CREATE UNIQUE INDEX change_requests_pkey ON public.change_requests USING btree (id)
+client_decisions,client_decisions_organization_id_access_id_idx,"CREATE INDEX client_decisions_organization_id_access_id_idx ON public.client_decisions USING btree (organization_id, access_id)"
+client_decisions,client_decisions_organization_id_id_key,"CREATE UNIQUE INDEX client_decisions_organization_id_id_key ON public.client_decisions USING btree (organization_id, id)"
+client_decisions,client_decisions_organization_id_version_id_access_id_key,"CREATE UNIQUE INDEX client_decisions_organization_id_version_id_access_id_key ON public.client_decisions USING btree (organization_id, version_id, access_id)"
+client_decisions,client_decisions_pkey,CREATE UNIQUE INDEX client_decisions_pkey ON public.client_decisions USING btree (id)
+contacts,contacts_organization_id_account_id_id_key,"CREATE UNIQUE INDEX contacts_organization_id_account_id_id_key ON public.contacts USING btree (organization_id, account_id, id)"
+contacts,contacts_organization_id_account_id_idx,"CREATE INDEX contacts_organization_id_account_id_idx ON public.contacts USING btree (organization_id, account_id)"
+contacts,contacts_organization_id_id_key,"CREATE UNIQUE INDEX contacts_organization_id_id_key ON public.contacts USING btree (organization_id, id)"
+contacts,contacts_pkey,CREATE UNIQUE INDEX contacts_pkey ON public.contacts USING btree (id)
+content_blocks,content_blocks_organization_id_id_key,"CREATE UNIQUE INDEX content_blocks_organization_id_id_key ON public.content_blocks USING btree (organization_id, id)"
+content_blocks,content_blocks_organization_id_media_id_idx,"CREATE INDEX content_blocks_organization_id_media_id_idx ON public.content_blocks USING btree (organization_id, media_id)"
+content_blocks,content_blocks_organization_id_version_id_position_key,"CREATE UNIQUE INDEX content_blocks_organization_id_version_id_position_key ON public.content_blocks USING btree (organization_id, version_id, ""position"")"
+content_blocks,content_blocks_pkey,CREATE UNIQUE INDEX content_blocks_pkey ON public.content_blocks USING btree (id)
+contracts,contracts_organization_id_account_id_id_key,"CREATE UNIQUE INDEX contracts_organization_id_account_id_id_key ON public.contracts USING btree (organization_id, account_id, id)"
+contracts,contracts_organization_id_account_id_idx,"CREATE INDEX contracts_organization_id_account_id_idx ON public.contracts USING btree (organization_id, account_id)"
+contracts,contracts_organization_id_agreement_id_idx,"CREATE INDEX contracts_organization_id_agreement_id_idx ON public.contracts USING btree (organization_id, agreement_id)"
+contracts,contracts_organization_id_id_key,"CREATE UNIQUE INDEX contracts_organization_id_id_key ON public.contracts USING btree (organization_id, id)"
+contracts,contracts_organization_id_proposal_id_key,"CREATE UNIQUE INDEX contracts_organization_id_proposal_id_key ON public.contracts USING btree (organization_id, proposal_id)"
+contracts,contracts_organization_id_reference_key,"CREATE UNIQUE INDEX contracts_organization_id_reference_key ON public.contracts USING btree (organization_id, reference)"
+contracts,contracts_pkey,CREATE UNIQUE INDEX contracts_pkey ON public.contracts USING btree (id)
+control_domains,control_domains_organization_id_code_key,"CREATE UNIQUE INDEX control_domains_organization_id_code_key ON public.control_domains USING btree (organization_id, code)"
+control_domains,control_domains_organization_id_id_key,"CREATE UNIQUE INDEX control_domains_organization_id_id_key ON public.control_domains USING btree (organization_id, id)"
+control_domains,control_domains_pkey,CREATE UNIQUE INDEX control_domains_pkey ON public.control_domains USING btree (id)
+control_reviews,control_reviews_organization_id_domain_id_idx,"CREATE INDEX control_reviews_organization_id_domain_id_idx ON public.control_reviews USING btree (organization_id, domain_id)"
+control_reviews,control_reviews_organization_id_id_key,"CREATE UNIQUE INDEX control_reviews_organization_id_id_key ON public.control_reviews USING btree (organization_id, id)"
+control_reviews,control_reviews_organization_id_owner_id_idx,"CREATE INDEX control_reviews_organization_id_owner_id_idx ON public.control_reviews USING btree (organization_id, owner_id)"
+control_reviews,control_reviews_organization_id_phase_id_domain_id_key,"CREATE UNIQUE INDEX control_reviews_organization_id_phase_id_domain_id_key ON public.control_reviews USING btree (organization_id, phase_id, domain_id)"
+control_reviews,control_reviews_pkey,CREATE UNIQUE INDEX control_reviews_pkey ON public.control_reviews USING btree (id)
+criteria,criteria_organization_id_id_key,"CREATE UNIQUE INDEX criteria_organization_id_id_key ON public.criteria USING btree (organization_id, id)"
+criteria,criteria_organization_id_stage_id_idx,"CREATE INDEX criteria_organization_id_stage_id_idx ON public.criteria USING btree (organization_id, stage_id)"
+criteria,criteria_pkey,CREATE UNIQUE INDEX criteria_pkey ON public.criteria USING btree (id)
+deliverable_versions,deliverable_versions_organization_id_deliverable_id_revisio_key,"CREATE UNIQUE INDEX deliverable_versions_organization_id_deliverable_id_revisio_key ON public.deliverable_versions USING btree (organization_id, deliverable_id, revision)"
+deliverable_versions,deliverable_versions_organization_id_file_id_idx,"CREATE INDEX deliverable_versions_organization_id_file_id_idx ON public.deliverable_versions USING btree (organization_id, file_id)"
+deliverable_versions,deliverable_versions_organization_id_id_key,"CREATE UNIQUE INDEX deliverable_versions_organization_id_id_key ON public.deliverable_versions USING btree (organization_id, id)"
+deliverable_versions,deliverable_versions_organization_id_published_by_idx,"CREATE INDEX deliverable_versions_organization_id_published_by_idx ON public.deliverable_versions USING btree (organization_id, published_by)"
+deliverable_versions,deliverable_versions_pkey,CREATE UNIQUE INDEX deliverable_versions_pkey ON public.deliverable_versions USING btree (id)
+deliverables,deliverables_organization_id_id_key,"CREATE UNIQUE INDEX deliverables_organization_id_id_key ON public.deliverables USING btree (organization_id, id)"
+deliverables,deliverables_organization_id_output_id_idx,"CREATE INDEX deliverables_organization_id_output_id_idx ON public.deliverables USING btree (organization_id, output_id)"
+deliverables,deliverables_organization_id_project_id_idx,"CREATE INDEX deliverables_organization_id_project_id_idx ON public.deliverables USING btree (organization_id, project_id)"
+deliverables,deliverables_pkey,CREATE UNIQUE INDEX deliverables_pkey ON public.deliverables USING btree (id)
+depreciation_entries,depreciation_entries_organization_id_asset_id_period_id_key,"CREATE UNIQUE INDEX depreciation_entries_organization_id_asset_id_period_id_key ON public.depreciation_entries USING btree (organization_id, asset_id, period_id)"
+depreciation_entries,depreciation_entries_organization_id_entry_id_idx,"CREATE INDEX depreciation_entries_organization_id_entry_id_idx ON public.depreciation_entries USING btree (organization_id, entry_id)"
+depreciation_entries,depreciation_entries_organization_id_id_key,"CREATE UNIQUE INDEX depreciation_entries_organization_id_id_key ON public.depreciation_entries USING btree (organization_id, id)"
+depreciation_entries,depreciation_entries_organization_id_period_id_idx,"CREATE INDEX depreciation_entries_organization_id_period_id_idx ON public.depreciation_entries USING btree (organization_id, period_id)"
+depreciation_entries,depreciation_entries_pkey,CREATE UNIQUE INDEX depreciation_entries_pkey ON public.depreciation_entries USING btree (id)
+document_versions,document_versions_organization_id_approval_id_idx,"CREATE INDEX document_versions_organization_id_approval_id_idx ON public.document_versions USING btree (organization_id, approval_id)"
+document_versions,document_versions_organization_id_document_id_revision_key,"CREATE UNIQUE INDEX document_versions_organization_id_document_id_revision_key ON public.document_versions USING btree (organization_id, document_id, revision)"
+document_versions,document_versions_organization_id_editor_id_idx,"CREATE INDEX document_versions_organization_id_editor_id_idx ON public.document_versions USING btree (organization_id, editor_id)"
+document_versions,document_versions_organization_id_id_key,"CREATE UNIQUE INDEX document_versions_organization_id_id_key ON public.document_versions USING btree (organization_id, id)"
+document_versions,document_versions_organization_id_output_id_idx,"CREATE INDEX document_versions_organization_id_output_id_idx ON public.document_versions USING btree (organization_id, output_id)"
+document_versions,document_versions_pkey,CREATE UNIQUE INDEX document_versions_pkey ON public.document_versions USING btree (id)
+documents,documents_organization_id_account_id_idx,"CREATE INDEX documents_organization_id_account_id_idx ON public.documents USING btree (organization_id, account_id)"
+documents,documents_organization_id_id_key,"CREATE UNIQUE INDEX documents_organization_id_id_key ON public.documents USING btree (organization_id, id)"
+documents,documents_organization_id_owner_id_idx,"CREATE INDEX documents_organization_id_owner_id_idx ON public.documents USING btree (organization_id, owner_id)"
+documents,documents_organization_id_project_id_idx,"CREATE INDEX documents_organization_id_project_id_idx ON public.documents USING btree (organization_id, project_id)"
+documents,documents_organization_id_template_id_idx,"CREATE INDEX documents_organization_id_template_id_idx ON public.documents USING btree (organization_id, template_id)"
+documents,documents_pkey,CREATE UNIQUE INDEX documents_pkey ON public.documents USING btree (id)
+employee_benefits,employee_benefits_organization_id_component_id_idx,"CREATE INDEX employee_benefits_organization_id_component_id_idx ON public.employee_benefits USING btree (organization_id, component_id)"
+employee_benefits,employee_benefits_organization_id_employee_id_idx,"CREATE INDEX employee_benefits_organization_id_employee_id_idx ON public.employee_benefits USING btree (organization_id, employee_id)"
+employee_benefits,employee_benefits_organization_id_id_key,"CREATE UNIQUE INDEX employee_benefits_organization_id_id_key ON public.employee_benefits USING btree (organization_id, id)"
+employee_benefits,employee_benefits_pkey,CREATE UNIQUE INDEX employee_benefits_pkey ON public.employee_benefits USING btree (id)
+employee_goals,employee_goals_organization_id_appraisal_id_idx,"CREATE INDEX employee_goals_organization_id_appraisal_id_idx ON public.employee_goals USING btree (organization_id, appraisal_id)"
+employee_goals,employee_goals_organization_id_id_key,"CREATE UNIQUE INDEX employee_goals_organization_id_id_key ON public.employee_goals USING btree (organization_id, id)"
+employee_goals,employee_goals_organization_id_indicator_id_idx,"CREATE INDEX employee_goals_organization_id_indicator_id_idx ON public.employee_goals USING btree (organization_id, indicator_id)"
+employee_goals,employee_goals_pkey,CREATE UNIQUE INDEX employee_goals_pkey ON public.employee_goals USING btree (id)
+employees,employees_organization_id_hire_offer_id_key,"CREATE UNIQUE INDEX employees_organization_id_hire_offer_id_key ON public.employees USING btree (organization_id, hire_offer_id)"
+employees,employees_organization_id_id_key,"CREATE UNIQUE INDEX employees_organization_id_id_key ON public.employees USING btree (organization_id, id)"
+employees,employees_organization_id_location_id_idx,"CREATE INDEX employees_organization_id_location_id_idx ON public.employees USING btree (organization_id, location_id)"
+employees,employees_organization_id_manager_id_idx,"CREATE INDEX employees_organization_id_manager_id_idx ON public.employees USING btree (organization_id, manager_id)"
+employees,employees_organization_id_member_id_key,"CREATE UNIQUE INDEX employees_organization_id_member_id_key ON public.employees USING btree (organization_id, member_id)"
+employees,employees_organization_id_staff_no_key,"CREATE UNIQUE INDEX employees_organization_id_staff_no_key ON public.employees USING btree (organization_id, staff_no)"
+employees,employees_pkey,CREATE UNIQUE INDEX employees_pkey ON public.employees USING btree (id)
+employment_contracts,employment_contracts_organization_id_employee_id_idx,"CREATE INDEX employment_contracts_organization_id_employee_id_idx ON public.employment_contracts USING btree (organization_id, employee_id)"
+employment_contracts,employment_contracts_organization_id_id_key,"CREATE UNIQUE INDEX employment_contracts_organization_id_id_key ON public.employment_contracts USING btree (organization_id, id)"
+employment_contracts,employment_contracts_organization_id_position_id_idx,"CREATE INDEX employment_contracts_organization_id_position_id_idx ON public.employment_contracts USING btree (organization_id, position_id)"
+employment_contracts,employment_contracts_organization_id_signed_copy_id_idx,"CREATE INDEX employment_contracts_organization_id_signed_copy_id_idx ON public.employment_contracts USING btree (organization_id, signed_copy_id)"
+employment_contracts,employment_contracts_pkey,CREATE UNIQUE INDEX employment_contracts_pkey ON public.employment_contracts USING btree (id)
+enquiries,enquiries_organization_id_campaign_id_idx,"CREATE INDEX enquiries_organization_id_campaign_id_idx ON public.enquiries USING btree (organization_id, campaign_id)"
+enquiries,enquiries_organization_id_contact_id_idx,"CREATE INDEX enquiries_organization_id_contact_id_idx ON public.enquiries USING btree (organization_id, contact_id)"
+enquiries,enquiries_organization_id_id_key,"CREATE UNIQUE INDEX enquiries_organization_id_id_key ON public.enquiries USING btree (organization_id, id)"
+enquiries,enquiries_organization_id_site_id_idx,"CREATE INDEX enquiries_organization_id_site_id_idx ON public.enquiries USING btree (organization_id, site_id)"
+enquiries,enquiries_pkey,CREATE UNIQUE INDEX enquiries_pkey ON public.enquiries USING btree (id)
+evaluations,evaluations_organization_id_appraisal_id_reviewer_id_perspe_key,"CREATE UNIQUE INDEX evaluations_organization_id_appraisal_id_reviewer_id_perspe_key ON public.evaluations USING btree (organization_id, appraisal_id, reviewer_id, perspective)"
+evaluations,evaluations_organization_id_id_key,"CREATE UNIQUE INDEX evaluations_organization_id_id_key ON public.evaluations USING btree (organization_id, id)"
+evaluations,evaluations_organization_id_reviewer_id_idx,"CREATE INDEX evaluations_organization_id_reviewer_id_idx ON public.evaluations USING btree (organization_id, reviewer_id)"
+evaluations,evaluations_pkey,CREATE UNIQUE INDEX evaluations_pkey ON public.evaluations USING btree (id)
+external_tasks,external_tasks_organization_id_id_key,"CREATE UNIQUE INDEX external_tasks_organization_id_id_key ON public.external_tasks USING btree (organization_id, id)"
+external_tasks,external_tasks_organization_id_integration_id_external_id_key,"CREATE UNIQUE INDEX external_tasks_organization_id_integration_id_external_id_key ON public.external_tasks USING btree (organization_id, integration_id, external_id)"
+external_tasks,external_tasks_organization_id_task_id_idx,"CREATE INDEX external_tasks_organization_id_task_id_idx ON public.external_tasks USING btree (organization_id, task_id)"
+external_tasks,external_tasks_pkey,CREATE UNIQUE INDEX external_tasks_pkey ON public.external_tasks USING btree (id)
+failed_jobs,failed_jobs_connection_queue_failed_at_index,"CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs USING btree (connection, queue, failed_at)"
+failed_jobs,failed_jobs_pkey,CREATE UNIQUE INDEX failed_jobs_pkey ON public.failed_jobs USING btree (id)
+failed_jobs,failed_jobs_uuid_unique,CREATE UNIQUE INDEX failed_jobs_uuid_unique ON public.failed_jobs USING btree (uuid)
+fiscal_periods,fiscal_periods_organization_id_closed_by_idx,"CREATE INDEX fiscal_periods_organization_id_closed_by_idx ON public.fiscal_periods USING btree (organization_id, closed_by)"
+fiscal_periods,fiscal_periods_organization_id_id_key,"CREATE UNIQUE INDEX fiscal_periods_organization_id_id_key ON public.fiscal_periods USING btree (organization_id, id)"
+fiscal_periods,fiscal_periods_organization_id_starts_ends_key,"CREATE UNIQUE INDEX fiscal_periods_organization_id_starts_ends_key ON public.fiscal_periods USING btree (organization_id, starts, ends)"
+fiscal_periods,fiscal_periods_pkey,CREATE UNIQUE INDEX fiscal_periods_pkey ON public.fiscal_periods USING btree (id)
+fixed_assets,fixed_assets_organization_id_custodian_id_idx,"CREATE INDEX fixed_assets_organization_id_custodian_id_idx ON public.fixed_assets USING btree (organization_id, custodian_id)"
+fixed_assets,fixed_assets_organization_id_id_key,"CREATE UNIQUE INDEX fixed_assets_organization_id_id_key ON public.fixed_assets USING btree (organization_id, id)"
+fixed_assets,fixed_assets_organization_id_location_id_idx,"CREATE INDEX fixed_assets_organization_id_location_id_idx ON public.fixed_assets USING btree (organization_id, location_id)"
+fixed_assets,fixed_assets_organization_id_purchase_line_id_idx,"CREATE INDEX fixed_assets_organization_id_purchase_line_id_idx ON public.fixed_assets USING btree (organization_id, purchase_line_id)"
+fixed_assets,fixed_assets_organization_id_tag_key,"CREATE UNIQUE INDEX fixed_assets_organization_id_tag_key ON public.fixed_assets USING btree (organization_id, tag)"
+fixed_assets,fixed_assets_pkey,CREATE UNIQUE INDEX fixed_assets_pkey ON public.fixed_assets USING btree (id)
+follow_ups,follow_ups_organization_id_assigned_to_idx,"CREATE INDEX follow_ups_organization_id_assigned_to_idx ON public.follow_ups USING btree (organization_id, assigned_to)"
+follow_ups,follow_ups_organization_id_id_key,"CREATE UNIQUE INDEX follow_ups_organization_id_id_key ON public.follow_ups USING btree (organization_id, id)"
+follow_ups,follow_ups_organization_id_opportunity_id_idx,"CREATE INDEX follow_ups_organization_id_opportunity_id_idx ON public.follow_ups USING btree (organization_id, opportunity_id)"
+follow_ups,follow_ups_pkey,CREATE UNIQUE INDEX follow_ups_pkey ON public.follow_ups USING btree (id)
+goal_evidence,goal_evidence_organization_id_file_id_idx,"CREATE INDEX goal_evidence_organization_id_file_id_idx ON public.goal_evidence USING btree (organization_id, file_id)"
+goal_evidence,goal_evidence_organization_id_goal_id_idx,"CREATE INDEX goal_evidence_organization_id_goal_id_idx ON public.goal_evidence USING btree (organization_id, goal_id)"
+goal_evidence,goal_evidence_organization_id_id_key,"CREATE UNIQUE INDEX goal_evidence_organization_id_id_key ON public.goal_evidence USING btree (organization_id, id)"
+goal_evidence,goal_evidence_organization_id_submitted_by_idx,"CREATE INDEX goal_evidence_organization_id_submitted_by_idx ON public.goal_evidence USING btree (organization_id, submitted_by)"
+goal_evidence,goal_evidence_pkey,CREATE UNIQUE INDEX goal_evidence_pkey ON public.goal_evidence USING btree (id)
+goal_scores,goal_scores_organization_id_evaluation_id_goal_id_key,"CREATE UNIQUE INDEX goal_scores_organization_id_evaluation_id_goal_id_key ON public.goal_scores USING btree (organization_id, evaluation_id, goal_id)"
+goal_scores,goal_scores_organization_id_goal_id_idx,"CREATE INDEX goal_scores_organization_id_goal_id_idx ON public.goal_scores USING btree (organization_id, goal_id)"
+goal_scores,goal_scores_organization_id_id_key,"CREATE UNIQUE INDEX goal_scores_organization_id_id_key ON public.goal_scores USING btree (organization_id, id)"
+goal_scores,goal_scores_pkey,CREATE UNIQUE INDEX goal_scores_pkey ON public.goal_scores USING btree (id)
+hiring_stages,hiring_stages_organization_id_id_key,"CREATE UNIQUE INDEX hiring_stages_organization_id_id_key ON public.hiring_stages USING btree (organization_id, id)"
+hiring_stages,hiring_stages_organization_id_vacancy_id_id_key,"CREATE UNIQUE INDEX hiring_stages_organization_id_vacancy_id_id_key ON public.hiring_stages USING btree (organization_id, vacancy_id, id)"
+hiring_stages,hiring_stages_organization_id_vacancy_id_position_key,"CREATE UNIQUE INDEX hiring_stages_organization_id_vacancy_id_position_key ON public.hiring_stages USING btree (organization_id, vacancy_id, ""position"")"
+hiring_stages,hiring_stages_pkey,CREATE UNIQUE INDEX hiring_stages_pkey ON public.hiring_stages USING btree (id)
+indicators,indicators_organization_id_id_key,"CREATE UNIQUE INDEX indicators_organization_id_id_key ON public.indicators USING btree (organization_id, id)"
+indicators,indicators_organization_id_objective_id_idx,"CREATE INDEX indicators_organization_id_objective_id_idx ON public.indicators USING btree (organization_id, objective_id)"
+indicators,indicators_pkey,CREATE UNIQUE INDEX indicators_pkey ON public.indicators USING btree (id)
+initiatives,initiatives_organization_id_id_key,"CREATE UNIQUE INDEX initiatives_organization_id_id_key ON public.initiatives USING btree (organization_id, id)"
+initiatives,initiatives_organization_id_objective_id_idx,"CREATE INDEX initiatives_organization_id_objective_id_idx ON public.initiatives USING btree (organization_id, objective_id)"
+initiatives,initiatives_organization_id_owner_id_idx,"CREATE INDEX initiatives_organization_id_owner_id_idx ON public.initiatives USING btree (organization_id, owner_id)"
+initiatives,initiatives_organization_id_project_id_idx,"CREATE INDEX initiatives_organization_id_project_id_idx ON public.initiatives USING btree (organization_id, project_id)"
+initiatives,initiatives_pkey,CREATE UNIQUE INDEX initiatives_pkey ON public.initiatives USING btree (id)
+integrations,integrations_organization_id_id_key,"CREATE UNIQUE INDEX integrations_organization_id_id_key ON public.integrations USING btree (organization_id, id)"
+integrations,integrations_organization_id_owner_id_idx,"CREATE INDEX integrations_organization_id_owner_id_idx ON public.integrations USING btree (organization_id, owner_id)"
+integrations,integrations_organization_id_provider_name_key,"CREATE UNIQUE INDEX integrations_organization_id_provider_name_key ON public.integrations USING btree (organization_id, provider, name)"
+integrations,integrations_pkey,CREATE UNIQUE INDEX integrations_pkey ON public.integrations USING btree (id)
+interview_scores,interview_scores_organization_id_criterion_id_idx,"CREATE INDEX interview_scores_organization_id_criterion_id_idx ON public.interview_scores USING btree (organization_id, criterion_id)"
+interview_scores,interview_scores_organization_id_id_key,"CREATE UNIQUE INDEX interview_scores_organization_id_id_key ON public.interview_scores USING btree (organization_id, id)"
+interview_scores,interview_scores_organization_id_interview_id_criterion_id__key,"CREATE UNIQUE INDEX interview_scores_organization_id_interview_id_criterion_id__key ON public.interview_scores USING btree (organization_id, interview_id, criterion_id, reviewer_id)"
+interview_scores,interview_scores_organization_id_reviewer_id_idx,"CREATE INDEX interview_scores_organization_id_reviewer_id_idx ON public.interview_scores USING btree (organization_id, reviewer_id)"
+interview_scores,interview_scores_pkey,CREATE UNIQUE INDEX interview_scores_pkey ON public.interview_scores USING btree (id)
+interviews,interviews_organization_id_application_id_idx,"CREATE INDEX interviews_organization_id_application_id_idx ON public.interviews USING btree (organization_id, application_id)"
+interviews,interviews_organization_id_id_key,"CREATE UNIQUE INDEX interviews_organization_id_id_key ON public.interviews USING btree (organization_id, id)"
+interviews,interviews_organization_id_stage_id_idx,"CREATE INDEX interviews_organization_id_stage_id_idx ON public.interviews USING btree (organization_id, stage_id)"
+interviews,interviews_pkey,CREATE UNIQUE INDEX interviews_pkey ON public.interviews USING btree (id)
+invitations,invitations_organization_id_id_key,"CREATE UNIQUE INDEX invitations_organization_id_id_key ON public.invitations USING btree (organization_id, id)"
+invitations,invitations_organization_id_invited_by_idx,"CREATE INDEX invitations_organization_id_invited_by_idx ON public.invitations USING btree (organization_id, invited_by)"
+invitations,invitations_organization_id_role_id_idx,"CREATE INDEX invitations_organization_id_role_id_idx ON public.invitations USING btree (organization_id, role_id)"
+invitations,invitations_organization_id_token_hash_key,"CREATE UNIQUE INDEX invitations_organization_id_token_hash_key ON public.invitations USING btree (organization_id, token_hash)"
+invitations,invitations_pkey,CREATE UNIQUE INDEX invitations_pkey ON public.invitations USING btree (id)
+invoice_lines,invoice_lines_organization_id_id_key,"CREATE UNIQUE INDEX invoice_lines_organization_id_id_key ON public.invoice_lines USING btree (organization_id, id)"
+invoice_lines,invoice_lines_organization_id_invoice_id_idx,"CREATE INDEX invoice_lines_organization_id_invoice_id_idx ON public.invoice_lines USING btree (organization_id, invoice_id)"
+invoice_lines,invoice_lines_organization_id_offer_id_idx,"CREATE INDEX invoice_lines_organization_id_offer_id_idx ON public.invoice_lines USING btree (organization_id, offer_id)"
+invoice_lines,invoice_lines_pkey,CREATE UNIQUE INDEX invoice_lines_pkey ON public.invoice_lines USING btree (id)
+invoices,invoices_organization_id_account_id_idx,"CREATE INDEX invoices_organization_id_account_id_idx ON public.invoices USING btree (organization_id, account_id)"
+invoices,invoices_organization_id_entry_id_idx,"CREATE INDEX invoices_organization_id_entry_id_idx ON public.invoices USING btree (organization_id, entry_id)"
+invoices,invoices_organization_id_id_key,"CREATE UNIQUE INDEX invoices_organization_id_id_key ON public.invoices USING btree (organization_id, id)"
+invoices,invoices_organization_id_project_id_idx,"CREATE INDEX invoices_organization_id_project_id_idx ON public.invoices USING btree (organization_id, project_id)"
+invoices,invoices_organization_id_reference_key,"CREATE UNIQUE INDEX invoices_organization_id_reference_key ON public.invoices USING btree (organization_id, reference)"
+invoices,invoices_pkey,CREATE UNIQUE INDEX invoices_pkey ON public.invoices USING btree (id)
+job_batches,job_batches_pkey,CREATE UNIQUE INDEX job_batches_pkey ON public.job_batches USING btree (id)
+job_offers,job_offers_organization_id_application_id_idx,"CREATE INDEX job_offers_organization_id_application_id_idx ON public.job_offers USING btree (organization_id, application_id)"
+job_offers,job_offers_organization_id_id_key,"CREATE UNIQUE INDEX job_offers_organization_id_id_key ON public.job_offers USING btree (organization_id, id)"
+job_offers,job_offers_organization_id_letter_id_idx,"CREATE INDEX job_offers_organization_id_letter_id_idx ON public.job_offers USING btree (organization_id, letter_id)"
+job_offers,job_offers_pkey,CREATE UNIQUE INDEX job_offers_pkey ON public.job_offers USING btree (id)
+jobs,jobs_pkey,CREATE UNIQUE INDEX jobs_pkey ON public.jobs USING btree (id)
+jobs,jobs_queue_index,CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue)
+journal_entries,journal_entries_organization_id_id_key,"CREATE UNIQUE INDEX journal_entries_organization_id_id_key ON public.journal_entries USING btree (organization_id, id)"
+journal_entries,journal_entries_organization_id_period_id_idx,"CREATE INDEX journal_entries_organization_id_period_id_idx ON public.journal_entries USING btree (organization_id, period_id)"
+journal_entries,journal_entries_organization_id_posted_by_idx,"CREATE INDEX journal_entries_organization_id_posted_by_idx ON public.journal_entries USING btree (organization_id, posted_by)"
+journal_entries,journal_entries_organization_id_reference_key,"CREATE UNIQUE INDEX journal_entries_organization_id_reference_key ON public.journal_entries USING btree (organization_id, reference)"
+journal_entries,journal_entries_organization_id_reversal_of_id_idx,"CREATE INDEX journal_entries_organization_id_reversal_of_id_idx ON public.journal_entries USING btree (organization_id, reversal_of_id)"
+journal_entries,journal_entries_pkey,CREATE UNIQUE INDEX journal_entries_pkey ON public.journal_entries USING btree (id)
+journal_entries,ledger_by_date,"CREATE INDEX ledger_by_date ON public.journal_entries USING btree (organization_id, transaction_date) WHERE ((status)::text = 'posted'::text)"
+journal_lines,journal_lines_organization_id_entry_id_idx,"CREATE INDEX journal_lines_organization_id_entry_id_idx ON public.journal_lines USING btree (organization_id, entry_id)"
+journal_lines,journal_lines_organization_id_id_key,"CREATE UNIQUE INDEX journal_lines_organization_id_id_key ON public.journal_lines USING btree (organization_id, id)"
+journal_lines,journal_lines_organization_id_ledger_account_id_idx,"CREATE INDEX journal_lines_organization_id_ledger_account_id_idx ON public.journal_lines USING btree (organization_id, ledger_account_id)"
+journal_lines,journal_lines_organization_id_project_id_idx,"CREATE INDEX journal_lines_organization_id_project_id_idx ON public.journal_lines USING btree (organization_id, project_id)"
+journal_lines,journal_lines_organization_id_unit_id_idx,"CREATE INDEX journal_lines_organization_id_unit_id_idx ON public.journal_lines USING btree (organization_id, unit_id)"
+journal_lines,journal_lines_pkey,CREATE UNIQUE INDEX journal_lines_pkey ON public.journal_lines USING btree (id)
+leave_balances,leave_balances_organization_id_employee_id_leave_type_id_ye_key,"CREATE UNIQUE INDEX leave_balances_organization_id_employee_id_leave_type_id_ye_key ON public.leave_balances USING btree (organization_id, employee_id, leave_type_id, year)"
+leave_balances,leave_balances_organization_id_id_key,"CREATE UNIQUE INDEX leave_balances_organization_id_id_key ON public.leave_balances USING btree (organization_id, id)"
+leave_balances,leave_balances_organization_id_leave_type_id_idx,"CREATE INDEX leave_balances_organization_id_leave_type_id_idx ON public.leave_balances USING btree (organization_id, leave_type_id)"
+leave_balances,leave_balances_pkey,CREATE UNIQUE INDEX leave_balances_pkey ON public.leave_balances USING btree (id)
+leave_requests,leave_requests_organization_id_approval_id_idx,"CREATE INDEX leave_requests_organization_id_approval_id_idx ON public.leave_requests USING btree (organization_id, approval_id)"
+leave_requests,leave_requests_organization_id_employee_id_idx,"CREATE INDEX leave_requests_organization_id_employee_id_idx ON public.leave_requests USING btree (organization_id, employee_id)"
+leave_requests,leave_requests_organization_id_id_key,"CREATE UNIQUE INDEX leave_requests_organization_id_id_key ON public.leave_requests USING btree (organization_id, id)"
+leave_requests,leave_requests_organization_id_leave_type_id_idx,"CREATE INDEX leave_requests_organization_id_leave_type_id_idx ON public.leave_requests USING btree (organization_id, leave_type_id)"
+leave_requests,leave_requests_organization_id_letter_id_idx,"CREATE INDEX leave_requests_organization_id_letter_id_idx ON public.leave_requests USING btree (organization_id, letter_id)"
+leave_requests,leave_requests_pkey,CREATE UNIQUE INDEX leave_requests_pkey ON public.leave_requests USING btree (id)
+leave_types,leave_types_organization_id_id_key,"CREATE UNIQUE INDEX leave_types_organization_id_id_key ON public.leave_types USING btree (organization_id, id)"
+leave_types,leave_types_organization_id_name_key,"CREATE UNIQUE INDEX leave_types_organization_id_name_key ON public.leave_types USING btree (organization_id, name)"
+leave_types,leave_types_pkey,CREATE UNIQUE INDEX leave_types_pkey ON public.leave_types USING btree (id)
+ledger_accounts,ledger_accounts_organization_id_code_key,"CREATE UNIQUE INDEX ledger_accounts_organization_id_code_key ON public.ledger_accounts USING btree (organization_id, code)"
+ledger_accounts,ledger_accounts_organization_id_id_key,"CREATE UNIQUE INDEX ledger_accounts_organization_id_id_key ON public.ledger_accounts USING btree (organization_id, id)"
+ledger_accounts,ledger_accounts_organization_id_parent_id_idx,"CREATE INDEX ledger_accounts_organization_id_parent_id_idx ON public.ledger_accounts USING btree (organization_id, parent_id)"
+ledger_accounts,ledger_accounts_pkey,CREATE UNIQUE INDEX ledger_accounts_pkey ON public.ledger_accounts USING btree (id)
+locales,locales_organization_id_fallback_id_idx,"CREATE INDEX locales_organization_id_fallback_id_idx ON public.locales USING btree (organization_id, fallback_id)"
+locales,locales_organization_id_id_key,"CREATE UNIQUE INDEX locales_organization_id_id_key ON public.locales USING btree (organization_id, id)"
+locales,locales_organization_id_tag_key,"CREATE UNIQUE INDEX locales_organization_id_tag_key ON public.locales USING btree (organization_id, tag)"
+locales,locales_pkey,CREATE UNIQUE INDEX locales_pkey ON public.locales USING btree (id)
+locations,locations_organization_id_id_key,"CREATE UNIQUE INDEX locations_organization_id_id_key ON public.locations USING btree (organization_id, id)"
+locations,locations_pkey,CREATE UNIQUE INDEX locations_pkey ON public.locations USING btree (id)
+mail_queue,mail_queue_organization_id_id_key,"CREATE UNIQUE INDEX mail_queue_organization_id_id_key ON public.mail_queue USING btree (organization_id, id)"
+mail_queue,mail_queue_organization_id_sender_id_idx,"CREATE INDEX mail_queue_organization_id_sender_id_idx ON public.mail_queue USING btree (organization_id, sender_id)"
+mail_queue,mail_queue_organization_id_version_id_idx,"CREATE INDEX mail_queue_organization_id_version_id_idx ON public.mail_queue USING btree (organization_id, version_id)"
+mail_queue,mail_queue_pkey,CREATE UNIQUE INDEX mail_queue_pkey ON public.mail_queue USING btree (id)
+measurements,measurements_organization_id_evidence_id_idx,"CREATE INDEX measurements_organization_id_evidence_id_idx ON public.measurements USING btree (organization_id, evidence_id)"
+measurements,measurements_organization_id_id_key,"CREATE UNIQUE INDEX measurements_organization_id_id_key ON public.measurements USING btree (organization_id, id)"
+measurements,measurements_organization_id_indicator_id_period_end_key,"CREATE UNIQUE INDEX measurements_organization_id_indicator_id_period_end_key ON public.measurements USING btree (organization_id, indicator_id, period_end)"
+measurements,measurements_organization_id_recorded_by_idx,"CREATE INDEX measurements_organization_id_recorded_by_idx ON public.measurements USING btree (organization_id, recorded_by)"
+measurements,measurements_pkey,CREATE UNIQUE INDEX measurements_pkey ON public.measurements USING btree (id)
+measurements,metric_history,"CREATE INDEX metric_history ON public.measurements USING btree (organization_id, period_end)"
+member_profiles,member_profiles_organization_id_id_key,"CREATE UNIQUE INDEX member_profiles_organization_id_id_key ON public.member_profiles USING btree (organization_id, id)"
+member_profiles,member_profiles_organization_id_member_id_key,"CREATE UNIQUE INDEX member_profiles_organization_id_member_id_key ON public.member_profiles USING btree (organization_id, member_id)"
+member_profiles,member_profiles_organization_id_photo_id_idx,"CREATE INDEX member_profiles_organization_id_photo_id_idx ON public.member_profiles USING btree (organization_id, photo_id)"
+member_profiles,member_profiles_pkey,CREATE UNIQUE INDEX member_profiles_pkey ON public.member_profiles USING btree (id)
+memberships,memberships_organization_id_id_unique,"CREATE UNIQUE INDEX memberships_organization_id_id_unique ON public.memberships USING btree (organization_id, id)"
+memberships,memberships_organization_id_user_id_unique,"CREATE UNIQUE INDEX memberships_organization_id_user_id_unique ON public.memberships USING btree (organization_id, user_id)"
+memberships,memberships_pkey,CREATE UNIQUE INDEX memberships_pkey ON public.memberships USING btree (id)
+memberships,memberships_user_id_index,CREATE INDEX memberships_user_id_index ON public.memberships USING btree (user_id)
+menu_items,menu_items_organization_id_id_key,"CREATE UNIQUE INDEX menu_items_organization_id_id_key ON public.menu_items USING btree (organization_id, id)"
+menu_items,menu_items_organization_id_menu_id_id_key,"CREATE UNIQUE INDEX menu_items_organization_id_menu_id_id_key ON public.menu_items USING btree (organization_id, menu_id, id)"
+menu_items,menu_items_organization_id_menu_id_idx,"CREATE INDEX menu_items_organization_id_menu_id_idx ON public.menu_items USING btree (organization_id, menu_id)"
+menu_items,menu_items_organization_id_parent_id_idx,"CREATE INDEX menu_items_organization_id_parent_id_idx ON public.menu_items USING btree (organization_id, parent_id)"
+menu_items,menu_items_organization_id_route_id_idx,"CREATE INDEX menu_items_organization_id_route_id_idx ON public.menu_items USING btree (organization_id, route_id)"
+menu_items,menu_items_pkey,CREATE UNIQUE INDEX menu_items_pkey ON public.menu_items USING btree (id)
+menus,menus_organization_id_id_key,"CREATE UNIQUE INDEX menus_organization_id_id_key ON public.menus USING btree (organization_id, id)"
+menus,menus_organization_id_locale_id_idx,"CREATE INDEX menus_organization_id_locale_id_idx ON public.menus USING btree (organization_id, locale_id)"
+menus,menus_organization_id_site_id_locale_id_placement_key,"CREATE UNIQUE INDEX menus_organization_id_site_id_locale_id_placement_key ON public.menus USING btree (organization_id, site_id, locale_id, placement)"
+menus,menus_pkey,CREATE UNIQUE INDEX menus_pkey ON public.menus USING btree (id)
+messages,messages_organization_id_attachment_id_idx,"CREATE INDEX messages_organization_id_attachment_id_idx ON public.messages USING btree (organization_id, attachment_id)"
+messages,messages_organization_id_id_key,"CREATE UNIQUE INDEX messages_organization_id_id_key ON public.messages USING btree (organization_id, id)"
+messages,messages_organization_id_sender_id_idx,"CREATE INDEX messages_organization_id_sender_id_idx ON public.messages USING btree (organization_id, sender_id)"
+messages,messages_organization_id_thread_id_idx,"CREATE INDEX messages_organization_id_thread_id_idx ON public.messages USING btree (organization_id, thread_id)"
+messages,messages_pkey,CREATE UNIQUE INDEX messages_pkey ON public.messages USING btree (id)
+notifications,notifications_organization_id_id_key,"CREATE UNIQUE INDEX notifications_organization_id_id_key ON public.notifications USING btree (organization_id, id)"
+notifications,notifications_organization_id_member_id_idx,"CREATE INDEX notifications_organization_id_member_id_idx ON public.notifications USING btree (organization_id, member_id)"
+notifications,notifications_pkey,CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (id)
+objectives,objectives_organization_id_annual_plan_id_idx,"CREATE INDEX objectives_organization_id_annual_plan_id_idx ON public.objectives USING btree (organization_id, annual_plan_id)"
+objectives,objectives_organization_id_id_key,"CREATE UNIQUE INDEX objectives_organization_id_id_key ON public.objectives USING btree (organization_id, id)"
+objectives,objectives_organization_id_owner_id_idx,"CREATE INDEX objectives_organization_id_owner_id_idx ON public.objectives USING btree (organization_id, owner_id)"
+objectives,objectives_organization_id_parent_id_idx,"CREATE INDEX objectives_organization_id_parent_id_idx ON public.objectives USING btree (organization_id, parent_id)"
+objectives,objectives_pkey,CREATE UNIQUE INDEX objectives_pkey ON public.objectives USING btree (id)
+offer_outputs,offer_outputs_organization_id_id_key,"CREATE UNIQUE INDEX offer_outputs_organization_id_id_key ON public.offer_outputs USING btree (organization_id, id)"
+offer_outputs,offer_outputs_organization_id_offer_id_idx,"CREATE INDEX offer_outputs_organization_id_offer_id_idx ON public.offer_outputs USING btree (organization_id, offer_id)"
+offer_outputs,offer_outputs_pkey,CREATE UNIQUE INDEX offer_outputs_pkey ON public.offer_outputs USING btree (id)
+offer_prices,offer_prices_organization_id_id_key,"CREATE UNIQUE INDEX offer_prices_organization_id_id_key ON public.offer_prices USING btree (organization_id, id)"
+offer_prices,offer_prices_organization_id_offer_id_currency_effective_fr_key,"CREATE UNIQUE INDEX offer_prices_organization_id_offer_id_currency_effective_fr_key ON public.offer_prices USING btree (organization_id, offer_id, currency, effective_from, unit)"
+offer_prices,offer_prices_pkey,CREATE UNIQUE INDEX offer_prices_pkey ON public.offer_prices USING btree (id)
+offer_results,offer_results_organization_id_id_key,"CREATE UNIQUE INDEX offer_results_organization_id_id_key ON public.offer_results USING btree (organization_id, id)"
+offer_results,offer_results_organization_id_strategy_id_period_end_curren_key,"CREATE UNIQUE INDEX offer_results_organization_id_strategy_id_period_end_curren_key ON public.offer_results USING btree (organization_id, strategy_id, period_end, currency)"
+offer_results,offer_results_pkey,CREATE UNIQUE INDEX offer_results_pkey ON public.offer_results USING btree (id)
+offer_strategies,offer_strategies_organization_id_id_key,"CREATE UNIQUE INDEX offer_strategies_organization_id_id_key ON public.offer_strategies USING btree (organization_id, id)"
+offer_strategies,offer_strategies_organization_id_offer_id_idx,"CREATE INDEX offer_strategies_organization_id_offer_id_idx ON public.offer_strategies USING btree (organization_id, offer_id)"
+offer_strategies,offer_strategies_organization_id_plan_id_offer_id_key,"CREATE UNIQUE INDEX offer_strategies_organization_id_plan_id_offer_id_key ON public.offer_strategies USING btree (organization_id, plan_id, offer_id)"
+offer_strategies,offer_strategies_pkey,CREATE UNIQUE INDEX offer_strategies_pkey ON public.offer_strategies USING btree (id)
+offers,offers_organization_id_code_key,"CREATE UNIQUE INDEX offers_organization_id_code_key ON public.offers USING btree (organization_id, code)"
+offers,offers_organization_id_group_id_idx,"CREATE INDEX offers_organization_id_group_id_idx ON public.offers USING btree (organization_id, group_id)"
+offers,offers_organization_id_id_key,"CREATE UNIQUE INDEX offers_organization_id_id_key ON public.offers USING btree (organization_id, id)"
+offers,offers_pkey,CREATE UNIQUE INDEX offers_pkey ON public.offers USING btree (id)
+onboarding_plans,onboarding_plans_organization_id_employee_id_idx,"CREATE INDEX onboarding_plans_organization_id_employee_id_idx ON public.onboarding_plans USING btree (organization_id, employee_id)"
+onboarding_plans,onboarding_plans_organization_id_id_key,"CREATE UNIQUE INDEX onboarding_plans_organization_id_id_key ON public.onboarding_plans USING btree (organization_id, id)"
+onboarding_plans,onboarding_plans_organization_id_owner_id_idx,"CREATE INDEX onboarding_plans_organization_id_owner_id_idx ON public.onboarding_plans USING btree (organization_id, owner_id)"
+onboarding_plans,onboarding_plans_pkey,CREATE UNIQUE INDEX onboarding_plans_pkey ON public.onboarding_plans USING btree (id)
+onboarding_tasks,onboarding_tasks_organization_id_evidence_id_idx,"CREATE INDEX onboarding_tasks_organization_id_evidence_id_idx ON public.onboarding_tasks USING btree (organization_id, evidence_id)"
+onboarding_tasks,onboarding_tasks_organization_id_id_key,"CREATE UNIQUE INDEX onboarding_tasks_organization_id_id_key ON public.onboarding_tasks USING btree (organization_id, id)"
+onboarding_tasks,onboarding_tasks_organization_id_owner_id_idx,"CREATE INDEX onboarding_tasks_organization_id_owner_id_idx ON public.onboarding_tasks USING btree (organization_id, owner_id)"
+onboarding_tasks,onboarding_tasks_organization_id_plan_id_idx,"CREATE INDEX onboarding_tasks_organization_id_plan_id_idx ON public.onboarding_tasks USING btree (organization_id, plan_id)"
+onboarding_tasks,onboarding_tasks_pkey,CREATE UNIQUE INDEX onboarding_tasks_pkey ON public.onboarding_tasks USING btree (id)
+opportunities,open_pipeline,"CREATE INDEX open_pipeline ON public.opportunities USING btree (organization_id, owner_id, stage_id)"
+opportunities,opportunities_organization_id_account_id_idx,"CREATE INDEX opportunities_organization_id_account_id_idx ON public.opportunities USING btree (organization_id, account_id)"
+opportunities,opportunities_organization_id_contact_id_idx,"CREATE INDEX opportunities_organization_id_contact_id_idx ON public.opportunities USING btree (organization_id, contact_id)"
+opportunities,opportunities_organization_id_enquiry_id_key,"CREATE UNIQUE INDEX opportunities_organization_id_enquiry_id_key ON public.opportunities USING btree (organization_id, enquiry_id)"
+opportunities,opportunities_organization_id_id_key,"CREATE UNIQUE INDEX opportunities_organization_id_id_key ON public.opportunities USING btree (organization_id, id)"
+opportunities,opportunities_organization_id_owner_id_idx,"CREATE INDEX opportunities_organization_id_owner_id_idx ON public.opportunities USING btree (organization_id, owner_id)"
+opportunities,opportunities_organization_id_stage_id_idx,"CREATE INDEX opportunities_organization_id_stage_id_idx ON public.opportunities USING btree (organization_id, stage_id)"
+opportunities,opportunities_pkey,CREATE UNIQUE INDEX opportunities_pkey ON public.opportunities USING btree (id)
+organizations,organizations_pkey,CREATE UNIQUE INDEX organizations_pkey ON public.organizations USING btree (id)
+organizations,organizations_slug_unique,CREATE UNIQUE INDEX organizations_slug_unique ON public.organizations USING btree (slug)
+outbox_events,outbox_events_organization_id_event_key_key,"CREATE UNIQUE INDEX outbox_events_organization_id_event_key_key ON public.outbox_events USING btree (organization_id, event_key)"
+outbox_events,outbox_events_organization_id_id_key,"CREATE UNIQUE INDEX outbox_events_organization_id_id_key ON public.outbox_events USING btree (organization_id, id)"
+outbox_events,outbox_events_pkey,CREATE UNIQUE INDEX outbox_events_pkey ON public.outbox_events USING btree (id)
+page_routes,page_routes_organization_id_id_key,"CREATE UNIQUE INDEX page_routes_organization_id_id_key ON public.page_routes USING btree (organization_id, id)"
+page_routes,page_routes_organization_id_locale_id_idx,"CREATE INDEX page_routes_organization_id_locale_id_idx ON public.page_routes USING btree (organization_id, locale_id)"
+page_routes,page_routes_organization_id_page_id_locale_id_key,"CREATE UNIQUE INDEX page_routes_organization_id_page_id_locale_id_key ON public.page_routes USING btree (organization_id, page_id, locale_id)"
+page_routes,page_routes_organization_id_site_id_locale_id_path_key,"CREATE UNIQUE INDEX page_routes_organization_id_site_id_locale_id_path_key ON public.page_routes USING btree (organization_id, site_id, locale_id, path)"
+page_routes,page_routes_pkey,CREATE UNIQUE INDEX page_routes_pkey ON public.page_routes USING btree (id)
+page_versions,page_versions_organization_id_author_id_idx,"CREATE INDEX page_versions_organization_id_author_id_idx ON public.page_versions USING btree (organization_id, author_id)"
+page_versions,page_versions_organization_id_id_key,"CREATE UNIQUE INDEX page_versions_organization_id_id_key ON public.page_versions USING btree (organization_id, id)"
+page_versions,page_versions_organization_id_review_id_idx,"CREATE INDEX page_versions_organization_id_review_id_idx ON public.page_versions USING btree (organization_id, review_id)"
+page_versions,page_versions_organization_id_route_id_revision_key,"CREATE UNIQUE INDEX page_versions_organization_id_route_id_revision_key ON public.page_versions USING btree (organization_id, route_id, revision)"
+page_versions,page_versions_pkey,CREATE UNIQUE INDEX page_versions_pkey ON public.page_versions USING btree (id)
+page_versions,published_per_route,"CREATE UNIQUE INDEX published_per_route ON public.page_versions USING btree (organization_id, route_id) WHERE ((status)::text = 'published'::text)"
+pages,pages_organization_id_author_id_idx,"CREATE INDEX pages_organization_id_author_id_idx ON public.pages USING btree (organization_id, author_id)"
+pages,pages_organization_id_id_key,"CREATE UNIQUE INDEX pages_organization_id_id_key ON public.pages USING btree (organization_id, id)"
+pages,pages_organization_id_parent_id_idx,"CREATE INDEX pages_organization_id_parent_id_idx ON public.pages USING btree (organization_id, parent_id)"
+pages,pages_organization_id_site_id_id_key,"CREATE UNIQUE INDEX pages_organization_id_site_id_id_key ON public.pages USING btree (organization_id, site_id, id)"
+pages,pages_organization_id_site_id_idx,"CREATE INDEX pages_organization_id_site_id_idx ON public.pages USING btree (organization_id, site_id)"
+pages,pages_pkey,CREATE UNIQUE INDEX pages_pkey ON public.pages USING btree (id)
+passkeys,passkeys_credential_id_unique,CREATE UNIQUE INDEX passkeys_credential_id_unique ON public.passkeys USING btree (credential_id)
+passkeys,passkeys_pkey,CREATE UNIQUE INDEX passkeys_pkey ON public.passkeys USING btree (id)
+passkeys,passkeys_user_id_index,CREATE INDEX passkeys_user_id_index ON public.passkeys USING btree (user_id)
+password_reset_tokens,password_reset_tokens_pkey,CREATE UNIQUE INDEX password_reset_tokens_pkey ON public.password_reset_tokens USING btree (email)
+pay_components,pay_components_organization_id_code_key,"CREATE UNIQUE INDEX pay_components_organization_id_code_key ON public.pay_components USING btree (organization_id, code)"
+pay_components,pay_components_organization_id_id_key,"CREATE UNIQUE INDEX pay_components_organization_id_id_key ON public.pay_components USING btree (organization_id, id)"
+pay_components,pay_components_pkey,CREATE UNIQUE INDEX pay_components_pkey ON public.pay_components USING btree (id)
+pay_rules,pay_rules_organization_id_approved_by_idx,"CREATE INDEX pay_rules_organization_id_approved_by_idx ON public.pay_rules USING btree (organization_id, approved_by)"
+pay_rules,pay_rules_organization_id_component_id_idx,"CREATE INDEX pay_rules_organization_id_component_id_idx ON public.pay_rules USING btree (organization_id, component_id)"
+pay_rules,pay_rules_organization_id_id_key,"CREATE UNIQUE INDEX pay_rules_organization_id_id_key ON public.pay_rules USING btree (organization_id, id)"
+pay_rules,pay_rules_pkey,CREATE UNIQUE INDEX pay_rules_pkey ON public.pay_rules USING btree (id)
+pay_runs,pay_runs_organization_id_approval_id_idx,"CREATE INDEX pay_runs_organization_id_approval_id_idx ON public.pay_runs USING btree (organization_id, approval_id)"
+pay_runs,pay_runs_organization_id_id_key,"CREATE UNIQUE INDEX pay_runs_organization_id_id_key ON public.pay_runs USING btree (organization_id, id)"
+pay_runs,pay_runs_organization_id_prepared_by_idx,"CREATE INDEX pay_runs_organization_id_prepared_by_idx ON public.pay_runs USING btree (organization_id, prepared_by)"
+pay_runs,pay_runs_organization_id_starts_ends_currency_key,"CREATE UNIQUE INDEX pay_runs_organization_id_starts_ends_currency_key ON public.pay_runs USING btree (organization_id, starts, ends, currency)"
+pay_runs,pay_runs_pkey,CREATE UNIQUE INDEX pay_runs_pkey ON public.pay_runs USING btree (id)
+payments,payments_organization_id_account_id_idx,"CREATE INDEX payments_organization_id_account_id_idx ON public.payments USING btree (organization_id, account_id)"
+payments,payments_organization_id_entry_id_idx,"CREATE INDEX payments_organization_id_entry_id_idx ON public.payments USING btree (organization_id, entry_id)"
+payments,payments_organization_id_id_key,"CREATE UNIQUE INDEX payments_organization_id_id_key ON public.payments USING btree (organization_id, id)"
+payments,payments_organization_id_reference_key,"CREATE UNIQUE INDEX payments_organization_id_reference_key ON public.payments USING btree (organization_id, reference)"
+payments,payments_pkey,CREATE UNIQUE INDEX payments_pkey ON public.payments USING btree (id)
+payslip_lines,payslip_lines_organization_id_component_id_idx,"CREATE INDEX payslip_lines_organization_id_component_id_idx ON public.payslip_lines USING btree (organization_id, component_id)"
+payslip_lines,payslip_lines_organization_id_id_key,"CREATE UNIQUE INDEX payslip_lines_organization_id_id_key ON public.payslip_lines USING btree (organization_id, id)"
+payslip_lines,payslip_lines_organization_id_payslip_id_idx,"CREATE INDEX payslip_lines_organization_id_payslip_id_idx ON public.payslip_lines USING btree (organization_id, payslip_id)"
+payslip_lines,payslip_lines_organization_id_rule_id_idx,"CREATE INDEX payslip_lines_organization_id_rule_id_idx ON public.payslip_lines USING btree (organization_id, rule_id)"
+payslip_lines,payslip_lines_pkey,CREATE UNIQUE INDEX payslip_lines_pkey ON public.payslip_lines USING btree (id)
+payslips,payslips_organization_id_contract_id_idx,"CREATE INDEX payslips_organization_id_contract_id_idx ON public.payslips USING btree (organization_id, contract_id)"
+payslips,payslips_organization_id_id_key,"CREATE UNIQUE INDEX payslips_organization_id_id_key ON public.payslips USING btree (organization_id, id)"
+payslips,payslips_organization_id_pdf_id_idx,"CREATE INDEX payslips_organization_id_pdf_id_idx ON public.payslips USING btree (organization_id, pdf_id)"
+payslips,payslips_organization_id_run_id_contract_id_key,"CREATE UNIQUE INDEX payslips_organization_id_run_id_contract_id_key ON public.payslips USING btree (organization_id, run_id, contract_id)"
+payslips,payslips_pkey,CREATE UNIQUE INDEX payslips_pkey ON public.payslips USING btree (id)
+permissions,permissions_organization_id_code_key,"CREATE UNIQUE INDEX permissions_organization_id_code_key ON public.permissions USING btree (organization_id, code)"
+permissions,permissions_organization_id_id_key,"CREATE UNIQUE INDEX permissions_organization_id_id_key ON public.permissions USING btree (organization_id, id)"
+permissions,permissions_pkey,CREATE UNIQUE INDEX permissions_pkey ON public.permissions USING btree (id)
+personal_notes,personal_notes_pkey,CREATE UNIQUE INDEX personal_notes_pkey ON public.personal_notes USING btree (id)
+personal_notes,personal_notes_user_id_created_at_index,"CREATE INDEX personal_notes_user_id_created_at_index ON public.personal_notes USING btree (user_id, created_at)"
+pipeline_stages,pipeline_stages_organization_id_id_key,"CREATE UNIQUE INDEX pipeline_stages_organization_id_id_key ON public.pipeline_stages USING btree (organization_id, id)"
+pipeline_stages,pipeline_stages_organization_id_pipeline_id_position_key,"CREATE UNIQUE INDEX pipeline_stages_organization_id_pipeline_id_position_key ON public.pipeline_stages USING btree (organization_id, pipeline_id, ""position"")"
+pipeline_stages,pipeline_stages_pkey,CREATE UNIQUE INDEX pipeline_stages_pkey ON public.pipeline_stages USING btree (id)
+pipelines,pipelines_organization_id_id_key,"CREATE UNIQUE INDEX pipelines_organization_id_id_key ON public.pipelines USING btree (organization_id, id)"
+pipelines,pipelines_organization_id_name_key,"CREATE UNIQUE INDEX pipelines_organization_id_name_key ON public.pipelines USING btree (organization_id, name)"
+pipelines,pipelines_pkey,CREATE UNIQUE INDEX pipelines_pkey ON public.pipelines USING btree (id)
+portal_access,portal_access_organization_id_contact_id_idx,"CREATE INDEX portal_access_organization_id_contact_id_idx ON public.portal_access USING btree (organization_id, contact_id)"
+portal_access,portal_access_organization_id_id_key,"CREATE UNIQUE INDEX portal_access_organization_id_id_key ON public.portal_access USING btree (organization_id, id)"
+portal_access,portal_access_organization_id_project_id_id_key,"CREATE UNIQUE INDEX portal_access_organization_id_project_id_id_key ON public.portal_access USING btree (organization_id, project_id, id)"
+portal_access,portal_access_organization_id_project_id_user_id_key,"CREATE UNIQUE INDEX portal_access_organization_id_project_id_user_id_key ON public.portal_access USING btree (organization_id, project_id, user_id)"
+portal_access,portal_access_organization_id_user_id_idx,"CREATE INDEX portal_access_organization_id_user_id_idx ON public.portal_access USING btree (organization_id, user_id)"
+portal_access,portal_access_pkey,CREATE UNIQUE INDEX portal_access_pkey ON public.portal_access USING btree (id)
+positions,positions_organization_id_id_key,"CREATE UNIQUE INDEX positions_organization_id_id_key ON public.positions USING btree (organization_id, id)"
+positions,positions_organization_id_reports_to_id_idx,"CREATE INDEX positions_organization_id_reports_to_id_idx ON public.positions USING btree (organization_id, reports_to_id)"
+positions,positions_organization_id_unit_id_idx,"CREATE INDEX positions_organization_id_unit_id_idx ON public.positions USING btree (organization_id, unit_id)"
+positions,positions_pkey,CREATE UNIQUE INDEX positions_pkey ON public.positions USING btree (id)
+project_baselines,project_baselines_organization_id_approval_id_idx,"CREATE INDEX project_baselines_organization_id_approval_id_idx ON public.project_baselines USING btree (organization_id, approval_id)"
+project_baselines,project_baselines_organization_id_id_key,"CREATE UNIQUE INDEX project_baselines_organization_id_id_key ON public.project_baselines USING btree (organization_id, id)"
+project_baselines,project_baselines_organization_id_project_id_revision_key,"CREATE UNIQUE INDEX project_baselines_organization_id_project_id_revision_key ON public.project_baselines USING btree (organization_id, project_id, revision)"
+project_baselines,project_baselines_pkey,CREATE UNIQUE INDEX project_baselines_pkey ON public.project_baselines USING btree (id)
+project_forecasts,project_forecasts_organization_id_baseline_id_measured_on_key,"CREATE UNIQUE INDEX project_forecasts_organization_id_baseline_id_measured_on_key ON public.project_forecasts USING btree (organization_id, baseline_id, measured_on)"
+project_forecasts,project_forecasts_organization_id_id_key,"CREATE UNIQUE INDEX project_forecasts_organization_id_id_key ON public.project_forecasts USING btree (organization_id, id)"
+project_forecasts,project_forecasts_pkey,CREATE UNIQUE INDEX project_forecasts_pkey ON public.project_forecasts USING btree (id)
+project_members,project_members_organization_id_id_key,"CREATE UNIQUE INDEX project_members_organization_id_id_key ON public.project_members USING btree (organization_id, id)"
+project_members,project_members_organization_id_member_id_idx,"CREATE INDEX project_members_organization_id_member_id_idx ON public.project_members USING btree (organization_id, member_id)"
+project_members,project_members_organization_id_project_id_member_id_role_i_key,"CREATE UNIQUE INDEX project_members_organization_id_project_id_member_id_role_i_key ON public.project_members USING btree (organization_id, project_id, member_id, role_id)"
+project_members,project_members_organization_id_role_id_idx,"CREATE INDEX project_members_organization_id_role_id_idx ON public.project_members USING btree (organization_id, role_id)"
+project_members,project_members_pkey,CREATE UNIQUE INDEX project_members_pkey ON public.project_members USING btree (id)
+project_phases,project_phases_organization_id_id_key,"CREATE UNIQUE INDEX project_phases_organization_id_id_key ON public.project_phases USING btree (organization_id, id)"
+project_phases,project_phases_organization_id_project_id_id_key,"CREATE UNIQUE INDEX project_phases_organization_id_project_id_id_key ON public.project_phases USING btree (organization_id, project_id, id)"
+project_phases,project_phases_organization_id_project_id_position_key,"CREATE UNIQUE INDEX project_phases_organization_id_project_id_position_key ON public.project_phases USING btree (organization_id, project_id, ""position"")"
+project_phases,project_phases_pkey,CREATE UNIQUE INDEX project_phases_pkey ON public.project_phases USING btree (id)
+project_risks,project_risks_organization_id_id_key,"CREATE UNIQUE INDEX project_risks_organization_id_id_key ON public.project_risks USING btree (organization_id, id)"
+project_risks,project_risks_organization_id_owner_id_idx,"CREATE INDEX project_risks_organization_id_owner_id_idx ON public.project_risks USING btree (organization_id, owner_id)"
+project_risks,project_risks_organization_id_project_id_idx,"CREATE INDEX project_risks_organization_id_project_id_idx ON public.project_risks USING btree (organization_id, project_id)"
+project_risks,project_risks_pkey,CREATE UNIQUE INDEX project_risks_pkey ON public.project_risks USING btree (id)
+projects,projects_organization_id_account_id_id_key,"CREATE UNIQUE INDEX projects_organization_id_account_id_id_key ON public.projects USING btree (organization_id, account_id, id)"
+projects,projects_organization_id_account_id_idx,"CREATE INDEX projects_organization_id_account_id_idx ON public.projects USING btree (organization_id, account_id)"
+projects,projects_organization_id_code_key,"CREATE UNIQUE INDEX projects_organization_id_code_key ON public.projects USING btree (organization_id, code)"
+projects,projects_organization_id_contract_id_idx,"CREATE INDEX projects_organization_id_contract_id_idx ON public.projects USING btree (organization_id, contract_id)"
+projects,projects_organization_id_id_key,"CREATE UNIQUE INDEX projects_organization_id_id_key ON public.projects USING btree (organization_id, id)"
+projects,projects_organization_id_manager_id_idx,"CREATE INDEX projects_organization_id_manager_id_idx ON public.projects USING btree (organization_id, manager_id)"
+projects,projects_pkey,CREATE UNIQUE INDEX projects_pkey ON public.projects USING btree (id)
+proposal_lines,proposal_lines_organization_id_id_key,"CREATE UNIQUE INDEX proposal_lines_organization_id_id_key ON public.proposal_lines USING btree (organization_id, id)"
+proposal_lines,proposal_lines_organization_id_offer_id_idx,"CREATE INDEX proposal_lines_organization_id_offer_id_idx ON public.proposal_lines USING btree (organization_id, offer_id)"
+proposal_lines,proposal_lines_organization_id_proposal_id_position_key,"CREATE UNIQUE INDEX proposal_lines_organization_id_proposal_id_position_key ON public.proposal_lines USING btree (organization_id, proposal_id, ""position"")"
+proposal_lines,proposal_lines_pkey,CREATE UNIQUE INDEX proposal_lines_pkey ON public.proposal_lines USING btree (id)
+proposals,proposals_organization_id_approval_id_idx,"CREATE INDEX proposals_organization_id_approval_id_idx ON public.proposals USING btree (organization_id, approval_id)"
+proposals,proposals_organization_id_id_key,"CREATE UNIQUE INDEX proposals_organization_id_id_key ON public.proposals USING btree (organization_id, id)"
+proposals,proposals_organization_id_opportunity_id_idx,"CREATE INDEX proposals_organization_id_opportunity_id_idx ON public.proposals USING btree (organization_id, opportunity_id)"
+proposals,proposals_organization_id_reference_revision_key,"CREATE UNIQUE INDEX proposals_organization_id_reference_revision_key ON public.proposals USING btree (organization_id, reference, revision)"
+proposals,proposals_pkey,CREATE UNIQUE INDEX proposals_pkey ON public.proposals USING btree (id)
+purchase_lines,purchase_lines_organization_id_id_key,"CREATE UNIQUE INDEX purchase_lines_organization_id_id_key ON public.purchase_lines USING btree (organization_id, id)"
+purchase_lines,purchase_lines_organization_id_order_id_idx,"CREATE INDEX purchase_lines_organization_id_order_id_idx ON public.purchase_lines USING btree (organization_id, order_id)"
+purchase_lines,purchase_lines_pkey,CREATE UNIQUE INDEX purchase_lines_pkey ON public.purchase_lines USING btree (id)
+purchase_orders,purchase_orders_organization_id_approval_id_idx,"CREATE INDEX purchase_orders_organization_id_approval_id_idx ON public.purchase_orders USING btree (organization_id, approval_id)"
+purchase_orders,purchase_orders_organization_id_id_key,"CREATE UNIQUE INDEX purchase_orders_organization_id_id_key ON public.purchase_orders USING btree (organization_id, id)"
+purchase_orders,purchase_orders_organization_id_project_id_idx,"CREATE INDEX purchase_orders_organization_id_project_id_idx ON public.purchase_orders USING btree (organization_id, project_id)"
+purchase_orders,purchase_orders_organization_id_reference_key,"CREATE UNIQUE INDEX purchase_orders_organization_id_reference_key ON public.purchase_orders USING btree (organization_id, reference)"
+purchase_orders,purchase_orders_organization_id_vendor_id_idx,"CREATE INDEX purchase_orders_organization_id_vendor_id_idx ON public.purchase_orders USING btree (organization_id, vendor_id)"
+purchase_orders,purchase_orders_pkey,CREATE UNIQUE INDEX purchase_orders_pkey ON public.purchase_orders USING btree (id)
+questionnaires,questionnaires_organization_id_id_key,"CREATE UNIQUE INDEX questionnaires_organization_id_id_key ON public.questionnaires USING btree (organization_id, id)"
+questionnaires,questionnaires_organization_id_version_id_idx,"CREATE INDEX questionnaires_organization_id_version_id_idx ON public.questionnaires USING btree (organization_id, version_id)"
+questionnaires,questionnaires_pkey,CREATE UNIQUE INDEX questionnaires_pkey ON public.questionnaires USING btree (id)
+questions,questions_organization_id_id_key,"CREATE UNIQUE INDEX questions_organization_id_id_key ON public.questions USING btree (organization_id, id)"
+questions,questions_organization_id_questionnaire_id_position_key,"CREATE UNIQUE INDEX questions_organization_id_questionnaire_id_position_key ON public.questions USING btree (organization_id, questionnaire_id, ""position"")"
+questions,questions_pkey,CREATE UNIQUE INDEX questions_pkey ON public.questions USING btree (id)
+rating_bands,rating_bands_organization_id_cycle_id_id_key,"CREATE UNIQUE INDEX rating_bands_organization_id_cycle_id_id_key ON public.rating_bands USING btree (organization_id, cycle_id, id)"
+rating_bands,rating_bands_organization_id_cycle_id_idx,"CREATE INDEX rating_bands_organization_id_cycle_id_idx ON public.rating_bands USING btree (organization_id, cycle_id)"
+rating_bands,rating_bands_organization_id_id_key,"CREATE UNIQUE INDEX rating_bands_organization_id_id_key ON public.rating_bands USING btree (organization_id, id)"
+rating_bands,rating_bands_pkey,CREATE UNIQUE INDEX rating_bands_pkey ON public.rating_bands USING btree (id)
+report_runs,report_runs_organization_id_file_id_idx,"CREATE INDEX report_runs_organization_id_file_id_idx ON public.report_runs USING btree (organization_id, file_id)"
+report_runs,report_runs_organization_id_id_key,"CREATE UNIQUE INDEX report_runs_organization_id_id_key ON public.report_runs USING btree (organization_id, id)"
+report_runs,report_runs_organization_id_report_id_idx,"CREATE INDEX report_runs_organization_id_report_id_idx ON public.report_runs USING btree (organization_id, report_id)"
+report_runs,report_runs_organization_id_requested_by_idx,"CREATE INDEX report_runs_organization_id_requested_by_idx ON public.report_runs USING btree (organization_id, requested_by)"
+report_runs,report_runs_pkey,CREATE UNIQUE INDEX report_runs_pkey ON public.report_runs USING btree (id)
+reports,reports_organization_id_id_key,"CREATE UNIQUE INDEX reports_organization_id_id_key ON public.reports USING btree (organization_id, id)"
+reports,reports_organization_id_owner_id_idx,"CREATE INDEX reports_organization_id_owner_id_idx ON public.reports USING btree (organization_id, owner_id)"
+reports,reports_pkey,CREATE UNIQUE INDEX reports_pkey ON public.reports USING btree (id)
+resources,resources_organization_id_asset_id_idx,"CREATE INDEX resources_organization_id_asset_id_idx ON public.resources USING btree (organization_id, asset_id)"
+resources,resources_organization_id_id_key,"CREATE UNIQUE INDEX resources_organization_id_id_key ON public.resources USING btree (organization_id, id)"
+resources,resources_organization_id_version_id_asset_id_key,"CREATE UNIQUE INDEX resources_organization_id_version_id_asset_id_key ON public.resources USING btree (organization_id, version_id, asset_id)"
+resources,resources_pkey,CREATE UNIQUE INDEX resources_pkey ON public.resources USING btree (id)
+review_cycles,review_cycles_organization_id_annual_plan_id_idx,"CREATE INDEX review_cycles_organization_id_annual_plan_id_idx ON public.review_cycles USING btree (organization_id, annual_plan_id)"
+review_cycles,review_cycles_organization_id_id_key,"CREATE UNIQUE INDEX review_cycles_organization_id_id_key ON public.review_cycles USING btree (organization_id, id)"
+review_cycles,review_cycles_pkey,CREATE UNIQUE INDEX review_cycles_pkey ON public.review_cycles USING btree (id)
+review_decisions,review_decisions_organization_id_appraisal_id_idx,"CREATE INDEX review_decisions_organization_id_appraisal_id_idx ON public.review_decisions USING btree (organization_id, appraisal_id)"
+review_decisions,review_decisions_organization_id_decided_by_idx,"CREATE INDEX review_decisions_organization_id_decided_by_idx ON public.review_decisions USING btree (organization_id, decided_by)"
+review_decisions,review_decisions_organization_id_evidence_id_idx,"CREATE INDEX review_decisions_organization_id_evidence_id_idx ON public.review_decisions USING btree (organization_id, evidence_id)"
+review_decisions,review_decisions_organization_id_id_key,"CREATE UNIQUE INDEX review_decisions_organization_id_id_key ON public.review_decisions USING btree (organization_id, id)"
+review_decisions,review_decisions_organization_id_letter_id_idx,"CREATE INDEX review_decisions_organization_id_letter_id_idx ON public.review_decisions USING btree (organization_id, letter_id)"
+review_decisions,review_decisions_pkey,CREATE UNIQUE INDEX review_decisions_pkey ON public.review_decisions USING btree (id)
+role_assignments,role_assignments_organization_id_granted_by_idx,"CREATE INDEX role_assignments_organization_id_granted_by_idx ON public.role_assignments USING btree (organization_id, granted_by)"
+role_assignments,role_assignments_organization_id_id_key,"CREATE UNIQUE INDEX role_assignments_organization_id_id_key ON public.role_assignments USING btree (organization_id, id)"
+role_assignments,role_assignments_organization_id_member_id_role_id_starts_key,"CREATE UNIQUE INDEX role_assignments_organization_id_member_id_role_id_starts_key ON public.role_assignments USING btree (organization_id, member_id, role_id, starts)"
+role_assignments,role_assignments_organization_id_role_id_idx,"CREATE INDEX role_assignments_organization_id_role_id_idx ON public.role_assignments USING btree (organization_id, role_id)"
+role_assignments,role_assignments_organization_id_unit_id_idx,"CREATE INDEX role_assignments_organization_id_unit_id_idx ON public.role_assignments USING btree (organization_id, unit_id)"
+role_assignments,role_assignments_pkey,CREATE UNIQUE INDEX role_assignments_pkey ON public.role_assignments USING btree (id)
+role_permissions,role_permissions_organization_id_id_key,"CREATE UNIQUE INDEX role_permissions_organization_id_id_key ON public.role_permissions USING btree (organization_id, id)"
+role_permissions,role_permissions_organization_id_permission_id_idx,"CREATE INDEX role_permissions_organization_id_permission_id_idx ON public.role_permissions USING btree (organization_id, permission_id)"
+role_permissions,role_permissions_organization_id_role_id_permission_id_key,"CREATE UNIQUE INDEX role_permissions_organization_id_role_id_permission_id_key ON public.role_permissions USING btree (organization_id, role_id, permission_id)"
+role_permissions,role_permissions_pkey,CREATE UNIQUE INDEX role_permissions_pkey ON public.role_permissions USING btree (id)
+roles,roles_organization_id_code_key,"CREATE UNIQUE INDEX roles_organization_id_code_key ON public.roles USING btree (organization_id, code)"
+roles,roles_organization_id_id_key,"CREATE UNIQUE INDEX roles_organization_id_id_key ON public.roles USING btree (organization_id, id)"
+roles,roles_pkey,CREATE UNIQUE INDEX roles_pkey ON public.roles USING btree (id)
+service_groups,service_groups_organization_id_code_key,"CREATE UNIQUE INDEX service_groups_organization_id_code_key ON public.service_groups USING btree (organization_id, code)"
+service_groups,service_groups_organization_id_id_key,"CREATE UNIQUE INDEX service_groups_organization_id_id_key ON public.service_groups USING btree (organization_id, id)"
+service_groups,service_groups_pkey,CREATE UNIQUE INDEX service_groups_pkey ON public.service_groups USING btree (id)
+sessions,sessions_last_activity_index,CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity)
+sessions,sessions_pkey,CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id)
+sessions,sessions_user_id_index,CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id)
+site_locales,site_locales_organization_id_id_key,"CREATE UNIQUE INDEX site_locales_organization_id_id_key ON public.site_locales USING btree (organization_id, id)"
+site_locales,site_locales_organization_id_locale_id_idx,"CREATE INDEX site_locales_organization_id_locale_id_idx ON public.site_locales USING btree (organization_id, locale_id)"
+site_locales,site_locales_organization_id_site_id_locale_id_key,"CREATE UNIQUE INDEX site_locales_organization_id_site_id_locale_id_key ON public.site_locales USING btree (organization_id, site_id, locale_id)"
+site_locales,site_locales_pkey,CREATE UNIQUE INDEX site_locales_pkey ON public.site_locales USING btree (id)
+sites,sites_organization_id_default_locale_id_idx,"CREATE INDEX sites_organization_id_default_locale_id_idx ON public.sites USING btree (organization_id, default_locale_id)"
+sites,sites_organization_id_hostname_key,"CREATE UNIQUE INDEX sites_organization_id_hostname_key ON public.sites USING btree (organization_id, hostname)"
+sites,sites_organization_id_id_key,"CREATE UNIQUE INDEX sites_organization_id_id_key ON public.sites USING btree (organization_id, id)"
+sites,sites_pkey,CREATE UNIQUE INDEX sites_pkey ON public.sites USING btree (id)
+sprints,sprints_organization_id_id_key,"CREATE UNIQUE INDEX sprints_organization_id_id_key ON public.sprints USING btree (organization_id, id)"
+sprints,sprints_organization_id_project_id_id_key,"CREATE UNIQUE INDEX sprints_organization_id_project_id_id_key ON public.sprints USING btree (organization_id, project_id, id)"
+sprints,sprints_organization_id_project_id_number_key,"CREATE UNIQUE INDEX sprints_organization_id_project_id_number_key ON public.sprints USING btree (organization_id, project_id, number)"
+sprints,sprints_pkey,CREATE UNIQUE INDEX sprints_pkey ON public.sprints USING btree (id)
+stage_history,stage_history_organization_id_changed_by_idx,"CREATE INDEX stage_history_organization_id_changed_by_idx ON public.stage_history USING btree (organization_id, changed_by)"
+stage_history,stage_history_organization_id_id_key,"CREATE UNIQUE INDEX stage_history_organization_id_id_key ON public.stage_history USING btree (organization_id, id)"
+stage_history,stage_history_organization_id_opportunity_id_idx,"CREATE INDEX stage_history_organization_id_opportunity_id_idx ON public.stage_history USING btree (organization_id, opportunity_id)"
+stage_history,stage_history_organization_id_stage_id_idx,"CREATE INDEX stage_history_organization_id_stage_id_idx ON public.stage_history USING btree (organization_id, stage_id)"
+stage_history,stage_history_pkey,CREATE UNIQUE INDEX stage_history_pkey ON public.stage_history USING btree (id)
+stakeholder_interests,stakeholder_interests_organization_id_id_key,"CREATE UNIQUE INDEX stakeholder_interests_organization_id_id_key ON public.stakeholder_interests USING btree (organization_id, id)"
+stakeholder_interests,stakeholder_interests_organization_id_indicator_id_idx,"CREATE INDEX stakeholder_interests_organization_id_indicator_id_idx ON public.stakeholder_interests USING btree (organization_id, indicator_id)"
+stakeholder_interests,stakeholder_interests_organization_id_stakeholder_id_indica_key,"CREATE UNIQUE INDEX stakeholder_interests_organization_id_stakeholder_id_indica_key ON public.stakeholder_interests USING btree (organization_id, stakeholder_id, indicator_id)"
+stakeholder_interests,stakeholder_interests_pkey,CREATE UNIQUE INDEX stakeholder_interests_pkey ON public.stakeholder_interests USING btree (id)
+stakeholders,stakeholders_organization_id_id_key,"CREATE UNIQUE INDEX stakeholders_organization_id_id_key ON public.stakeholders USING btree (organization_id, id)"
+stakeholders,stakeholders_organization_id_name_key,"CREATE UNIQUE INDEX stakeholders_organization_id_name_key ON public.stakeholders USING btree (organization_id, name)"
+stakeholders,stakeholders_pkey,CREATE UNIQUE INDEX stakeholders_pkey ON public.stakeholders USING btree (id)
+strategic_plans,strategic_plans_organization_id_id_key,"CREATE UNIQUE INDEX strategic_plans_organization_id_id_key ON public.strategic_plans USING btree (organization_id, id)"
+strategic_plans,strategic_plans_organization_id_owner_id_idx,"CREATE INDEX strategic_plans_organization_id_owner_id_idx ON public.strategic_plans USING btree (organization_id, owner_id)"
+strategic_plans,strategic_plans_pkey,CREATE UNIQUE INDEX strategic_plans_pkey ON public.strategic_plans USING btree (id)
+sync_events,sync_events_organization_id_id_key,"CREATE UNIQUE INDEX sync_events_organization_id_id_key ON public.sync_events USING btree (organization_id, id)"
+sync_events,sync_events_organization_id_integration_id_external_key_dir_key,"CREATE UNIQUE INDEX sync_events_organization_id_integration_id_external_key_dir_key ON public.sync_events USING btree (organization_id, integration_id, external_key, direction)"
+sync_events,sync_events_pkey,CREATE UNIQUE INDEX sync_events_pkey ON public.sync_events USING btree (id)
+task_dependencies,task_dependencies_organization_id_id_key,"CREATE UNIQUE INDEX task_dependencies_organization_id_id_key ON public.task_dependencies USING btree (organization_id, id)"
+task_dependencies,task_dependencies_organization_id_predecessor_id_idx,"CREATE INDEX task_dependencies_organization_id_predecessor_id_idx ON public.task_dependencies USING btree (organization_id, predecessor_id)"
+task_dependencies,task_dependencies_organization_id_task_id_predecessor_id_key,"CREATE UNIQUE INDEX task_dependencies_organization_id_task_id_predecessor_id_key ON public.task_dependencies USING btree (organization_id, task_id, predecessor_id)"
+task_dependencies,task_dependencies_pkey,CREATE UNIQUE INDEX task_dependencies_pkey ON public.task_dependencies USING btree (id)
+tasks,task_board,"CREATE INDEX task_board ON public.tasks USING btree (organization_id, project_id, column_id, ""position"")"
+tasks,tasks_organization_id_assignee_id_idx,"CREATE INDEX tasks_organization_id_assignee_id_idx ON public.tasks USING btree (organization_id, assignee_id)"
+tasks,tasks_organization_id_column_id_idx,"CREATE INDEX tasks_organization_id_column_id_idx ON public.tasks USING btree (organization_id, column_id)"
+tasks,tasks_organization_id_id_key,"CREATE UNIQUE INDEX tasks_organization_id_id_key ON public.tasks USING btree (organization_id, id)"
+tasks,tasks_organization_id_parent_id_idx,"CREATE INDEX tasks_organization_id_parent_id_idx ON public.tasks USING btree (organization_id, parent_id)"
+tasks,tasks_organization_id_phase_id_idx,"CREATE INDEX tasks_organization_id_phase_id_idx ON public.tasks USING btree (organization_id, phase_id)"
+tasks,tasks_organization_id_project_id_id_key,"CREATE UNIQUE INDEX tasks_organization_id_project_id_id_key ON public.tasks USING btree (organization_id, project_id, id)"
+tasks,tasks_organization_id_project_id_idx,"CREATE INDEX tasks_organization_id_project_id_idx ON public.tasks USING btree (organization_id, project_id)"
+tasks,tasks_organization_id_sprint_id_idx,"CREATE INDEX tasks_organization_id_sprint_id_idx ON public.tasks USING btree (organization_id, sprint_id)"
+tasks,tasks_pkey,CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)
+team_members,team_members_organization_id_id_key,"CREATE UNIQUE INDEX team_members_organization_id_id_key ON public.team_members USING btree (organization_id, id)"
+team_members,team_members_organization_id_member_id_idx,"CREATE INDEX team_members_organization_id_member_id_idx ON public.team_members USING btree (organization_id, member_id)"
+team_members,team_members_organization_id_team_id_member_id_starts_key,"CREATE UNIQUE INDEX team_members_organization_id_team_id_member_id_starts_key ON public.team_members USING btree (organization_id, team_id, member_id, starts)"
+team_members,team_members_pkey,CREATE UNIQUE INDEX team_members_pkey ON public.team_members USING btree (id)
+teams,teams_organization_id_id_key,"CREATE UNIQUE INDEX teams_organization_id_id_key ON public.teams USING btree (organization_id, id)"
+teams,teams_organization_id_lead_id_idx,"CREATE INDEX teams_organization_id_lead_id_idx ON public.teams USING btree (organization_id, lead_id)"
+teams,teams_organization_id_unit_id_name_key,"CREATE UNIQUE INDEX teams_organization_id_unit_id_name_key ON public.teams USING btree (organization_id, unit_id, name)"
+teams,teams_pkey,CREATE UNIQUE INDEX teams_pkey ON public.teams USING btree (id)
+templates,templates_organization_id_brand_id_idx,"CREATE INDEX templates_organization_id_brand_id_idx ON public.templates USING btree (organization_id, brand_id)"
+templates,templates_organization_id_id_key,"CREATE UNIQUE INDEX templates_organization_id_id_key ON public.templates USING btree (organization_id, id)"
+templates,templates_organization_id_name_revision_key,"CREATE UNIQUE INDEX templates_organization_id_name_revision_key ON public.templates USING btree (organization_id, name, revision)"
+templates,templates_pkey,CREATE UNIQUE INDEX templates_pkey ON public.templates USING btree (id)
+threads,threads_organization_id_id_key,"CREATE UNIQUE INDEX threads_organization_id_id_key ON public.threads USING btree (organization_id, id)"
+threads,threads_organization_id_project_id_idx,"CREATE INDEX threads_organization_id_project_id_idx ON public.threads USING btree (organization_id, project_id)"
+threads,threads_pkey,CREATE UNIQUE INDEX threads_pkey ON public.threads USING btree (id)
+tickets,tickets_organization_id_access_id_idx,"CREATE INDEX tickets_organization_id_access_id_idx ON public.tickets USING btree (organization_id, access_id)"
+tickets,tickets_organization_id_assigned_to_idx,"CREATE INDEX tickets_organization_id_assigned_to_idx ON public.tickets USING btree (organization_id, assigned_to)"
+tickets,tickets_organization_id_id_key,"CREATE UNIQUE INDEX tickets_organization_id_id_key ON public.tickets USING btree (organization_id, id)"
+tickets,tickets_organization_id_project_id_idx,"CREATE INDEX tickets_organization_id_project_id_idx ON public.tickets USING btree (organization_id, project_id)"
+tickets,tickets_pkey,CREATE UNIQUE INDEX tickets_pkey ON public.tickets USING btree (id)
+time_entries,time_entries_organization_id_approval_id_idx,"CREATE INDEX time_entries_organization_id_approval_id_idx ON public.time_entries USING btree (organization_id, approval_id)"
+time_entries,time_entries_organization_id_id_key,"CREATE UNIQUE INDEX time_entries_organization_id_id_key ON public.time_entries USING btree (organization_id, id)"
+time_entries,time_entries_organization_id_member_id_idx,"CREATE INDEX time_entries_organization_id_member_id_idx ON public.time_entries USING btree (organization_id, member_id)"
+time_entries,time_entries_organization_id_task_id_idx,"CREATE INDEX time_entries_organization_id_task_id_idx ON public.time_entries USING btree (organization_id, task_id)"
+time_entries,time_entries_pkey,CREATE UNIQUE INDEX time_entries_pkey ON public.time_entries USING btree (id)
+units,units_organization_id_code_key,"CREATE UNIQUE INDEX units_organization_id_code_key ON public.units USING btree (organization_id, code)"
+units,units_organization_id_id_key,"CREATE UNIQUE INDEX units_organization_id_id_key ON public.units USING btree (organization_id, id)"
+units,units_organization_id_lead_id_idx,"CREATE INDEX units_organization_id_lead_id_idx ON public.units USING btree (organization_id, lead_id)"
+units,units_organization_id_location_id_idx,"CREATE INDEX units_organization_id_location_id_idx ON public.units USING btree (organization_id, location_id)"
+units,units_organization_id_parent_id_idx,"CREATE INDEX units_organization_id_parent_id_idx ON public.units USING btree (organization_id, parent_id)"
+units,units_pkey,CREATE UNIQUE INDEX units_pkey ON public.units USING btree (id)
+users,users_email_unique,CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email)
+users,users_pkey,CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)
+vacancies,vacancies_organization_id_id_key,"CREATE UNIQUE INDEX vacancies_organization_id_id_key ON public.vacancies USING btree (organization_id, id)"
+vacancies,vacancies_organization_id_owner_id_idx,"CREATE INDEX vacancies_organization_id_owner_id_idx ON public.vacancies USING btree (organization_id, owner_id)"
+vacancies,vacancies_organization_id_position_id_idx,"CREATE INDEX vacancies_organization_id_position_id_idx ON public.vacancies USING btree (organization_id, position_id)"
+vacancies,vacancies_organization_id_publication_id_idx,"CREATE INDEX vacancies_organization_id_publication_id_idx ON public.vacancies USING btree (organization_id, publication_id)"
+vacancies,vacancies_pkey,CREATE UNIQUE INDEX vacancies_pkey ON public.vacancies USING btree (id)
+vouchers,vouchers_organization_id_approval_id_idx,"CREATE INDEX vouchers_organization_id_approval_id_idx ON public.vouchers USING btree (organization_id, approval_id)"
+vouchers,vouchers_organization_id_entry_id_idx,"CREATE INDEX vouchers_organization_id_entry_id_idx ON public.vouchers USING btree (organization_id, entry_id)"
+vouchers,vouchers_organization_id_id_key,"CREATE UNIQUE INDEX vouchers_organization_id_id_key ON public.vouchers USING btree (organization_id, id)"
+vouchers,vouchers_organization_id_reference_key,"CREATE UNIQUE INDEX vouchers_organization_id_reference_key ON public.vouchers USING btree (organization_id, reference)"
+vouchers,vouchers_organization_id_run_id_idx,"CREATE INDEX vouchers_organization_id_run_id_idx ON public.vouchers USING btree (organization_id, run_id)"
+vouchers,vouchers_pkey,CREATE UNIQUE INDEX vouchers_pkey ON public.vouchers USING btree (id)

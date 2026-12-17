@@ -1,0 +1,61 @@
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: php artisan key:generate
+      - run: npm ci
+      - run: npm run build:ssr
+      - run: npm run check
+      - run: npm run types:check
+      - run: vendor/bin/phpstan analyse --memory-limit=1G
+      - run: vendor/bin/pest
+      - name: Check PostgreSQL migrations and proposed schema
+        env:
+          DB_CONNECTION: pgsql
+          DB_DATABASE: workspace_ci
+          DB_USERNAME: postgres
+          DB_PASSWORD: test
+          DB_HOST: 127.0.0.1
+          CACHE_STORE: array
+        run: |
+          php artisan migrate --force
+          PGPASSWORD=test psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d workspace_ci -f docs/database/proposed.sql -f docs/database/checks.sql
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: workspace_ci
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10

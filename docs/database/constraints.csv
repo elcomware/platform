@@ -1,0 +1,851 @@
+relation,constraint_name,definition
+users,users_email_unique,UNIQUE (email)
+users,users_pkey,PRIMARY KEY (id)
+password_reset_tokens,password_reset_tokens_pkey,PRIMARY KEY (email)
+sessions,sessions_pkey,PRIMARY KEY (id)
+cache,cache_pkey,PRIMARY KEY (key)
+cache_locks,cache_locks_pkey,PRIMARY KEY (key)
+jobs,jobs_pkey,PRIMARY KEY (id)
+job_batches,job_batches_pkey,PRIMARY KEY (id)
+failed_jobs,failed_jobs_pkey,PRIMARY KEY (id)
+failed_jobs,failed_jobs_uuid_unique,UNIQUE (uuid)
+passkeys,passkeys_credential_id_unique,UNIQUE (credential_id)
+passkeys,passkeys_pkey,PRIMARY KEY (id)
+passkeys,passkeys_user_id_foreign,FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+organizations,organizations_pkey,PRIMARY KEY (id)
+organizations,organizations_slug_unique,UNIQUE (slug)
+memberships,memberships_organization_id_foreign,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+memberships,memberships_organization_id_id_unique,"UNIQUE (organization_id, id)"
+memberships,memberships_organization_id_user_id_unique,"UNIQUE (organization_id, user_id)"
+memberships,memberships_pkey,PRIMARY KEY (id)
+memberships,memberships_user_id_foreign,FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+personal_notes,personal_notes_pkey,PRIMARY KEY (id)
+personal_notes,personal_notes_user_id_foreign,FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+locations,locations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+locations,locations_organization_id_id_key,"UNIQUE (organization_id, id)"
+locations,locations_pkey,PRIMARY KEY (id)
+units,units_check,CHECK ((parent_id <> id))
+units,units_organization_id_code_key,"UNIQUE (organization_id, code)"
+units,units_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+units,units_organization_id_id_key,"UNIQUE (organization_id, id)"
+units,units_organization_id_lead_id_fkey,"FOREIGN KEY (organization_id, lead_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+units,units_organization_id_location_id_fkey,"FOREIGN KEY (organization_id, location_id) REFERENCES locations(organization_id, id) ON DELETE RESTRICT"
+units,units_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+units,units_pkey,PRIMARY KEY (id)
+teams,teams_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+teams,teams_organization_id_id_key,"UNIQUE (organization_id, id)"
+teams,teams_organization_id_lead_id_fkey,"FOREIGN KEY (organization_id, lead_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+teams,teams_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+teams,teams_organization_id_unit_id_name_key,"UNIQUE (organization_id, unit_id, name)"
+teams,teams_pkey,PRIMARY KEY (id)
+team_members,team_members_check,CHECK ((ends >= starts))
+team_members,team_members_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+team_members,team_members_organization_id_id_key,"UNIQUE (organization_id, id)"
+team_members,team_members_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+team_members,team_members_organization_id_team_id_fkey,"FOREIGN KEY (organization_id, team_id) REFERENCES teams(organization_id, id) ON DELETE RESTRICT"
+team_members,team_members_organization_id_team_id_member_id_starts_key,"UNIQUE (organization_id, team_id, member_id, starts)"
+team_members,team_members_pkey,PRIMARY KEY (id)
+roles,roles_organization_id_code_key,"UNIQUE (organization_id, code)"
+roles,roles_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+roles,roles_organization_id_id_key,"UNIQUE (organization_id, id)"
+roles,roles_pkey,PRIMARY KEY (id)
+permissions,permissions_organization_id_code_key,"UNIQUE (organization_id, code)"
+permissions,permissions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+permissions,permissions_organization_id_id_key,"UNIQUE (organization_id, id)"
+permissions,permissions_pkey,PRIMARY KEY (id)
+role_permissions,role_permissions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+role_permissions,role_permissions_organization_id_id_key,"UNIQUE (organization_id, id)"
+role_permissions,role_permissions_organization_id_permission_id_fkey,"FOREIGN KEY (organization_id, permission_id) REFERENCES permissions(organization_id, id) ON DELETE RESTRICT"
+role_permissions,role_permissions_organization_id_role_id_fkey,"FOREIGN KEY (organization_id, role_id) REFERENCES roles(organization_id, id) ON DELETE RESTRICT"
+role_permissions,role_permissions_organization_id_role_id_permission_id_key,"UNIQUE (organization_id, role_id, permission_id)"
+role_permissions,role_permissions_pkey,PRIMARY KEY (id)
+role_assignments,role_assignments_check,CHECK ((ends >= starts))
+role_assignments,role_assignments_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+role_assignments,role_assignments_organization_id_granted_by_fkey,"FOREIGN KEY (organization_id, granted_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+role_assignments,role_assignments_organization_id_id_key,"UNIQUE (organization_id, id)"
+role_assignments,role_assignments_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+role_assignments,role_assignments_organization_id_member_id_role_id_starts_key,"UNIQUE (organization_id, member_id, role_id, starts)"
+role_assignments,role_assignments_organization_id_role_id_fkey,"FOREIGN KEY (organization_id, role_id) REFERENCES roles(organization_id, id) ON DELETE RESTRICT"
+role_assignments,role_assignments_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+role_assignments,role_assignments_pkey,PRIMARY KEY (id)
+invitations,invitations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+invitations,invitations_organization_id_id_key,"UNIQUE (organization_id, id)"
+invitations,invitations_organization_id_invited_by_fkey,"FOREIGN KEY (organization_id, invited_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+invitations,invitations_organization_id_role_id_fkey,"FOREIGN KEY (organization_id, role_id) REFERENCES roles(organization_id, id) ON DELETE RESTRICT"
+invitations,invitations_organization_id_token_hash_key,"UNIQUE (organization_id, token_hash)"
+invitations,invitations_pkey,PRIMARY KEY (id)
+assets,assets_bytes_check,CHECK ((bytes >= 0))
+assets,assets_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+assets,assets_organization_id_id_key,"UNIQUE (organization_id, id)"
+assets,assets_organization_id_object_key_key,"UNIQUE (organization_id, object_key)"
+assets,assets_organization_id_uploaded_by_fkey,"FOREIGN KEY (organization_id, uploaded_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+assets,assets_pkey,PRIMARY KEY (id)
+member_profiles,member_profiles_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+member_profiles,member_profiles_organization_id_id_key,"UNIQUE (organization_id, id)"
+member_profiles,member_profiles_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+member_profiles,member_profiles_organization_id_member_id_key,"UNIQUE (organization_id, member_id)"
+member_profiles,member_profiles_organization_id_photo_id_fkey,"FOREIGN KEY (organization_id, photo_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+member_profiles,member_profiles_pkey,PRIMARY KEY (id)
+audit_events,audit_events_organization_id_actor_id_fkey,"FOREIGN KEY (organization_id, actor_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+audit_events,audit_events_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+audit_events,audit_events_organization_id_id_key,"UNIQUE (organization_id, id)"
+audit_events,audit_events_pkey,PRIMARY KEY (id)
+approval_requests,approval_requests_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+approval_requests,approval_requests_organization_id_id_key,"UNIQUE (organization_id, id)"
+approval_requests,approval_requests_organization_id_requested_by_fkey,"FOREIGN KEY (organization_id, requested_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+approval_requests,approval_requests_pkey,PRIMARY KEY (id)
+approval_steps,approval_steps_organization_id_approver_id_fkey,"FOREIGN KEY (organization_id, approver_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+approval_steps,approval_steps_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+approval_steps,approval_steps_organization_id_id_key,"UNIQUE (organization_id, id)"
+approval_steps,approval_steps_organization_id_request_id_fkey,"FOREIGN KEY (organization_id, request_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+approval_steps,approval_steps_organization_id_request_id_sequence_approver_key,"UNIQUE (organization_id, request_id, sequence, approver_id)"
+approval_steps,approval_steps_pkey,PRIMARY KEY (id)
+locales,locales_check,"CHECK ((((direction)::text = ANY ((ARRAY['ltr'::character varying, 'rtl'::character varying])::text[])) AND ((precision_digits >= 0) AND (precision_digits <= 10))))"
+locales,locales_organization_id_fallback_id_fkey,"FOREIGN KEY (organization_id, fallback_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+locales,locales_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+locales,locales_organization_id_id_key,"UNIQUE (organization_id, id)"
+locales,locales_organization_id_tag_key,"UNIQUE (organization_id, tag)"
+locales,locales_pkey,PRIMARY KEY (id)
+sites,sites_organization_id_default_locale_id_fkey,"FOREIGN KEY (organization_id, default_locale_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+sites,sites_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+sites,sites_organization_id_hostname_key,"UNIQUE (organization_id, hostname)"
+sites,sites_organization_id_id_key,"UNIQUE (organization_id, id)"
+sites,sites_pkey,PRIMARY KEY (id)
+site_locales,site_locales_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+site_locales,site_locales_organization_id_id_key,"UNIQUE (organization_id, id)"
+site_locales,site_locales_organization_id_locale_id_fkey,"FOREIGN KEY (organization_id, locale_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+site_locales,site_locales_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+site_locales,site_locales_organization_id_site_id_locale_id_key,"UNIQUE (organization_id, site_id, locale_id)"
+site_locales,site_locales_pkey,PRIMARY KEY (id)
+pages,pages_check,CHECK ((parent_id <> id))
+pages,pages_organization_id_author_id_fkey,"FOREIGN KEY (organization_id, author_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+pages,pages_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pages,pages_organization_id_id_key,"UNIQUE (organization_id, id)"
+pages,pages_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES pages(organization_id, id) ON DELETE RESTRICT"
+pages,pages_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+pages,pages_organization_id_site_id_id_key,"UNIQUE (organization_id, site_id, id)"
+pages,pages_organization_id_site_id_parent_id_fkey,"FOREIGN KEY (organization_id, site_id, parent_id) REFERENCES pages(organization_id, site_id, id)"
+pages,pages_pkey,PRIMARY KEY (id)
+page_routes,page_routes_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+page_routes,page_routes_organization_id_id_key,"UNIQUE (organization_id, id)"
+page_routes,page_routes_organization_id_locale_id_fkey,"FOREIGN KEY (organization_id, locale_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+page_routes,page_routes_organization_id_page_id_fkey,"FOREIGN KEY (organization_id, page_id) REFERENCES pages(organization_id, id) ON DELETE RESTRICT"
+page_routes,page_routes_organization_id_page_id_locale_id_key,"UNIQUE (organization_id, page_id, locale_id)"
+page_routes,page_routes_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+page_routes,page_routes_organization_id_site_id_locale_id_fkey,"FOREIGN KEY (organization_id, site_id, locale_id) REFERENCES site_locales(organization_id, site_id, locale_id)"
+page_routes,page_routes_organization_id_site_id_locale_id_path_key,"UNIQUE (organization_id, site_id, locale_id, path)"
+page_routes,page_routes_organization_id_site_id_page_id_fkey,"FOREIGN KEY (organization_id, site_id, page_id) REFERENCES pages(organization_id, site_id, id)"
+page_routes,page_routes_pkey,PRIMARY KEY (id)
+page_versions,page_versions_organization_id_author_id_fkey,"FOREIGN KEY (organization_id, author_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+page_versions,page_versions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+page_versions,page_versions_organization_id_id_key,"UNIQUE (organization_id, id)"
+page_versions,page_versions_organization_id_review_id_fkey,"FOREIGN KEY (organization_id, review_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+page_versions,page_versions_organization_id_route_id_fkey,"FOREIGN KEY (organization_id, route_id) REFERENCES page_routes(organization_id, id) ON DELETE RESTRICT"
+page_versions,page_versions_organization_id_route_id_revision_key,"UNIQUE (organization_id, route_id, revision)"
+page_versions,page_versions_pkey,PRIMARY KEY (id)
+page_versions,page_versions_status_check,"CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'review'::character varying, 'scheduled'::character varying, 'published'::character varying, 'archived'::character varying])::text[])))"
+content_blocks,content_blocks_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+content_blocks,content_blocks_organization_id_id_key,"UNIQUE (organization_id, id)"
+content_blocks,content_blocks_organization_id_media_id_fkey,"FOREIGN KEY (organization_id, media_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+content_blocks,content_blocks_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES page_versions(organization_id, id) ON DELETE RESTRICT"
+content_blocks,content_blocks_organization_id_version_id_position_key,"UNIQUE (organization_id, version_id, ""position"")"
+content_blocks,content_blocks_pkey,PRIMARY KEY (id)
+menus,menus_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+menus,menus_organization_id_id_key,"UNIQUE (organization_id, id)"
+menus,menus_organization_id_locale_id_fkey,"FOREIGN KEY (organization_id, locale_id) REFERENCES locales(organization_id, id) ON DELETE RESTRICT"
+menus,menus_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+menus,menus_organization_id_site_id_locale_id_placement_key,"UNIQUE (organization_id, site_id, locale_id, placement)"
+menus,menus_pkey,PRIMARY KEY (id)
+menu_items,menu_items_check,CHECK ((parent_id <> id))
+menu_items,menu_items_check1,"CHECK ((num_nonnulls(route_id, external_url) <= 1))"
+menu_items,menu_items_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+menu_items,menu_items_organization_id_id_key,"UNIQUE (organization_id, id)"
+menu_items,menu_items_organization_id_menu_id_fkey,"FOREIGN KEY (organization_id, menu_id) REFERENCES menus(organization_id, id) ON DELETE RESTRICT"
+menu_items,menu_items_organization_id_menu_id_id_key,"UNIQUE (organization_id, menu_id, id)"
+menu_items,menu_items_organization_id_menu_id_parent_id_fkey,"FOREIGN KEY (organization_id, menu_id, parent_id) REFERENCES menu_items(organization_id, menu_id, id)"
+menu_items,menu_items_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES menu_items(organization_id, id) ON DELETE RESTRICT"
+menu_items,menu_items_organization_id_route_id_fkey,"FOREIGN KEY (organization_id, route_id) REFERENCES page_routes(organization_id, id) ON DELETE RESTRICT"
+menu_items,menu_items_pkey,PRIMARY KEY (id)
+resources,resources_organization_id_asset_id_fkey,"FOREIGN KEY (organization_id, asset_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+resources,resources_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+resources,resources_organization_id_id_key,"UNIQUE (organization_id, id)"
+resources,resources_organization_id_version_id_asset_id_key,"UNIQUE (organization_id, version_id, asset_id)"
+resources,resources_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES page_versions(organization_id, id) ON DELETE RESTRICT"
+resources,resources_pkey,PRIMARY KEY (id)
+questionnaires,questionnaires_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+questionnaires,questionnaires_organization_id_id_key,"UNIQUE (organization_id, id)"
+questionnaires,questionnaires_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES page_versions(organization_id, id) ON DELETE RESTRICT"
+questionnaires,questionnaires_pkey,PRIMARY KEY (id)
+questions,questions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+questions,questions_organization_id_id_key,"UNIQUE (organization_id, id)"
+questions,questions_organization_id_questionnaire_id_fkey,"FOREIGN KEY (organization_id, questionnaire_id) REFERENCES questionnaires(organization_id, id) ON DELETE RESTRICT"
+questions,questions_organization_id_questionnaire_id_position_key,"UNIQUE (organization_id, questionnaire_id, ""position"")"
+questions,questions_pkey,PRIMARY KEY (id)
+service_groups,service_groups_organization_id_code_key,"UNIQUE (organization_id, code)"
+service_groups,service_groups_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+service_groups,service_groups_organization_id_id_key,"UNIQUE (organization_id, id)"
+service_groups,service_groups_pkey,PRIMARY KEY (id)
+offers,offers_organization_id_code_key,"UNIQUE (organization_id, code)"
+offers,offers_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+offers,offers_organization_id_group_id_fkey,"FOREIGN KEY (organization_id, group_id) REFERENCES service_groups(organization_id, id) ON DELETE RESTRICT"
+offers,offers_organization_id_id_key,"UNIQUE (organization_id, id)"
+offers,offers_pkey,PRIMARY KEY (id)
+offer_prices,offer_prices_check,CHECK (((amount >= (0)::numeric) AND ((effective_to IS NULL) OR (effective_to >= effective_from))))
+offer_prices,offer_prices_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+offer_prices,offer_prices_organization_id_id_key,"UNIQUE (organization_id, id)"
+offer_prices,offer_prices_organization_id_offer_id_currency_effective_fr_key,"UNIQUE (organization_id, offer_id, currency, effective_from, unit)"
+offer_prices,offer_prices_organization_id_offer_id_fkey,"FOREIGN KEY (organization_id, offer_id) REFERENCES offers(organization_id, id) ON DELETE RESTRICT"
+offer_prices,offer_prices_pkey,PRIMARY KEY (id)
+offer_outputs,offer_outputs_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+offer_outputs,offer_outputs_organization_id_id_key,"UNIQUE (organization_id, id)"
+offer_outputs,offer_outputs_organization_id_offer_id_fkey,"FOREIGN KEY (organization_id, offer_id) REFERENCES offers(organization_id, id) ON DELETE RESTRICT"
+offer_outputs,offer_outputs_pkey,PRIMARY KEY (id)
+accounts,accounts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+accounts,accounts_organization_id_id_key,"UNIQUE (organization_id, id)"
+accounts,accounts_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+accounts,accounts_pkey,PRIMARY KEY (id)
+contacts,contacts_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+contacts,contacts_organization_id_account_id_id_key,"UNIQUE (organization_id, account_id, id)"
+contacts,contacts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+contacts,contacts_organization_id_id_key,"UNIQUE (organization_id, id)"
+contacts,contacts_pkey,PRIMARY KEY (id)
+campaigns,campaigns_check,CHECK ((ends >= starts))
+campaigns,campaigns_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+campaigns,campaigns_organization_id_id_key,"UNIQUE (organization_id, id)"
+campaigns,campaigns_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+campaigns,campaigns_pkey,PRIMARY KEY (id)
+enquiries,enquiries_organization_id_campaign_id_fkey,"FOREIGN KEY (organization_id, campaign_id) REFERENCES campaigns(organization_id, id) ON DELETE RESTRICT"
+enquiries,enquiries_organization_id_contact_id_fkey,"FOREIGN KEY (organization_id, contact_id) REFERENCES contacts(organization_id, id) ON DELETE RESTRICT"
+enquiries,enquiries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+enquiries,enquiries_organization_id_id_key,"UNIQUE (organization_id, id)"
+enquiries,enquiries_organization_id_site_id_fkey,"FOREIGN KEY (organization_id, site_id) REFERENCES sites(organization_id, id) ON DELETE RESTRICT"
+enquiries,enquiries_pkey,PRIMARY KEY (id)
+answers,answers_organization_id_enquiry_id_fkey,"FOREIGN KEY (organization_id, enquiry_id) REFERENCES enquiries(organization_id, id) ON DELETE RESTRICT"
+answers,answers_organization_id_enquiry_id_question_id_key,"UNIQUE (organization_id, enquiry_id, question_id)"
+answers,answers_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+answers,answers_organization_id_id_key,"UNIQUE (organization_id, id)"
+answers,answers_organization_id_question_id_fkey,"FOREIGN KEY (organization_id, question_id) REFERENCES questions(organization_id, id) ON DELETE RESTRICT"
+answers,answers_pkey,PRIMARY KEY (id)
+pipelines,pipelines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pipelines,pipelines_organization_id_id_key,"UNIQUE (organization_id, id)"
+pipelines,pipelines_organization_id_name_key,"UNIQUE (organization_id, name)"
+pipelines,pipelines_pkey,PRIMARY KEY (id)
+pipeline_stages,pipeline_stages_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pipeline_stages,pipeline_stages_organization_id_id_key,"UNIQUE (organization_id, id)"
+pipeline_stages,pipeline_stages_organization_id_pipeline_id_fkey,"FOREIGN KEY (organization_id, pipeline_id) REFERENCES pipelines(organization_id, id) ON DELETE RESTRICT"
+pipeline_stages,pipeline_stages_organization_id_pipeline_id_position_key,"UNIQUE (organization_id, pipeline_id, ""position"")"
+pipeline_stages,pipeline_stages_pkey,PRIMARY KEY (id)
+pipeline_stages,pipeline_stages_probability_check,CHECK (((probability >= (0)::numeric) AND (probability <= (100)::numeric)))
+opportunities,opportunities_organization_id_account_id_contact_id_fkey,"FOREIGN KEY (organization_id, account_id, contact_id) REFERENCES contacts(organization_id, account_id, id)"
+opportunities,opportunities_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+opportunities,opportunities_organization_id_contact_id_fkey,"FOREIGN KEY (organization_id, contact_id) REFERENCES contacts(organization_id, id) ON DELETE RESTRICT"
+opportunities,opportunities_organization_id_enquiry_id_fkey,"FOREIGN KEY (organization_id, enquiry_id) REFERENCES enquiries(organization_id, id) ON DELETE RESTRICT"
+opportunities,opportunities_organization_id_enquiry_id_key,"UNIQUE (organization_id, enquiry_id)"
+opportunities,opportunities_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+opportunities,opportunities_organization_id_id_key,"UNIQUE (organization_id, id)"
+opportunities,opportunities_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+opportunities,opportunities_organization_id_stage_id_fkey,"FOREIGN KEY (organization_id, stage_id) REFERENCES pipeline_stages(organization_id, id) ON DELETE RESTRICT"
+opportunities,opportunities_pkey,PRIMARY KEY (id)
+stage_history,stage_history_organization_id_changed_by_fkey,"FOREIGN KEY (organization_id, changed_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+stage_history,stage_history_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+stage_history,stage_history_organization_id_id_key,"UNIQUE (organization_id, id)"
+stage_history,stage_history_organization_id_opportunity_id_fkey,"FOREIGN KEY (organization_id, opportunity_id) REFERENCES opportunities(organization_id, id) ON DELETE RESTRICT"
+stage_history,stage_history_organization_id_stage_id_fkey,"FOREIGN KEY (organization_id, stage_id) REFERENCES pipeline_stages(organization_id, id) ON DELETE RESTRICT"
+stage_history,stage_history_pkey,PRIMARY KEY (id)
+follow_ups,follow_ups_organization_id_assigned_to_fkey,"FOREIGN KEY (organization_id, assigned_to) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+follow_ups,follow_ups_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+follow_ups,follow_ups_organization_id_id_key,"UNIQUE (organization_id, id)"
+follow_ups,follow_ups_organization_id_opportunity_id_fkey,"FOREIGN KEY (organization_id, opportunity_id) REFERENCES opportunities(organization_id, id) ON DELETE RESTRICT"
+follow_ups,follow_ups_pkey,PRIMARY KEY (id)
+proposals,proposals_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+proposals,proposals_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+proposals,proposals_organization_id_id_key,"UNIQUE (organization_id, id)"
+proposals,proposals_organization_id_opportunity_id_fkey,"FOREIGN KEY (organization_id, opportunity_id) REFERENCES opportunities(organization_id, id) ON DELETE RESTRICT"
+proposals,proposals_organization_id_reference_revision_key,"UNIQUE (organization_id, reference, revision)"
+proposals,proposals_pkey,PRIMARY KEY (id)
+proposal_lines,proposal_lines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+proposal_lines,proposal_lines_organization_id_id_key,"UNIQUE (organization_id, id)"
+proposal_lines,proposal_lines_organization_id_offer_id_fkey,"FOREIGN KEY (organization_id, offer_id) REFERENCES offers(organization_id, id) ON DELETE RESTRICT"
+proposal_lines,proposal_lines_organization_id_proposal_id_fkey,"FOREIGN KEY (organization_id, proposal_id) REFERENCES proposals(organization_id, id) ON DELETE RESTRICT"
+proposal_lines,proposal_lines_organization_id_proposal_id_position_key,"UNIQUE (organization_id, proposal_id, ""position"")"
+proposal_lines,proposal_lines_pkey,PRIMARY KEY (id)
+proposal_lines,proposal_lines_quantity_check,CHECK ((quantity > (0)::numeric))
+proposal_lines,proposal_lines_tax_rate_check,CHECK (((tax_rate >= (0)::numeric) AND (tax_rate <= (100)::numeric)))
+contracts,contracts_check,CHECK ((ends >= starts))
+contracts,contracts_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+contracts,contracts_organization_id_account_id_id_key,"UNIQUE (organization_id, account_id, id)"
+contracts,contracts_organization_id_agreement_id_fkey,"FOREIGN KEY (organization_id, agreement_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+contracts,contracts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+contracts,contracts_organization_id_id_key,"UNIQUE (organization_id, id)"
+contracts,contracts_organization_id_proposal_id_fkey,"FOREIGN KEY (organization_id, proposal_id) REFERENCES proposals(organization_id, id) ON DELETE RESTRICT"
+contracts,contracts_organization_id_proposal_id_key,"UNIQUE (organization_id, proposal_id)"
+contracts,contracts_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+contracts,contracts_pkey,PRIMARY KEY (id)
+projects,projects_check,CHECK ((ends >= starts))
+projects,projects_organization_id_account_id_contract_id_fkey,"FOREIGN KEY (organization_id, account_id, contract_id) REFERENCES contracts(organization_id, account_id, id)"
+projects,projects_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+projects,projects_organization_id_account_id_id_key,"UNIQUE (organization_id, account_id, id)"
+projects,projects_organization_id_code_key,"UNIQUE (organization_id, code)"
+projects,projects_organization_id_contract_id_fkey,"FOREIGN KEY (organization_id, contract_id) REFERENCES contracts(organization_id, id) ON DELETE RESTRICT"
+projects,projects_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+projects,projects_organization_id_id_key,"UNIQUE (organization_id, id)"
+projects,projects_organization_id_manager_id_fkey,"FOREIGN KEY (organization_id, manager_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+projects,projects_pkey,PRIMARY KEY (id)
+project_members,project_members_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+project_members,project_members_organization_id_id_key,"UNIQUE (organization_id, id)"
+project_members,project_members_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+project_members,project_members_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+project_members,project_members_organization_id_project_id_member_id_role_i_key,"UNIQUE (organization_id, project_id, member_id, role_id)"
+project_members,project_members_organization_id_role_id_fkey,"FOREIGN KEY (organization_id, role_id) REFERENCES roles(organization_id, id) ON DELETE RESTRICT"
+project_members,project_members_pkey,PRIMARY KEY (id)
+project_baselines,project_baselines_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+project_baselines,project_baselines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+project_baselines,project_baselines_organization_id_id_key,"UNIQUE (organization_id, id)"
+project_baselines,project_baselines_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+project_baselines,project_baselines_organization_id_project_id_revision_key,"UNIQUE (organization_id, project_id, revision)"
+project_baselines,project_baselines_pkey,PRIMARY KEY (id)
+project_baselines,project_baselines_quality_target_check,CHECK (((quality_target >= (0)::numeric) AND (quality_target <= (100)::numeric)))
+project_forecasts,project_forecasts_organization_id_baseline_id_fkey,"FOREIGN KEY (organization_id, baseline_id) REFERENCES project_baselines(organization_id, id) ON DELETE RESTRICT"
+project_forecasts,project_forecasts_organization_id_baseline_id_measured_on_key,"UNIQUE (organization_id, baseline_id, measured_on)"
+project_forecasts,project_forecasts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+project_forecasts,project_forecasts_organization_id_id_key,"UNIQUE (organization_id, id)"
+project_forecasts,project_forecasts_pkey,PRIMARY KEY (id)
+project_forecasts,project_forecasts_quality_score_check,CHECK (((quality_score >= (0)::numeric) AND (quality_score <= (100)::numeric)))
+project_phases,project_phases_check,CHECK ((ends >= starts))
+project_phases,project_phases_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+project_phases,project_phases_organization_id_id_key,"UNIQUE (organization_id, id)"
+project_phases,project_phases_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+project_phases,project_phases_organization_id_project_id_id_key,"UNIQUE (organization_id, project_id, id)"
+project_phases,project_phases_organization_id_project_id_position_key,"UNIQUE (organization_id, project_id, ""position"")"
+project_phases,project_phases_pkey,PRIMARY KEY (id)
+control_domains,control_domains_organization_id_code_key,"UNIQUE (organization_id, code)"
+control_domains,control_domains_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+control_domains,control_domains_organization_id_id_key,"UNIQUE (organization_id, id)"
+control_domains,control_domains_pkey,PRIMARY KEY (id)
+control_reviews,control_reviews_organization_id_domain_id_fkey,"FOREIGN KEY (organization_id, domain_id) REFERENCES control_domains(organization_id, id) ON DELETE RESTRICT"
+control_reviews,control_reviews_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+control_reviews,control_reviews_organization_id_id_key,"UNIQUE (organization_id, id)"
+control_reviews,control_reviews_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+control_reviews,control_reviews_organization_id_phase_id_domain_id_key,"UNIQUE (organization_id, phase_id, domain_id)"
+control_reviews,control_reviews_organization_id_phase_id_fkey,"FOREIGN KEY (organization_id, phase_id) REFERENCES project_phases(organization_id, id) ON DELETE RESTRICT"
+control_reviews,control_reviews_pkey,PRIMARY KEY (id)
+sprints,sprints_check,CHECK ((ends >= starts))
+sprints,sprints_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+sprints,sprints_organization_id_id_key,"UNIQUE (organization_id, id)"
+sprints,sprints_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+sprints,sprints_organization_id_project_id_id_key,"UNIQUE (organization_id, project_id, id)"
+sprints,sprints_organization_id_project_id_number_key,"UNIQUE (organization_id, project_id, number)"
+sprints,sprints_pkey,PRIMARY KEY (id)
+board_columns,board_columns_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+board_columns,board_columns_organization_id_id_key,"UNIQUE (organization_id, id)"
+board_columns,board_columns_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+board_columns,board_columns_organization_id_project_id_id_key,"UNIQUE (organization_id, project_id, id)"
+board_columns,board_columns_organization_id_project_id_position_key,"UNIQUE (organization_id, project_id, ""position"")"
+board_columns,board_columns_pkey,PRIMARY KEY (id)
+tasks,tasks_check,CHECK ((parent_id <> id))
+tasks,tasks_check1,CHECK ((ends >= starts))
+tasks,tasks_organization_id_assignee_id_fkey,"FOREIGN KEY (organization_id, assignee_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_organization_id_column_id_fkey,"FOREIGN KEY (organization_id, column_id) REFERENCES board_columns(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+tasks,tasks_organization_id_id_key,"UNIQUE (organization_id, id)"
+tasks,tasks_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES tasks(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_organization_id_phase_id_fkey,"FOREIGN KEY (organization_id, phase_id) REFERENCES project_phases(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_organization_id_project_id_column_id_fkey,"FOREIGN KEY (organization_id, project_id, column_id) REFERENCES board_columns(organization_id, project_id, id)"
+tasks,tasks_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_organization_id_project_id_id_key,"UNIQUE (organization_id, project_id, id)"
+tasks,tasks_organization_id_project_id_parent_id_fkey,"FOREIGN KEY (organization_id, project_id, parent_id) REFERENCES tasks(organization_id, project_id, id)"
+tasks,tasks_organization_id_project_id_phase_id_fkey,"FOREIGN KEY (organization_id, project_id, phase_id) REFERENCES project_phases(organization_id, project_id, id)"
+tasks,tasks_organization_id_project_id_sprint_id_fkey,"FOREIGN KEY (organization_id, project_id, sprint_id) REFERENCES sprints(organization_id, project_id, id)"
+tasks,tasks_organization_id_sprint_id_fkey,"FOREIGN KEY (organization_id, sprint_id) REFERENCES sprints(organization_id, id) ON DELETE RESTRICT"
+tasks,tasks_pkey,PRIMARY KEY (id)
+task_dependencies,task_dependencies_check,CHECK ((task_id <> predecessor_id))
+task_dependencies,task_dependencies_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+task_dependencies,task_dependencies_organization_id_id_key,"UNIQUE (organization_id, id)"
+task_dependencies,task_dependencies_organization_id_predecessor_id_fkey,"FOREIGN KEY (organization_id, predecessor_id) REFERENCES tasks(organization_id, id) ON DELETE RESTRICT"
+task_dependencies,task_dependencies_organization_id_task_id_fkey,"FOREIGN KEY (organization_id, task_id) REFERENCES tasks(organization_id, id) ON DELETE RESTRICT"
+task_dependencies,task_dependencies_organization_id_task_id_predecessor_id_key,"UNIQUE (organization_id, task_id, predecessor_id)"
+task_dependencies,task_dependencies_pkey,PRIMARY KEY (id)
+time_entries,time_entries_minutes_check,CHECK (((minutes >= 1) AND (minutes <= 1440)))
+time_entries,time_entries_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+time_entries,time_entries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+time_entries,time_entries_organization_id_id_key,"UNIQUE (organization_id, id)"
+time_entries,time_entries_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+time_entries,time_entries_organization_id_task_id_fkey,"FOREIGN KEY (organization_id, task_id) REFERENCES tasks(organization_id, id) ON DELETE RESTRICT"
+time_entries,time_entries_pkey,PRIMARY KEY (id)
+project_risks,project_risks_check,CHECK ((((impact >= 1) AND (impact <= 5)) AND ((likelihood >= 1) AND (likelihood <= 5))))
+project_risks,project_risks_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+project_risks,project_risks_organization_id_id_key,"UNIQUE (organization_id, id)"
+project_risks,project_risks_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+project_risks,project_risks_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+project_risks,project_risks_pkey,PRIMARY KEY (id)
+change_requests,change_requests_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+change_requests,change_requests_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+change_requests,change_requests_organization_id_id_key,"UNIQUE (organization_id, id)"
+change_requests,change_requests_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+change_requests,change_requests_organization_id_raised_by_fkey,"FOREIGN KEY (organization_id, raised_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+change_requests,change_requests_pkey,PRIMARY KEY (id)
+portal_access,portal_access_organization_id_contact_id_fkey,"FOREIGN KEY (organization_id, contact_id) REFERENCES contacts(organization_id, id) ON DELETE RESTRICT"
+portal_access,portal_access_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+portal_access,portal_access_organization_id_id_key,"UNIQUE (organization_id, id)"
+portal_access,portal_access_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+portal_access,portal_access_organization_id_project_id_id_key,"UNIQUE (organization_id, project_id, id)"
+portal_access,portal_access_organization_id_project_id_user_id_key,"UNIQUE (organization_id, project_id, user_id)"
+portal_access,portal_access_pkey,PRIMARY KEY (id)
+portal_access,portal_access_user_id_fkey,FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+deliverables,deliverables_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+deliverables,deliverables_organization_id_id_key,"UNIQUE (organization_id, id)"
+deliverables,deliverables_organization_id_output_id_fkey,"FOREIGN KEY (organization_id, output_id) REFERENCES offer_outputs(organization_id, id) ON DELETE RESTRICT"
+deliverables,deliverables_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+deliverables,deliverables_pkey,PRIMARY KEY (id)
+deliverable_versions,deliverable_versions_organization_id_deliverable_id_fkey,"FOREIGN KEY (organization_id, deliverable_id) REFERENCES deliverables(organization_id, id) ON DELETE RESTRICT"
+deliverable_versions,deliverable_versions_organization_id_deliverable_id_revisio_key,"UNIQUE (organization_id, deliverable_id, revision)"
+deliverable_versions,deliverable_versions_organization_id_file_id_fkey,"FOREIGN KEY (organization_id, file_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+deliverable_versions,deliverable_versions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+deliverable_versions,deliverable_versions_organization_id_id_key,"UNIQUE (organization_id, id)"
+deliverable_versions,deliverable_versions_organization_id_published_by_fkey,"FOREIGN KEY (organization_id, published_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+deliverable_versions,deliverable_versions_pkey,PRIMARY KEY (id)
+client_decisions,client_decisions_organization_id_access_id_fkey,"FOREIGN KEY (organization_id, access_id) REFERENCES portal_access(organization_id, id) ON DELETE RESTRICT"
+client_decisions,client_decisions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+client_decisions,client_decisions_organization_id_id_key,"UNIQUE (organization_id, id)"
+client_decisions,client_decisions_organization_id_version_id_access_id_key,"UNIQUE (organization_id, version_id, access_id)"
+client_decisions,client_decisions_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES deliverable_versions(organization_id, id) ON DELETE RESTRICT"
+client_decisions,client_decisions_pkey,PRIMARY KEY (id)
+threads,threads_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+threads,threads_organization_id_id_key,"UNIQUE (organization_id, id)"
+threads,threads_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+threads,threads_pkey,PRIMARY KEY (id)
+messages,messages_organization_id_attachment_id_fkey,"FOREIGN KEY (organization_id, attachment_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+messages,messages_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+messages,messages_organization_id_id_key,"UNIQUE (organization_id, id)"
+messages,messages_organization_id_thread_id_fkey,"FOREIGN KEY (organization_id, thread_id) REFERENCES threads(organization_id, id) ON DELETE RESTRICT"
+messages,messages_pkey,PRIMARY KEY (id)
+messages,messages_sender_id_fkey,FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE RESTRICT
+tickets,tickets_organization_id_access_id_fkey,"FOREIGN KEY (organization_id, access_id) REFERENCES portal_access(organization_id, id) ON DELETE RESTRICT"
+tickets,tickets_organization_id_assigned_to_fkey,"FOREIGN KEY (organization_id, assigned_to) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+tickets,tickets_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+tickets,tickets_organization_id_id_key,"UNIQUE (organization_id, id)"
+tickets,tickets_organization_id_project_id_access_id_fkey,"FOREIGN KEY (organization_id, project_id, access_id) REFERENCES portal_access(organization_id, project_id, id)"
+tickets,tickets_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+tickets,tickets_pkey,PRIMARY KEY (id)
+brand_profiles,brand_profiles_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+brand_profiles,brand_profiles_organization_id_id_key,"UNIQUE (organization_id, id)"
+brand_profiles,brand_profiles_organization_id_letterhead_id_fkey,"FOREIGN KEY (organization_id, letterhead_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+brand_profiles,brand_profiles_organization_id_logo_id_fkey,"FOREIGN KEY (organization_id, logo_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+brand_profiles,brand_profiles_pkey,PRIMARY KEY (id)
+templates,templates_organization_id_brand_id_fkey,"FOREIGN KEY (organization_id, brand_id) REFERENCES brand_profiles(organization_id, id) ON DELETE RESTRICT"
+templates,templates_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+templates,templates_organization_id_id_key,"UNIQUE (organization_id, id)"
+templates,templates_organization_id_name_revision_key,"UNIQUE (organization_id, name, revision)"
+templates,templates_pkey,PRIMARY KEY (id)
+documents,documents_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+documents,documents_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+documents,documents_organization_id_id_key,"UNIQUE (organization_id, id)"
+documents,documents_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+documents,documents_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+documents,documents_organization_id_template_id_fkey,"FOREIGN KEY (organization_id, template_id) REFERENCES templates(organization_id, id) ON DELETE RESTRICT"
+documents,documents_pkey,PRIMARY KEY (id)
+document_versions,document_versions_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+document_versions,document_versions_organization_id_document_id_fkey,"FOREIGN KEY (organization_id, document_id) REFERENCES documents(organization_id, id) ON DELETE RESTRICT"
+document_versions,document_versions_organization_id_document_id_revision_key,"UNIQUE (organization_id, document_id, revision)"
+document_versions,document_versions_organization_id_editor_id_fkey,"FOREIGN KEY (organization_id, editor_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+document_versions,document_versions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+document_versions,document_versions_organization_id_id_key,"UNIQUE (organization_id, id)"
+document_versions,document_versions_organization_id_output_id_fkey,"FOREIGN KEY (organization_id, output_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+document_versions,document_versions_pkey,PRIMARY KEY (id)
+mail_queue,mail_queue_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+mail_queue,mail_queue_organization_id_id_key,"UNIQUE (organization_id, id)"
+mail_queue,mail_queue_organization_id_sender_id_fkey,"FOREIGN KEY (organization_id, sender_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+mail_queue,mail_queue_organization_id_version_id_fkey,"FOREIGN KEY (organization_id, version_id) REFERENCES document_versions(organization_id, id) ON DELETE RESTRICT"
+mail_queue,mail_queue_pkey,PRIMARY KEY (id)
+notifications,notifications_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+notifications,notifications_organization_id_id_key,"UNIQUE (organization_id, id)"
+notifications,notifications_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+notifications,notifications_pkey,PRIMARY KEY (id)
+positions,positions_check,CHECK ((reports_to_id <> id))
+positions,positions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+positions,positions_organization_id_id_key,"UNIQUE (organization_id, id)"
+positions,positions_organization_id_reports_to_id_fkey,"FOREIGN KEY (organization_id, reports_to_id) REFERENCES positions(organization_id, id) ON DELETE RESTRICT"
+positions,positions_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+positions,positions_pkey,PRIMARY KEY (id)
+vacancies,vacancies_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+vacancies,vacancies_organization_id_id_key,"UNIQUE (organization_id, id)"
+vacancies,vacancies_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+vacancies,vacancies_organization_id_position_id_fkey,"FOREIGN KEY (organization_id, position_id) REFERENCES positions(organization_id, id) ON DELETE RESTRICT"
+vacancies,vacancies_organization_id_publication_id_fkey,"FOREIGN KEY (organization_id, publication_id) REFERENCES page_versions(organization_id, id) ON DELETE RESTRICT"
+vacancies,vacancies_pkey,PRIMARY KEY (id)
+hiring_stages,hiring_stages_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+hiring_stages,hiring_stages_organization_id_id_key,"UNIQUE (organization_id, id)"
+hiring_stages,hiring_stages_organization_id_vacancy_id_fkey,"FOREIGN KEY (organization_id, vacancy_id) REFERENCES vacancies(organization_id, id) ON DELETE RESTRICT"
+hiring_stages,hiring_stages_organization_id_vacancy_id_id_key,"UNIQUE (organization_id, vacancy_id, id)"
+hiring_stages,hiring_stages_organization_id_vacancy_id_position_key,"UNIQUE (organization_id, vacancy_id, ""position"")"
+hiring_stages,hiring_stages_pkey,PRIMARY KEY (id)
+candidates,candidates_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+candidates,candidates_organization_id_id_key,"UNIQUE (organization_id, id)"
+candidates,candidates_pkey,PRIMARY KEY (id)
+applications,applications_organization_id_candidate_id_fkey,"FOREIGN KEY (organization_id, candidate_id) REFERENCES candidates(organization_id, id) ON DELETE RESTRICT"
+applications,applications_organization_id_cv_id_fkey,"FOREIGN KEY (organization_id, cv_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+applications,applications_organization_id_decision_id_fkey,"FOREIGN KEY (organization_id, decision_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+applications,applications_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+applications,applications_organization_id_id_key,"UNIQUE (organization_id, id)"
+applications,applications_organization_id_stage_id_fkey,"FOREIGN KEY (organization_id, stage_id) REFERENCES hiring_stages(organization_id, id) ON DELETE RESTRICT"
+applications,applications_organization_id_vacancy_id_candidate_id_key,"UNIQUE (organization_id, vacancy_id, candidate_id)"
+applications,applications_organization_id_vacancy_id_fkey,"FOREIGN KEY (organization_id, vacancy_id) REFERENCES vacancies(organization_id, id) ON DELETE RESTRICT"
+applications,applications_organization_id_vacancy_id_stage_id_fkey,"FOREIGN KEY (organization_id, vacancy_id, stage_id) REFERENCES hiring_stages(organization_id, vacancy_id, id)"
+applications,applications_pkey,PRIMARY KEY (id)
+interviews,interviews_organization_id_application_id_fkey,"FOREIGN KEY (organization_id, application_id) REFERENCES applications(organization_id, id) ON DELETE RESTRICT"
+interviews,interviews_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+interviews,interviews_organization_id_id_key,"UNIQUE (organization_id, id)"
+interviews,interviews_organization_id_stage_id_fkey,"FOREIGN KEY (organization_id, stage_id) REFERENCES hiring_stages(organization_id, id) ON DELETE RESTRICT"
+interviews,interviews_pkey,PRIMARY KEY (id)
+criteria,criteria_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+criteria,criteria_organization_id_id_key,"UNIQUE (organization_id, id)"
+criteria,criteria_organization_id_stage_id_fkey,"FOREIGN KEY (organization_id, stage_id) REFERENCES hiring_stages(organization_id, id) ON DELETE RESTRICT"
+criteria,criteria_pkey,PRIMARY KEY (id)
+criteria,criteria_weight_check,CHECK (((weight >= (0)::numeric) AND (weight <= (100)::numeric)))
+interview_scores,interview_scores_organization_id_criterion_id_fkey,"FOREIGN KEY (organization_id, criterion_id) REFERENCES criteria(organization_id, id) ON DELETE RESTRICT"
+interview_scores,interview_scores_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+interview_scores,interview_scores_organization_id_id_key,"UNIQUE (organization_id, id)"
+interview_scores,interview_scores_organization_id_interview_id_criterion_id__key,"UNIQUE (organization_id, interview_id, criterion_id, reviewer_id)"
+interview_scores,interview_scores_organization_id_interview_id_fkey,"FOREIGN KEY (organization_id, interview_id) REFERENCES interviews(organization_id, id) ON DELETE RESTRICT"
+interview_scores,interview_scores_organization_id_reviewer_id_fkey,"FOREIGN KEY (organization_id, reviewer_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+interview_scores,interview_scores_pkey,PRIMARY KEY (id)
+job_offers,job_offers_organization_id_application_id_fkey,"FOREIGN KEY (organization_id, application_id) REFERENCES applications(organization_id, id) ON DELETE RESTRICT"
+job_offers,job_offers_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+job_offers,job_offers_organization_id_id_key,"UNIQUE (organization_id, id)"
+job_offers,job_offers_organization_id_letter_id_fkey,"FOREIGN KEY (organization_id, letter_id) REFERENCES document_versions(organization_id, id) ON DELETE RESTRICT"
+job_offers,job_offers_pkey,PRIMARY KEY (id)
+employees,employees_check,CHECK ((manager_id <> id))
+employees,employees_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+employees,employees_organization_id_hire_offer_id_fkey,"FOREIGN KEY (organization_id, hire_offer_id) REFERENCES job_offers(organization_id, id) ON DELETE RESTRICT"
+employees,employees_organization_id_hire_offer_id_key,"UNIQUE (organization_id, hire_offer_id)"
+employees,employees_organization_id_id_key,"UNIQUE (organization_id, id)"
+employees,employees_organization_id_location_id_fkey,"FOREIGN KEY (organization_id, location_id) REFERENCES locations(organization_id, id) ON DELETE RESTRICT"
+employees,employees_organization_id_manager_id_fkey,"FOREIGN KEY (organization_id, manager_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+employees,employees_organization_id_member_id_fkey,"FOREIGN KEY (organization_id, member_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+employees,employees_organization_id_member_id_key,"UNIQUE (organization_id, member_id)"
+employees,employees_organization_id_staff_no_key,"UNIQUE (organization_id, staff_no)"
+employees,employees_pkey,PRIMARY KEY (id)
+employment_contracts,employment_contracts_check,CHECK ((ends >= starts))
+employment_contracts,employment_contracts_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+employment_contracts,employment_contracts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+employment_contracts,employment_contracts_organization_id_id_key,"UNIQUE (organization_id, id)"
+employment_contracts,employment_contracts_organization_id_position_id_fkey,"FOREIGN KEY (organization_id, position_id) REFERENCES positions(organization_id, id) ON DELETE RESTRICT"
+employment_contracts,employment_contracts_organization_id_signed_copy_id_fkey,"FOREIGN KEY (organization_id, signed_copy_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+employment_contracts,employment_contracts_pkey,PRIMARY KEY (id)
+onboarding_plans,onboarding_plans_check,CHECK ((ends >= starts))
+onboarding_plans,onboarding_plans_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+onboarding_plans,onboarding_plans_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+onboarding_plans,onboarding_plans_organization_id_id_key,"UNIQUE (organization_id, id)"
+onboarding_plans,onboarding_plans_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+onboarding_plans,onboarding_plans_pkey,PRIMARY KEY (id)
+onboarding_tasks,onboarding_tasks_organization_id_evidence_id_fkey,"FOREIGN KEY (organization_id, evidence_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+onboarding_tasks,onboarding_tasks_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+onboarding_tasks,onboarding_tasks_organization_id_id_key,"UNIQUE (organization_id, id)"
+onboarding_tasks,onboarding_tasks_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+onboarding_tasks,onboarding_tasks_organization_id_plan_id_fkey,"FOREIGN KEY (organization_id, plan_id) REFERENCES onboarding_plans(organization_id, id) ON DELETE RESTRICT"
+onboarding_tasks,onboarding_tasks_pkey,PRIMARY KEY (id)
+leave_types,leave_types_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+leave_types,leave_types_organization_id_id_key,"UNIQUE (organization_id, id)"
+leave_types,leave_types_organization_id_name_key,"UNIQUE (organization_id, name)"
+leave_types,leave_types_pkey,PRIMARY KEY (id)
+leave_balances,leave_balances_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+leave_balances,leave_balances_organization_id_employee_id_leave_type_id_ye_key,"UNIQUE (organization_id, employee_id, leave_type_id, year)"
+leave_balances,leave_balances_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+leave_balances,leave_balances_organization_id_id_key,"UNIQUE (organization_id, id)"
+leave_balances,leave_balances_organization_id_leave_type_id_fkey,"FOREIGN KEY (organization_id, leave_type_id) REFERENCES leave_types(organization_id, id) ON DELETE RESTRICT"
+leave_balances,leave_balances_pkey,PRIMARY KEY (id)
+leave_requests,leave_requests_check,CHECK ((ends >= starts))
+leave_requests,leave_requests_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+leave_requests,leave_requests_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+leave_requests,leave_requests_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+leave_requests,leave_requests_organization_id_id_key,"UNIQUE (organization_id, id)"
+leave_requests,leave_requests_organization_id_leave_type_id_fkey,"FOREIGN KEY (organization_id, leave_type_id) REFERENCES leave_types(organization_id, id) ON DELETE RESTRICT"
+leave_requests,leave_requests_organization_id_letter_id_fkey,"FOREIGN KEY (organization_id, letter_id) REFERENCES document_versions(organization_id, id) ON DELETE RESTRICT"
+leave_requests,leave_requests_pkey,PRIMARY KEY (id)
+pay_components,pay_components_organization_id_code_key,"UNIQUE (organization_id, code)"
+pay_components,pay_components_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pay_components,pay_components_organization_id_id_key,"UNIQUE (organization_id, id)"
+pay_components,pay_components_pkey,PRIMARY KEY (id)
+pay_rules,pay_rules_check,CHECK ((ends >= starts))
+pay_rules,pay_rules_organization_id_approved_by_fkey,"FOREIGN KEY (organization_id, approved_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+pay_rules,pay_rules_organization_id_component_id_fkey,"FOREIGN KEY (organization_id, component_id) REFERENCES pay_components(organization_id, id) ON DELETE RESTRICT"
+pay_rules,pay_rules_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pay_rules,pay_rules_organization_id_id_key,"UNIQUE (organization_id, id)"
+pay_rules,pay_rules_pkey,PRIMARY KEY (id)
+employee_benefits,employee_benefits_check,CHECK ((ends >= starts))
+employee_benefits,employee_benefits_organization_id_component_id_fkey,"FOREIGN KEY (organization_id, component_id) REFERENCES pay_components(organization_id, id) ON DELETE RESTRICT"
+employee_benefits,employee_benefits_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+employee_benefits,employee_benefits_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+employee_benefits,employee_benefits_organization_id_id_key,"UNIQUE (organization_id, id)"
+employee_benefits,employee_benefits_pkey,PRIMARY KEY (id)
+pay_runs,pay_runs_check,CHECK ((ends >= starts))
+pay_runs,pay_runs_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+pay_runs,pay_runs_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+pay_runs,pay_runs_organization_id_id_key,"UNIQUE (organization_id, id)"
+pay_runs,pay_runs_organization_id_prepared_by_fkey,"FOREIGN KEY (organization_id, prepared_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+pay_runs,pay_runs_organization_id_starts_ends_currency_key,"UNIQUE (organization_id, starts, ends, currency)"
+pay_runs,pay_runs_pkey,PRIMARY KEY (id)
+payslips,payslips_check,CHECK ((net = (gross - deductions)))
+payslips,payslips_organization_id_contract_id_fkey,"FOREIGN KEY (organization_id, contract_id) REFERENCES employment_contracts(organization_id, id) ON DELETE RESTRICT"
+payslips,payslips_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+payslips,payslips_organization_id_id_key,"UNIQUE (organization_id, id)"
+payslips,payslips_organization_id_pdf_id_fkey,"FOREIGN KEY (organization_id, pdf_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+payslips,payslips_organization_id_run_id_contract_id_key,"UNIQUE (organization_id, run_id, contract_id)"
+payslips,payslips_organization_id_run_id_fkey,"FOREIGN KEY (organization_id, run_id) REFERENCES pay_runs(organization_id, id) ON DELETE RESTRICT"
+payslips,payslips_pkey,PRIMARY KEY (id)
+payslip_lines,payslip_lines_organization_id_component_id_fkey,"FOREIGN KEY (organization_id, component_id) REFERENCES pay_components(organization_id, id) ON DELETE RESTRICT"
+payslip_lines,payslip_lines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+payslip_lines,payslip_lines_organization_id_id_key,"UNIQUE (organization_id, id)"
+payslip_lines,payslip_lines_organization_id_payslip_id_fkey,"FOREIGN KEY (organization_id, payslip_id) REFERENCES payslips(organization_id, id) ON DELETE RESTRICT"
+payslip_lines,payslip_lines_organization_id_rule_id_fkey,"FOREIGN KEY (organization_id, rule_id) REFERENCES pay_rules(organization_id, id) ON DELETE RESTRICT"
+payslip_lines,payslip_lines_pkey,PRIMARY KEY (id)
+strategic_plans,strategic_plans_check,CHECK ((ends >= starts))
+strategic_plans,strategic_plans_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+strategic_plans,strategic_plans_organization_id_id_key,"UNIQUE (organization_id, id)"
+strategic_plans,strategic_plans_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+strategic_plans,strategic_plans_pkey,PRIMARY KEY (id)
+annual_plans,annual_plans_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+annual_plans,annual_plans_organization_id_id_key,"UNIQUE (organization_id, id)"
+annual_plans,annual_plans_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+annual_plans,annual_plans_organization_id_plan_id_fkey,"FOREIGN KEY (organization_id, plan_id) REFERENCES strategic_plans(organization_id, id) ON DELETE RESTRICT"
+annual_plans,annual_plans_organization_id_plan_id_year_unit_id_key,"UNIQUE (organization_id, plan_id, year, unit_id)"
+annual_plans,annual_plans_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+annual_plans,annual_plans_pkey,PRIMARY KEY (id)
+objectives,objectives_check,CHECK ((parent_id <> id))
+objectives,objectives_organization_id_annual_plan_id_fkey,"FOREIGN KEY (organization_id, annual_plan_id) REFERENCES annual_plans(organization_id, id) ON DELETE RESTRICT"
+objectives,objectives_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+objectives,objectives_organization_id_id_key,"UNIQUE (organization_id, id)"
+objectives,objectives_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+objectives,objectives_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES objectives(organization_id, id) ON DELETE RESTRICT"
+objectives,objectives_pillar_check,"CHECK (((pillar)::text = ANY ((ARRAY['people'::character varying, 'process'::character varying, 'purpose'::character varying])::text[])))"
+objectives,objectives_pkey,PRIMARY KEY (id)
+objectives,objectives_weight_check,CHECK (((weight >= (0)::numeric) AND (weight <= (100)::numeric)))
+indicators,indicators_direction_check,"CHECK (((direction)::text = ANY ((ARRAY['increase'::character varying, 'decrease'::character varying, 'maintain'::character varying])::text[])))"
+indicators,indicators_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+indicators,indicators_organization_id_id_key,"UNIQUE (organization_id, id)"
+indicators,indicators_organization_id_objective_id_fkey,"FOREIGN KEY (organization_id, objective_id) REFERENCES objectives(organization_id, id) ON DELETE RESTRICT"
+indicators,indicators_pkey,PRIMARY KEY (id)
+measurements,measurements_organization_id_evidence_id_fkey,"FOREIGN KEY (organization_id, evidence_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+measurements,measurements_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+measurements,measurements_organization_id_id_key,"UNIQUE (organization_id, id)"
+measurements,measurements_organization_id_indicator_id_fkey,"FOREIGN KEY (organization_id, indicator_id) REFERENCES indicators(organization_id, id) ON DELETE RESTRICT"
+measurements,measurements_organization_id_indicator_id_period_end_key,"UNIQUE (organization_id, indicator_id, period_end)"
+measurements,measurements_organization_id_recorded_by_fkey,"FOREIGN KEY (organization_id, recorded_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+measurements,measurements_pkey,PRIMARY KEY (id)
+stakeholders,stakeholders_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+stakeholders,stakeholders_organization_id_id_key,"UNIQUE (organization_id, id)"
+stakeholders,stakeholders_organization_id_name_key,"UNIQUE (organization_id, name)"
+stakeholders,stakeholders_pkey,PRIMARY KEY (id)
+stakeholder_interests,stakeholder_interests_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+stakeholder_interests,stakeholder_interests_organization_id_id_key,"UNIQUE (organization_id, id)"
+stakeholder_interests,stakeholder_interests_organization_id_indicator_id_fkey,"FOREIGN KEY (organization_id, indicator_id) REFERENCES indicators(organization_id, id) ON DELETE RESTRICT"
+stakeholder_interests,stakeholder_interests_organization_id_stakeholder_id_fkey,"FOREIGN KEY (organization_id, stakeholder_id) REFERENCES stakeholders(organization_id, id) ON DELETE RESTRICT"
+stakeholder_interests,stakeholder_interests_organization_id_stakeholder_id_indica_key,"UNIQUE (organization_id, stakeholder_id, indicator_id)"
+stakeholder_interests,stakeholder_interests_pkey,PRIMARY KEY (id)
+stakeholder_interests,stakeholder_interests_weight_check,CHECK (((weight >= (0)::numeric) AND (weight <= (100)::numeric)))
+initiatives,initiatives_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+initiatives,initiatives_organization_id_id_key,"UNIQUE (organization_id, id)"
+initiatives,initiatives_organization_id_objective_id_fkey,"FOREIGN KEY (organization_id, objective_id) REFERENCES objectives(organization_id, id) ON DELETE RESTRICT"
+initiatives,initiatives_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+initiatives,initiatives_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+initiatives,initiatives_pkey,PRIMARY KEY (id)
+offer_strategies,offer_strategies_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+offer_strategies,offer_strategies_organization_id_id_key,"UNIQUE (organization_id, id)"
+offer_strategies,offer_strategies_organization_id_offer_id_fkey,"FOREIGN KEY (organization_id, offer_id) REFERENCES offers(organization_id, id) ON DELETE RESTRICT"
+offer_strategies,offer_strategies_organization_id_plan_id_fkey,"FOREIGN KEY (organization_id, plan_id) REFERENCES strategic_plans(organization_id, id) ON DELETE RESTRICT"
+offer_strategies,offer_strategies_organization_id_plan_id_offer_id_key,"UNIQUE (organization_id, plan_id, offer_id)"
+offer_strategies,offer_strategies_pkey,PRIMARY KEY (id)
+offer_results,offer_results_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+offer_results,offer_results_organization_id_id_key,"UNIQUE (organization_id, id)"
+offer_results,offer_results_organization_id_strategy_id_fkey,"FOREIGN KEY (organization_id, strategy_id) REFERENCES offer_strategies(organization_id, id) ON DELETE RESTRICT"
+offer_results,offer_results_organization_id_strategy_id_period_end_curren_key,"UNIQUE (organization_id, strategy_id, period_end, currency)"
+offer_results,offer_results_pkey,PRIMARY KEY (id)
+offer_results,offer_results_quality_check,CHECK (((quality >= (0)::numeric) AND (quality <= (100)::numeric)))
+offer_results,offer_results_satisfaction_check,CHECK (((satisfaction >= (0)::numeric) AND (satisfaction <= (100)::numeric)))
+review_cycles,review_cycles_check,CHECK ((ends >= starts))
+review_cycles,review_cycles_organization_id_annual_plan_id_fkey,"FOREIGN KEY (organization_id, annual_plan_id) REFERENCES annual_plans(organization_id, id) ON DELETE RESTRICT"
+review_cycles,review_cycles_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+review_cycles,review_cycles_organization_id_id_key,"UNIQUE (organization_id, id)"
+review_cycles,review_cycles_pkey,PRIMARY KEY (id)
+rating_bands,rating_bands_check,CHECK ((maximum >= minimum))
+rating_bands,rating_bands_organization_id_cycle_id_fkey,"FOREIGN KEY (organization_id, cycle_id) REFERENCES review_cycles(organization_id, id) ON DELETE RESTRICT"
+rating_bands,rating_bands_organization_id_cycle_id_id_key,"UNIQUE (organization_id, cycle_id, id)"
+rating_bands,rating_bands_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+rating_bands,rating_bands_organization_id_id_key,"UNIQUE (organization_id, id)"
+rating_bands,rating_bands_pkey,PRIMARY KEY (id)
+appraisals,appraisals_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+appraisals,appraisals_organization_id_band_id_fkey,"FOREIGN KEY (organization_id, band_id) REFERENCES rating_bands(organization_id, id) ON DELETE RESTRICT"
+appraisals,appraisals_organization_id_cycle_id_band_id_fkey,"FOREIGN KEY (organization_id, cycle_id, band_id) REFERENCES rating_bands(organization_id, cycle_id, id)"
+appraisals,appraisals_organization_id_cycle_id_employee_id_key,"UNIQUE (organization_id, cycle_id, employee_id)"
+appraisals,appraisals_organization_id_cycle_id_fkey,"FOREIGN KEY (organization_id, cycle_id) REFERENCES review_cycles(organization_id, id) ON DELETE RESTRICT"
+appraisals,appraisals_organization_id_employee_id_fkey,"FOREIGN KEY (organization_id, employee_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+appraisals,appraisals_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+appraisals,appraisals_organization_id_id_key,"UNIQUE (organization_id, id)"
+appraisals,appraisals_organization_id_manager_id_fkey,"FOREIGN KEY (organization_id, manager_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+appraisals,appraisals_pkey,PRIMARY KEY (id)
+employee_goals,employee_goals_organization_id_appraisal_id_fkey,"FOREIGN KEY (organization_id, appraisal_id) REFERENCES appraisals(organization_id, id) ON DELETE RESTRICT"
+employee_goals,employee_goals_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+employee_goals,employee_goals_organization_id_id_key,"UNIQUE (organization_id, id)"
+employee_goals,employee_goals_organization_id_indicator_id_fkey,"FOREIGN KEY (organization_id, indicator_id) REFERENCES indicators(organization_id, id) ON DELETE RESTRICT"
+employee_goals,employee_goals_pkey,PRIMARY KEY (id)
+employee_goals,employee_goals_weight_check,CHECK (((weight >= (0)::numeric) AND (weight <= (100)::numeric)))
+goal_evidence,goal_evidence_organization_id_file_id_fkey,"FOREIGN KEY (organization_id, file_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+goal_evidence,goal_evidence_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+goal_evidence,goal_evidence_organization_id_goal_id_fkey,"FOREIGN KEY (organization_id, goal_id) REFERENCES employee_goals(organization_id, id) ON DELETE RESTRICT"
+goal_evidence,goal_evidence_organization_id_id_key,"UNIQUE (organization_id, id)"
+goal_evidence,goal_evidence_organization_id_submitted_by_fkey,"FOREIGN KEY (organization_id, submitted_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+goal_evidence,goal_evidence_pkey,PRIMARY KEY (id)
+evaluations,evaluations_organization_id_appraisal_id_fkey,"FOREIGN KEY (organization_id, appraisal_id) REFERENCES appraisals(organization_id, id) ON DELETE RESTRICT"
+evaluations,evaluations_organization_id_appraisal_id_reviewer_id_perspe_key,"UNIQUE (organization_id, appraisal_id, reviewer_id, perspective)"
+evaluations,evaluations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+evaluations,evaluations_organization_id_id_key,"UNIQUE (organization_id, id)"
+evaluations,evaluations_organization_id_reviewer_id_fkey,"FOREIGN KEY (organization_id, reviewer_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+evaluations,evaluations_pkey,PRIMARY KEY (id)
+evaluations,evaluations_weight_check,CHECK (((weight >= (0)::numeric) AND (weight <= (100)::numeric)))
+goal_scores,goal_scores_organization_id_evaluation_id_fkey,"FOREIGN KEY (organization_id, evaluation_id) REFERENCES evaluations(organization_id, id) ON DELETE RESTRICT"
+goal_scores,goal_scores_organization_id_evaluation_id_goal_id_key,"UNIQUE (organization_id, evaluation_id, goal_id)"
+goal_scores,goal_scores_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+goal_scores,goal_scores_organization_id_goal_id_fkey,"FOREIGN KEY (organization_id, goal_id) REFERENCES employee_goals(organization_id, id) ON DELETE RESTRICT"
+goal_scores,goal_scores_organization_id_id_key,"UNIQUE (organization_id, id)"
+goal_scores,goal_scores_pkey,PRIMARY KEY (id)
+review_decisions,review_decisions_check,CHECK (((bonus IS NULL) = (currency IS NULL)))
+review_decisions,review_decisions_organization_id_appraisal_id_fkey,"FOREIGN KEY (organization_id, appraisal_id) REFERENCES appraisals(organization_id, id) ON DELETE RESTRICT"
+review_decisions,review_decisions_organization_id_decided_by_fkey,"FOREIGN KEY (organization_id, decided_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+review_decisions,review_decisions_organization_id_evidence_id_fkey,"FOREIGN KEY (organization_id, evidence_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+review_decisions,review_decisions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+review_decisions,review_decisions_organization_id_id_key,"UNIQUE (organization_id, id)"
+review_decisions,review_decisions_organization_id_letter_id_fkey,"FOREIGN KEY (organization_id, letter_id) REFERENCES document_versions(organization_id, id) ON DELETE RESTRICT"
+review_decisions,review_decisions_pkey,PRIMARY KEY (id)
+fiscal_periods,fiscal_periods_check,CHECK ((ends >= starts))
+fiscal_periods,fiscal_periods_organization_id_closed_by_fkey,"FOREIGN KEY (organization_id, closed_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+fiscal_periods,fiscal_periods_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+fiscal_periods,fiscal_periods_organization_id_id_key,"UNIQUE (organization_id, id)"
+fiscal_periods,fiscal_periods_organization_id_starts_ends_key,"UNIQUE (organization_id, starts, ends)"
+fiscal_periods,fiscal_periods_pkey,PRIMARY KEY (id)
+ledger_accounts,ledger_accounts_check,CHECK ((parent_id <> id))
+ledger_accounts,ledger_accounts_check1,"CHECK ((((category)::text = ANY ((ARRAY['asset'::character varying, 'liability'::character varying, 'equity'::character varying, 'income'::character varying, 'expense'::character varying])::text[])) AND ((normal_side)::text = ANY ((ARRAY['debit'::character varying, 'credit'::character varying])::text[]))))"
+ledger_accounts,ledger_accounts_organization_id_code_key,"UNIQUE (organization_id, code)"
+ledger_accounts,ledger_accounts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+ledger_accounts,ledger_accounts_organization_id_id_key,"UNIQUE (organization_id, id)"
+ledger_accounts,ledger_accounts_organization_id_parent_id_fkey,"FOREIGN KEY (organization_id, parent_id) REFERENCES ledger_accounts(organization_id, id) ON DELETE RESTRICT"
+ledger_accounts,ledger_accounts_pkey,PRIMARY KEY (id)
+journal_entries,journal_entries_check,CHECK ((reversal_of_id <> id))
+journal_entries,journal_entries_check1,"CHECK ((((status)::text = ANY ((ARRAY['draft'::character varying, 'posted'::character varying, 'void'::character varying])::text[])) AND (((status)::text <> 'posted'::text) OR ((posted_at IS NOT NULL) AND (posted_by IS NOT NULL)))))"
+journal_entries,journal_entries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+journal_entries,journal_entries_organization_id_id_key,"UNIQUE (organization_id, id)"
+journal_entries,journal_entries_organization_id_period_id_fkey,"FOREIGN KEY (organization_id, period_id) REFERENCES fiscal_periods(organization_id, id) ON DELETE RESTRICT"
+journal_entries,journal_entries_organization_id_posted_by_fkey,"FOREIGN KEY (organization_id, posted_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+journal_entries,journal_entries_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+journal_entries,journal_entries_organization_id_reversal_of_id_fkey,"FOREIGN KEY (organization_id, reversal_of_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+journal_entries,journal_entries_pkey,PRIMARY KEY (id)
+journal_lines,journal_lines_check,CHECK ((((debit > (0)::numeric) AND (credit = (0)::numeric)) OR ((credit > (0)::numeric) AND (debit = (0)::numeric))))
+journal_lines,journal_lines_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+journal_lines,journal_lines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+journal_lines,journal_lines_organization_id_id_key,"UNIQUE (organization_id, id)"
+journal_lines,journal_lines_organization_id_ledger_account_id_fkey,"FOREIGN KEY (organization_id, ledger_account_id) REFERENCES ledger_accounts(organization_id, id) ON DELETE RESTRICT"
+journal_lines,journal_lines_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+journal_lines,journal_lines_organization_id_unit_id_fkey,"FOREIGN KEY (organization_id, unit_id) REFERENCES units(organization_id, id) ON DELETE RESTRICT"
+journal_lines,journal_lines_pkey,PRIMARY KEY (id)
+invoices,invoices_check,CHECK ((due_on >= issued_on))
+invoices,invoices_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+invoices,invoices_organization_id_account_id_project_id_fkey,"FOREIGN KEY (organization_id, account_id, project_id) REFERENCES projects(organization_id, account_id, id)"
+invoices,invoices_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+invoices,invoices_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+invoices,invoices_organization_id_id_key,"UNIQUE (organization_id, id)"
+invoices,invoices_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+invoices,invoices_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+invoices,invoices_pkey,PRIMARY KEY (id)
+invoice_lines,invoice_lines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+invoice_lines,invoice_lines_organization_id_id_key,"UNIQUE (organization_id, id)"
+invoice_lines,invoice_lines_organization_id_invoice_id_fkey,"FOREIGN KEY (organization_id, invoice_id) REFERENCES invoices(organization_id, id) ON DELETE RESTRICT"
+invoice_lines,invoice_lines_organization_id_offer_id_fkey,"FOREIGN KEY (organization_id, offer_id) REFERENCES offers(organization_id, id) ON DELETE RESTRICT"
+invoice_lines,invoice_lines_pkey,PRIMARY KEY (id)
+invoice_lines,invoice_lines_quantity_check,CHECK ((quantity > (0)::numeric))
+invoice_lines,invoice_lines_tax_rate_check,CHECK (((tax_rate >= (0)::numeric) AND (tax_rate <= (100)::numeric)))
+payments,payments_amount_check,CHECK ((amount > (0)::numeric))
+payments,payments_organization_id_account_id_fkey,"FOREIGN KEY (organization_id, account_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+payments,payments_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+payments,payments_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+payments,payments_organization_id_id_key,"UNIQUE (organization_id, id)"
+payments,payments_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+payments,payments_pkey,PRIMARY KEY (id)
+allocations,allocations_amount_check,CHECK ((amount > (0)::numeric))
+allocations,allocations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+allocations,allocations_organization_id_id_key,"UNIQUE (organization_id, id)"
+allocations,allocations_organization_id_invoice_id_fkey,"FOREIGN KEY (organization_id, invoice_id) REFERENCES invoices(organization_id, id) ON DELETE RESTRICT"
+allocations,allocations_organization_id_payment_id_fkey,"FOREIGN KEY (organization_id, payment_id) REFERENCES payments(organization_id, id) ON DELETE RESTRICT"
+allocations,allocations_organization_id_payment_id_invoice_id_key,"UNIQUE (organization_id, payment_id, invoice_id)"
+allocations,allocations_pkey,PRIMARY KEY (id)
+vouchers,vouchers_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+vouchers,vouchers_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+vouchers,vouchers_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+vouchers,vouchers_organization_id_id_key,"UNIQUE (organization_id, id)"
+vouchers,vouchers_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+vouchers,vouchers_organization_id_run_id_fkey,"FOREIGN KEY (organization_id, run_id) REFERENCES pay_runs(organization_id, id) ON DELETE RESTRICT"
+vouchers,vouchers_pkey,PRIMARY KEY (id)
+purchase_orders,purchase_orders_organization_id_approval_id_fkey,"FOREIGN KEY (organization_id, approval_id) REFERENCES approval_requests(organization_id, id) ON DELETE RESTRICT"
+purchase_orders,purchase_orders_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+purchase_orders,purchase_orders_organization_id_id_key,"UNIQUE (organization_id, id)"
+purchase_orders,purchase_orders_organization_id_project_id_fkey,"FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id) ON DELETE RESTRICT"
+purchase_orders,purchase_orders_organization_id_reference_key,"UNIQUE (organization_id, reference)"
+purchase_orders,purchase_orders_organization_id_vendor_id_fkey,"FOREIGN KEY (organization_id, vendor_id) REFERENCES accounts(organization_id, id) ON DELETE RESTRICT"
+purchase_orders,purchase_orders_pkey,PRIMARY KEY (id)
+purchase_lines,purchase_lines_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+purchase_lines,purchase_lines_organization_id_id_key,"UNIQUE (organization_id, id)"
+purchase_lines,purchase_lines_organization_id_order_id_fkey,"FOREIGN KEY (organization_id, order_id) REFERENCES purchase_orders(organization_id, id) ON DELETE RESTRICT"
+purchase_lines,purchase_lines_pkey,PRIMARY KEY (id)
+purchase_lines,purchase_lines_quantity_check,CHECK ((quantity > (0)::numeric))
+fixed_assets,fixed_assets_organization_id_custodian_id_fkey,"FOREIGN KEY (organization_id, custodian_id) REFERENCES employees(organization_id, id) ON DELETE RESTRICT"
+fixed_assets,fixed_assets_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+fixed_assets,fixed_assets_organization_id_id_key,"UNIQUE (organization_id, id)"
+fixed_assets,fixed_assets_organization_id_location_id_fkey,"FOREIGN KEY (organization_id, location_id) REFERENCES locations(organization_id, id) ON DELETE RESTRICT"
+fixed_assets,fixed_assets_organization_id_purchase_line_id_fkey,"FOREIGN KEY (organization_id, purchase_line_id) REFERENCES purchase_lines(organization_id, id) ON DELETE RESTRICT"
+fixed_assets,fixed_assets_organization_id_tag_key,"UNIQUE (organization_id, tag)"
+fixed_assets,fixed_assets_pkey,PRIMARY KEY (id)
+depreciation_entries,depreciation_entries_organization_id_asset_id_fkey,"FOREIGN KEY (organization_id, asset_id) REFERENCES fixed_assets(organization_id, id) ON DELETE RESTRICT"
+depreciation_entries,depreciation_entries_organization_id_asset_id_period_id_key,"UNIQUE (organization_id, asset_id, period_id)"
+depreciation_entries,depreciation_entries_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+depreciation_entries,depreciation_entries_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+depreciation_entries,depreciation_entries_organization_id_id_key,"UNIQUE (organization_id, id)"
+depreciation_entries,depreciation_entries_organization_id_period_id_fkey,"FOREIGN KEY (organization_id, period_id) REFERENCES fiscal_periods(organization_id, id) ON DELETE RESTRICT"
+depreciation_entries,depreciation_entries_pkey,PRIMARY KEY (id)
+bank_accounts,bank_accounts_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+bank_accounts,bank_accounts_organization_id_id_key,"UNIQUE (organization_id, id)"
+bank_accounts,bank_accounts_organization_id_ledger_account_id_fkey,"FOREIGN KEY (organization_id, ledger_account_id) REFERENCES ledger_accounts(organization_id, id) ON DELETE RESTRICT"
+bank_accounts,bank_accounts_pkey,PRIMARY KEY (id)
+bank_transactions,bank_transactions_organization_id_bank_id_fkey,"FOREIGN KEY (organization_id, bank_id) REFERENCES bank_accounts(organization_id, id) ON DELETE RESTRICT"
+bank_transactions,bank_transactions_organization_id_bank_id_reference_key,"UNIQUE (organization_id, bank_id, reference)"
+bank_transactions,bank_transactions_organization_id_entry_id_fkey,"FOREIGN KEY (organization_id, entry_id) REFERENCES journal_entries(organization_id, id) ON DELETE RESTRICT"
+bank_transactions,bank_transactions_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+bank_transactions,bank_transactions_organization_id_id_key,"UNIQUE (organization_id, id)"
+bank_transactions,bank_transactions_pkey,PRIMARY KEY (id)
+integrations,integrations_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+integrations,integrations_organization_id_id_key,"UNIQUE (organization_id, id)"
+integrations,integrations_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+integrations,integrations_organization_id_provider_name_key,"UNIQUE (organization_id, provider, name)"
+integrations,integrations_pkey,PRIMARY KEY (id)
+sync_events,sync_events_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+sync_events,sync_events_organization_id_id_key,"UNIQUE (organization_id, id)"
+sync_events,sync_events_organization_id_integration_id_external_key_dir_key,"UNIQUE (organization_id, integration_id, external_key, direction)"
+sync_events,sync_events_organization_id_integration_id_fkey,"FOREIGN KEY (organization_id, integration_id) REFERENCES integrations(organization_id, id) ON DELETE RESTRICT"
+sync_events,sync_events_pkey,PRIMARY KEY (id)
+external_tasks,external_tasks_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+external_tasks,external_tasks_organization_id_id_key,"UNIQUE (organization_id, id)"
+external_tasks,external_tasks_organization_id_integration_id_external_id_key,"UNIQUE (organization_id, integration_id, external_id)"
+external_tasks,external_tasks_organization_id_integration_id_fkey,"FOREIGN KEY (organization_id, integration_id) REFERENCES integrations(organization_id, id) ON DELETE RESTRICT"
+external_tasks,external_tasks_organization_id_task_id_fkey,"FOREIGN KEY (organization_id, task_id) REFERENCES tasks(organization_id, id) ON DELETE RESTRICT"
+external_tasks,external_tasks_pkey,PRIMARY KEY (id)
+outbox_events,outbox_events_organization_id_event_key_key,"UNIQUE (organization_id, event_key)"
+outbox_events,outbox_events_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+outbox_events,outbox_events_organization_id_id_key,"UNIQUE (organization_id, id)"
+outbox_events,outbox_events_pkey,PRIMARY KEY (id)
+reports,reports_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+reports,reports_organization_id_id_key,"UNIQUE (organization_id, id)"
+reports,reports_organization_id_owner_id_fkey,"FOREIGN KEY (organization_id, owner_id) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+reports,reports_pkey,PRIMARY KEY (id)
+report_runs,report_runs_organization_id_file_id_fkey,"FOREIGN KEY (organization_id, file_id) REFERENCES assets(organization_id, id) ON DELETE RESTRICT"
+report_runs,report_runs_organization_id_fkey,FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE RESTRICT
+report_runs,report_runs_organization_id_id_key,"UNIQUE (organization_id, id)"
+report_runs,report_runs_organization_id_report_id_fkey,"FOREIGN KEY (organization_id, report_id) REFERENCES reports(organization_id, id) ON DELETE RESTRICT"
+report_runs,report_runs_organization_id_requested_by_fkey,"FOREIGN KEY (organization_id, requested_by) REFERENCES memberships(organization_id, id) ON DELETE RESTRICT"
+report_runs,report_runs_pkey,PRIMARY KEY (id)

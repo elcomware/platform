@@ -1,17 +1,9 @@
-# Elcomware delivery guide
+# Development library
 
-Start with the [connected prototype walkthrough](Prototype-Walkthrough.md). Trace one action from a visitor’s brief to the team member responsible for delivery, then inspect what the client can see.
+1. [Install, run and stop the starter](Setup.md)
+2. [Architecture and production milestones](Architecture.md)
+3. [PostgreSQL dictionary, relationships and SQL](database/README.md)
+4. [Original v11 project](prototype-v11/README.md) including its nested [design and sprint documents](prototype-v11/docs/README.md), working public and office prototype, tests, screenshots, assets, launch script and earlier WordPress notes.
+5. [Attribution](Attribution.md)
 
-| Purpose | Document |
-| --- | --- |
-| Run the connected demo and repeat checks | [Developer setup](../prototype/README.md) |
-| Test publishing, sales, project work and client review | [Full walkthrough](Prototype-Walkthrough.md) |
-| Separate working demonstrations from production requirements | [Delivery record](Delivery.md) |
-| Trace fonts, generated scenes and logos | [Asset register](Assets.md) |
-| Review the original sprint goals and story estimates | [Scrum backlog](Scrum-Plan.md) |
-| Convert approved content into WordPress | [WordPress handoff](WordPress.md) |
-| Decide production ownership, recovery and release gates | [Roadmap through Sprint 12](Roadmap.md) |
-
-## Original Sprints 1–4 references
-
-The [three-design gallery](review/README.md), [design comparison](Design-Review.md) and [earlier buyer journeys](Journeys.md) document the first static version. Its original no-send brief has since become a database-backed demo enquiry. Refer to the current walkthrough for the connected behaviour.
+The archived code is the exact tracked Git tree of [4327495](https://github.com/elcomware/workspace/commit/4327495e555047de351374706dee0c62a17e1d17). Generated dependencies and local state are excluded. Historical links and stack proposals are preserved. Follow the root README for current development.

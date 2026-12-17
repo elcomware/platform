@@ -1,0 +1,417 @@
+child,fields,parent,references,children per parent,parents per child,delete,constraint
+passkeys,user_id,users,id,0..many,1,CASCADE,passkeys_user_id_foreign
+memberships,organization_id,organizations,id,0..many,1,RESTRICT,memberships_organization_id_foreign
+memberships,user_id,users,id,0..many,1,RESTRICT,memberships_user_id_foreign
+personal_notes,user_id,users,id,0..many,1,CASCADE,personal_notes_user_id_foreign
+locations,organization_id,organizations,id,0..many,1,RESTRICT,locations_organization_id_fkey
+units,organization_id,organizations,id,0..many,1,RESTRICT,units_organization_id_fkey
+units,"organization_id, lead_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,units_organization_id_lead_id_fkey
+units,"organization_id, location_id",locations,"organization_id, id",0..many,0..1,RESTRICT,units_organization_id_location_id_fkey
+units,"organization_id, parent_id",units,"organization_id, id",0..many,0..1,RESTRICT,units_organization_id_parent_id_fkey
+teams,organization_id,organizations,id,0..many,1,RESTRICT,teams_organization_id_fkey
+teams,"organization_id, lead_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,teams_organization_id_lead_id_fkey
+teams,"organization_id, unit_id",units,"organization_id, id",0..many,1,RESTRICT,teams_organization_id_unit_id_fkey
+team_members,organization_id,organizations,id,0..many,1,RESTRICT,team_members_organization_id_fkey
+team_members,"organization_id, member_id",memberships,"organization_id, id",0..many,1,RESTRICT,team_members_organization_id_member_id_fkey
+team_members,"organization_id, team_id",teams,"organization_id, id",0..many,1,RESTRICT,team_members_organization_id_team_id_fkey
+roles,organization_id,organizations,id,0..many,1,RESTRICT,roles_organization_id_fkey
+permissions,organization_id,organizations,id,0..many,1,RESTRICT,permissions_organization_id_fkey
+role_permissions,organization_id,organizations,id,0..many,1,RESTRICT,role_permissions_organization_id_fkey
+role_permissions,"organization_id, permission_id",permissions,"organization_id, id",0..many,1,RESTRICT,role_permissions_organization_id_permission_id_fkey
+role_permissions,"organization_id, role_id",roles,"organization_id, id",0..many,1,RESTRICT,role_permissions_organization_id_role_id_fkey
+role_assignments,organization_id,organizations,id,0..many,1,RESTRICT,role_assignments_organization_id_fkey
+role_assignments,"organization_id, granted_by",memberships,"organization_id, id",0..many,1,RESTRICT,role_assignments_organization_id_granted_by_fkey
+role_assignments,"organization_id, member_id",memberships,"organization_id, id",0..many,1,RESTRICT,role_assignments_organization_id_member_id_fkey
+role_assignments,"organization_id, role_id",roles,"organization_id, id",0..many,1,RESTRICT,role_assignments_organization_id_role_id_fkey
+role_assignments,"organization_id, unit_id",units,"organization_id, id",0..many,0..1,RESTRICT,role_assignments_organization_id_unit_id_fkey
+invitations,organization_id,organizations,id,0..many,1,RESTRICT,invitations_organization_id_fkey
+invitations,"organization_id, invited_by",memberships,"organization_id, id",0..many,1,RESTRICT,invitations_organization_id_invited_by_fkey
+invitations,"organization_id, role_id",roles,"organization_id, id",0..many,1,RESTRICT,invitations_organization_id_role_id_fkey
+assets,organization_id,organizations,id,0..many,1,RESTRICT,assets_organization_id_fkey
+assets,"organization_id, uploaded_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,assets_organization_id_uploaded_by_fkey
+member_profiles,organization_id,organizations,id,0..many,1,RESTRICT,member_profiles_organization_id_fkey
+member_profiles,"organization_id, member_id",memberships,"organization_id, id",0..1,1,RESTRICT,member_profiles_organization_id_member_id_fkey
+member_profiles,"organization_id, photo_id",assets,"organization_id, id",0..many,0..1,RESTRICT,member_profiles_organization_id_photo_id_fkey
+audit_events,"organization_id, actor_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,audit_events_organization_id_actor_id_fkey
+audit_events,organization_id,organizations,id,0..many,1,RESTRICT,audit_events_organization_id_fkey
+approval_requests,organization_id,organizations,id,0..many,1,RESTRICT,approval_requests_organization_id_fkey
+approval_requests,"organization_id, requested_by",memberships,"organization_id, id",0..many,1,RESTRICT,approval_requests_organization_id_requested_by_fkey
+approval_steps,"organization_id, approver_id",memberships,"organization_id, id",0..many,1,RESTRICT,approval_steps_organization_id_approver_id_fkey
+approval_steps,organization_id,organizations,id,0..many,1,RESTRICT,approval_steps_organization_id_fkey
+approval_steps,"organization_id, request_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,approval_steps_organization_id_request_id_fkey
+locales,"organization_id, fallback_id",locales,"organization_id, id",0..many,0..1,RESTRICT,locales_organization_id_fallback_id_fkey
+locales,organization_id,organizations,id,0..many,1,RESTRICT,locales_organization_id_fkey
+sites,"organization_id, default_locale_id",locales,"organization_id, id",0..many,1,RESTRICT,sites_organization_id_default_locale_id_fkey
+sites,organization_id,organizations,id,0..many,1,RESTRICT,sites_organization_id_fkey
+site_locales,organization_id,organizations,id,0..many,1,RESTRICT,site_locales_organization_id_fkey
+site_locales,"organization_id, locale_id",locales,"organization_id, id",0..many,1,RESTRICT,site_locales_organization_id_locale_id_fkey
+site_locales,"organization_id, site_id",sites,"organization_id, id",0..many,1,RESTRICT,site_locales_organization_id_site_id_fkey
+pages,"organization_id, author_id",memberships,"organization_id, id",0..many,1,RESTRICT,pages_organization_id_author_id_fkey
+pages,organization_id,organizations,id,0..many,1,RESTRICT,pages_organization_id_fkey
+pages,"organization_id, parent_id",pages,"organization_id, id",0..many,0..1,RESTRICT,pages_organization_id_parent_id_fkey
+pages,"organization_id, site_id",sites,"organization_id, id",0..many,1,RESTRICT,pages_organization_id_site_id_fkey
+pages,"organization_id, site_id, parent_id",pages,"organization_id, site_id, id",0..many,0..1,NO ACTION,pages_organization_id_site_id_parent_id_fkey
+page_routes,organization_id,organizations,id,0..many,1,RESTRICT,page_routes_organization_id_fkey
+page_routes,"organization_id, locale_id",locales,"organization_id, id",0..many,1,RESTRICT,page_routes_organization_id_locale_id_fkey
+page_routes,"organization_id, page_id",pages,"organization_id, id",0..many,1,RESTRICT,page_routes_organization_id_page_id_fkey
+page_routes,"organization_id, site_id",sites,"organization_id, id",0..many,1,RESTRICT,page_routes_organization_id_site_id_fkey
+page_routes,"organization_id, site_id, locale_id",site_locales,"organization_id, site_id, locale_id",0..many,1,NO ACTION,page_routes_organization_id_site_id_locale_id_fkey
+page_routes,"organization_id, site_id, page_id",pages,"organization_id, site_id, id",0..many,1,NO ACTION,page_routes_organization_id_site_id_page_id_fkey
+page_versions,"organization_id, author_id",memberships,"organization_id, id",0..many,1,RESTRICT,page_versions_organization_id_author_id_fkey
+page_versions,organization_id,organizations,id,0..many,1,RESTRICT,page_versions_organization_id_fkey
+page_versions,"organization_id, review_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,page_versions_organization_id_review_id_fkey
+page_versions,"organization_id, route_id",page_routes,"organization_id, id",0..many,1,RESTRICT,page_versions_organization_id_route_id_fkey
+content_blocks,organization_id,organizations,id,0..many,1,RESTRICT,content_blocks_organization_id_fkey
+content_blocks,"organization_id, media_id",assets,"organization_id, id",0..many,0..1,RESTRICT,content_blocks_organization_id_media_id_fkey
+content_blocks,"organization_id, version_id",page_versions,"organization_id, id",0..many,1,RESTRICT,content_blocks_organization_id_version_id_fkey
+menus,organization_id,organizations,id,0..many,1,RESTRICT,menus_organization_id_fkey
+menus,"organization_id, locale_id",locales,"organization_id, id",0..many,1,RESTRICT,menus_organization_id_locale_id_fkey
+menus,"organization_id, site_id",sites,"organization_id, id",0..many,1,RESTRICT,menus_organization_id_site_id_fkey
+menu_items,organization_id,organizations,id,0..many,1,RESTRICT,menu_items_organization_id_fkey
+menu_items,"organization_id, menu_id",menus,"organization_id, id",0..many,1,RESTRICT,menu_items_organization_id_menu_id_fkey
+menu_items,"organization_id, menu_id, parent_id",menu_items,"organization_id, menu_id, id",0..many,0..1,NO ACTION,menu_items_organization_id_menu_id_parent_id_fkey
+menu_items,"organization_id, parent_id",menu_items,"organization_id, id",0..many,0..1,RESTRICT,menu_items_organization_id_parent_id_fkey
+menu_items,"organization_id, route_id",page_routes,"organization_id, id",0..many,0..1,RESTRICT,menu_items_organization_id_route_id_fkey
+resources,"organization_id, asset_id",assets,"organization_id, id",0..many,1,RESTRICT,resources_organization_id_asset_id_fkey
+resources,organization_id,organizations,id,0..many,1,RESTRICT,resources_organization_id_fkey
+resources,"organization_id, version_id",page_versions,"organization_id, id",0..many,1,RESTRICT,resources_organization_id_version_id_fkey
+questionnaires,organization_id,organizations,id,0..many,1,RESTRICT,questionnaires_organization_id_fkey
+questionnaires,"organization_id, version_id",page_versions,"organization_id, id",0..many,1,RESTRICT,questionnaires_organization_id_version_id_fkey
+questions,organization_id,organizations,id,0..many,1,RESTRICT,questions_organization_id_fkey
+questions,"organization_id, questionnaire_id",questionnaires,"organization_id, id",0..many,1,RESTRICT,questions_organization_id_questionnaire_id_fkey
+service_groups,organization_id,organizations,id,0..many,1,RESTRICT,service_groups_organization_id_fkey
+offers,organization_id,organizations,id,0..many,1,RESTRICT,offers_organization_id_fkey
+offers,"organization_id, group_id",service_groups,"organization_id, id",0..many,1,RESTRICT,offers_organization_id_group_id_fkey
+offer_prices,organization_id,organizations,id,0..many,1,RESTRICT,offer_prices_organization_id_fkey
+offer_prices,"organization_id, offer_id",offers,"organization_id, id",0..many,1,RESTRICT,offer_prices_organization_id_offer_id_fkey
+offer_outputs,organization_id,organizations,id,0..many,1,RESTRICT,offer_outputs_organization_id_fkey
+offer_outputs,"organization_id, offer_id",offers,"organization_id, id",0..many,1,RESTRICT,offer_outputs_organization_id_offer_id_fkey
+accounts,organization_id,organizations,id,0..many,1,RESTRICT,accounts_organization_id_fkey
+accounts,"organization_id, owner_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,accounts_organization_id_owner_id_fkey
+contacts,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,contacts_organization_id_account_id_fkey
+contacts,organization_id,organizations,id,0..many,1,RESTRICT,contacts_organization_id_fkey
+campaigns,organization_id,organizations,id,0..many,1,RESTRICT,campaigns_organization_id_fkey
+campaigns,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,campaigns_organization_id_owner_id_fkey
+enquiries,"organization_id, campaign_id",campaigns,"organization_id, id",0..many,0..1,RESTRICT,enquiries_organization_id_campaign_id_fkey
+enquiries,"organization_id, contact_id",contacts,"organization_id, id",0..many,0..1,RESTRICT,enquiries_organization_id_contact_id_fkey
+enquiries,organization_id,organizations,id,0..many,1,RESTRICT,enquiries_organization_id_fkey
+enquiries,"organization_id, site_id",sites,"organization_id, id",0..many,0..1,RESTRICT,enquiries_organization_id_site_id_fkey
+answers,"organization_id, enquiry_id",enquiries,"organization_id, id",0..many,1,RESTRICT,answers_organization_id_enquiry_id_fkey
+answers,organization_id,organizations,id,0..many,1,RESTRICT,answers_organization_id_fkey
+answers,"organization_id, question_id",questions,"organization_id, id",0..many,1,RESTRICT,answers_organization_id_question_id_fkey
+pipelines,organization_id,organizations,id,0..many,1,RESTRICT,pipelines_organization_id_fkey
+pipeline_stages,organization_id,organizations,id,0..many,1,RESTRICT,pipeline_stages_organization_id_fkey
+pipeline_stages,"organization_id, pipeline_id",pipelines,"organization_id, id",0..many,1,RESTRICT,pipeline_stages_organization_id_pipeline_id_fkey
+opportunities,"organization_id, account_id, contact_id",contacts,"organization_id, account_id, id",0..many,0..1,NO ACTION,opportunities_organization_id_account_id_contact_id_fkey
+opportunities,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,opportunities_organization_id_account_id_fkey
+opportunities,"organization_id, contact_id",contacts,"organization_id, id",0..many,0..1,RESTRICT,opportunities_organization_id_contact_id_fkey
+opportunities,"organization_id, enquiry_id",enquiries,"organization_id, id",0..1,0..1,RESTRICT,opportunities_organization_id_enquiry_id_fkey
+opportunities,organization_id,organizations,id,0..many,1,RESTRICT,opportunities_organization_id_fkey
+opportunities,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,opportunities_organization_id_owner_id_fkey
+opportunities,"organization_id, stage_id",pipeline_stages,"organization_id, id",0..many,1,RESTRICT,opportunities_organization_id_stage_id_fkey
+stage_history,"organization_id, changed_by",memberships,"organization_id, id",0..many,1,RESTRICT,stage_history_organization_id_changed_by_fkey
+stage_history,organization_id,organizations,id,0..many,1,RESTRICT,stage_history_organization_id_fkey
+stage_history,"organization_id, opportunity_id",opportunities,"organization_id, id",0..many,1,RESTRICT,stage_history_organization_id_opportunity_id_fkey
+stage_history,"organization_id, stage_id",pipeline_stages,"organization_id, id",0..many,1,RESTRICT,stage_history_organization_id_stage_id_fkey
+follow_ups,"organization_id, assigned_to",memberships,"organization_id, id",0..many,1,RESTRICT,follow_ups_organization_id_assigned_to_fkey
+follow_ups,organization_id,organizations,id,0..many,1,RESTRICT,follow_ups_organization_id_fkey
+follow_ups,"organization_id, opportunity_id",opportunities,"organization_id, id",0..many,1,RESTRICT,follow_ups_organization_id_opportunity_id_fkey
+proposals,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,proposals_organization_id_approval_id_fkey
+proposals,organization_id,organizations,id,0..many,1,RESTRICT,proposals_organization_id_fkey
+proposals,"organization_id, opportunity_id",opportunities,"organization_id, id",0..many,1,RESTRICT,proposals_organization_id_opportunity_id_fkey
+proposal_lines,organization_id,organizations,id,0..many,1,RESTRICT,proposal_lines_organization_id_fkey
+proposal_lines,"organization_id, offer_id",offers,"organization_id, id",0..many,0..1,RESTRICT,proposal_lines_organization_id_offer_id_fkey
+proposal_lines,"organization_id, proposal_id",proposals,"organization_id, id",0..many,1,RESTRICT,proposal_lines_organization_id_proposal_id_fkey
+contracts,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,contracts_organization_id_account_id_fkey
+contracts,"organization_id, agreement_id",assets,"organization_id, id",0..many,0..1,RESTRICT,contracts_organization_id_agreement_id_fkey
+contracts,organization_id,organizations,id,0..many,1,RESTRICT,contracts_organization_id_fkey
+contracts,"organization_id, proposal_id",proposals,"organization_id, id",0..1,0..1,RESTRICT,contracts_organization_id_proposal_id_fkey
+projects,"organization_id, account_id, contract_id",contracts,"organization_id, account_id, id",0..many,0..1,NO ACTION,projects_organization_id_account_id_contract_id_fkey
+projects,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,projects_organization_id_account_id_fkey
+projects,"organization_id, contract_id",contracts,"organization_id, id",0..many,0..1,RESTRICT,projects_organization_id_contract_id_fkey
+projects,organization_id,organizations,id,0..many,1,RESTRICT,projects_organization_id_fkey
+projects,"organization_id, manager_id",memberships,"organization_id, id",0..many,1,RESTRICT,projects_organization_id_manager_id_fkey
+project_members,organization_id,organizations,id,0..many,1,RESTRICT,project_members_organization_id_fkey
+project_members,"organization_id, member_id",memberships,"organization_id, id",0..many,1,RESTRICT,project_members_organization_id_member_id_fkey
+project_members,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,project_members_organization_id_project_id_fkey
+project_members,"organization_id, role_id",roles,"organization_id, id",0..many,1,RESTRICT,project_members_organization_id_role_id_fkey
+project_baselines,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,project_baselines_organization_id_approval_id_fkey
+project_baselines,organization_id,organizations,id,0..many,1,RESTRICT,project_baselines_organization_id_fkey
+project_baselines,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,project_baselines_organization_id_project_id_fkey
+project_forecasts,"organization_id, baseline_id",project_baselines,"organization_id, id",0..many,1,RESTRICT,project_forecasts_organization_id_baseline_id_fkey
+project_forecasts,organization_id,organizations,id,0..many,1,RESTRICT,project_forecasts_organization_id_fkey
+project_phases,organization_id,organizations,id,0..many,1,RESTRICT,project_phases_organization_id_fkey
+project_phases,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,project_phases_organization_id_project_id_fkey
+control_domains,organization_id,organizations,id,0..many,1,RESTRICT,control_domains_organization_id_fkey
+control_reviews,"organization_id, domain_id",control_domains,"organization_id, id",0..many,1,RESTRICT,control_reviews_organization_id_domain_id_fkey
+control_reviews,organization_id,organizations,id,0..many,1,RESTRICT,control_reviews_organization_id_fkey
+control_reviews,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,control_reviews_organization_id_owner_id_fkey
+control_reviews,"organization_id, phase_id",project_phases,"organization_id, id",0..many,1,RESTRICT,control_reviews_organization_id_phase_id_fkey
+sprints,organization_id,organizations,id,0..many,1,RESTRICT,sprints_organization_id_fkey
+sprints,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,sprints_organization_id_project_id_fkey
+board_columns,organization_id,organizations,id,0..many,1,RESTRICT,board_columns_organization_id_fkey
+board_columns,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,board_columns_organization_id_project_id_fkey
+tasks,"organization_id, assignee_id",memberships,"organization_id, id",0..many,0..1,RESTRICT,tasks_organization_id_assignee_id_fkey
+tasks,"organization_id, column_id",board_columns,"organization_id, id",0..many,1,RESTRICT,tasks_organization_id_column_id_fkey
+tasks,organization_id,organizations,id,0..many,1,RESTRICT,tasks_organization_id_fkey
+tasks,"organization_id, parent_id",tasks,"organization_id, id",0..many,0..1,RESTRICT,tasks_organization_id_parent_id_fkey
+tasks,"organization_id, phase_id",project_phases,"organization_id, id",0..many,0..1,RESTRICT,tasks_organization_id_phase_id_fkey
+tasks,"organization_id, project_id, column_id",board_columns,"organization_id, project_id, id",0..many,1,NO ACTION,tasks_organization_id_project_id_column_id_fkey
+tasks,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,tasks_organization_id_project_id_fkey
+tasks,"organization_id, project_id, parent_id",tasks,"organization_id, project_id, id",0..many,0..1,NO ACTION,tasks_organization_id_project_id_parent_id_fkey
+tasks,"organization_id, project_id, phase_id",project_phases,"organization_id, project_id, id",0..many,0..1,NO ACTION,tasks_organization_id_project_id_phase_id_fkey
+tasks,"organization_id, project_id, sprint_id",sprints,"organization_id, project_id, id",0..many,0..1,NO ACTION,tasks_organization_id_project_id_sprint_id_fkey
+tasks,"organization_id, sprint_id",sprints,"organization_id, id",0..many,0..1,RESTRICT,tasks_organization_id_sprint_id_fkey
+task_dependencies,organization_id,organizations,id,0..many,1,RESTRICT,task_dependencies_organization_id_fkey
+task_dependencies,"organization_id, predecessor_id",tasks,"organization_id, id",0..many,1,RESTRICT,task_dependencies_organization_id_predecessor_id_fkey
+task_dependencies,"organization_id, task_id",tasks,"organization_id, id",0..many,1,RESTRICT,task_dependencies_organization_id_task_id_fkey
+time_entries,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,time_entries_organization_id_approval_id_fkey
+time_entries,organization_id,organizations,id,0..many,1,RESTRICT,time_entries_organization_id_fkey
+time_entries,"organization_id, member_id",memberships,"organization_id, id",0..many,1,RESTRICT,time_entries_organization_id_member_id_fkey
+time_entries,"organization_id, task_id",tasks,"organization_id, id",0..many,1,RESTRICT,time_entries_organization_id_task_id_fkey
+project_risks,organization_id,organizations,id,0..many,1,RESTRICT,project_risks_organization_id_fkey
+project_risks,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,project_risks_organization_id_owner_id_fkey
+project_risks,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,project_risks_organization_id_project_id_fkey
+change_requests,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,change_requests_organization_id_approval_id_fkey
+change_requests,organization_id,organizations,id,0..many,1,RESTRICT,change_requests_organization_id_fkey
+change_requests,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,change_requests_organization_id_project_id_fkey
+change_requests,"organization_id, raised_by",memberships,"organization_id, id",0..many,1,RESTRICT,change_requests_organization_id_raised_by_fkey
+portal_access,"organization_id, contact_id",contacts,"organization_id, id",0..many,1,RESTRICT,portal_access_organization_id_contact_id_fkey
+portal_access,organization_id,organizations,id,0..many,1,RESTRICT,portal_access_organization_id_fkey
+portal_access,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,portal_access_organization_id_project_id_fkey
+portal_access,user_id,users,id,0..many,1,RESTRICT,portal_access_user_id_fkey
+deliverables,organization_id,organizations,id,0..many,1,RESTRICT,deliverables_organization_id_fkey
+deliverables,"organization_id, output_id",offer_outputs,"organization_id, id",0..many,0..1,RESTRICT,deliverables_organization_id_output_id_fkey
+deliverables,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,deliverables_organization_id_project_id_fkey
+deliverable_versions,"organization_id, deliverable_id",deliverables,"organization_id, id",0..many,1,RESTRICT,deliverable_versions_organization_id_deliverable_id_fkey
+deliverable_versions,"organization_id, file_id",assets,"organization_id, id",0..many,1,RESTRICT,deliverable_versions_organization_id_file_id_fkey
+deliverable_versions,organization_id,organizations,id,0..many,1,RESTRICT,deliverable_versions_organization_id_fkey
+deliverable_versions,"organization_id, published_by",memberships,"organization_id, id",0..many,1,RESTRICT,deliverable_versions_organization_id_published_by_fkey
+client_decisions,"organization_id, access_id",portal_access,"organization_id, id",0..many,1,RESTRICT,client_decisions_organization_id_access_id_fkey
+client_decisions,organization_id,organizations,id,0..many,1,RESTRICT,client_decisions_organization_id_fkey
+client_decisions,"organization_id, version_id",deliverable_versions,"organization_id, id",0..many,1,RESTRICT,client_decisions_organization_id_version_id_fkey
+threads,organization_id,organizations,id,0..many,1,RESTRICT,threads_organization_id_fkey
+threads,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,threads_organization_id_project_id_fkey
+messages,"organization_id, attachment_id",assets,"organization_id, id",0..many,0..1,RESTRICT,messages_organization_id_attachment_id_fkey
+messages,organization_id,organizations,id,0..many,1,RESTRICT,messages_organization_id_fkey
+messages,"organization_id, thread_id",threads,"organization_id, id",0..many,1,RESTRICT,messages_organization_id_thread_id_fkey
+messages,sender_id,users,id,0..many,1,RESTRICT,messages_sender_id_fkey
+tickets,"organization_id, access_id",portal_access,"organization_id, id",0..many,0..1,RESTRICT,tickets_organization_id_access_id_fkey
+tickets,"organization_id, assigned_to",memberships,"organization_id, id",0..many,0..1,RESTRICT,tickets_organization_id_assigned_to_fkey
+tickets,organization_id,organizations,id,0..many,1,RESTRICT,tickets_organization_id_fkey
+tickets,"organization_id, project_id, access_id",portal_access,"organization_id, project_id, id",0..many,0..1,NO ACTION,tickets_organization_id_project_id_access_id_fkey
+tickets,"organization_id, project_id",projects,"organization_id, id",0..many,1,RESTRICT,tickets_organization_id_project_id_fkey
+brand_profiles,organization_id,organizations,id,0..many,1,RESTRICT,brand_profiles_organization_id_fkey
+brand_profiles,"organization_id, letterhead_id",assets,"organization_id, id",0..many,0..1,RESTRICT,brand_profiles_organization_id_letterhead_id_fkey
+brand_profiles,"organization_id, logo_id",assets,"organization_id, id",0..many,0..1,RESTRICT,brand_profiles_organization_id_logo_id_fkey
+templates,"organization_id, brand_id",brand_profiles,"organization_id, id",0..many,1,RESTRICT,templates_organization_id_brand_id_fkey
+templates,organization_id,organizations,id,0..many,1,RESTRICT,templates_organization_id_fkey
+documents,"organization_id, account_id",accounts,"organization_id, id",0..many,0..1,RESTRICT,documents_organization_id_account_id_fkey
+documents,organization_id,organizations,id,0..many,1,RESTRICT,documents_organization_id_fkey
+documents,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,documents_organization_id_owner_id_fkey
+documents,"organization_id, project_id",projects,"organization_id, id",0..many,0..1,RESTRICT,documents_organization_id_project_id_fkey
+documents,"organization_id, template_id",templates,"organization_id, id",0..many,0..1,RESTRICT,documents_organization_id_template_id_fkey
+document_versions,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,document_versions_organization_id_approval_id_fkey
+document_versions,"organization_id, document_id",documents,"organization_id, id",0..many,1,RESTRICT,document_versions_organization_id_document_id_fkey
+document_versions,"organization_id, editor_id",memberships,"organization_id, id",0..many,1,RESTRICT,document_versions_organization_id_editor_id_fkey
+document_versions,organization_id,organizations,id,0..many,1,RESTRICT,document_versions_organization_id_fkey
+document_versions,"organization_id, output_id",assets,"organization_id, id",0..many,0..1,RESTRICT,document_versions_organization_id_output_id_fkey
+mail_queue,organization_id,organizations,id,0..many,1,RESTRICT,mail_queue_organization_id_fkey
+mail_queue,"organization_id, sender_id",memberships,"organization_id, id",0..many,1,RESTRICT,mail_queue_organization_id_sender_id_fkey
+mail_queue,"organization_id, version_id",document_versions,"organization_id, id",0..many,1,RESTRICT,mail_queue_organization_id_version_id_fkey
+notifications,organization_id,organizations,id,0..many,1,RESTRICT,notifications_organization_id_fkey
+notifications,"organization_id, member_id",memberships,"organization_id, id",0..many,1,RESTRICT,notifications_organization_id_member_id_fkey
+positions,organization_id,organizations,id,0..many,1,RESTRICT,positions_organization_id_fkey
+positions,"organization_id, reports_to_id",positions,"organization_id, id",0..many,0..1,RESTRICT,positions_organization_id_reports_to_id_fkey
+positions,"organization_id, unit_id",units,"organization_id, id",0..many,1,RESTRICT,positions_organization_id_unit_id_fkey
+vacancies,organization_id,organizations,id,0..many,1,RESTRICT,vacancies_organization_id_fkey
+vacancies,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,vacancies_organization_id_owner_id_fkey
+vacancies,"organization_id, position_id",positions,"organization_id, id",0..many,1,RESTRICT,vacancies_organization_id_position_id_fkey
+vacancies,"organization_id, publication_id",page_versions,"organization_id, id",0..many,0..1,RESTRICT,vacancies_organization_id_publication_id_fkey
+hiring_stages,organization_id,organizations,id,0..many,1,RESTRICT,hiring_stages_organization_id_fkey
+hiring_stages,"organization_id, vacancy_id",vacancies,"organization_id, id",0..many,1,RESTRICT,hiring_stages_organization_id_vacancy_id_fkey
+candidates,organization_id,organizations,id,0..many,1,RESTRICT,candidates_organization_id_fkey
+applications,"organization_id, candidate_id",candidates,"organization_id, id",0..many,1,RESTRICT,applications_organization_id_candidate_id_fkey
+applications,"organization_id, cv_id",assets,"organization_id, id",0..many,0..1,RESTRICT,applications_organization_id_cv_id_fkey
+applications,"organization_id, decision_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,applications_organization_id_decision_id_fkey
+applications,organization_id,organizations,id,0..many,1,RESTRICT,applications_organization_id_fkey
+applications,"organization_id, stage_id",hiring_stages,"organization_id, id",0..many,1,RESTRICT,applications_organization_id_stage_id_fkey
+applications,"organization_id, vacancy_id",vacancies,"organization_id, id",0..many,1,RESTRICT,applications_organization_id_vacancy_id_fkey
+applications,"organization_id, vacancy_id, stage_id",hiring_stages,"organization_id, vacancy_id, id",0..many,1,NO ACTION,applications_organization_id_vacancy_id_stage_id_fkey
+interviews,"organization_id, application_id",applications,"organization_id, id",0..many,1,RESTRICT,interviews_organization_id_application_id_fkey
+interviews,organization_id,organizations,id,0..many,1,RESTRICT,interviews_organization_id_fkey
+interviews,"organization_id, stage_id",hiring_stages,"organization_id, id",0..many,1,RESTRICT,interviews_organization_id_stage_id_fkey
+criteria,organization_id,organizations,id,0..many,1,RESTRICT,criteria_organization_id_fkey
+criteria,"organization_id, stage_id",hiring_stages,"organization_id, id",0..many,1,RESTRICT,criteria_organization_id_stage_id_fkey
+interview_scores,"organization_id, criterion_id",criteria,"organization_id, id",0..many,1,RESTRICT,interview_scores_organization_id_criterion_id_fkey
+interview_scores,organization_id,organizations,id,0..many,1,RESTRICT,interview_scores_organization_id_fkey
+interview_scores,"organization_id, interview_id",interviews,"organization_id, id",0..many,1,RESTRICT,interview_scores_organization_id_interview_id_fkey
+interview_scores,"organization_id, reviewer_id",memberships,"organization_id, id",0..many,1,RESTRICT,interview_scores_organization_id_reviewer_id_fkey
+job_offers,"organization_id, application_id",applications,"organization_id, id",0..many,1,RESTRICT,job_offers_organization_id_application_id_fkey
+job_offers,organization_id,organizations,id,0..many,1,RESTRICT,job_offers_organization_id_fkey
+job_offers,"organization_id, letter_id",document_versions,"organization_id, id",0..many,1,RESTRICT,job_offers_organization_id_letter_id_fkey
+employees,organization_id,organizations,id,0..many,1,RESTRICT,employees_organization_id_fkey
+employees,"organization_id, hire_offer_id",job_offers,"organization_id, id",0..1,0..1,RESTRICT,employees_organization_id_hire_offer_id_fkey
+employees,"organization_id, location_id",locations,"organization_id, id",0..many,1,RESTRICT,employees_organization_id_location_id_fkey
+employees,"organization_id, manager_id",employees,"organization_id, id",0..many,0..1,RESTRICT,employees_organization_id_manager_id_fkey
+employees,"organization_id, member_id",memberships,"organization_id, id",0..1,0..1,RESTRICT,employees_organization_id_member_id_fkey
+employment_contracts,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,employment_contracts_organization_id_employee_id_fkey
+employment_contracts,organization_id,organizations,id,0..many,1,RESTRICT,employment_contracts_organization_id_fkey
+employment_contracts,"organization_id, position_id",positions,"organization_id, id",0..many,1,RESTRICT,employment_contracts_organization_id_position_id_fkey
+employment_contracts,"organization_id, signed_copy_id",assets,"organization_id, id",0..many,0..1,RESTRICT,employment_contracts_organization_id_signed_copy_id_fkey
+onboarding_plans,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,onboarding_plans_organization_id_employee_id_fkey
+onboarding_plans,organization_id,organizations,id,0..many,1,RESTRICT,onboarding_plans_organization_id_fkey
+onboarding_plans,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,onboarding_plans_organization_id_owner_id_fkey
+onboarding_tasks,"organization_id, evidence_id",assets,"organization_id, id",0..many,0..1,RESTRICT,onboarding_tasks_organization_id_evidence_id_fkey
+onboarding_tasks,organization_id,organizations,id,0..many,1,RESTRICT,onboarding_tasks_organization_id_fkey
+onboarding_tasks,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,onboarding_tasks_organization_id_owner_id_fkey
+onboarding_tasks,"organization_id, plan_id",onboarding_plans,"organization_id, id",0..many,1,RESTRICT,onboarding_tasks_organization_id_plan_id_fkey
+leave_types,organization_id,organizations,id,0..many,1,RESTRICT,leave_types_organization_id_fkey
+leave_balances,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,leave_balances_organization_id_employee_id_fkey
+leave_balances,organization_id,organizations,id,0..many,1,RESTRICT,leave_balances_organization_id_fkey
+leave_balances,"organization_id, leave_type_id",leave_types,"organization_id, id",0..many,1,RESTRICT,leave_balances_organization_id_leave_type_id_fkey
+leave_requests,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,leave_requests_organization_id_approval_id_fkey
+leave_requests,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,leave_requests_organization_id_employee_id_fkey
+leave_requests,organization_id,organizations,id,0..many,1,RESTRICT,leave_requests_organization_id_fkey
+leave_requests,"organization_id, leave_type_id",leave_types,"organization_id, id",0..many,1,RESTRICT,leave_requests_organization_id_leave_type_id_fkey
+leave_requests,"organization_id, letter_id",document_versions,"organization_id, id",0..many,0..1,RESTRICT,leave_requests_organization_id_letter_id_fkey
+pay_components,organization_id,organizations,id,0..many,1,RESTRICT,pay_components_organization_id_fkey
+pay_rules,"organization_id, approved_by",memberships,"organization_id, id",0..many,1,RESTRICT,pay_rules_organization_id_approved_by_fkey
+pay_rules,"organization_id, component_id",pay_components,"organization_id, id",0..many,1,RESTRICT,pay_rules_organization_id_component_id_fkey
+pay_rules,organization_id,organizations,id,0..many,1,RESTRICT,pay_rules_organization_id_fkey
+employee_benefits,"organization_id, component_id",pay_components,"organization_id, id",0..many,1,RESTRICT,employee_benefits_organization_id_component_id_fkey
+employee_benefits,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,employee_benefits_organization_id_employee_id_fkey
+employee_benefits,organization_id,organizations,id,0..many,1,RESTRICT,employee_benefits_organization_id_fkey
+pay_runs,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,pay_runs_organization_id_approval_id_fkey
+pay_runs,organization_id,organizations,id,0..many,1,RESTRICT,pay_runs_organization_id_fkey
+pay_runs,"organization_id, prepared_by",memberships,"organization_id, id",0..many,1,RESTRICT,pay_runs_organization_id_prepared_by_fkey
+payslips,"organization_id, contract_id",employment_contracts,"organization_id, id",0..many,1,RESTRICT,payslips_organization_id_contract_id_fkey
+payslips,organization_id,organizations,id,0..many,1,RESTRICT,payslips_organization_id_fkey
+payslips,"organization_id, pdf_id",assets,"organization_id, id",0..many,0..1,RESTRICT,payslips_organization_id_pdf_id_fkey
+payslips,"organization_id, run_id",pay_runs,"organization_id, id",0..many,1,RESTRICT,payslips_organization_id_run_id_fkey
+payslip_lines,"organization_id, component_id",pay_components,"organization_id, id",0..many,1,RESTRICT,payslip_lines_organization_id_component_id_fkey
+payslip_lines,organization_id,organizations,id,0..many,1,RESTRICT,payslip_lines_organization_id_fkey
+payslip_lines,"organization_id, payslip_id",payslips,"organization_id, id",0..many,1,RESTRICT,payslip_lines_organization_id_payslip_id_fkey
+payslip_lines,"organization_id, rule_id",pay_rules,"organization_id, id",0..many,0..1,RESTRICT,payslip_lines_organization_id_rule_id_fkey
+strategic_plans,organization_id,organizations,id,0..many,1,RESTRICT,strategic_plans_organization_id_fkey
+strategic_plans,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,strategic_plans_organization_id_owner_id_fkey
+annual_plans,organization_id,organizations,id,0..many,1,RESTRICT,annual_plans_organization_id_fkey
+annual_plans,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,annual_plans_organization_id_owner_id_fkey
+annual_plans,"organization_id, plan_id",strategic_plans,"organization_id, id",0..many,1,RESTRICT,annual_plans_organization_id_plan_id_fkey
+annual_plans,"organization_id, unit_id",units,"organization_id, id",0..many,1,RESTRICT,annual_plans_organization_id_unit_id_fkey
+objectives,"organization_id, annual_plan_id",annual_plans,"organization_id, id",0..many,1,RESTRICT,objectives_organization_id_annual_plan_id_fkey
+objectives,organization_id,organizations,id,0..many,1,RESTRICT,objectives_organization_id_fkey
+objectives,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,objectives_organization_id_owner_id_fkey
+objectives,"organization_id, parent_id",objectives,"organization_id, id",0..many,0..1,RESTRICT,objectives_organization_id_parent_id_fkey
+indicators,organization_id,organizations,id,0..many,1,RESTRICT,indicators_organization_id_fkey
+indicators,"organization_id, objective_id",objectives,"organization_id, id",0..many,1,RESTRICT,indicators_organization_id_objective_id_fkey
+measurements,"organization_id, evidence_id",assets,"organization_id, id",0..many,0..1,RESTRICT,measurements_organization_id_evidence_id_fkey
+measurements,organization_id,organizations,id,0..many,1,RESTRICT,measurements_organization_id_fkey
+measurements,"organization_id, indicator_id",indicators,"organization_id, id",0..many,1,RESTRICT,measurements_organization_id_indicator_id_fkey
+measurements,"organization_id, recorded_by",memberships,"organization_id, id",0..many,1,RESTRICT,measurements_organization_id_recorded_by_fkey
+stakeholders,organization_id,organizations,id,0..many,1,RESTRICT,stakeholders_organization_id_fkey
+stakeholder_interests,organization_id,organizations,id,0..many,1,RESTRICT,stakeholder_interests_organization_id_fkey
+stakeholder_interests,"organization_id, indicator_id",indicators,"organization_id, id",0..many,1,RESTRICT,stakeholder_interests_organization_id_indicator_id_fkey
+stakeholder_interests,"organization_id, stakeholder_id",stakeholders,"organization_id, id",0..many,1,RESTRICT,stakeholder_interests_organization_id_stakeholder_id_fkey
+initiatives,organization_id,organizations,id,0..many,1,RESTRICT,initiatives_organization_id_fkey
+initiatives,"organization_id, objective_id",objectives,"organization_id, id",0..many,1,RESTRICT,initiatives_organization_id_objective_id_fkey
+initiatives,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,initiatives_organization_id_owner_id_fkey
+initiatives,"organization_id, project_id",projects,"organization_id, id",0..many,0..1,RESTRICT,initiatives_organization_id_project_id_fkey
+offer_strategies,organization_id,organizations,id,0..many,1,RESTRICT,offer_strategies_organization_id_fkey
+offer_strategies,"organization_id, offer_id",offers,"organization_id, id",0..many,1,RESTRICT,offer_strategies_organization_id_offer_id_fkey
+offer_strategies,"organization_id, plan_id",strategic_plans,"organization_id, id",0..many,1,RESTRICT,offer_strategies_organization_id_plan_id_fkey
+offer_results,organization_id,organizations,id,0..many,1,RESTRICT,offer_results_organization_id_fkey
+offer_results,"organization_id, strategy_id",offer_strategies,"organization_id, id",0..many,1,RESTRICT,offer_results_organization_id_strategy_id_fkey
+review_cycles,"organization_id, annual_plan_id",annual_plans,"organization_id, id",0..many,1,RESTRICT,review_cycles_organization_id_annual_plan_id_fkey
+review_cycles,organization_id,organizations,id,0..many,1,RESTRICT,review_cycles_organization_id_fkey
+rating_bands,"organization_id, cycle_id",review_cycles,"organization_id, id",0..many,1,RESTRICT,rating_bands_organization_id_cycle_id_fkey
+rating_bands,organization_id,organizations,id,0..many,1,RESTRICT,rating_bands_organization_id_fkey
+appraisals,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,0..1,RESTRICT,appraisals_organization_id_approval_id_fkey
+appraisals,"organization_id, band_id",rating_bands,"organization_id, id",0..many,0..1,RESTRICT,appraisals_organization_id_band_id_fkey
+appraisals,"organization_id, cycle_id, band_id",rating_bands,"organization_id, cycle_id, id",0..many,0..1,NO ACTION,appraisals_organization_id_cycle_id_band_id_fkey
+appraisals,"organization_id, cycle_id",review_cycles,"organization_id, id",0..many,1,RESTRICT,appraisals_organization_id_cycle_id_fkey
+appraisals,"organization_id, employee_id",employees,"organization_id, id",0..many,1,RESTRICT,appraisals_organization_id_employee_id_fkey
+appraisals,organization_id,organizations,id,0..many,1,RESTRICT,appraisals_organization_id_fkey
+appraisals,"organization_id, manager_id",employees,"organization_id, id",0..many,1,RESTRICT,appraisals_organization_id_manager_id_fkey
+employee_goals,"organization_id, appraisal_id",appraisals,"organization_id, id",0..many,1,RESTRICT,employee_goals_organization_id_appraisal_id_fkey
+employee_goals,organization_id,organizations,id,0..many,1,RESTRICT,employee_goals_organization_id_fkey
+employee_goals,"organization_id, indicator_id",indicators,"organization_id, id",0..many,1,RESTRICT,employee_goals_organization_id_indicator_id_fkey
+goal_evidence,"organization_id, file_id",assets,"organization_id, id",0..many,1,RESTRICT,goal_evidence_organization_id_file_id_fkey
+goal_evidence,organization_id,organizations,id,0..many,1,RESTRICT,goal_evidence_organization_id_fkey
+goal_evidence,"organization_id, goal_id",employee_goals,"organization_id, id",0..many,1,RESTRICT,goal_evidence_organization_id_goal_id_fkey
+goal_evidence,"organization_id, submitted_by",memberships,"organization_id, id",0..many,1,RESTRICT,goal_evidence_organization_id_submitted_by_fkey
+evaluations,"organization_id, appraisal_id",appraisals,"organization_id, id",0..many,1,RESTRICT,evaluations_organization_id_appraisal_id_fkey
+evaluations,organization_id,organizations,id,0..many,1,RESTRICT,evaluations_organization_id_fkey
+evaluations,"organization_id, reviewer_id",employees,"organization_id, id",0..many,1,RESTRICT,evaluations_organization_id_reviewer_id_fkey
+goal_scores,"organization_id, evaluation_id",evaluations,"organization_id, id",0..many,1,RESTRICT,goal_scores_organization_id_evaluation_id_fkey
+goal_scores,organization_id,organizations,id,0..many,1,RESTRICT,goal_scores_organization_id_fkey
+goal_scores,"organization_id, goal_id",employee_goals,"organization_id, id",0..many,1,RESTRICT,goal_scores_organization_id_goal_id_fkey
+review_decisions,"organization_id, appraisal_id",appraisals,"organization_id, id",0..many,1,RESTRICT,review_decisions_organization_id_appraisal_id_fkey
+review_decisions,"organization_id, decided_by",memberships,"organization_id, id",0..many,1,RESTRICT,review_decisions_organization_id_decided_by_fkey
+review_decisions,"organization_id, evidence_id",assets,"organization_id, id",0..many,0..1,RESTRICT,review_decisions_organization_id_evidence_id_fkey
+review_decisions,organization_id,organizations,id,0..many,1,RESTRICT,review_decisions_organization_id_fkey
+review_decisions,"organization_id, letter_id",document_versions,"organization_id, id",0..many,0..1,RESTRICT,review_decisions_organization_id_letter_id_fkey
+fiscal_periods,"organization_id, closed_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,fiscal_periods_organization_id_closed_by_fkey
+fiscal_periods,organization_id,organizations,id,0..many,1,RESTRICT,fiscal_periods_organization_id_fkey
+ledger_accounts,organization_id,organizations,id,0..many,1,RESTRICT,ledger_accounts_organization_id_fkey
+ledger_accounts,"organization_id, parent_id",ledger_accounts,"organization_id, id",0..many,0..1,RESTRICT,ledger_accounts_organization_id_parent_id_fkey
+journal_entries,organization_id,organizations,id,0..many,1,RESTRICT,journal_entries_organization_id_fkey
+journal_entries,"organization_id, period_id",fiscal_periods,"organization_id, id",0..many,1,RESTRICT,journal_entries_organization_id_period_id_fkey
+journal_entries,"organization_id, posted_by",memberships,"organization_id, id",0..many,0..1,RESTRICT,journal_entries_organization_id_posted_by_fkey
+journal_entries,"organization_id, reversal_of_id",journal_entries,"organization_id, id",0..many,0..1,RESTRICT,journal_entries_organization_id_reversal_of_id_fkey
+journal_lines,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,1,RESTRICT,journal_lines_organization_id_entry_id_fkey
+journal_lines,organization_id,organizations,id,0..many,1,RESTRICT,journal_lines_organization_id_fkey
+journal_lines,"organization_id, ledger_account_id",ledger_accounts,"organization_id, id",0..many,1,RESTRICT,journal_lines_organization_id_ledger_account_id_fkey
+journal_lines,"organization_id, project_id",projects,"organization_id, id",0..many,0..1,RESTRICT,journal_lines_organization_id_project_id_fkey
+journal_lines,"organization_id, unit_id",units,"organization_id, id",0..many,0..1,RESTRICT,journal_lines_organization_id_unit_id_fkey
+invoices,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,invoices_organization_id_account_id_fkey
+invoices,"organization_id, account_id, project_id",projects,"organization_id, account_id, id",0..many,0..1,NO ACTION,invoices_organization_id_account_id_project_id_fkey
+invoices,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,0..1,RESTRICT,invoices_organization_id_entry_id_fkey
+invoices,organization_id,organizations,id,0..many,1,RESTRICT,invoices_organization_id_fkey
+invoices,"organization_id, project_id",projects,"organization_id, id",0..many,0..1,RESTRICT,invoices_organization_id_project_id_fkey
+invoice_lines,organization_id,organizations,id,0..many,1,RESTRICT,invoice_lines_organization_id_fkey
+invoice_lines,"organization_id, invoice_id",invoices,"organization_id, id",0..many,1,RESTRICT,invoice_lines_organization_id_invoice_id_fkey
+invoice_lines,"organization_id, offer_id",offers,"organization_id, id",0..many,0..1,RESTRICT,invoice_lines_organization_id_offer_id_fkey
+payments,"organization_id, account_id",accounts,"organization_id, id",0..many,1,RESTRICT,payments_organization_id_account_id_fkey
+payments,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,0..1,RESTRICT,payments_organization_id_entry_id_fkey
+payments,organization_id,organizations,id,0..many,1,RESTRICT,payments_organization_id_fkey
+allocations,organization_id,organizations,id,0..many,1,RESTRICT,allocations_organization_id_fkey
+allocations,"organization_id, invoice_id",invoices,"organization_id, id",0..many,1,RESTRICT,allocations_organization_id_invoice_id_fkey
+allocations,"organization_id, payment_id",payments,"organization_id, id",0..many,1,RESTRICT,allocations_organization_id_payment_id_fkey
+vouchers,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,vouchers_organization_id_approval_id_fkey
+vouchers,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,0..1,RESTRICT,vouchers_organization_id_entry_id_fkey
+vouchers,organization_id,organizations,id,0..many,1,RESTRICT,vouchers_organization_id_fkey
+vouchers,"organization_id, run_id",pay_runs,"organization_id, id",0..many,0..1,RESTRICT,vouchers_organization_id_run_id_fkey
+purchase_orders,"organization_id, approval_id",approval_requests,"organization_id, id",0..many,1,RESTRICT,purchase_orders_organization_id_approval_id_fkey
+purchase_orders,organization_id,organizations,id,0..many,1,RESTRICT,purchase_orders_organization_id_fkey
+purchase_orders,"organization_id, project_id",projects,"organization_id, id",0..many,0..1,RESTRICT,purchase_orders_organization_id_project_id_fkey
+purchase_orders,"organization_id, vendor_id",accounts,"organization_id, id",0..many,1,RESTRICT,purchase_orders_organization_id_vendor_id_fkey
+purchase_lines,organization_id,organizations,id,0..many,1,RESTRICT,purchase_lines_organization_id_fkey
+purchase_lines,"organization_id, order_id",purchase_orders,"organization_id, id",0..many,1,RESTRICT,purchase_lines_organization_id_order_id_fkey
+fixed_assets,"organization_id, custodian_id",employees,"organization_id, id",0..many,0..1,RESTRICT,fixed_assets_organization_id_custodian_id_fkey
+fixed_assets,organization_id,organizations,id,0..many,1,RESTRICT,fixed_assets_organization_id_fkey
+fixed_assets,"organization_id, location_id",locations,"organization_id, id",0..many,0..1,RESTRICT,fixed_assets_organization_id_location_id_fkey
+fixed_assets,"organization_id, purchase_line_id",purchase_lines,"organization_id, id",0..many,0..1,RESTRICT,fixed_assets_organization_id_purchase_line_id_fkey
+depreciation_entries,"organization_id, asset_id",fixed_assets,"organization_id, id",0..many,1,RESTRICT,depreciation_entries_organization_id_asset_id_fkey
+depreciation_entries,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,1,RESTRICT,depreciation_entries_organization_id_entry_id_fkey
+depreciation_entries,organization_id,organizations,id,0..many,1,RESTRICT,depreciation_entries_organization_id_fkey
+depreciation_entries,"organization_id, period_id",fiscal_periods,"organization_id, id",0..many,1,RESTRICT,depreciation_entries_organization_id_period_id_fkey
+bank_accounts,organization_id,organizations,id,0..many,1,RESTRICT,bank_accounts_organization_id_fkey
+bank_accounts,"organization_id, ledger_account_id",ledger_accounts,"organization_id, id",0..many,1,RESTRICT,bank_accounts_organization_id_ledger_account_id_fkey
+bank_transactions,"organization_id, bank_id",bank_accounts,"organization_id, id",0..many,1,RESTRICT,bank_transactions_organization_id_bank_id_fkey
+bank_transactions,"organization_id, entry_id",journal_entries,"organization_id, id",0..many,0..1,RESTRICT,bank_transactions_organization_id_entry_id_fkey
+bank_transactions,organization_id,organizations,id,0..many,1,RESTRICT,bank_transactions_organization_id_fkey
+integrations,organization_id,organizations,id,0..many,1,RESTRICT,integrations_organization_id_fkey
+integrations,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,integrations_organization_id_owner_id_fkey
+sync_events,organization_id,organizations,id,0..many,1,RESTRICT,sync_events_organization_id_fkey
+sync_events,"organization_id, integration_id",integrations,"organization_id, id",0..many,1,RESTRICT,sync_events_organization_id_integration_id_fkey
+external_tasks,organization_id,organizations,id,0..many,1,RESTRICT,external_tasks_organization_id_fkey
+external_tasks,"organization_id, integration_id",integrations,"organization_id, id",0..many,1,RESTRICT,external_tasks_organization_id_integration_id_fkey
+external_tasks,"organization_id, task_id",tasks,"organization_id, id",0..many,1,RESTRICT,external_tasks_organization_id_task_id_fkey
+outbox_events,organization_id,organizations,id,0..many,1,RESTRICT,outbox_events_organization_id_fkey
+reports,organization_id,organizations,id,0..many,1,RESTRICT,reports_organization_id_fkey
+reports,"organization_id, owner_id",memberships,"organization_id, id",0..many,1,RESTRICT,reports_organization_id_owner_id_fkey
+report_runs,"organization_id, file_id",assets,"organization_id, id",0..many,0..1,RESTRICT,report_runs_organization_id_file_id_fkey
+report_runs,organization_id,organizations,id,0..many,1,RESTRICT,report_runs_organization_id_fkey
+report_runs,"organization_id, report_id",reports,"organization_id, id",0..many,1,RESTRICT,report_runs_organization_id_report_id_fkey
+report_runs,"organization_id, requested_by",memberships,"organization_id, id",0..many,1,RESTRICT,report_runs_organization_id_requested_by_fkey

@@ -1,0 +1,1340 @@
+relation,field,sql_type,presence,default_value
+accounts,id,bigint,required,identity
+accounts,organization_id,bigint,required,
+accounts,name,character varying(180),required,
+accounts,kind,character varying(32),required,
+accounts,status,character varying(32),required,
+accounts,website,character varying(512),optional,
+accounts,country,character(2),optional,
+accounts,owner_id,bigint,optional,
+accounts,created_at,timestamp with time zone,required,now()
+accounts,updated_at,timestamp with time zone,required,now()
+allocations,id,bigint,required,identity
+allocations,organization_id,bigint,required,
+allocations,payment_id,bigint,required,
+allocations,invoice_id,bigint,required,
+allocations,amount,"numeric(20,4)",required,
+allocations,created_at,timestamp with time zone,required,now()
+allocations,updated_at,timestamp with time zone,required,now()
+annual_plans,id,bigint,required,identity
+annual_plans,organization_id,bigint,required,
+annual_plans,plan_id,bigint,required,
+annual_plans,year,smallint,required,
+annual_plans,unit_id,bigint,required,
+annual_plans,owner_id,bigint,required,
+annual_plans,created_at,timestamp with time zone,required,now()
+annual_plans,updated_at,timestamp with time zone,required,now()
+answers,id,bigint,required,identity
+answers,organization_id,bigint,required,
+answers,enquiry_id,bigint,required,
+answers,question_id,bigint,required,
+answers,response,jsonb,required,
+answers,created_at,timestamp with time zone,required,now()
+answers,updated_at,timestamp with time zone,required,now()
+applications,id,bigint,required,identity
+applications,organization_id,bigint,required,
+applications,vacancy_id,bigint,required,
+applications,candidate_id,bigint,required,
+applications,stage_id,bigint,required,
+applications,cv_id,bigint,optional,
+applications,applied_at,timestamp with time zone,required,
+applications,outcome,character varying(32),optional,
+applications,decision_id,bigint,optional,
+applications,created_at,timestamp with time zone,required,now()
+applications,updated_at,timestamp with time zone,required,now()
+appraisals,id,bigint,required,identity
+appraisals,organization_id,bigint,required,
+appraisals,cycle_id,bigint,required,
+appraisals,employee_id,bigint,required,
+appraisals,manager_id,bigint,required,
+appraisals,status,character varying(24),required,
+appraisals,final_score,"numeric(20,6)",optional,
+appraisals,band_id,bigint,optional,
+appraisals,approval_id,bigint,optional,
+appraisals,created_at,timestamp with time zone,required,now()
+appraisals,updated_at,timestamp with time zone,required,now()
+approval_requests,id,bigint,required,identity
+approval_requests,organization_id,bigint,required,
+approval_requests,subject,character varying(180),required,
+approval_requests,requested_by,bigint,required,
+approval_requests,requested_at,timestamp with time zone,required,
+approval_requests,status,character varying(24),required,
+approval_requests,created_at,timestamp with time zone,required,now()
+approval_requests,updated_at,timestamp with time zone,required,now()
+approval_steps,id,bigint,required,identity
+approval_steps,organization_id,bigint,required,
+approval_steps,request_id,bigint,required,
+approval_steps,sequence,integer,required,
+approval_steps,approver_id,bigint,required,
+approval_steps,decision,character varying(24),required,
+approval_steps,reason,character varying(1000),optional,
+approval_steps,decided_at,timestamp with time zone,optional,
+approval_steps,created_at,timestamp with time zone,required,now()
+approval_steps,updated_at,timestamp with time zone,required,now()
+assets,id,bigint,required,identity
+assets,organization_id,bigint,required,
+assets,object_key,character varying(512),required,
+assets,original_name,character varying(255),required,
+assets,media_type,character varying(127),required,
+assets,bytes,bigint,required,
+assets,sha256,character(64),required,
+assets,scan_status,character varying(24),required,
+assets,uploaded_by,bigint,optional,
+assets,created_at,timestamp with time zone,required,now()
+assets,updated_at,timestamp with time zone,required,now()
+audit_events,id,bigint,required,identity
+audit_events,organization_id,bigint,required,
+audit_events,actor_id,bigint,optional,
+audit_events,action,character varying(80),required,
+audit_events,entity,character varying(80),required,
+audit_events,record_id,bigint,optional,
+audit_events,request_id,uuid,required,
+audit_events,occurred_at,timestamp with time zone,required,
+audit_events,changes,jsonb,optional,
+audit_events,created_at,timestamp with time zone,required,now()
+audit_events,updated_at,timestamp with time zone,required,now()
+bank_accounts,id,bigint,required,identity
+bank_accounts,organization_id,bigint,required,
+bank_accounts,ledger_account_id,bigint,required,
+bank_accounts,name,character varying(140),required,
+bank_accounts,currency,character(3),required,
+bank_accounts,masked_number,character varying(40),required,
+bank_accounts,created_at,timestamp with time zone,required,now()
+bank_accounts,updated_at,timestamp with time zone,required,now()
+bank_transactions,id,bigint,required,identity
+bank_transactions,organization_id,bigint,required,
+bank_transactions,bank_id,bigint,required,
+bank_transactions,booked_on,date,required,
+bank_transactions,reference,character varying(180),required,
+bank_transactions,amount,"numeric(20,4)",required,
+bank_transactions,entry_id,bigint,optional,
+bank_transactions,created_at,timestamp with time zone,required,now()
+bank_transactions,updated_at,timestamp with time zone,required,now()
+board_columns,id,bigint,required,identity
+board_columns,organization_id,bigint,required,
+board_columns,project_id,bigint,required,
+board_columns,name,character varying(64),required,
+board_columns,position,integer,required,
+board_columns,wip_limit,integer,optional,
+board_columns,created_at,timestamp with time zone,required,now()
+board_columns,updated_at,timestamp with time zone,required,now()
+brand_profiles,id,bigint,required,identity
+brand_profiles,organization_id,bigint,required,
+brand_profiles,name,character varying(140),required,
+brand_profiles,logo_id,bigint,optional,
+brand_profiles,letterhead_id,bigint,optional,
+brand_profiles,footer,text,required,
+brand_profiles,colors,jsonb,required,
+brand_profiles,typography,jsonb,required,
+brand_profiles,created_at,timestamp with time zone,required,now()
+brand_profiles,updated_at,timestamp with time zone,required,now()
+cache,key,character varying(255),required,
+cache,value,text,required,
+cache,expiration,bigint,required,
+cache_locks,key,character varying(255),required,
+cache_locks,owner,character varying(255),required,
+cache_locks,expiration,bigint,required,
+campaigns,id,bigint,required,identity
+campaigns,organization_id,bigint,required,
+campaigns,name,character varying(180),required,
+campaigns,channel,character varying(32),required,
+campaigns,owner_id,bigint,required,
+campaigns,budget,"numeric(20,4)",required,
+campaigns,currency,character(3),required,
+campaigns,starts,date,required,
+campaigns,ends,date,optional,
+campaigns,created_at,timestamp with time zone,required,now()
+campaigns,updated_at,timestamp with time zone,required,now()
+candidates,id,bigint,required,identity
+candidates,organization_id,bigint,required,
+candidates,full_name,character varying(160),required,
+candidates,email,character varying(254),required,
+candidates,phone,character varying(32),optional,
+candidates,consent_at,timestamp with time zone,optional,
+candidates,retain_until,date,required,
+candidates,created_at,timestamp with time zone,required,now()
+candidates,updated_at,timestamp with time zone,required,now()
+change_requests,id,bigint,required,identity
+change_requests,organization_id,bigint,required,
+change_requests,project_id,bigint,required,
+change_requests,raised_by,bigint,required,
+change_requests,details,text,required,
+change_requests,cost_delta,"numeric(20,4)",required,
+change_requests,days_delta,integer,required,
+change_requests,approval_id,bigint,required,
+change_requests,created_at,timestamp with time zone,required,now()
+change_requests,updated_at,timestamp with time zone,required,now()
+client_decisions,id,bigint,required,identity
+client_decisions,organization_id,bigint,required,
+client_decisions,version_id,bigint,required,
+client_decisions,access_id,bigint,required,
+client_decisions,decision,character varying(24),required,
+client_decisions,comment,text,optional,
+client_decisions,decided_at,timestamp with time zone,required,
+client_decisions,created_at,timestamp with time zone,required,now()
+client_decisions,updated_at,timestamp with time zone,required,now()
+contacts,id,bigint,required,identity
+contacts,organization_id,bigint,required,
+contacts,account_id,bigint,required,
+contacts,name,character varying(160),required,
+contacts,email,character varying(254),optional,
+contacts,phone,character varying(32),optional,
+contacts,job_title,character varying(120),optional,
+contacts,consent_at,timestamp with time zone,optional,
+contacts,created_at,timestamp with time zone,required,now()
+contacts,updated_at,timestamp with time zone,required,now()
+content_blocks,id,bigint,required,identity
+content_blocks,organization_id,bigint,required,
+content_blocks,version_id,bigint,required,
+content_blocks,position,integer,required,
+content_blocks,kind,character varying(40),required,
+content_blocks,settings,jsonb,required,
+content_blocks,body,jsonb,required,
+content_blocks,media_id,bigint,optional,
+content_blocks,created_at,timestamp with time zone,required,now()
+content_blocks,updated_at,timestamp with time zone,required,now()
+contracts,id,bigint,required,identity
+contracts,organization_id,bigint,required,
+contracts,account_id,bigint,required,
+contracts,proposal_id,bigint,optional,
+contracts,reference,character varying(60),required,
+contracts,starts,date,required,
+contracts,ends,date,optional,
+contracts,signed_at,timestamp with time zone,optional,
+contracts,agreement_id,bigint,optional,
+contracts,created_at,timestamp with time zone,required,now()
+contracts,updated_at,timestamp with time zone,required,now()
+control_domains,id,bigint,required,identity
+control_domains,organization_id,bigint,required,
+control_domains,code,character varying(40),required,
+control_domains,name,character varying(120),required,
+control_domains,created_at,timestamp with time zone,required,now()
+control_domains,updated_at,timestamp with time zone,required,now()
+control_reviews,id,bigint,required,identity
+control_reviews,organization_id,bigint,required,
+control_reviews,phase_id,bigint,required,
+control_reviews,domain_id,bigint,required,
+control_reviews,owner_id,bigint,required,
+control_reviews,status,character varying(24),required,
+control_reviews,findings,text,optional,
+control_reviews,reviewed_at,timestamp with time zone,optional,
+control_reviews,created_at,timestamp with time zone,required,now()
+control_reviews,updated_at,timestamp with time zone,required,now()
+criteria,id,bigint,required,identity
+criteria,organization_id,bigint,required,
+criteria,stage_id,bigint,required,
+criteria,name,character varying(160),required,
+criteria,weight,"numeric(7,4)",required,
+criteria,max_score,"numeric(20,6)",required,
+criteria,created_at,timestamp with time zone,required,now()
+criteria,updated_at,timestamp with time zone,required,now()
+deliverable_versions,id,bigint,required,identity
+deliverable_versions,organization_id,bigint,required,
+deliverable_versions,deliverable_id,bigint,required,
+deliverable_versions,revision,integer,required,
+deliverable_versions,file_id,bigint,required,
+deliverable_versions,published_by,bigint,required,
+deliverable_versions,published_at,timestamp with time zone,optional,
+deliverable_versions,created_at,timestamp with time zone,required,now()
+deliverable_versions,updated_at,timestamp with time zone,required,now()
+deliverables,id,bigint,required,identity
+deliverables,organization_id,bigint,required,
+deliverables,project_id,bigint,required,
+deliverables,output_id,bigint,optional,
+deliverables,title,character varying(180),required,
+deliverables,due_on,date,required,
+deliverables,status,character varying(24),required,
+deliverables,created_at,timestamp with time zone,required,now()
+deliverables,updated_at,timestamp with time zone,required,now()
+depreciation_entries,id,bigint,required,identity
+depreciation_entries,organization_id,bigint,required,
+depreciation_entries,asset_id,bigint,required,
+depreciation_entries,period_id,bigint,required,
+depreciation_entries,entry_id,bigint,required,
+depreciation_entries,amount,"numeric(20,4)",required,
+depreciation_entries,created_at,timestamp with time zone,required,now()
+depreciation_entries,updated_at,timestamp with time zone,required,now()
+document_versions,id,bigint,required,identity
+document_versions,organization_id,bigint,required,
+document_versions,document_id,bigint,required,
+document_versions,revision,integer,required,
+document_versions,editor_id,bigint,required,
+document_versions,content,jsonb,required,
+document_versions,output_id,bigint,optional,
+document_versions,approval_id,bigint,optional,
+document_versions,created_at,timestamp with time zone,required,now()
+document_versions,updated_at,timestamp with time zone,required,now()
+documents,id,bigint,required,identity
+documents,organization_id,bigint,required,
+documents,template_id,bigint,optional,
+documents,project_id,bigint,optional,
+documents,account_id,bigint,optional,
+documents,owner_id,bigint,required,
+documents,kind,character varying(32),required,
+documents,title,character varying(220),required,
+documents,status,character varying(24),required,
+documents,created_at,timestamp with time zone,required,now()
+documents,updated_at,timestamp with time zone,required,now()
+employee_benefits,id,bigint,required,identity
+employee_benefits,organization_id,bigint,required,
+employee_benefits,employee_id,bigint,required,
+employee_benefits,component_id,bigint,required,
+employee_benefits,amount,"numeric(20,4)",required,
+employee_benefits,currency,character(3),required,
+employee_benefits,starts,date,required,
+employee_benefits,ends,date,optional,
+employee_benefits,created_at,timestamp with time zone,required,now()
+employee_benefits,updated_at,timestamp with time zone,required,now()
+employee_goals,id,bigint,required,identity
+employee_goals,organization_id,bigint,required,
+employee_goals,appraisal_id,bigint,required,
+employee_goals,indicator_id,bigint,required,
+employee_goals,title,character varying(200),required,
+employee_goals,target,"numeric(20,6)",required,
+employee_goals,actual,"numeric(20,6)",optional,
+employee_goals,weight,"numeric(7,4)",required,
+employee_goals,created_at,timestamp with time zone,required,now()
+employee_goals,updated_at,timestamp with time zone,required,now()
+employees,id,bigint,required,identity
+employees,organization_id,bigint,required,
+employees,member_id,bigint,optional,
+employees,hire_offer_id,bigint,optional,
+employees,staff_no,character varying(48),required,
+employees,legal_name,character varying(160),required,
+employees,manager_id,bigint,optional,
+employees,location_id,bigint,required,
+employees,hired_on,date,required,
+employees,left_on,date,optional,
+employees,created_at,timestamp with time zone,required,now()
+employees,updated_at,timestamp with time zone,required,now()
+employment_contracts,id,bigint,required,identity
+employment_contracts,organization_id,bigint,required,
+employment_contracts,employee_id,bigint,required,
+employment_contracts,position_id,bigint,required,
+employment_contracts,category,character varying(40),required,
+employment_contracts,starts,date,required,
+employment_contracts,ends,date,optional,
+employment_contracts,base_pay,"numeric(20,4)",required,
+employment_contracts,frequency,character varying(24),required,
+employment_contracts,currency,character(3),required,
+employment_contracts,signed_copy_id,bigint,optional,
+employment_contracts,created_at,timestamp with time zone,required,now()
+employment_contracts,updated_at,timestamp with time zone,required,now()
+enquiries,id,bigint,required,identity
+enquiries,organization_id,bigint,required,
+enquiries,site_id,bigint,optional,
+enquiries,contact_id,bigint,optional,
+enquiries,campaign_id,bigint,optional,
+enquiries,sender,character varying(160),required,
+enquiries,email,character varying(254),required,
+enquiries,needs,text,required,
+enquiries,received_at,timestamp with time zone,required,
+enquiries,status,character varying(24),required,
+enquiries,created_at,timestamp with time zone,required,now()
+enquiries,updated_at,timestamp with time zone,required,now()
+evaluations,id,bigint,required,identity
+evaluations,organization_id,bigint,required,
+evaluations,appraisal_id,bigint,required,
+evaluations,reviewer_id,bigint,required,
+evaluations,perspective,character varying(24),required,
+evaluations,weight,"numeric(7,4)",required,
+evaluations,submitted_at,timestamp with time zone,optional,
+evaluations,created_at,timestamp with time zone,required,now()
+evaluations,updated_at,timestamp with time zone,required,now()
+external_tasks,id,bigint,required,identity
+external_tasks,organization_id,bigint,required,
+external_tasks,integration_id,bigint,required,
+external_tasks,task_id,bigint,required,
+external_tasks,external_id,character varying(160),required,
+external_tasks,synced_at,timestamp with time zone,required,
+external_tasks,created_at,timestamp with time zone,required,now()
+external_tasks,updated_at,timestamp with time zone,required,now()
+failed_jobs,id,bigint,required,nextval('failed_jobs_id_seq'::regclass)
+failed_jobs,uuid,character varying(255),required,
+failed_jobs,connection,character varying(255),required,
+failed_jobs,queue,character varying(255),required,
+failed_jobs,payload,text,required,
+failed_jobs,exception,text,required,
+failed_jobs,failed_at,timestamp(0) without time zone,required,CURRENT_TIMESTAMP
+fiscal_periods,id,bigint,required,identity
+fiscal_periods,organization_id,bigint,required,
+fiscal_periods,starts,date,required,
+fiscal_periods,ends,date,required,
+fiscal_periods,status,character varying(24),required,
+fiscal_periods,closed_by,bigint,optional,
+fiscal_periods,created_at,timestamp with time zone,required,now()
+fiscal_periods,updated_at,timestamp with time zone,required,now()
+fixed_assets,id,bigint,required,identity
+fixed_assets,organization_id,bigint,required,
+fixed_assets,purchase_line_id,bigint,optional,
+fixed_assets,tag,character varying(60),required,
+fixed_assets,name,character varying(160),required,
+fixed_assets,cost,"numeric(20,4)",required,
+fixed_assets,currency,character(3),required,
+fixed_assets,acquired_on,date,required,
+fixed_assets,useful_months,integer,required,
+fixed_assets,custodian_id,bigint,optional,
+fixed_assets,location_id,bigint,optional,
+fixed_assets,created_at,timestamp with time zone,required,now()
+fixed_assets,updated_at,timestamp with time zone,required,now()
+follow_ups,id,bigint,required,identity
+follow_ups,organization_id,bigint,required,
+follow_ups,opportunity_id,bigint,required,
+follow_ups,assigned_to,bigint,required,
+follow_ups,due_at,timestamp with time zone,required,
+follow_ups,subject,character varying(180),required,
+follow_ups,outcome,text,optional,
+follow_ups,completed_at,timestamp with time zone,optional,
+follow_ups,created_at,timestamp with time zone,required,now()
+follow_ups,updated_at,timestamp with time zone,required,now()
+goal_evidence,id,bigint,required,identity
+goal_evidence,organization_id,bigint,required,
+goal_evidence,goal_id,bigint,required,
+goal_evidence,file_id,bigint,required,
+goal_evidence,submitted_by,bigint,required,
+goal_evidence,comment,text,optional,
+goal_evidence,created_at,timestamp with time zone,required,now()
+goal_evidence,updated_at,timestamp with time zone,required,now()
+goal_scores,id,bigint,required,identity
+goal_scores,organization_id,bigint,required,
+goal_scores,evaluation_id,bigint,required,
+goal_scores,goal_id,bigint,required,
+goal_scores,score,"numeric(20,6)",required,
+goal_scores,feedback,text,required,
+goal_scores,created_at,timestamp with time zone,required,now()
+goal_scores,updated_at,timestamp with time zone,required,now()
+hiring_stages,id,bigint,required,identity
+hiring_stages,organization_id,bigint,required,
+hiring_stages,vacancy_id,bigint,required,
+hiring_stages,name,character varying(96),required,
+hiring_stages,position,integer,required,
+hiring_stages,created_at,timestamp with time zone,required,now()
+hiring_stages,updated_at,timestamp with time zone,required,now()
+indicators,id,bigint,required,identity
+indicators,organization_id,bigint,required,
+indicators,objective_id,bigint,required,
+indicators,name,character varying(180),required,
+indicators,unit,character varying(48),required,
+indicators,baseline,"numeric(20,6)",required,
+indicators,target,"numeric(20,6)",required,
+indicators,direction,character varying(16),required,
+indicators,cadence,character varying(24),required,
+indicators,formula,character varying(500),optional,
+indicators,created_at,timestamp with time zone,required,now()
+indicators,updated_at,timestamp with time zone,required,now()
+initiatives,id,bigint,required,identity
+initiatives,organization_id,bigint,required,
+initiatives,objective_id,bigint,required,
+initiatives,project_id,bigint,optional,
+initiatives,title,character varying(180),required,
+initiatives,owner_id,bigint,required,
+initiatives,status,character varying(24),required,
+initiatives,created_at,timestamp with time zone,required,now()
+initiatives,updated_at,timestamp with time zone,required,now()
+integrations,id,bigint,required,identity
+integrations,organization_id,bigint,required,
+integrations,provider,character varying(40),required,
+integrations,name,character varying(100),required,
+integrations,secret_reference,character varying(240),required,
+integrations,status,character varying(24),required,
+integrations,owner_id,bigint,required,
+integrations,created_at,timestamp with time zone,required,now()
+integrations,updated_at,timestamp with time zone,required,now()
+interview_scores,id,bigint,required,identity
+interview_scores,organization_id,bigint,required,
+interview_scores,interview_id,bigint,required,
+interview_scores,criterion_id,bigint,required,
+interview_scores,reviewer_id,bigint,required,
+interview_scores,score,"numeric(20,6)",required,
+interview_scores,notes,text,optional,
+interview_scores,created_at,timestamp with time zone,required,now()
+interview_scores,updated_at,timestamp with time zone,required,now()
+interviews,id,bigint,required,identity
+interviews,organization_id,bigint,required,
+interviews,application_id,bigint,required,
+interviews,stage_id,bigint,required,
+interviews,scheduled_at,timestamp with time zone,required,
+interviews,status,character varying(24),required,
+interviews,notes,text,optional,
+interviews,created_at,timestamp with time zone,required,now()
+interviews,updated_at,timestamp with time zone,required,now()
+invitations,id,bigint,required,identity
+invitations,organization_id,bigint,required,
+invitations,email,character varying(254),required,
+invitations,role_id,bigint,required,
+invitations,token_hash,character(64),required,
+invitations,expires_at,timestamp with time zone,required,
+invitations,accepted_at,timestamp with time zone,optional,
+invitations,invited_by,bigint,required,
+invitations,created_at,timestamp with time zone,required,now()
+invitations,updated_at,timestamp with time zone,required,now()
+invoice_lines,id,bigint,required,identity
+invoice_lines,organization_id,bigint,required,
+invoice_lines,invoice_id,bigint,required,
+invoice_lines,description,character varying(300),required,
+invoice_lines,offer_id,bigint,optional,
+invoice_lines,quantity,"numeric(20,6)",required,
+invoice_lines,unit_price,"numeric(20,4)",required,
+invoice_lines,tax_rate,"numeric(7,4)",required,
+invoice_lines,created_at,timestamp with time zone,required,now()
+invoice_lines,updated_at,timestamp with time zone,required,now()
+invoices,id,bigint,required,identity
+invoices,organization_id,bigint,required,
+invoices,account_id,bigint,required,
+invoices,project_id,bigint,optional,
+invoices,reference,character varying(60),required,
+invoices,issued_on,date,required,
+invoices,due_on,date,required,
+invoices,currency,character(3),required,
+invoices,status,character varying(24),required,
+invoices,entry_id,bigint,optional,
+invoices,created_at,timestamp with time zone,required,now()
+invoices,updated_at,timestamp with time zone,required,now()
+job_batches,id,character varying(255),required,
+job_batches,name,character varying(255),required,
+job_batches,total_jobs,integer,required,
+job_batches,pending_jobs,integer,required,
+job_batches,failed_jobs,integer,required,
+job_batches,failed_job_ids,text,required,
+job_batches,options,text,optional,
+job_batches,cancelled_at,integer,optional,
+job_batches,created_at,integer,required,
+job_batches,finished_at,integer,optional,
+job_offers,id,bigint,required,identity
+job_offers,organization_id,bigint,required,
+job_offers,application_id,bigint,required,
+job_offers,letter_id,bigint,required,
+job_offers,issued_at,timestamp with time zone,required,
+job_offers,expires_on,date,required,
+job_offers,accepted_at,timestamp with time zone,optional,
+job_offers,status,character varying(24),required,
+job_offers,created_at,timestamp with time zone,required,now()
+job_offers,updated_at,timestamp with time zone,required,now()
+jobs,id,bigint,required,nextval('jobs_id_seq'::regclass)
+jobs,queue,character varying(255),required,
+jobs,payload,text,required,
+jobs,attempts,smallint,required,
+jobs,reserved_at,integer,optional,
+jobs,available_at,integer,required,
+jobs,created_at,integer,required,
+journal_entries,id,bigint,required,identity
+journal_entries,organization_id,bigint,required,
+journal_entries,period_id,bigint,required,
+journal_entries,reference,character varying(48),required,
+journal_entries,transaction_date,date,required,
+journal_entries,description,character varying(500),required,
+journal_entries,currency,character(3),required,
+journal_entries,status,character varying(24),required,
+journal_entries,posted_by,bigint,optional,
+journal_entries,posted_at,timestamp with time zone,optional,
+journal_entries,reversal_of_id,bigint,optional,
+journal_entries,created_at,timestamp with time zone,required,now()
+journal_entries,updated_at,timestamp with time zone,required,now()
+journal_lines,id,bigint,required,identity
+journal_lines,organization_id,bigint,required,
+journal_lines,entry_id,bigint,required,
+journal_lines,ledger_account_id,bigint,required,
+journal_lines,project_id,bigint,optional,
+journal_lines,unit_id,bigint,optional,
+journal_lines,debit,"numeric(20,4)",required,
+journal_lines,credit,"numeric(20,4)",required,
+journal_lines,memo,character varying(300),optional,
+journal_lines,created_at,timestamp with time zone,required,now()
+journal_lines,updated_at,timestamp with time zone,required,now()
+leave_balances,id,bigint,required,identity
+leave_balances,organization_id,bigint,required,
+leave_balances,employee_id,bigint,required,
+leave_balances,leave_type_id,bigint,required,
+leave_balances,year,smallint,required,
+leave_balances,granted,"numeric(20,6)",required,
+leave_balances,carried,"numeric(20,6)",required,
+leave_balances,created_at,timestamp with time zone,required,now()
+leave_balances,updated_at,timestamp with time zone,required,now()
+leave_requests,id,bigint,required,identity
+leave_requests,organization_id,bigint,required,
+leave_requests,employee_id,bigint,required,
+leave_requests,leave_type_id,bigint,required,
+leave_requests,starts,date,required,
+leave_requests,ends,date,required,
+leave_requests,days,"numeric(20,6)",required,
+leave_requests,approval_id,bigint,required,
+leave_requests,letter_id,bigint,optional,
+leave_requests,created_at,timestamp with time zone,required,now()
+leave_requests,updated_at,timestamp with time zone,required,now()
+leave_types,id,bigint,required,identity
+leave_types,organization_id,bigint,required,
+leave_types,name,character varying(80),required,
+leave_types,paid,boolean,required,
+leave_types,created_at,timestamp with time zone,required,now()
+leave_types,updated_at,timestamp with time zone,required,now()
+ledger_accounts,id,bigint,required,identity
+ledger_accounts,organization_id,bigint,required,
+ledger_accounts,parent_id,bigint,optional,
+ledger_accounts,code,character varying(32),required,
+ledger_accounts,name,character varying(160),required,
+ledger_accounts,category,character varying(32),required,
+ledger_accounts,normal_side,character varying(8),required,
+ledger_accounts,active,boolean,required,
+ledger_accounts,created_at,timestamp with time zone,required,now()
+ledger_accounts,updated_at,timestamp with time zone,required,now()
+locales,id,bigint,required,identity
+locales,organization_id,bigint,required,
+locales,tag,character varying(35),required,
+locales,direction,character varying(8),required,
+locales,currency,character(3),required,
+locales,timezone,character varying(64),required,
+locales,decimal_mark,character varying(8),required,
+locales,group_mark,character varying(8),required,
+locales,precision_digits,smallint,required,
+locales,date_pattern,character varying(64),required,
+locales,percent_pattern,character varying(48),required,
+locales,fallback_id,bigint,optional,
+locales,created_at,timestamp with time zone,required,now()
+locales,updated_at,timestamp with time zone,required,now()
+locations,id,bigint,required,identity
+locations,organization_id,bigint,required,
+locations,name,character varying(160),required,
+locations,country,character(2),required,
+locations,city,character varying(100),required,
+locations,address,character varying(300),optional,
+locations,timezone,character varying(64),required,
+locations,created_at,timestamp with time zone,required,now()
+locations,updated_at,timestamp with time zone,required,now()
+mail_queue,id,bigint,required,identity
+mail_queue,organization_id,bigint,required,
+mail_queue,version_id,bigint,required,
+mail_queue,recipient,character varying(254),required,
+mail_queue,sender_id,bigint,required,
+mail_queue,send_after,timestamp with time zone,required,
+mail_queue,sent_at,timestamp with time zone,optional,
+mail_queue,status,character varying(24),required,
+mail_queue,provider_ref,character varying(160),optional,
+mail_queue,created_at,timestamp with time zone,required,now()
+mail_queue,updated_at,timestamp with time zone,required,now()
+measurements,id,bigint,required,identity
+measurements,organization_id,bigint,required,
+measurements,indicator_id,bigint,required,
+measurements,period_end,date,required,
+measurements,actual,"numeric(20,6)",required,
+measurements,recorded_by,bigint,required,
+measurements,recorded_at,timestamp with time zone,required,
+measurements,evidence_id,bigint,optional,
+measurements,created_at,timestamp with time zone,required,now()
+measurements,updated_at,timestamp with time zone,required,now()
+member_profiles,id,bigint,required,identity
+member_profiles,organization_id,bigint,required,
+member_profiles,member_id,bigint,required,
+member_profiles,photo_id,bigint,optional,
+member_profiles,display_name,character varying(120),required,
+member_profiles,phone,character varying(32),optional,
+member_profiles,bio,character varying(1000),optional,
+member_profiles,theme,character varying(12),required,
+member_profiles,notify,jsonb,required,
+member_profiles,created_at,timestamp with time zone,required,now()
+member_profiles,updated_at,timestamp with time zone,required,now()
+memberships,id,bigint,required,nextval('memberships_id_seq'::regclass)
+memberships,organization_id,bigint,required,
+memberships,user_id,bigint,required,
+memberships,status,character varying(24),required,'invited'::character varying
+memberships,created_at,timestamp(0) with time zone,optional,
+memberships,updated_at,timestamp(0) with time zone,optional,
+menu_items,id,bigint,required,identity
+menu_items,organization_id,bigint,required,
+menu_items,menu_id,bigint,required,
+menu_items,parent_id,bigint,optional,
+menu_items,label,character varying(100),required,
+menu_items,position,integer,required,
+menu_items,icon,character varying(60),optional,
+menu_items,route_id,bigint,optional,
+menu_items,external_url,character varying(2048),optional,
+menu_items,created_at,timestamp with time zone,required,now()
+menu_items,updated_at,timestamp with time zone,required,now()
+menus,id,bigint,required,identity
+menus,organization_id,bigint,required,
+menus,site_id,bigint,required,
+menus,locale_id,bigint,required,
+menus,placement,character varying(40),required,
+menus,created_at,timestamp with time zone,required,now()
+menus,updated_at,timestamp with time zone,required,now()
+messages,id,bigint,required,identity
+messages,organization_id,bigint,required,
+messages,thread_id,bigint,required,
+messages,sender_id,bigint,required,
+messages,body,text,required,
+messages,sent_at,timestamp with time zone,required,
+messages,attachment_id,bigint,optional,
+messages,created_at,timestamp with time zone,required,now()
+messages,updated_at,timestamp with time zone,required,now()
+notifications,id,bigint,required,identity
+notifications,organization_id,bigint,required,
+notifications,member_id,bigint,required,
+notifications,title,character varying(180),required,
+notifications,body,text,required,
+notifications,link,character varying(512),optional,
+notifications,read_at,timestamp with time zone,optional,
+notifications,created_at,timestamp with time zone,required,now()
+notifications,updated_at,timestamp with time zone,required,now()
+objectives,id,bigint,required,identity
+objectives,organization_id,bigint,required,
+objectives,annual_plan_id,bigint,required,
+objectives,parent_id,bigint,optional,
+objectives,pillar,character varying(24),required,
+objectives,title,character varying(200),required,
+objectives,owner_id,bigint,required,
+objectives,weight,"numeric(7,4)",required,
+objectives,due_on,date,required,
+objectives,created_at,timestamp with time zone,required,now()
+objectives,updated_at,timestamp with time zone,required,now()
+offer_outputs,id,bigint,required,identity
+offer_outputs,organization_id,bigint,required,
+offer_outputs,offer_id,bigint,required,
+offer_outputs,title,character varying(180),required,
+offer_outputs,medium,character varying(32),required,
+offer_outputs,acceptance,text,required,
+offer_outputs,created_at,timestamp with time zone,required,now()
+offer_outputs,updated_at,timestamp with time zone,required,now()
+offer_prices,id,bigint,required,identity
+offer_prices,organization_id,bigint,required,
+offer_prices,offer_id,bigint,required,
+offer_prices,currency,character(3),required,
+offer_prices,amount,"numeric(20,4)",required,
+offer_prices,effective_from,date,required,
+offer_prices,effective_to,date,optional,
+offer_prices,unit,character varying(32),required,
+offer_prices,created_at,timestamp with time zone,required,now()
+offer_prices,updated_at,timestamp with time zone,required,now()
+offer_results,id,bigint,required,identity
+offer_results,organization_id,bigint,required,
+offer_results,strategy_id,bigint,required,
+offer_results,period_end,date,required,
+offer_results,sales,"numeric(20,4)",required,
+offer_results,cost,"numeric(20,4)",required,
+offer_results,currency,character(3),required,
+offer_results,quality,"numeric(7,4)",required,
+offer_results,satisfaction,"numeric(7,4)",required,
+offer_results,created_at,timestamp with time zone,required,now()
+offer_results,updated_at,timestamp with time zone,required,now()
+offer_strategies,id,bigint,required,identity
+offer_strategies,organization_id,bigint,required,
+offer_strategies,plan_id,bigint,required,
+offer_strategies,offer_id,bigint,required,
+offer_strategies,positioning,character varying(48),required,
+offer_strategies,rationale,text,required,
+offer_strategies,created_at,timestamp with time zone,required,now()
+offer_strategies,updated_at,timestamp with time zone,required,now()
+offers,id,bigint,required,identity
+offers,organization_id,bigint,required,
+offers,group_id,bigint,required,
+offers,code,character varying(48),required,
+offers,name,character varying(180),required,
+offers,description,text,required,
+offers,before_sale,text,required,
+offers,after_sale,text,required,
+offers,delivery_kind,character varying(24),required,
+offers,active,boolean,required,
+offers,created_at,timestamp with time zone,required,now()
+offers,updated_at,timestamp with time zone,required,now()
+onboarding_plans,id,bigint,required,identity
+onboarding_plans,organization_id,bigint,required,
+onboarding_plans,employee_id,bigint,required,
+onboarding_plans,owner_id,bigint,required,
+onboarding_plans,starts,date,required,
+onboarding_plans,ends,date,optional,
+onboarding_plans,status,character varying(24),required,
+onboarding_plans,created_at,timestamp with time zone,required,now()
+onboarding_plans,updated_at,timestamp with time zone,required,now()
+onboarding_tasks,id,bigint,required,identity
+onboarding_tasks,organization_id,bigint,required,
+onboarding_tasks,plan_id,bigint,required,
+onboarding_tasks,owner_id,bigint,required,
+onboarding_tasks,title,character varying(180),required,
+onboarding_tasks,due_on,date,required,
+onboarding_tasks,completed_at,timestamp with time zone,optional,
+onboarding_tasks,evidence_id,bigint,optional,
+onboarding_tasks,created_at,timestamp with time zone,required,now()
+onboarding_tasks,updated_at,timestamp with time zone,required,now()
+opportunities,id,bigint,required,identity
+opportunities,organization_id,bigint,required,
+opportunities,account_id,bigint,required,
+opportunities,contact_id,bigint,optional,
+opportunities,enquiry_id,bigint,optional,
+opportunities,stage_id,bigint,required,
+opportunities,owner_id,bigint,required,
+opportunities,title,character varying(180),required,
+opportunities,needs,text,required,
+opportunities,outputs,text,required,
+opportunities,forecast,"numeric(20,4)",required,
+opportunities,currency,character(3),required,
+opportunities,expected_close,date,optional,
+opportunities,created_at,timestamp with time zone,required,now()
+opportunities,updated_at,timestamp with time zone,required,now()
+organizations,id,bigint,required,nextval('organizations_id_seq'::regclass)
+organizations,name,character varying(160),required,
+organizations,slug,character varying(80),required,
+organizations,currency,character(3),required,'XOF'::bpchar
+organizations,created_at,timestamp(0) with time zone,optional,
+organizations,updated_at,timestamp(0) with time zone,optional,
+outbox_events,id,bigint,required,identity
+outbox_events,organization_id,bigint,required,
+outbox_events,topic,character varying(120),required,
+outbox_events,event_key,uuid,required,
+outbox_events,payload,jsonb,required,
+outbox_events,queued_at,timestamp with time zone,required,
+outbox_events,delivered_at,timestamp with time zone,optional,
+outbox_events,created_at,timestamp with time zone,required,now()
+outbox_events,updated_at,timestamp with time zone,required,now()
+page_routes,id,bigint,required,identity
+page_routes,organization_id,bigint,required,
+page_routes,site_id,bigint,required,
+page_routes,page_id,bigint,required,
+page_routes,locale_id,bigint,required,
+page_routes,path,character varying(512),required,
+page_routes,created_at,timestamp with time zone,required,now()
+page_routes,updated_at,timestamp with time zone,required,now()
+page_versions,id,bigint,required,identity
+page_versions,organization_id,bigint,required,
+page_versions,route_id,bigint,required,
+page_versions,revision,integer,required,
+page_versions,title,character varying(200),required,
+page_versions,description,character varying(320),optional,
+page_versions,status,character varying(24),required,
+page_versions,published_at,timestamp with time zone,optional,
+page_versions,author_id,bigint,required,
+page_versions,review_id,bigint,optional,
+page_versions,created_at,timestamp with time zone,required,now()
+page_versions,updated_at,timestamp with time zone,required,now()
+pages,id,bigint,required,identity
+pages,organization_id,bigint,required,
+pages,site_id,bigint,required,
+pages,parent_id,bigint,optional,
+pages,kind,character varying(32),required,
+pages,internal_name,character varying(180),required,
+pages,template,character varying(64),required,
+pages,author_id,bigint,required,
+pages,created_at,timestamp with time zone,required,now()
+pages,updated_at,timestamp with time zone,required,now()
+passkeys,id,bigint,required,nextval('passkeys_id_seq'::regclass)
+passkeys,user_id,bigint,required,
+passkeys,name,character varying(255),required,
+passkeys,credential_id,character varying(255),required,
+passkeys,credential,json,required,
+passkeys,last_used_at,timestamp(0) without time zone,optional,
+passkeys,created_at,timestamp(0) without time zone,optional,
+passkeys,updated_at,timestamp(0) without time zone,optional,
+password_reset_tokens,email,character varying(255),required,
+password_reset_tokens,token,character varying(255),required,
+password_reset_tokens,created_at,timestamp(0) without time zone,optional,
+pay_components,id,bigint,required,identity
+pay_components,organization_id,bigint,required,
+pay_components,code,character varying(40),required,
+pay_components,label,character varying(140),required,
+pay_components,category,character varying(32),required,
+pay_components,payer,character varying(24),required,
+pay_components,taxable,boolean,required,
+pay_components,created_at,timestamp with time zone,required,now()
+pay_components,updated_at,timestamp with time zone,required,now()
+pay_rules,id,bigint,required,identity
+pay_rules,organization_id,bigint,required,
+pay_rules,component_id,bigint,required,
+pay_rules,jurisdiction,character varying(32),required,
+pay_rules,starts,date,required,
+pay_rules,ends,date,optional,
+pay_rules,expression,jsonb,required,
+pay_rules,approved_by,bigint,required,
+pay_rules,created_at,timestamp with time zone,required,now()
+pay_rules,updated_at,timestamp with time zone,required,now()
+pay_runs,id,bigint,required,identity
+pay_runs,organization_id,bigint,required,
+pay_runs,starts,date,required,
+pay_runs,ends,date,required,
+pay_runs,currency,character(3),required,
+pay_runs,status,character varying(24),required,
+pay_runs,prepared_by,bigint,required,
+pay_runs,approval_id,bigint,required,
+pay_runs,created_at,timestamp with time zone,required,now()
+pay_runs,updated_at,timestamp with time zone,required,now()
+payments,id,bigint,required,identity
+payments,organization_id,bigint,required,
+payments,account_id,bigint,required,
+payments,reference,character varying(80),required,
+payments,paid_on,date,required,
+payments,method,character varying(32),required,
+payments,currency,character(3),required,
+payments,amount,"numeric(20,4)",required,
+payments,entry_id,bigint,optional,
+payments,created_at,timestamp with time zone,required,now()
+payments,updated_at,timestamp with time zone,required,now()
+payslip_lines,id,bigint,required,identity
+payslip_lines,organization_id,bigint,required,
+payslip_lines,payslip_id,bigint,required,
+payslip_lines,component_id,bigint,required,
+payslip_lines,rule_id,bigint,optional,
+payslip_lines,amount,"numeric(20,4)",required,
+payslip_lines,base,"numeric(20,4)",optional,
+payslip_lines,rate,"numeric(20,6)",optional,
+payslip_lines,created_at,timestamp with time zone,required,now()
+payslip_lines,updated_at,timestamp with time zone,required,now()
+payslips,id,bigint,required,identity
+payslips,organization_id,bigint,required,
+payslips,run_id,bigint,required,
+payslips,contract_id,bigint,required,
+payslips,gross,"numeric(20,4)",required,
+payslips,deductions,"numeric(20,4)",required,
+payslips,net,"numeric(20,4)",required,
+payslips,pdf_id,bigint,optional,
+payslips,created_at,timestamp with time zone,required,now()
+payslips,updated_at,timestamp with time zone,required,now()
+permissions,id,bigint,required,identity
+permissions,organization_id,bigint,required,
+permissions,code,character varying(96),required,
+permissions,description,character varying(240),required,
+permissions,created_at,timestamp with time zone,required,now()
+permissions,updated_at,timestamp with time zone,required,now()
+personal_notes,id,bigint,required,nextval('personal_notes_id_seq'::regclass)
+personal_notes,user_id,bigint,required,
+personal_notes,content,jsonb,required,
+personal_notes,created_at,timestamp(0) with time zone,optional,
+personal_notes,updated_at,timestamp(0) with time zone,optional,
+pipeline_stages,id,bigint,required,identity
+pipeline_stages,organization_id,bigint,required,
+pipeline_stages,pipeline_id,bigint,required,
+pipeline_stages,name,character varying(80),required,
+pipeline_stages,position,integer,required,
+pipeline_stages,probability,"numeric(7,4)",required,
+pipeline_stages,created_at,timestamp with time zone,required,now()
+pipeline_stages,updated_at,timestamp with time zone,required,now()
+pipelines,id,bigint,required,identity
+pipelines,organization_id,bigint,required,
+pipelines,name,character varying(100),required,
+pipelines,created_at,timestamp with time zone,required,now()
+pipelines,updated_at,timestamp with time zone,required,now()
+portal_access,id,bigint,required,identity
+portal_access,organization_id,bigint,required,
+portal_access,project_id,bigint,required,
+portal_access,contact_id,bigint,required,
+portal_access,user_id,bigint,required,
+portal_access,can_approve,boolean,required,
+portal_access,expires_at,timestamp with time zone,optional,
+portal_access,revoked_at,timestamp with time zone,optional,
+portal_access,created_at,timestamp with time zone,required,now()
+portal_access,updated_at,timestamp with time zone,required,now()
+positions,id,bigint,required,identity
+positions,organization_id,bigint,required,
+positions,unit_id,bigint,required,
+positions,title,character varying(120),required,
+positions,grade,character varying(40),required,
+positions,reports_to_id,bigint,optional,
+positions,description,text,required,
+positions,created_at,timestamp with time zone,required,now()
+positions,updated_at,timestamp with time zone,required,now()
+project_baselines,id,bigint,required,identity
+project_baselines,organization_id,bigint,required,
+project_baselines,project_id,bigint,required,
+project_baselines,revision,integer,required,
+project_baselines,budget,"numeric(20,4)",required,
+project_baselines,target_finish,date,required,
+project_baselines,quality_target,"numeric(7,4)",required,
+project_baselines,approval_id,bigint,optional,
+project_baselines,created_at,timestamp with time zone,required,now()
+project_baselines,updated_at,timestamp with time zone,required,now()
+project_forecasts,id,bigint,required,identity
+project_forecasts,organization_id,bigint,required,
+project_forecasts,baseline_id,bigint,required,
+project_forecasts,measured_on,date,required,
+project_forecasts,estimated_cost,"numeric(20,4)",required,
+project_forecasts,estimated_finish,date,required,
+project_forecasts,quality_score,"numeric(7,4)",required,
+project_forecasts,explanation,text,required,
+project_forecasts,created_at,timestamp with time zone,required,now()
+project_forecasts,updated_at,timestamp with time zone,required,now()
+project_members,id,bigint,required,identity
+project_members,organization_id,bigint,required,
+project_members,project_id,bigint,required,
+project_members,member_id,bigint,required,
+project_members,role_id,bigint,required,
+project_members,created_at,timestamp with time zone,required,now()
+project_members,updated_at,timestamp with time zone,required,now()
+project_phases,id,bigint,required,identity
+project_phases,organization_id,bigint,required,
+project_phases,project_id,bigint,required,
+project_phases,name,character varying(96),required,
+project_phases,position,integer,required,
+project_phases,starts,date,required,
+project_phases,ends,date,optional,
+project_phases,created_at,timestamp with time zone,required,now()
+project_phases,updated_at,timestamp with time zone,required,now()
+project_risks,id,bigint,required,identity
+project_risks,organization_id,bigint,required,
+project_risks,project_id,bigint,required,
+project_risks,owner_id,bigint,required,
+project_risks,description,text,required,
+project_risks,likelihood,smallint,required,
+project_risks,impact,smallint,required,
+project_risks,response,text,required,
+project_risks,status,character varying(24),required,
+project_risks,created_at,timestamp with time zone,required,now()
+project_risks,updated_at,timestamp with time zone,required,now()
+projects,id,bigint,required,identity
+projects,organization_id,bigint,required,
+projects,account_id,bigint,required,
+projects,contract_id,bigint,optional,
+projects,code,character varying(40),required,
+projects,name,character varying(180),required,
+projects,manager_id,bigint,required,
+projects,status,character varying(24),required,
+projects,starts,date,required,
+projects,ends,date,optional,
+projects,currency,character(3),required,
+projects,created_at,timestamp with time zone,required,now()
+projects,updated_at,timestamp with time zone,required,now()
+proposal_lines,id,bigint,required,identity
+proposal_lines,organization_id,bigint,required,
+proposal_lines,proposal_id,bigint,required,
+proposal_lines,offer_id,bigint,optional,
+proposal_lines,description,text,required,
+proposal_lines,quantity,"numeric(20,6)",required,
+proposal_lines,unit_price,"numeric(20,4)",required,
+proposal_lines,tax_rate,"numeric(7,4)",required,
+proposal_lines,position,integer,required,
+proposal_lines,created_at,timestamp with time zone,required,now()
+proposal_lines,updated_at,timestamp with time zone,required,now()
+proposals,id,bigint,required,identity
+proposals,organization_id,bigint,required,
+proposals,opportunity_id,bigint,required,
+proposals,reference,character varying(48),required,
+proposals,revision,integer,required,
+proposals,currency,character(3),required,
+proposals,status,character varying(24),required,
+proposals,expires_on,date,required,
+proposals,terms,text,required,
+proposals,approval_id,bigint,optional,
+proposals,created_at,timestamp with time zone,required,now()
+proposals,updated_at,timestamp with time zone,required,now()
+purchase_lines,id,bigint,required,identity
+purchase_lines,organization_id,bigint,required,
+purchase_lines,order_id,bigint,required,
+purchase_lines,description,character varying(300),required,
+purchase_lines,quantity,"numeric(20,6)",required,
+purchase_lines,unit_price,"numeric(20,4)",required,
+purchase_lines,created_at,timestamp with time zone,required,now()
+purchase_lines,updated_at,timestamp with time zone,required,now()
+purchase_orders,id,bigint,required,identity
+purchase_orders,organization_id,bigint,required,
+purchase_orders,vendor_id,bigint,required,
+purchase_orders,project_id,bigint,optional,
+purchase_orders,reference,character varying(64),required,
+purchase_orders,approval_id,bigint,required,
+purchase_orders,status,character varying(24),required,
+purchase_orders,currency,character(3),required,
+purchase_orders,ordered_on,date,required,
+purchase_orders,created_at,timestamp with time zone,required,now()
+purchase_orders,updated_at,timestamp with time zone,required,now()
+questionnaires,id,bigint,required,identity
+questionnaires,organization_id,bigint,required,
+questionnaires,version_id,bigint,required,
+questionnaires,title,character varying(160),required,
+questionnaires,created_at,timestamp with time zone,required,now()
+questionnaires,updated_at,timestamp with time zone,required,now()
+questions,id,bigint,required,identity
+questions,organization_id,bigint,required,
+questions,questionnaire_id,bigint,required,
+questions,prompt,character varying(500),required,
+questions,kind,character varying(24),required,
+questions,choices,jsonb,optional,
+questions,position,integer,required,
+questions,required,boolean,required,
+questions,created_at,timestamp with time zone,required,now()
+questions,updated_at,timestamp with time zone,required,now()
+rating_bands,id,bigint,required,identity
+rating_bands,organization_id,bigint,required,
+rating_bands,cycle_id,bigint,required,
+rating_bands,label,character varying(80),required,
+rating_bands,minimum,"numeric(20,6)",required,
+rating_bands,maximum,"numeric(20,6)",required,
+rating_bands,created_at,timestamp with time zone,required,now()
+rating_bands,updated_at,timestamp with time zone,required,now()
+report_runs,id,bigint,required,identity
+report_runs,organization_id,bigint,required,
+report_runs,report_id,bigint,required,
+report_runs,requested_by,bigint,required,
+report_runs,generated_at,timestamp with time zone,required,
+report_runs,file_id,bigint,optional,
+report_runs,parameters,jsonb,required,
+report_runs,status,character varying(24),required,
+report_runs,created_at,timestamp with time zone,required,now()
+report_runs,updated_at,timestamp with time zone,required,now()
+reports,id,bigint,required,identity
+reports,organization_id,bigint,required,
+reports,name,character varying(140),required,
+reports,owner_id,bigint,required,
+reports,source,character varying(80),required,
+reports,chart_type,character varying(40),required,
+reports,filters,jsonb,required,
+reports,scope,character varying(32),required,
+reports,created_at,timestamp with time zone,required,now()
+reports,updated_at,timestamp with time zone,required,now()
+resources,id,bigint,required,identity
+resources,organization_id,bigint,required,
+resources,version_id,bigint,required,
+resources,asset_id,bigint,required,
+resources,kind,character varying(32),required,
+resources,download_name,character varying(180),required,
+resources,created_at,timestamp with time zone,required,now()
+resources,updated_at,timestamp with time zone,required,now()
+review_cycles,id,bigint,required,identity
+review_cycles,organization_id,bigint,required,
+review_cycles,name,character varying(120),required,
+review_cycles,annual_plan_id,bigint,required,
+review_cycles,starts,date,required,
+review_cycles,ends,date,required,
+review_cycles,status,character varying(24),required,
+review_cycles,created_at,timestamp with time zone,required,now()
+review_cycles,updated_at,timestamp with time zone,required,now()
+review_decisions,id,bigint,required,identity
+review_decisions,organization_id,bigint,required,
+review_decisions,appraisal_id,bigint,required,
+review_decisions,decided_by,bigint,required,
+review_decisions,previous_score,"numeric(20,6)",optional,
+review_decisions,new_score,"numeric(20,6)",required,
+review_decisions,reason,text,required,
+review_decisions,evidence_id,bigint,optional,
+review_decisions,bonus,"numeric(20,4)",optional,
+review_decisions,currency,character(3),optional,
+review_decisions,development_plan,text,optional,
+review_decisions,letter_id,bigint,optional,
+review_decisions,decided_at,timestamp with time zone,required,
+review_decisions,created_at,timestamp with time zone,required,now()
+review_decisions,updated_at,timestamp with time zone,required,now()
+role_assignments,id,bigint,required,identity
+role_assignments,organization_id,bigint,required,
+role_assignments,member_id,bigint,required,
+role_assignments,role_id,bigint,required,
+role_assignments,unit_id,bigint,optional,
+role_assignments,granted_by,bigint,required,
+role_assignments,starts,timestamp with time zone,required,
+role_assignments,ends,timestamp with time zone,optional,
+role_assignments,created_at,timestamp with time zone,required,now()
+role_assignments,updated_at,timestamp with time zone,required,now()
+role_permissions,id,bigint,required,identity
+role_permissions,organization_id,bigint,required,
+role_permissions,role_id,bigint,required,
+role_permissions,permission_id,bigint,required,
+role_permissions,created_at,timestamp with time zone,required,now()
+role_permissions,updated_at,timestamp with time zone,required,now()
+roles,id,bigint,required,identity
+roles,organization_id,bigint,required,
+roles,code,character varying(60),required,
+roles,title,character varying(120),required,
+roles,created_at,timestamp with time zone,required,now()
+roles,updated_at,timestamp with time zone,required,now()
+service_groups,id,bigint,required,identity
+service_groups,organization_id,bigint,required,
+service_groups,code,character varying(40),required,
+service_groups,name,character varying(140),required,
+service_groups,description,text,required,
+service_groups,strategy,character varying(48),required,
+service_groups,created_at,timestamp with time zone,required,now()
+service_groups,updated_at,timestamp with time zone,required,now()
+sessions,id,character varying(255),required,
+sessions,user_id,bigint,optional,
+sessions,ip_address,character varying(45),optional,
+sessions,user_agent,text,optional,
+sessions,payload,text,required,
+sessions,last_activity,integer,required,
+site_locales,id,bigint,required,identity
+site_locales,organization_id,bigint,required,
+site_locales,site_id,bigint,required,
+site_locales,locale_id,bigint,required,
+site_locales,enabled,boolean,required,
+site_locales,created_at,timestamp with time zone,required,now()
+site_locales,updated_at,timestamp with time zone,required,now()
+sites,id,bigint,required,identity
+sites,organization_id,bigint,required,
+sites,hostname,character varying(253),required,
+sites,default_locale_id,bigint,required,
+sites,name,character varying(120),required,
+sites,contacts,jsonb,required,
+sites,social_links,jsonb,required,
+sites,created_at,timestamp with time zone,required,now()
+sites,updated_at,timestamp with time zone,required,now()
+sprints,id,bigint,required,identity
+sprints,organization_id,bigint,required,
+sprints,project_id,bigint,required,
+sprints,number,integer,required,
+sprints,goal,character varying(500),required,
+sprints,starts,date,required,
+sprints,ends,date,required,
+sprints,status,character varying(24),required,
+sprints,created_at,timestamp with time zone,required,now()
+sprints,updated_at,timestamp with time zone,required,now()
+stage_history,id,bigint,required,identity
+stage_history,organization_id,bigint,required,
+stage_history,opportunity_id,bigint,required,
+stage_history,stage_id,bigint,required,
+stage_history,changed_by,bigint,required,
+stage_history,entered_at,timestamp with time zone,required,
+stage_history,exited_at,timestamp with time zone,optional,
+stage_history,created_at,timestamp with time zone,required,now()
+stage_history,updated_at,timestamp with time zone,required,now()
+stakeholder_interests,id,bigint,required,identity
+stakeholder_interests,organization_id,bigint,required,
+stakeholder_interests,stakeholder_id,bigint,required,
+stakeholder_interests,indicator_id,bigint,required,
+stakeholder_interests,interest,text,required,
+stakeholder_interests,weight,"numeric(7,4)",required,
+stakeholder_interests,created_at,timestamp with time zone,required,now()
+stakeholder_interests,updated_at,timestamp with time zone,required,now()
+stakeholders,id,bigint,required,identity
+stakeholders,organization_id,bigint,required,
+stakeholders,name,character varying(160),required,
+stakeholders,kind,character varying(48),required,
+stakeholders,created_at,timestamp with time zone,required,now()
+stakeholders,updated_at,timestamp with time zone,required,now()
+strategic_plans,id,bigint,required,identity
+strategic_plans,organization_id,bigint,required,
+strategic_plans,name,character varying(180),required,
+strategic_plans,starts,date,required,
+strategic_plans,ends,date,required,
+strategic_plans,purpose,text,required,
+strategic_plans,status,character varying(24),required,
+strategic_plans,owner_id,bigint,required,
+strategic_plans,created_at,timestamp with time zone,required,now()
+strategic_plans,updated_at,timestamp with time zone,required,now()
+sync_events,id,bigint,required,identity
+sync_events,organization_id,bigint,required,
+sync_events,integration_id,bigint,required,
+sync_events,external_key,character varying(180),required,
+sync_events,direction,character varying(16),required,
+sync_events,topic,character varying(96),required,
+sync_events,attempts,integer,required,
+sync_events,status,character varying(24),required,
+sync_events,next_attempt_at,timestamp with time zone,optional,
+sync_events,error_code,character varying(64),optional,
+sync_events,created_at,timestamp with time zone,required,now()
+sync_events,updated_at,timestamp with time zone,required,now()
+task_dependencies,id,bigint,required,identity
+task_dependencies,organization_id,bigint,required,
+task_dependencies,task_id,bigint,required,
+task_dependencies,predecessor_id,bigint,required,
+task_dependencies,lag_days,integer,required,
+task_dependencies,dependency_type,character(2),required,
+task_dependencies,created_at,timestamp with time zone,required,now()
+task_dependencies,updated_at,timestamp with time zone,required,now()
+tasks,id,bigint,required,identity
+tasks,organization_id,bigint,required,
+tasks,project_id,bigint,required,
+tasks,phase_id,bigint,optional,
+tasks,sprint_id,bigint,optional,
+tasks,column_id,bigint,required,
+tasks,parent_id,bigint,optional,
+tasks,title,character varying(220),required,
+tasks,description,text,optional,
+tasks,assignee_id,bigint,optional,
+tasks,priority,smallint,required,
+tasks,points,smallint,optional,
+tasks,starts,date,optional,
+tasks,ends,date,optional,
+tasks,position,integer,required,
+tasks,done_at,timestamp with time zone,optional,
+tasks,created_at,timestamp with time zone,required,now()
+tasks,updated_at,timestamp with time zone,required,now()
+team_members,id,bigint,required,identity
+team_members,organization_id,bigint,required,
+team_members,team_id,bigint,required,
+team_members,member_id,bigint,required,
+team_members,starts,date,required,
+team_members,ends,date,optional,
+team_members,created_at,timestamp with time zone,required,now()
+team_members,updated_at,timestamp with time zone,required,now()
+teams,id,bigint,required,identity
+teams,organization_id,bigint,required,
+teams,unit_id,bigint,required,
+teams,name,character varying(120),required,
+teams,lead_id,bigint,optional,
+teams,created_at,timestamp with time zone,required,now()
+teams,updated_at,timestamp with time zone,required,now()
+templates,id,bigint,required,identity
+templates,organization_id,bigint,required,
+templates,brand_id,bigint,required,
+templates,kind,character varying(32),required,
+templates,name,character varying(140),required,
+templates,revision,integer,required,
+templates,layout,jsonb,required,
+templates,body,jsonb,required,
+templates,created_at,timestamp with time zone,required,now()
+templates,updated_at,timestamp with time zone,required,now()
+threads,id,bigint,required,identity
+threads,organization_id,bigint,required,
+threads,project_id,bigint,required,
+threads,subject,character varying(180),required,
+threads,visibility,character varying(24),required,
+threads,created_at,timestamp with time zone,required,now()
+threads,updated_at,timestamp with time zone,required,now()
+tickets,id,bigint,required,identity
+tickets,organization_id,bigint,required,
+tickets,project_id,bigint,required,
+tickets,access_id,bigint,optional,
+tickets,assigned_to,bigint,optional,
+tickets,subject,character varying(200),required,
+tickets,details,text,required,
+tickets,priority,smallint,required,
+tickets,status,character varying(24),required,
+tickets,respond_by,timestamp with time zone,optional,
+tickets,resolved_at,timestamp with time zone,optional,
+tickets,created_at,timestamp with time zone,required,now()
+tickets,updated_at,timestamp with time zone,required,now()
+time_entries,id,bigint,required,identity
+time_entries,organization_id,bigint,required,
+time_entries,task_id,bigint,required,
+time_entries,member_id,bigint,required,
+time_entries,worked_on,date,required,
+time_entries,minutes,integer,required,
+time_entries,billable,boolean,required,
+time_entries,approval_id,bigint,optional,
+time_entries,created_at,timestamp with time zone,required,now()
+time_entries,updated_at,timestamp with time zone,required,now()
+units,id,bigint,required,identity
+units,organization_id,bigint,required,
+units,parent_id,bigint,optional,
+units,location_id,bigint,optional,
+units,code,character varying(24),required,
+units,name,character varying(140),required,
+units,lead_id,bigint,optional,
+units,created_at,timestamp with time zone,required,now()
+units,updated_at,timestamp with time zone,required,now()
+users,id,bigint,required,nextval('users_id_seq'::regclass)
+users,name,character varying(255),required,
+users,email,character varying(255),required,
+users,email_verified_at,timestamp(0) without time zone,optional,
+users,password,character varying(255),required,
+users,remember_token,character varying(100),optional,
+users,created_at,timestamp(0) without time zone,optional,
+users,updated_at,timestamp(0) without time zone,optional,
+users,two_factor_secret,text,optional,
+users,two_factor_recovery_codes,text,optional,
+users,two_factor_confirmed_at,timestamp(0) without time zone,optional,
+users,locale,character varying(35),required,'en-GB'::character varying
+users,avatar_path,character varying(255),optional,
+users,timezone,character varying(64),required,'Africa/Lome'::character varying
+vacancies,id,bigint,required,identity
+vacancies,organization_id,bigint,required,
+vacancies,position_id,bigint,required,
+vacancies,owner_id,bigint,required,
+vacancies,opens_at,timestamp with time zone,required,
+vacancies,closes_at,timestamp with time zone,optional,
+vacancies,status,character varying(24),required,
+vacancies,publication_id,bigint,optional,
+vacancies,created_at,timestamp with time zone,required,now()
+vacancies,updated_at,timestamp with time zone,required,now()
+vouchers,id,bigint,required,identity
+vouchers,organization_id,bigint,required,
+vouchers,run_id,bigint,optional,
+vouchers,reference,character varying(60),required,
+vouchers,amount,"numeric(20,4)",required,
+vouchers,currency,character(3),required,
+vouchers,payee,character varying(180),required,
+vouchers,approval_id,bigint,required,
+vouchers,entry_id,bigint,optional,
+vouchers,paid_on,date,optional,
+vouchers,created_at,timestamp with time zone,required,now()
+vouchers,updated_at,timestamp with time zone,required,now()
