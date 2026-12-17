@@ -720,14 +720,13 @@ export function Strategy(props: PanelProps) {
             <>
               <Indicators rows={rows} commitments={commitments} />
               <StakeholderSummary rows={commitments} open={() => section('Stakeholders')} />
-              <div className="suite-head">
-                <h3>{year} progress</h3>
-                <button className="suite-btn" onClick={() => section('Measurements')}>
-                  <NotebookPen size={15} /> Record a result
-                </button>
-              </div>
               <DataTable
                 title="Annual objectives"
+                tools={
+                  <button type="button" onClick={() => section('Measurements')}>
+                    <NotebookPen size={15} /> Record a result
+                  </button>
+                }
                 help="Progress tracks the change from the baseline towards the target. Each pillar averages reported objectives, counting up to 100% per objective. Missing reports are excluded. The log identifies sample results."
                 rows={rows}
                 empty="No objectives for this selection."

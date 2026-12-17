@@ -1458,6 +1458,19 @@
   }
 }
 
+@container (1040px <= width <= 1220px) {
+  .dl .dl-project-choice .dl-toolbar .dl-link > span {
+    display: none;
+  }
+  .dl .dl-project-choice .dl-toolbar .dl-link {
+    min-height: 34px;
+    min-width: 32px;
+    justify-content: center;
+  }
+  .dl .dl-project-head .dl-project-choice .dl-stack-sm .dl-meta {
+    max-width: clamp(52px, calc(100cqw - 990px), 155px);
+  }
+}
 @container (1040px <= width <= 1370px) {
   .dl .dl-project-head .dl-actions .dl-btn[aria-label='Edit project'] span {
     display: none;

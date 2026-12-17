@@ -36,13 +36,14 @@
 .ew-table .et-heading {
   margin-inline-end: auto;
 }
-.ew-table .et-tools strong {
+.ew-table .et-tools strong,
+.ew-table .et-tools .et-heading > h2 {
   color: var(--ink);
   font-weight: 610;
   font-size: 0.99rem;
   letter-spacing: -0.015em;
 }
-.ew-table .et-heading span {
+.ew-table .et-heading > span {
   font-size: 0.76rem;
   background: var(--chip);
   padding: 2px 7px;

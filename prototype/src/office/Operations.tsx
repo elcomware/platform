@@ -617,43 +617,45 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
         title="Billing demo · FCFA"
         caption="Bill in stages and reconcile receipts against each invoice. No bills or funds are sent."
       >
-        {canPayroll && (
-          <button className="op-btn" onClick={() => go('payroll')}>
-            Payroll approvals · {vouchers.length}
-          </button>
-        )}
-        {s.projects.length ? (
-          <Action icon={Plus} onClick={() => open()}>
-            New invoice
-          </Action>
-        ) : (
-          <Action icon={Plus} onClick={() => go('projects')}>
-            View projects
-          </Action>
-        )}
+        <div className="op-actions op-account">
+          <select
+            aria-label="Project account"
+            value={scope}
+            onChange={(e) => {
+              setScope(e.target.value)
+              setBucket('')
+            }}
+          >
+            <option value="">All project accounts</option>
+            {s.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.client} · {p.name}
+              </option>
+            ))}
+          </select>
+          {scope && (
+            <button className="op-link" onClick={() => go('projects', scope)}>
+              Open project
+            </button>
+          )}
+        </div>
+        <div className="op-actions">
+          {canPayroll && (
+            <button className="op-btn" onClick={() => go('payroll')}>
+              Payroll approvals · {vouchers.length}
+            </button>
+          )}
+          {s.projects.length ? (
+            <Action icon={Plus} onClick={() => open()}>
+              New invoice
+            </Action>
+          ) : (
+            <Action icon={Plus} onClick={() => go('projects')}>
+              View projects
+            </Action>
+          )}
+        </div>
       </Strip>
-      <div className="op-actions">
-        <select
-          aria-label="Project account"
-          value={scope}
-          onChange={(e) => {
-            setScope(e.target.value)
-            setBucket('')
-          }}
-        >
-          <option value="">All project accounts</option>
-          {s.projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.client} · {p.name}
-            </option>
-          ))}
-        </select>
-        {scope && (
-          <button className="op-link" onClick={() => go('projects', scope)}>
-            Open project
-          </button>
-        )}
-      </div>
       <Metrics
         items={[
           [
@@ -699,14 +701,6 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
               )
             })}
           </div>
-          <div className="op-strip">
-            <h2>Invoice register</h2>
-            {bucket && (
-              <button className="op-link" onClick={() => setBucket('')}>
-                Show all invoices
-              </button>
-            )}
-          </div>
           {issueNote && (
             <p role="status">
               {issueNote}{' '}
@@ -717,6 +711,14 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
           )}
           <DataTable
             title="Invoices"
+            heading={<h2>Invoice register</h2>}
+            tools={
+              bucket && (
+                <button type="button" onClick={() => setBucket('')}>
+                  Show all invoices
+                </button>
+              )
+            }
             rows={rows}
             empty="No invoices in this view."
             columns={[

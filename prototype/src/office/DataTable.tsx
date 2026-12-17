@@ -21,6 +21,8 @@ export type DataProps<T> = {
   actions?: (row: T) => DataAction[]
   bulk?: DataBulk<T>[]
   title?: string
+  heading?: ReactNode
+  tools?: ReactNode
   help?: string
   empty?: string
   pageSize?: number
@@ -160,6 +162,8 @@ export function DataTable<T extends { id: string }>({
   rows,
   columns,
   title = 'Records',
+  heading,
+  tools,
   help,
   empty = 'No records yet.',
   bulk = [],
@@ -236,12 +240,13 @@ export function DataTable<T extends { id: string }>({
     <section className="ew-table" aria-label={title}>
       <div className="et-tools">
         <div className="et-heading">
-          <strong>{title}</strong>
+          {heading ?? <strong>{title}</strong>}
           <span aria-live="polite">
             {filtered.length}
             {filtered.length !== rows.length ? ' / ' + rows.length : ''}
           </span>
           {help && <HelpTip label={title}>{help}</HelpTip>}
+          {tools}
         </div>
         <div className="et-search">
           <Search size={16} />

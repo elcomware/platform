@@ -505,8 +505,8 @@
   border: 1px solid var(--rule);
   background: var(--surface);
   border-radius: 7px;
-  padding: 14px;
-  gap: 5px;
+  padding: 8px 12px;
+  gap: 4px;
   box-shadow: var(--cut-frame);
 }
 .op-aging button[aria-pressed='true'],
@@ -519,7 +519,7 @@
   width: 100%;
   overflow: hidden;
   background: var(--rule);
-  margin-block-start: 9px;
+  margin-block-start: 4px;
 }
 .op-aging i {
   height: 100%;
@@ -537,5 +537,36 @@
   .op-aging {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+}
+
+.op .op-strip:has(> .op-account),
+.op nav.suite-tabs.op-actions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.op .op-strip:has(> .op-account) > p {
+  flex: 0 0 auto;
+}
+.op .op-account {
+  margin-inline-end: auto;
+  max-width: 100%;
+}
+.op .op-account select {
+  max-width: min(100%, 21rem);
+  min-height: var(--ws-control);
+  padding-block: 5px;
+}
+.op .op-aging small {
+  margin-top: 0;
+}
+@container ops (min-width: 980px) {
+  .op .op-aging button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 7px;
+  }
+  .op .op-aging span {
+    grid-column: 1/-1;
   }
 }

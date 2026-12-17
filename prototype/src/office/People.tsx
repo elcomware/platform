@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { OrgChart } from './OrgChart'
 import { Onboarding, OnboardingSummary } from './Onboarding'
-import { HelpTip } from './HelpTip'
 import {
   UsersRound,
   ClipboardCheck,
@@ -10,7 +9,6 @@ import {
   CalendarDays,
   BriefcaseBusiness,
   ReceiptText,
-  ArrowRight,
 } from 'lucide-react'
 import { DataTable } from './DataTable'
 import { Hiring } from './Recruitment'
@@ -102,18 +100,6 @@ function Directory({ p, select }: Browse) {
   const { hr, staff, person, people } = context(p)
   return (
     <>
-      <div className="suite-head">
-        <div className="suite-row">
-          <h2>People directory</h2>
-          <HelpTip label="About the directory">
-            Open a name to see the team and reporting line. An accepted offer creates an employee profile
-            and a named onboarding owner. Workspace access is managed separately.
-          </HelpTip>
-        </div>
-        <button className="suite-btn" onClick={() => select(p.member)}>
-          My profile <ArrowRight size={16} />
-        </button>
-      </div>
       <div className="suite-stats">
         {[
           ['People', staff.length],
@@ -129,6 +115,13 @@ function Directory({ p, select }: Browse) {
       </div>
       <DataTable
         title="Team members and employees"
+        heading={<h2>People directory</h2>}
+        help="Open a name to see the team and reporting line. An accepted offer creates an employee profile and a named onboarding owner. Workspace access is managed separately."
+        tools={
+          <button type="button" onClick={() => select(p.member)}>
+            My profile
+          </button>
+        }
         rows={staff}
         columns={[
           {

@@ -82,7 +82,7 @@
   gap: 4px;
 }
 @container (min-width:860px) {
-  .str-filters label {
+  .str-desk .str-filters label {
     flex-direction: row;
     align-items: center;
     white-space: nowrap;
@@ -93,7 +93,7 @@
   }
 }
 @container (min-width:651px) {
-  .str-filters select {
+  .suite.str-desk .str-filters select {
     min-height: 34px;
     padding-block: 5px;
     font-size: 0.875rem;
