@@ -108,6 +108,7 @@ export function PayDesk({ p }: { p: PanelProps }) {
       open(v.id)
   }
   const draft = current ?? (contract ? newVoucher(p, contract, period) : null)
+  const canDecide = finance && draft && draft.createdBy !== p.member && draft.employee !== p.member
   const editing = hr && draft && (draft.status === 'Draft' || draft.status === 'Returned')
   const print = (v: Voucher, slip: boolean) =>
     prepareDocument(p.go, {
@@ -177,7 +178,13 @@ export function PayDesk({ p }: { p: PanelProps }) {
               <h3>Pay breakdown</h3>
               <PayLines v={draft} full={hr || finance} />
             </section>
-            {finance && draft.status === 'Submitted' && (
+            {finance && !canDecide && ['Submitted', 'Approved'].includes(draft.status) && (
+              <p className="suite-card">
+                Another authorised reviewer must handle this voucher. Switch to an independent Finance
+                Officer or Executive Director.
+              </p>
+            )}
+            {canDecide && draft.status === 'Submitted' && (
               <section className="suite-card">
                 <h3>Finance review</h3>
                 <p>
@@ -215,7 +222,7 @@ export function PayDesk({ p }: { p: PanelProps }) {
                 </form>
               </section>
             )}
-            {finance && draft.status === 'Approved' && (
+            {canDecide && draft.status === 'Approved' && (
               <section className="suite-card">
                 <h3>Payment record</h3>
                 <p>No funds move in this demo. Record a fictional payment to settle the voucher.</p>
@@ -370,7 +377,10 @@ export function PayDesk({ p }: { p: PanelProps }) {
         ]}
         actions={(v) => [
           {
-            label: finance && v.status === 'Submitted' ? 'Review voucher' : 'Open voucher',
+            label:
+              finance && v.createdBy !== p.member && v.employee !== p.member && v.status === 'Submitted'
+                ? 'Review voucher'
+                : 'Open voucher',
             run: () => open(v.id),
           },
           ...(['Approved', 'Paid'].includes(v.status)

@@ -247,6 +247,9 @@ function EmployeeCard({ p, e, select }: Browse & { e: Employee }) {
   const [edit, setEdit] = useState(false)
   const [error, setError] = useState('')
   const mine = e.id === p.member
+  const seat = p.state.members.find((m) => m.id === e.id)
+  const [linking, setLinking] = useState(false)
+  const { executive } = context(p)
   const source = contractFor(p.state, e.id)
   const fields = [
     ['role', 'Position'],
@@ -349,6 +352,47 @@ function EmployeeCard({ p, e, select }: Browse & { e: Employee }) {
         )}
       </section>
       {(hr || mine) && <Employment p={p} e={e} source={source} />}
+      {hr && (
+        <section className="suite-card">
+          <div className="suite-head">
+            <h3>Team sign-in</h3>
+            <span className="suite-pill">{seat ? 'Enabled · ' + seat.role : 'No account'}</span>
+          </div>
+          {seat ? (
+            <p className="suite-muted">
+              This profile shares one employee record with tasks, reviews, leave and approved payslips.
+            </p>
+          ) : source?.status !== 'Signed' ? (
+            <p>Sign the employment contract before enabling the employee demo.</p>
+          ) : executive ? (
+            <>
+              <p>
+                Use this employee record for personal tasks and HR self-service. The employee will appear
+                in Demo accounts. Assign additional permissions in Settings if needed.
+              </p>
+              <button
+                className="suite-btn primary"
+                disabled={linking}
+                onClick={async () => {
+                  setLinking(true)
+                  try {
+                    await p.update((s) => {
+                      if (!s.members.some((m) => m.id === e.id))
+                        s.members.push({ id: e.id, name: e.name, role: 'Employee' })
+                    }, 'Enabled employee self-service')
+                  } finally {
+                    setLinking(false)
+                  }
+                }}
+              >
+                Enable employee demo
+              </button>
+            </>
+          ) : (
+            <p>The Executive Director can enable self-service on this profile.</p>
+          )}
+        </section>
+      )}
     </>
   )
 }

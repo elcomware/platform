@@ -122,12 +122,11 @@ export function validUnits(s) {
     new Set(s.unitWork.map((r) => r.id)).size === s.unitWork.length
   )
 }
+export const officer = (role) => desks.some((d) => d[2] === role)
 export const mayEdit = (m, r) =>
-  m.role === 'Executive Director' ||
-  r.owner === m.id ||
-  (m.role !== 'Volunteer' && unitName(m.role) === r.unit)
+  m.role === 'Executive Director' || r.owner === m.id || (officer(m.role) && unitName(m.role) === r.unit)
 export const mayReview = (m, r) =>
-  r.owner !== m.id && (m.role === 'Executive Director' || r.reviewer === m.id)
+  officer(m.role) && r.owner !== m.id && (m.role === 'Executive Director' || r.reviewer === m.id)
 export function unitView(s, m) {
   return s.unitWork
     ? {
@@ -147,7 +146,7 @@ export function unitWrite(before, s, m, next) {
     if (JSON.stringify(r) === JSON.stringify(prev)) continue
     if (!prev) {
       if (
-        m.role === 'Volunteer' ||
+        !officer(m.role) ||
         (m.role !== 'Executive Director' && r.unit !== unitName(m.role)) ||
         r.status !== 'Planned'
       )
@@ -197,7 +196,7 @@ export function unitWrite(before, s, m, next) {
       last.status !== r.status ||
       JSON.stringify(r.trail.slice(1)) !== JSON.stringify(prev?.trail ?? []) ||
       r.owner === r.reviewer ||
-      !s.members.some((x) => x.id === r.reviewer && x.role !== 'Volunteer')
+      !s.members.some((x) => x.id === r.reviewer && officer(x.role))
     )
       return false
   }

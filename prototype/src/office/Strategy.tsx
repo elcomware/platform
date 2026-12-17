@@ -674,6 +674,7 @@ export function Strategy(props: PanelProps) {
                 </button>
               </div>
               <DataTable
+                title="Annual objectives"
                 rows={rows}
                 empty="No objectives for this selection."
                 columns={[
@@ -736,6 +737,7 @@ export function Strategy(props: PanelProps) {
                 )}
               </div>
               <DataTable
+                title="Annual work plan"
                 rows={rows}
                 columns={[
                   {

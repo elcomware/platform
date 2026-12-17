@@ -195,3 +195,23 @@ test('an employee may request leave but cannot grant it or read another request'
     'Approved',
   )
 })
+
+test('no one can approve a voucher they prepared or one payable to them, including the director', () => {
+  const executive = { role: 'Executive Director', id: 'm1' }
+  const from = provision(fixture(), executive, (s) => {
+    const v = structuredClone(voucher)
+    v.createdBy = executive.id
+    v.trail[0].by = executive.id
+    s.payroll = { vouchers: [v] }
+  })
+  assert.ok(from)
+  for (const who of [executive, { ...finance, id: voucher.employee }, finance]) {
+    const decided = provision(from, who, (s) => {
+      const v = s.payroll.vouchers[0]
+      v.status = 'Approved'
+      v.approvedBy = who.id
+      v.trail.push({ at: '2026-12-17', by: who.id, status: v.status, note: 'Review' })
+    })
+    assert.equal(!!decided, who === finance)
+  }
+})

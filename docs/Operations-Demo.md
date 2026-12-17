@@ -22,6 +22,7 @@ On tables with selection controls, filter and sort before selecting rows. Try a 
 
 - In **Strategy**, break a multiyear plan into annual targets. Record an indicator reading and compare unit progress in **Business units**.
 - As **People Officer**, open **People & hiring**, define interview stages, record scores and prepare a decision letter. Convert an accepted candidate into an employee and review contract terms.
+- After signing a contract, open the new employee profile as Executive Director and use **Enable employee demo**. The new sign-in uses the same record as the contract, reviews, leave and payslips. It starts with self-service permissions.
 - Prepare a payroll voucher in **Payroll & slips**. Sign in as **Finance Officer** to review it. Check the approval status back in payroll.
 - In **Performance**, connect an objective to the plan, add evidence and compare self, peer and manager feedback before recording a decision.
 

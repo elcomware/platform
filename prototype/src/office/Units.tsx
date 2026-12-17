@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Plus, Target, ClipboardList } from 'lucide-react'
-import { desks, unitName, mayEdit, mayReview } from '../../scripts/units.mjs'
+import { desks, unitName, officer, mayEdit, mayReview } from '../../scripts/units.mjs'
 import { allowed } from '../../scripts/roles.mjs'
 import { planning, annualResult } from './Strategy'
 import { DataTable } from './DataTable'
@@ -101,7 +101,7 @@ export function Units(p: PanelProps) {
   const inbox = rows.filter((r) => r.status === 'For review' && mayReview(me, r))
   const current = rows.find((r) => r.id === detail)
   const [pending, waiting] = useState(false)
-  const canCreate = director || (me.role !== 'Volunteer' && unitName(me.role) === unit)
+  const canCreate = director || (officer(me.role) && unitName(me.role) === unit)
   function create(goal = '') {
     const obj = available.find((g) => g.id === goal) ?? available.find((g) => g.unit === unit)
     setEdit({
@@ -119,7 +119,7 @@ export function Units(p: PanelProps) {
       target: obj?.annual.find((a) => a.year === +year)?.target ?? 1,
       actual: 0,
       budget: 0,
-      reviewer: state.members.find((m) => m.id !== owner && m.role !== 'Volunteer')?.id ?? '',
+      reviewer: state.members.find((m) => m.id !== owner && officer(m.role))?.id ?? '',
       evidence: '',
       note: '',
       reviewNote: '',
@@ -336,7 +336,7 @@ export function Units(p: PanelProps) {
             <select value={edit.reviewer} required onChange={(e) => patch({ reviewer: e.target.value })}>
               <option value="">Choose a different reviewer</option>
               {state.members
-                .filter((m) => m.role !== 'Volunteer' && m.id !== edit.owner)
+                .filter((m) => officer(m.role) && m.id !== edit.owner)
                 .map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}

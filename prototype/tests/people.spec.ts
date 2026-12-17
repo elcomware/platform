@@ -61,4 +61,35 @@ test('a mobile applicant reaches People, a signed contract and the Finance appro
     expect.objectContaining({ name, net: 185000, status: 'Submitted' }),
   )
   expect(snapshot.state.people.candidates).toEqual([])
+  const employee = snapshot.state.payroll.vouchers.find(
+    (v: { name: string }) => v.name === name,
+  ).employee
+  expect(snapshot.state.members.some((m: { id: string }) => m.id === employee)).toBe(false)
+  const fresh = async (id: string, path: string) => {
+    const other = await page.context().newPage()
+    await signIn(other, id)
+    await other.goto('/office/#' + path)
+    return other
+  }
+  const reviewer = await fresh('m9', 'payroll')
+  await reviewer
+    .getByRole('table', { name: 'Payment register' })
+    .getByRole('button', { name, exact: true })
+    .click()
+  await reviewer.getByRole('combobox', { name: 'Decision', exact: true }).selectOption('approve')
+  await reviewer.getByLabel('Finance note').fill('Reviewed the signed sample contract.')
+  await reviewer.getByRole('button', { name: 'Confirm decision' }).click()
+  await expect(reviewer.getByRole('button', { name: 'Open payslip' })).toBeVisible()
+  await reviewer.close()
+  const director = await fresh('m1', 'people/' + employee)
+  await director.getByRole('button', { name: 'Enable employee demo' }).click()
+  await expect(director.getByText('Enabled · Employee', { exact: true })).toBeVisible()
+  await director.close()
+  const staff = await fresh(employee, 'payroll')
+  const table = staff.getByRole('table', { name: 'Payment register' })
+  await expect(table.locator('tbody tr')).toHaveCount(1)
+  await table.getByRole('button', { name, exact: true }).click()
+  await expect(staff.getByRole('button', { name: 'Open payslip' })).toBeVisible()
+  await expect(staff.getByRole('button', { name: 'Open branded voucher' })).toHaveCount(0)
+  await staff.close()
 })

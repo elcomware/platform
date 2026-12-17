@@ -216,15 +216,20 @@ export function applyHR(next, before, submitted, member) {
       next.people = { ...old, leave: [addition, ...old.leave] }
     }
   }
+  return applyPayroll(next, before, submitted, member, visible)
+}
+export function applyPayroll(next, before, submitted, member, visible = visibleHR(before, member)) {
+  const { id, role } = member
+  const executive = role === 'Executive Director'
   if (!same(visible.payroll, submitted.payroll)) {
-    if (!submitted.payroll || ![finance, hr].includes(role)) return false
+    if (!submitted.payroll || (!executive && ![finance, hr].includes(role))) return false
     const existing = before.payroll?.vouchers ?? []
     const input = submitted.payroll.vouchers
     const merged = new Map(existing.map((v) => [v.id, v]))
     for (const v of input) {
       const old = merged.get(v.id)
       if (same(v, old)) continue
-      if (role === hr) {
+      if (role === hr || (executive && ['Draft', 'Submitted'].includes(v.status))) {
         if (
           (old && !['Draft', 'Returned'].includes(old.status)) ||
           !['Draft', 'Submitted'].includes(v.status) ||
@@ -236,7 +241,13 @@ export function applyHR(next, before, submitted, member) {
         )
           return false
       } else {
-        if (!old || !same(snapshot(v), snapshot(old)) || v.createdBy === id || v.approvedBy !== id)
+        if (
+          !old ||
+          !same(snapshot(v), snapshot(old)) ||
+          v.createdBy === id ||
+          v.employee === id ||
+          v.approvedBy !== id
+        )
           return false
         if (old.status === 'Submitted' && ['Approved', 'Returned'].includes(v.status)) {
           if (v.paidOn || v.reference) return false
@@ -251,8 +262,9 @@ export function applyHR(next, before, submitted, member) {
         return false
       merged.set(v.id, v)
     }
-    if (role === hr && existing.some((v) => !input.some((w) => w.id === v.id))) return false
-    next.payroll = { vouchers: role === hr ? input : [...merged.values()] }
+    if ((role === hr || executive) && existing.some((v) => !input.some((w) => w.id === v.id)))
+      return false
+    next.payroll = { vouchers: role === hr || executive ? input : [...merged.values()] }
   }
   // The caller also compares the projected result to the submitted state.
   return validHR(next)

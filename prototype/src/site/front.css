@@ -1505,6 +1505,14 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   object-position: 54% 48%;
   scale: 1;
 }
+/* Leave clear space for the pager above the lower edge of the artwork. */
+.fr-cover .fr-art:is(.art-kit, .art-console) img {
+  transform-origin: 50% 14%;
+  scale: 1.14;
+}
+[data-theme='light'] .fr-cover .fr-art:is(.art-kit, .art-console) img {
+  scale: 1.14;
+}
 [data-theme='light'] .fr-cover .fr-art.art-atelier img {
   object-position: 94% 53%;
 }

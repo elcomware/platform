@@ -1,4 +1,4 @@
-import { visibleHR, applyHR } from './hr.mjs'
+import { visibleHR, applyHR, applyPayroll } from './hr.mjs'
 import { strategyView, strategyWrite } from './strategy.mjs'
 import { studioView, studioWrite } from './studio.mjs'
 import { unitView, unitWrite } from './units.mjs'
@@ -83,6 +83,11 @@ const profiles = {
     title: 'Communications desk',
     summary: 'Maintain letterheads, publish resources and prepare campaigns.',
     views: ['marketing', 'cms', 'pages', 'menus', 'locales'],
+  },
+  Employee: {
+    title: 'Employee workspace',
+    summary: 'Review your work, leave, personal objectives and approved payslips.',
+    views: [],
   },
   [volunteer]: {
     title: 'My assignments',
@@ -295,7 +300,8 @@ export function authorisedState(before, submitted, member, note) {
       !submitted.members.some((m) => m.id === id && m.role === director) ||
       !submitted.members.some((m) => m.id === before.members[0].id && m.role === director) ||
       !submitted.members.every((m) => roleNames.includes(m.role)) ||
-      !unitWrite(before, submitted, member, {})
+      !unitWrite(before, submitted, member, {}) ||
+      !applyPayroll({ ...before }, before, submitted, member)
     )
       return null
     return submitted
