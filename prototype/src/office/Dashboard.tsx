@@ -30,7 +30,10 @@ const formatDay = (
   opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' },
 ) =>
   date
-    ? new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' })
+    ? new Date(date + 'T12:00:00Z').toLocaleDateString(
+        document.documentElement.dataset.region || 'en-GB',
+        { ...opts, timeZone: 'UTC' },
+      )
     : 'No date'
 const shift = (date: string, n: number) =>
   new Date(Date.parse(date + 'T00:00Z') + 86400000 * n).toISOString().slice(0, 10)

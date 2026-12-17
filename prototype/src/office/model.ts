@@ -2,6 +2,7 @@ export type Lang = 'en' | 'fr'
 export type Service = 'identity' | 'technology' | 'environment' | 'unsure'
 export type Member = { id: string; name: string; role: string }
 export type View =
+  | 'account'
   | 'overview'
   | 'control'
   | 'careers'
@@ -210,7 +211,10 @@ export interface PanelProps {
 export const uid = () => crypto.randomUUID()
 export const today = () => new Date().toISOString().slice(0, 10)
 export const now = () => new Date().toISOString()
-export const money = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'
+export const money = (n: number) =>
+  new Intl.NumberFormat(
+    typeof document === 'undefined' ? 'fr-FR' : document.documentElement.dataset.region || 'fr-FR',
+  ).format(n) + ' FCFA'
 export const serviceNames: Record<Service, string> = {
   identity: 'Brand & identity',
   technology: 'Websites, software & spaces',

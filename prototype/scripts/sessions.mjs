@@ -73,5 +73,5 @@ export async function session(store, request, revoke = false) {
     await sessions.remove(key)
     return null
   }
-  return current
+  return { ...current, sessionKey: key }
 }

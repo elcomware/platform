@@ -1,3 +1,4 @@
+import { account } from './account.mjs'
 import { validControls } from './valid-controls.mjs'
 import { publicJobs, submitApplication, seedPeople } from './careers.mjs'
 import { accounts, session, startSession } from './sessions.mjs'
@@ -20,6 +21,7 @@ const routes = new Map([
   ['/api/apply', ['POST']],
   ['/api/accounts', ['GET']],
   ['/api/login', ['POST']],
+  ['/api/account', ['GET', 'POST']],
   ['/api/logout', ['POST']],
   ['/api/state', ['GET', 'PUT']],
   ['/api/public', ['GET']],
@@ -451,9 +453,20 @@ export async function api(request, store, seed) {
         (a) => a.email === String(body.email).trim().toLowerCase() && a.password === body.password,
       )
       if (!match) return error(401, 'Check your email, password and sign-in page.')
+      if (body.scope === 'staff' && store.accountRead) {
+        const denied = await account(store, match.id, { action: 'login', code: body.code }, json)
+        if (denied) return denied
+      }
       return json(await startSession(store, body.scope, match.id))
     }
     const who = await session(store, request)
+    if (pathname === '/api/account') {
+      if (who?.scope !== 'staff') return error(403, 'Team sign-in required.')
+      const body = request.method === 'GET' ? { action: 'read' } : await parse(request, 115000)
+      if (body instanceof Response) return body
+      if (!object(body) || body.action === 'login') return error(400, 'Invalid action.')
+      return account(store, who.id, body, json, who)
+    }
     const demoMember = who?.scope === 'staff' ? who.id : undefined
     if (portal && who?.scope !== 'client') return error(403, 'Client sign-in required.')
     const denied = () => error(403, 'This action is unavailable for the selected demo member.')

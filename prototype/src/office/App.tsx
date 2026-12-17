@@ -1,3 +1,4 @@
+import { AccountMenu, AccountPage, useAccount } from './Account'
 import { useState, useRef, useEffect, useCallback, type SubmitEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -86,6 +87,7 @@ import './light.css'
 import './finish.css'
 type Snapshot = { rev: number; state: State }
 const items: [View, string, LucideIcon, string?][] = [
+  ['account', 'My account', ContactRound],
   ['overview', 'Dashboard', LayoutDashboard],
   ['ecosystem', 'Ecosystem', Network],
   ['mine', 'My work', ListChecks],
@@ -122,7 +124,7 @@ const items: [View, string, LucideIcon, string?][] = [
 ]
 const sections: { name: string; links: typeof items }[] = [{ name: '', links: [] }]
 for (const row of items) {
-  if (row[0] === 'client') continue
+  if (row[0] === 'account' || row[0] === 'client') continue
   if (row[3]) sections.push({ name: row[3], links: [] })
   sections[sections.length - 1].links.push(row)
 }
@@ -212,6 +214,7 @@ function Workspace({
   enter: (session: Session | null) => void
 }) {
   const portal = path.view === 'portal'
+  const account = useAccount(token, !portal)
   const endpoint = portal ? '/api/portal' : '/api/state'
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [busy, setBusy] = useState(false),
@@ -320,7 +323,11 @@ function Workspace({
       const account = (await demoAccounts('staff')).find((x) => x.id === next)
       if (!account) throw Error()
       enter(await login('staff', account.email, account.password))
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.name === 'Challenge') {
+        setError('This account requires two-factor authentication. Sign out and sign in with your code.')
+        return
+      }
       setError('This demo seat is unavailable. Refresh and try again.')
     } finally {
       lock.current = false
@@ -370,7 +377,8 @@ function Workspace({
     )
   const { state, rev } = snapshot
   const me = state.members.find((x) => x.id === member)
-  const can = (target: View) => (portal ? target === 'portal' : !!me && allowed(me.role, target))
+  const can = (target: View) =>
+    portal ? target === 'portal' : !!me && (target === 'account' || allowed(me.role, target))
   const director = can('settings')
   const onboarding = view === 'people' && (id === 'onboarding' || id.startsWith('onboarding-'))
   const authorised = can(view)
@@ -679,7 +687,12 @@ function Workspace({
                 </div>
               )}
             </div>
-            <ThemeToggle />
+            <ThemeToggle
+              key={account.data?.profile.theme}
+              onTheme={(theme) =>
+                account.change('save', { profile: { ...account.data?.profile, theme } })
+              }
+            />
             <span className="ws-demo">{busy ? 'Saving…' : 'Demo'}</span>
             {can('ecosystem') && (
               <a
@@ -699,7 +712,7 @@ function Workspace({
                 aria-label={'Inbox, ' + unread + ' unread'}
               >
                 <Bell size={18} />
-                {unread > 0 && <i />}
+                {unread > 0 && account.data?.profile.badge !== 'off' && <i />}
               </a>
             )}
             <button
@@ -712,31 +725,13 @@ function Workspace({
             >
               <RefreshCw size={17} />
             </button>
-            <label className="ws-person" title={'Switch demonstration role · ' + me.role}>
-              <span>
-                {me.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .join('')}
-              </span>
-              <span className="ws-me">
-                {me.name}
-                <small>{me.role}</small>
-              </span>
-              <ChevronDown size={14} />
-              <select
-                aria-label="View as team member"
-                value={me.id}
-                disabled={busy}
-                onChange={(e) => switchMember(e.target.value)}
-              >
-                {state.members.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.role} · {x.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <AccountMenu
+              me={me}
+              account={account}
+              members={state.members}
+              busy={busy}
+              switchMember={switchMember}
+            />
             <button
               className="ws-signout"
               data-tip="Sign out"
@@ -769,6 +764,8 @@ function Workspace({
           )}
           {!authorised ? (
             <AccessDenied role={me.role} title={title} />
+          ) : view === 'account' ? (
+            <AccountPage account={account} id={id} me={me} logout={() => switchMember('')} />
           ) : view === 'overview' ? (
             director ? (
               <Dashboard {...props} />

@@ -18,6 +18,7 @@ test('staff selection scopes dashboards, navigation, search and direct links', a
     ['m7', 'My assignments', 'mine', 'projects'],
   ] as const
   for (const [id, heading, granted, forbidden] of scenarios) {
+    await page.getByRole('button', { name: /Account menu for/ }).click()
     await switcher.selectOption(id)
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     await expect(nav.locator('a[href="#' + granted + '"]')).toHaveCount(1)
@@ -44,6 +45,7 @@ test('staff selection scopes dashboards, navigation, search and direct links', a
   await item.getByLabel('Blocker').fill('')
   await item.getByRole('button', { name: 'Save update' }).click()
   await expect(page.getByRole('status')).toHaveText('Assignment updated')
+  await page.getByRole('button', { name: /Account menu for/ }).click()
   await switcher.selectOption('m1')
   await expect(page.getByRole('heading', { name: 'Active workflow pipelines' })).toBeVisible()
 })
@@ -58,11 +60,13 @@ test('the director can inspect access and assign a role on mobile', async ({ pag
   await role.selectOption('Marketing Officer')
   await expect(role).toHaveValue('Marketing Officer')
   const selector = page.getByLabel('View as team member')
+  await page.getByRole('button', { name: /Account menu for/ }).click()
   await selector.selectOption('m7')
   await expect(page.getByRole('heading', { name: 'Publishing and campaigns' })).toBeVisible()
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: /Account menu for/ }).click()
   await selector.selectOption('m1')
   await expect(page.getByRole('heading', { name: 'Active workflow pipelines' })).toBeVisible()
   await page.goto('/office/#settings')

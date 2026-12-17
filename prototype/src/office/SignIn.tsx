@@ -39,12 +39,17 @@ export async function demoAccounts(scope: Scope): Promise<Seat[]> {
   if (!response.ok) throw Error('Demo accounts unavailable. Please try again.')
   return (await response.json()).accounts
 }
-export async function login(scope: Scope, email: string, password: string): Promise<Session> {
+export async function login(scope: Scope, email: string, password: string, otp = ''): Promise<Session> {
   const response = await fetch('/api/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scope, email, password }),
+    body: JSON.stringify({ scope, email, password, code: otp }),
   })
+  if ([428, 422, 429].includes(response.status)) {
+    const e = Error((await response.json()).error)
+    e.name = 'Challenge'
+    throw e
+  }
   if (!response.ok)
     throw Error(
       response.status === 401
@@ -53,10 +58,14 @@ export async function login(scope: Scope, email: string, password: string): Prom
     )
   return await response.json()
 }
-export function ThemeToggle() {
+export function ThemeToggle({ onTheme }: { onTheme?: (theme: string) => void } = {}) {
   const [dark, set] = useState(document.documentElement.dataset.theme === 'dark')
   function toggle() {
     const theme = dark ? 'light' : 'dark'
+    if (onTheme) {
+      onTheme(theme)
+      return
+    }
     document.documentElement.dataset.theme = theme
     try {
       localStorage.setItem('ew-theme-v2', theme)
@@ -76,6 +85,8 @@ export function ThemeToggle() {
   )
 }
 export function SignIn({ scope, enter }: { scope: Scope; enter: (s: Session) => void }) {
+  const [otp, setOtp] = useState(''),
+    [challenge, ask] = useState(false)
   const client = scope === 'client'
   const [email, address] = useState(''),
     [password, code] = useState(''),
@@ -99,6 +110,10 @@ export function SignIn({ scope, enter }: { scope: Scope; enter: (s: Session) => 
       live = false
     }
   }, [scope, retry])
+  useEffect(() => {
+    setOtp('')
+    ask(false)
+  }, [email, password])
   const seat = accounts.find((a) => a.id === selected)
   return (
     <main className={'ew-signin ' + (client ? 'ew-client-login' : '')}>
@@ -140,8 +155,12 @@ export function SignIn({ scope, enter }: { scope: Scope; enter: (s: Session) => 
             wait(true)
             report('')
             try {
-              enter(await login(scope, email, password))
+              enter(await login(scope, email, password, otp))
             } catch (err) {
+              if (err instanceof Error && err.name === 'Challenge') {
+                ask(true)
+                setOtp('')
+              }
               report(err instanceof Error ? err.message : 'Sign-in unavailable.')
               wait(false)
             }
@@ -193,6 +212,18 @@ export function SignIn({ scope, enter }: { scope: Scope; enter: (s: Session) => 
               {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          {challenge && (
+            <label>
+              Authenticator code or recovery key
+              <input
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+              />
+            </label>
+          )}
           {error && (
             <p className="ew-access-error" role="alert">
               {error}

@@ -21,7 +21,22 @@ const update = db.prepare('UPDATE workspace SET rev=rev+1,payload=? WHERE id=1 A
 db.exec(
   'CREATE TABLE IF NOT EXISTS demo_session (token TEXT PRIMARY KEY, scope TEXT NOT NULL, subject TEXT NOT NULL, expires INTEGER NOT NULL)',
 )
+db.exec('CREATE TABLE IF NOT EXISTS user_account(subject TEXT PRIMARY KEY,data TEXT NOT NULL)')
 const store = {
+  accountRead(id) {
+    return db.prepare('SELECT data FROM user_account WHERE subject=?').get(id)?.data
+  },
+  accountSave(id, old, data) {
+    return (
+      (old
+        ? db.prepare('UPDATE user_account SET data=? WHERE subject=? AND data=?').run(data, id, old)
+        : db.prepare('INSERT OR IGNORE INTO user_account(subject,data) VALUES(?,?)').run(id, data)
+      ).changes === 1
+    )
+  },
+  revokeOthers(id, key) {
+    db.prepare("DELETE FROM demo_session WHERE scope='staff' AND subject=? AND token<>?").run(id, key)
+  },
   sessions: {
     async get(token) {
       return db.prepare('SELECT scope,subject AS id,expires FROM demo_session WHERE token=?').get(token)

@@ -96,7 +96,9 @@ const empty: Content = {
   icon: 'layers',
 }
 const timestamp = (at: string) =>
-  new Date(at).toLocaleString('en-GB', {
+  new Date(at).toLocaleString(document.documentElement.dataset.region || 'en-GB', {
+    timeZone: document.documentElement.dataset.zone,
+    hour12: document.documentElement.dataset.clock === '12',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
