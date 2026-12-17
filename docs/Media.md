@@ -1,6 +1,6 @@
 # Shared media management
 
-**Status** — Planned Laravel module. The starter already saves private profile photos. It does not yet include the shared library UI. Implement this module immediately after identity and access. The [dictionary](database/10-shared-media-library.md), [assets registry](database/01-access-and-governance.md#assets), [design SQL](database/proposed.sql) and [database checks](database/checks.sql) define the baseline.
+**Status** — The [first working slice](../app/Modules/Media) implements private library browsing, nested folder creation and active owner checks. Run `php artisan media:demo your-email@example.com` for an existing verified local user, then open Media. Private profile photos remain separate. Shared file uploads, the picker and delegated access are planned after identity and access. The [dictionary](database/10-shared-media-library.md), [assets registry](database/01-access-and-governance.md#assets), [design SQL](database/proposed.sql) and [database checks](database/checks.sql) define the baseline.
 
 ## One library experience
 
@@ -89,4 +89,4 @@ erDiagram
 | M6 | Portal sharing, HR and finance | Expired, cross-project and over-limit links fail. A CMS editor cannot republish a payslip or CV |
 | M7 | Audit, retention, restoration and operations | A hold blocks purge. Restoring a folder rechecks permissions. Scheduled jobs reconcile orphaned objects and quotas |
 
-Only database constraint checks are currently executable for these proposals. The authorization, UI, processing and lifecycle acceptance tests above are planned work.
+Current tests cover the owner-only folder workflow, invalid names, conflicting siblings, revoked access and isolation. The wider grants, processing, picker and lifecycle scenarios above remain planned.

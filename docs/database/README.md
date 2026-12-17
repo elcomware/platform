@@ -1,6 +1,6 @@
 # Elcomware Workspace database guide
 
-This is the review baseline for a Laravel modular monolith. The [starter migrations](../../database/migrations) install 12 tables, excluding Laravel’s migration ledger. The [design SQL](proposed.sql) adds 153 candidate tables to a disposable copy only. No application route depends on those proposals. Review each domain before promoting it to migrations.
+This is the review baseline for a Laravel modular monolith. The [core migrations](../../database/migrations) install 12 tables and the [Media migration](../../app/Modules/Media/Infrastructure/Database/Migrations) installs 2 more. That makes 14 tables excluding Laravel’s migration ledger. The [design SQL](proposed.sql) adds 151 candidate tables to a disposable copy only. No application route depends on those proposals. Review each domain before promoting it to migrations.
 
 | Module | Tables | Fields | Foreign keys |
 |---|---:|---:|---:|

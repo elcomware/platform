@@ -49,6 +49,9 @@ jobs:
           DB_HOST: 127.0.0.1
           CACHE_STORE: array
         run: |
+          vendor/bin/pest tests/Feature/Workspace/Media
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           PGPASSWORD=test psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d workspace_ci -f docs/database/proposed.sql -f docs/database/checks.sql
     services:
