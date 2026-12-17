@@ -83,12 +83,15 @@ export function Units(p: PanelProps) {
     me = state.members.find((m) => m.id === member)!
   const director = me.role === 'Executive Director'
   const name = (id: string) => state.members.find((m) => m.id === id)?.name || 'Unassigned'
-  const [unit, setUnit] = useState(() => (desks.some((d) => d[0] === p.id) ? p.id : unitName(me.role)))
-  const [year, chooseYear] = useState(today().slice(0, 4))
+  const linked = state.unitWork?.find((r) => r.id === p.id)
+  const [unit, setUnit] = useState(
+    () => linked?.unit ?? (desks.some((d) => d[0] === p.id) ? p.id : unitName(me.role)),
+  )
+  const [year, chooseYear] = useState(linked?.year ?? today().slice(0, 4))
   const desk = desks.find((d) => d[0] === unit)!
   const owner = state.members.find((m) => m.role === desk[2])?.id ?? member
   const [edit, setEdit] = useState<UnitWork>()
-  const [detail, setDetail] = useState('')
+  const [detail, setDetail] = useState(linked?.id ?? '')
   const [reason, remark] = useState('')
   const rows = state.unitWork ?? [],
     plan = planning(state)
@@ -100,13 +103,13 @@ export function Units(p: PanelProps) {
   const [pending, waiting] = useState(false)
   const canCreate = director || (me.role !== 'Volunteer' && unitName(me.role) === unit)
   function create(goal = '') {
-    const obj = available.find((g) => g.id === goal)
+    const obj = available.find((g) => g.id === goal) ?? available.find((g) => g.unit === unit)
     setEdit({
       id: uid(),
       unit,
       owner,
       year,
-      goal: goal || available[0]?.id || '',
+      goal: obj?.id ?? '',
       title: obj?.annual.find((a) => a.year === +year)?.task ?? '',
       kind: desk[3],
       status: 'Planned',
@@ -278,7 +281,18 @@ export function Units(p: PanelProps) {
           </label>
           <label>
             Strategic objective
-            <select required value={edit.goal} onChange={(e) => patch({ goal: e.target.value })}>
+            <select
+              required
+              value={edit.goal}
+              onChange={(e) => {
+                const goal = available.find((g) => g.id === e.target.value)
+                const objective = goal?.annual.find((a) => a.year === +year)
+                patch({
+                  goal: e.target.value,
+                  ...(objective && goal ? { metric: goal.measure, target: objective.target } : {}),
+                })
+              }}
+            >
               <option value="">Choose an annual objective</option>
               {available.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -396,6 +410,7 @@ export function Units(p: PanelProps) {
         <section className="suite-card">
           <div className="suite-head">
             <h2>{current.title}</h2>
+            <span className="suite-pill">{current.status}</span>
             <button className="suite-btn" onClick={() => setDetail('')}>
               Close details
             </button>
@@ -452,7 +467,10 @@ export function Units(p: PanelProps) {
                 Mark complete
               </button>
             )}
-            <button className="suite-btn" onClick={() => go('strategy', current.goal)}>
+            <button
+              className="suite-btn"
+              onClick={() => go('strategy', current.goal + '~' + current.year)}
+            >
               View objective
             </button>
             {current.project && allowed(me.role, 'projects') && (
@@ -481,7 +499,7 @@ export function Units(p: PanelProps) {
                 {g.measure} · {g.actual ?? '—'} / {g.target} {g.symbol}
               </p>
               <div className="suite-row" style={{ marginTop: 13 }}>
-                <button className="suite-btn" onClick={() => go('strategy', g.id)}>
+                <button className="suite-btn" onClick={() => go('strategy', g.id + '~' + year)}>
                   Review results
                 </button>
                 {canCreate && (
@@ -516,7 +534,7 @@ export function Units(p: PanelProps) {
         ]}
         actions={(r) => [
           { label: 'View & follow up', run: () => show(r) },
-          { label: 'Open objective', run: () => go('strategy', r.goal) },
+          { label: 'Open objective', run: () => go('strategy', r.goal + '~' + r.year) },
           ...(mayEdit(me, r) && !['For review', 'Complete', 'Approved'].includes(r.status)
             ? [
                 {

@@ -6,18 +6,18 @@ A school family enters an application online. At reception, a staff member retyp
 
 This repository contains a working prototype of the public website and the team workspace. A visitor can explore an example, combine offers and submit a brief. The team can follow up, price the work, open a project and share a version for client review. Editors can publish page layouts, menus, articles and offers. The visitor language selector includes English, French and right-to-left Arabic.
 
-[Try the complete workflow](docs/Prototype-Walkthrough.md) · [Review the scope](docs/Delivery.md) · [Read the 12-sprint plan](docs/Scrum-Plan.md)
+[Tour the operations demo](docs/Operations-Demo.md) · [Try the complete workflow](docs/Prototype-Walkthrough.md) · [Review the scope](docs/Delivery.md) · [Read the 12-sprint plan](docs/Scrum-Plan.md)
 
 ## Explore the connected system
 
-The public menu groups nine offers by the work a visitor needs. An organisation can request training on its existing equipment, commission software from its own brief or start by clarifying its identity. Open an offer for preparation, handover, follow-up and indicative pricing. The service planner lets visitors compare options and request an estimate. Selected offers carry through to the brief, CRM and draft proposal. Use **Workspace** for the client portal or team sign-in screen. Choose a demonstration role to enter the team workspace. Sign out to try another role. This is a prototype permission exercise and provides no real account security.
+The public menu groups nine offers by the work a visitor needs. An organisation can request training on its existing equipment, commission software from its own brief or start by clarifying its identity. Open an offer for preparation, handover, follow-up and indicative pricing. The service planner lets visitors compare options and request an estimate. Selected offers carry through to the brief, CRM and draft proposal. Use **Workspace** for the client portal or team sign-in screen. Choose a member or client project under **Demo accounts** to fill both fields, then choose **Sign in**. Sign out to try another role. This is a prototype permission exercise and provides no real account security.
 
 ## Explore the updated prototype
 
 - [Home](http://127.0.0.1:4328/en/) keeps the opening actions, story, service choices, free tools, recent journal articles and a project invitation before the footer. The [portfolio](http://127.0.0.1:4328/en/work/) and [planner](http://127.0.0.1:4328/en/pricing/) have their own pages. Older bookmarks still work.
 - [Studio journal](http://127.0.0.1:4328/en/insights/) is the dated article feed. [Resources](http://127.0.0.1:4328/en/resources/) holds a two-page PDF guide, two fillable PDF worksheets and two editable Word files with English, French and Arabic editions. Add another publication through the Page builder using an included file or a public HTTPS link.
 - Use the [letterhead designer](http://127.0.0.1:4328/en/letterhead/) to preview a layout locally and print to PDF. Try [identity discovery](http://127.0.0.1:4328/en/discover/) for a proposed plan. Use the [workflow planner](http://127.0.0.1:4328/en/develop/) to find a bottleneck or [check launch readiness](http://127.0.0.1:4328/en/deploy/). Download the result, print it or take the plan and selected offers into the project form. Only a submitted enquiry is sent to the demonstration CRM. There is no outgoing mail service.
-- Choose **Executive Director** in [Team workspace](http://127.0.0.1:4328/office/). [Settings](http://127.0.0.1:4328/office/#settings) and [Menu builder](http://127.0.0.1:4328/office/#menus) share the same public contact details. Replace bracketed placeholders and the sample phone and email, or clear fields to hide them. Check draft changes and publish to update the site. Business documents use the published details.
+- Sign in as **Executive Director** in [Team workspace](http://127.0.0.1:4328/office/). [Settings](http://127.0.0.1:4328/office/#settings) and [Menu builder](http://127.0.0.1:4328/office/#menus) share the same public contact details. Replace bracketed placeholders and the sample phone and email, or clear fields to hide them. Check draft changes and publish to update the site. Business documents use the published details.
 
 
 On the dashboard, select **Ecosystem** to explore the [system map](http://127.0.0.1:4328/office/#ecosystem) and [interactive client journey](http://127.0.0.1:4328/office/#ecosystem/journey). Select an enquiry to see its actual linked records. Start with Cedar Bridge Academy for a project with an open review. The [client portal](http://127.0.0.1:4328/office/#portal) lets you test the review and support experience.
@@ -28,7 +28,7 @@ The map presents a production proposal for Next.js and Payload, a secure client 
 
 Open **Publishing** in the sidebar. Use **Website CMS** for shared entries and their images and icons, **Page builder** for section layouts, **Menu builder** for header and footer links, and **Locale builder** for regional settings, translations and preview. Each tool separates private drafts from published changes. Languages added by an editor use English or French as the source until translated.
 
-To exercise role permissions, use the staff selector and follow the [seven-role walkthrough](docs/Delivery.md). The API enforces the selected profile’s record and write permissions in this private demo. The selector is for testing. Production must establish the member from a trusted login.
+To exercise role permissions, sign in with a demo account and follow the [role walkthrough](docs/Delivery.md). The API checks records and changes against the session. Anyone with access can select an example account. Keep the demo private.
 
 ## Run on Windows
 
@@ -57,7 +57,7 @@ After building, you can also start the same server with `Start-Preview.cmd` at t
 
 ## Data and access
 
-The local demo saves changes in `prototype/.local/studio.sqlite`. A separately hosted owner-only preview uses its own D1 database. Changes stay in the environment where you make them. Neither environment sends real email, posts to external services or creates client logins. The team member selector and client preview simulate different viewpoints within one workspace.
+The local demo saves changes in `prototype/.local/studio.sqlite`. A separately hosted owner-only preview uses its own D1 database. Changes stay in the environment where you make them. The demo has separate team and client sign-ins. Neither environment sends real email or posts to external services.
 
 Keep this prototype private when running it. The source is public. Never commit databases, credentials, customer data or confidential material. Example prices in FCFA are planning figures. Project examples and generated scenes are illustrative. Founder details and final commercial terms await confirmation.
 

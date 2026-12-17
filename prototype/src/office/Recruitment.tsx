@@ -668,7 +668,12 @@ function ReviewCandidate({
             </label>
             <label>
               Internal reason
-              <input name="reason" required defaultValue={c.decision} />
+              <input
+                name="reason"
+                disabled={decision === 'Offer' && !!stage}
+                required
+                defaultValue={c.decision}
+              />
             </label>
             {decision === 'Offer' && !stage && (
               <>
@@ -698,6 +703,7 @@ function ReviewCandidate({
               <textarea
                 rows={6}
                 value={message ?? template}
+                disabled={decision === 'Offer' && !!stage}
                 required
                 onChange={(e) => setMessage(e.target.value)}
               />

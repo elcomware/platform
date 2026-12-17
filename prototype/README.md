@@ -48,11 +48,14 @@ The hosted owner-only preview uses a separate D1 store. The demo has one workspa
 | --- | --- |
 | `GET /api/public` | Returns the published fields used on the site, omitting drafts and office records |
 | `POST /api/brief` | Validates the brief and creates the enquiry, initial conversation and activity. Retrying with the same brief identifier reuses the enquiry |
+| `GET /api/accounts?scope=staff` | Lists demo accounts for sign-in. Use `scope=client` for project accounts |
+| `POST /api/login` | Checks demo details and opens a scoped session |
+| `POST /api/logout` | Ends the session |
 | `GET /api/state` | Returns the office state and current revision |
 | `PUT /api/state` | Validates a workspace update against its expected revision |
 | `POST /api/reset` | Replaces the current demo state with the initial records |
 
-Staff endpoints require an explicit `X-Demo-Member` header. The server looks up the saved role and filters records and changes. This selector is intentionally available to the owner for testing. Replace it with a trusted identity before any external release. No real users should be enrolled here.
+Staff requests use the `X-Workspace-Session` header. The server checks the session and filters records and changes by role. Anyone with demo access can select an example account. Replace demo sign-in with trusted identity verification before any external release.
 
 CMS source copy is English and French. Arabic and additional locales use phrase dictionaries with source-text fallback. Changing source phrases requires a translation review. Public layouts, language selection and custom navigation load published changes from the API after JavaScript starts. The static fallback retains the built-in content. The legacy concept comparison pages are kept out of public navigation and the layout editor.
 

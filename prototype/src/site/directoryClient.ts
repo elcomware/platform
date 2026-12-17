@@ -22,7 +22,7 @@ theme.addEventListener('click', () => {
   html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark'
   sync()
   try {
-    localStorage.setItem('ew-theme', html.dataset.theme)
+    localStorage.setItem('ew-theme-v2', html.dataset.theme)
   } catch {}
 })
 window.addEventListener('scroll', sync, { passive: true })

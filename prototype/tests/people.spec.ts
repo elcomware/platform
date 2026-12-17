@@ -35,11 +35,16 @@ test('a mobile applicant reaches People, a signed contract and the Finance appro
     await desk.locator('[name=notes]').fill('Clearly explained the revised process.')
     await press('Save interview and advance')
   }
+  // The final interview is persisted before the panel can record a decision.
+  // Wait for the new form to replace the previous interview's controls.
+  await expect(desk.getByLabel('Monthly base in FCFA')).toBeVisible()
   await desk.getByLabel('Internal reason').fill('Panel recommendation')
   await desk.getByLabel('Monthly base in FCFA').fill('185000')
   await desk.getByLabel('Proposed start').fill(new Date().toISOString().slice(0, 10))
   await desk.getByLabel('Offer terms').fill('Full time, role based in Lomé.')
+  await expect(desk.getByLabel('Internal reason')).toHaveValue('Panel recommendation')
   await press('Save decision')
+  await expect(desk.getByRole('heading', { name: 'Accepted offer' })).toBeVisible()
   await desk.getByLabel('Candidate acceptance recorded').check()
   await press('Convert to employee')
   await press('Edit contract')

@@ -1,3 +1,4 @@
+import { firstPlan } from './strategy.mjs'
 export const desks = [
   [
     'Executive',
@@ -145,7 +146,12 @@ export function unitWrite(before, s, m, next) {
     const prev = old.get(r.id)
     if (JSON.stringify(r) === JSON.stringify(prev)) continue
     if (!prev) {
-      if (m.role === 'Volunteer' || r.unit !== unitName(m.role) || r.status !== 'Planned') return false
+      if (
+        m.role === 'Volunteer' ||
+        (m.role !== 'Executive Director' && r.unit !== unitName(m.role)) ||
+        r.status !== 'Planned'
+      )
+        return false
     } else {
       if (prev.status === 'Complete' || prev.unit !== r.unit) return false
       if (prev.status === 'For review') {
@@ -165,6 +171,25 @@ export function unitWrite(before, s, m, next) {
       )
         return false
     }
+    if (prev?.status === 'Approved' || r.status === 'For review') {
+      if (!prev || !r.evidence.trim()) return false
+      for (const key of Object.keys(prev))
+        if (!['status', 'trail'].includes(key) && prev[key] !== r[key]) return false
+    }
+    if (
+      !s.members.some((x) => x.id === r.owner) ||
+      !r.note.trim() ||
+      !r.metric.trim() ||
+      r.due.slice(0, 4) !== r.year ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(r.due)
+    )
+      return false
+    if (
+      !(s.strategy ?? firstPlan()).goals.some(
+        (g) => g.id === r.goal && g.annual.some((a) => String(a.year) === r.year),
+      )
+    )
+      return false
     const last = r.trail[0]
     if (
       !last ||

@@ -170,7 +170,7 @@ export function DataTable<T extends { id: string }>({
   const [sort, order] = useState<{ key: string; dir: 1 | -1 } | null>(null)
   const [size, resize] = useState(pageSize),
     [cursor, goto] = useState(1),
-    [jump, enter] = useState('')
+    [jump, enter] = useState<string | null>(null)
   const [checked, tick] = useState<Set<string>>(new Set()),
     [menu, setMenu] = useState<{ id: string; anchor: HTMLButtonElement } | null>(null)
   const terms = norm(query).split(/\s+/).filter(Boolean)
@@ -215,7 +215,7 @@ export function DataTable<T extends { id: string }>({
     tick(next)
   }
   function go(n: number) {
-    enter('')
+    enter(null)
     goto(Math.max(1, Math.min(pages, Math.floor(n) || 1)))
   }
   function reset() {
@@ -484,13 +484,15 @@ export function DataTable<T extends { id: string }>({
               max={pages}
               aria-label="Go to page"
               placeholder={String(page)}
-              value={jump || String(page)}
+              value={jump ?? String(page)}
               onChange={(e) => enter(e.target.value)}
               onFocus={(e) => e.target.select()}
               onBlur={() => {
                 if (jump) go(Number(jump))
+                else enter(null)
               }}
               onKeyDown={(e) => {
+                if (e.key === 'Escape') enter(null)
                 if (e.key === 'Enter') {
                   e.preventDefault()
                   go(Math.floor(Number(jump) || page))

@@ -294,7 +294,8 @@ export function authorisedState(before, submitted, member, note) {
     if (
       !submitted.members.some((m) => m.id === id && m.role === director) ||
       !submitted.members.some((m) => m.id === before.members[0].id && m.role === director) ||
-      !submitted.members.every((m) => roleNames.includes(m.role))
+      !submitted.members.every((m) => roleNames.includes(m.role)) ||
+      !unitWrite(before, submitted, member, {})
     )
       return null
     return submitted

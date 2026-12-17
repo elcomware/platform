@@ -36,7 +36,7 @@ Open a [showcase](http://127.0.0.1:4328/en/work/) and a [Studio journal article]
 
 ## 2. Publish a change and verify the result
 
-1. Open [the office](http://127.0.0.1:4328/office/#overview) in the second tab. Choose **Executive Director** and **Sign in to demo**. Go to [the content editor](http://127.0.0.1:4328/office/#cms), open the homepage entry and edit its English summary. Switch to French and edit the counterpart.
+1. Open [the office](http://127.0.0.1:4328/office/#overview) in the second tab. Choose **Executive Director** under **Demo accounts** and click **Sign in**. Go to [the content editor](http://127.0.0.1:4328/office/#cms), open the homepage entry and edit its English summary. Switch to French and edit the counterpart.
 2. Choose **Save draft**. Return to the visitor tab. The earlier public copy should remain. Preview your changes in the editor.
 3. Choose **Publish**. Return to both language versions of the homepage and check the new text. Allow a few seconds for the public view to refresh. If needed, reload the page.
 4. Open **Previous versions** in the editor. Restoring an earlier publication loads it into the editor. Publish again to make the restored copy visible.
@@ -91,7 +91,7 @@ In [Projects](http://127.0.0.1:4328/office/#projects), open the school project. 
 4. Send a sample message in the project conversation. Find it in the team inbox. Then choose **Revoke access** on the overview and check that the client preview closes.
 5. Complete the remaining tasks and resolve outstanding changes. Advance the project through **Develop** and **Deploy**, record the handover notes and choose **Confirm handover**.
 
-For a shorter demo, the initial [client preview](http://127.0.0.1:4328/office/#client) includes an admissions example. Client mode is a visual simulation inside the owner’s workspace. Separate customer accounts and enforced access boundaries require production work.
+The staff preview at `/office/#client` includes an admissions example. To test client access separately, open `/office/#portal`, select a project under **Demo accounts** and sign in. The [operations tour](Operations-Demo.md) includes an invalid password test.
 
 ## 7. Explore the dashboard and portal
 

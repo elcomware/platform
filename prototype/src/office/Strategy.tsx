@@ -198,10 +198,13 @@ export function Strategy(props: PanelProps) {
   const admin = ['Strategy Officer', 'Executive Director'].includes(me?.role ?? '')
   const moneyAccess = admin || ['Sales Officer', 'Revenue Officer'].includes(me?.role ?? '')
   const s = planning(state)
-  const linkedGoal = s.goals.find((g) => g.id === props.id)
+  const [targetGoal, targetYear] = (props.id ?? '').split('~')
+  const linkedGoal = s.goals.find((g) => g.id === targetGoal)
   const [planId, setPlan] = useState(linkedGoal?.planId ?? viewPlan(s).id)
   const p = s.plans.find((x) => x.id === planId) ?? viewPlan(s)
-  const [year, setYear] = useState(thisYear(p))
+  const [year, setYear] = useState(
+    linkedGoal?.annual.find((a) => a.year === +targetYear)?.year ?? thisYear(p),
+  )
   const [tab, setTab] = useState(linkedGoal ? 'Measurements' : 'Scorecard')
   const [edit, setEdit] = useState('')
   const [unit, setUnit] = useState('')
@@ -212,6 +215,7 @@ export function Strategy(props: PanelProps) {
   const all = s.goals.filter((g) => g.planId === p.id).map((g) => annualResult(g, s, year))
   const rows = all.filter((g) => !unit || unit === g.unit)
   const row = rows.find((g) => g.id === selection) ?? rows.find((g) => g.owner === member) ?? rows[0]
+  const actions = (state.unitWork ?? []).filter((w) => w.year === String(year) && w.goal === row?.id)
   const goal = all.find((g) => g.id === edit)
   const person = (id: string) => state.members.find((m) => m.id === id)?.name ?? 'Unassigned'
   const note = (change: (a: StrategyState) => void, message: string) =>
@@ -863,6 +867,32 @@ export function Strategy(props: PanelProps) {
                     <p className="suite-card">The reporting lead and strategy team can enter results.</p>
                   )}
                 </div>
+                {actions.length > 0 && (
+                  <DataTable
+                    title="Work linked to this objective"
+                    rows={actions}
+                    columns={[
+                      { key: 'title', label: 'Action', value: (r) => r.title },
+                      { key: 'unit', label: 'Unit', value: (r) => r.unit, filter: true },
+                      { key: 'owner', label: 'Lead', value: (r) => person(r.owner) },
+                      { key: 'due', label: 'Due', value: (r) => r.due },
+                      {
+                        key: 'actual',
+                        label: 'Recorded',
+                        value: (r) => r.actual,
+                        render: (r) => (
+                          <span>
+                            {number(r.actual)} / {number(r.target)} · {r.metric}
+                          </span>
+                        ),
+                      },
+                      { key: 'status', label: 'Status', value: (r) => r.status, filter: true },
+                    ]}
+                    actions={(r) => [
+                      { label: 'View evidence and decisions', run: () => go('units', r.id) },
+                    ]}
+                  />
+                )}
                 <DataTable
                   title="Measurement log"
                   rows={[...row.records].reverse()}

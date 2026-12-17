@@ -24,13 +24,16 @@ test('the theme starts light even on dark devices and remembers an explicit swit
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
+  await page.addInitScript(() => localStorage.setItem('ew-theme', 'dark'))
   await page.goto('/en/')
   const root = page.locator('html')
   const theme = page.locator('#theme')
   await expect(root).toHaveAttribute('data-theme', 'light')
   await theme.click()
   await expect(root).toHaveAttribute('data-theme', 'dark')
-  await page.reload()
+  await page.goto('/office/#portal')
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+  await page.goto('/en/')
   await expect(root).toHaveAttribute('data-theme', 'dark')
   await theme.click()
   await expect(root).toHaveAttribute('data-theme', 'light')
