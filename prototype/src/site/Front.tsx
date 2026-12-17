@@ -12,6 +12,8 @@ import {
   Pause,
   Play,
 } from 'lucide-react'
+import { bodyHTML, hasRichMarkup } from '../office/documentMarkup'
+import '../office/RichEditor.css'
 import { Glyph } from './Glyph'
 import { ToolShowcase } from './ToolShowcase'
 import { entries, type PublicEntry } from '../office/content'
@@ -180,20 +182,53 @@ function Home({ lang, content }: PageProps) {
       icon: p!.icon || serviceIcons[i],
     })),
   ]
-  const slide = Math.max(
-    0,
-    scenes.findIndex((item) => item.id === scene),
-  )
+  const style = home.heroStyle ?? 'film'
+  const slide =
+    style === 'cover'
+      ? 0
+      : Math.max(
+          0,
+          scenes.findIndex((item) => item.id === scene),
+        )
   const current = scenes[slide]
   const hero = useRef<HTMLElement>(null)
   const [playing, setPlaying] = useState(false)
   const [onScreen, setOnScreen] = useState(false)
   const [hoveringLink, setHoveringLink] = useState(false)
-  const rotating = playing && onScreen && !hoveringLink && !opened && scenes.length > 1
+  const film = style === 'film' && slide === 0
+  const video = useRef<HTMLVideoElement>(null)
+  const [blocked, setBlocked] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const rotating =
+    !film && style !== 'cover' && playing && onScreen && !hoveringLink && !opened && scenes.length > 1
   const nextScene = scenes[(slide + 1) % scenes.length].id
-  const playLabel = playing
-    ? t('Pause slideshow', 'Mettre le diaporama en pause')
-    : t('Play slideshow', 'Lancer le diaporama')
+  const playLabel = film
+    ? playing && !blocked
+      ? t('Pause film', 'Mettre le film en pause')
+      : t('Play film', 'Lire le film')
+    : playing
+      ? t('Pause slideshow', 'Mettre le diaporama en pause')
+      : t('Play slideshow', 'Lancer le diaporama')
+  useEffect(() => {
+    setScene('home')
+  }, [style])
+  useEffect(() => {
+    const media = video.current
+    if (!media || !film || failed) return
+    let stop = false
+    if (!playing || !onScreen || opened || blocked) {
+      media.pause()
+      return
+    }
+    media.muted = true
+    media.play().catch(() => {
+      if (!stop) setBlocked(true)
+    })
+    return () => {
+      stop = true
+      media.pause()
+    }
+  }, [film, failed, playing, onScreen, opened, blocked])
   function choose(id: string) {
     setPlaying(false)
     setScene(id)
@@ -271,26 +306,50 @@ function Home({ lang, content }: PageProps) {
     <>
       <section
         ref={hero}
-        className={'fr-cover fr-scene-' + slide}
+        className={'fr-cover fr-scene-' + slide + (style === 'split' ? '' : ' fr-wide')}
+        data-presentation={style}
+        style={{ '--film-shade': (home.heroShade ?? 64) / 100 } as React.CSSProperties}
         aria-label={t('Our studio', 'Le studio')}
         data-rotating={rotating}
         onFocusCapture={(event) => {
           if (
-            event.target instanceof HTMLAnchorElement ||
-            (event.target.matches(':focus-visible') && !event.target.closest('.fr-play'))
+            !film &&
+            (event.target instanceof HTMLAnchorElement ||
+              (event.target.matches(':focus-visible') && !event.target.closest('.fr-play')))
           )
             setPlaying(false)
         }}
       >
-        {scenes.map(({ id, image }, index) => (
-          <div
-            className={'fr-art art-' + image + (index === slide ? ' is-current' : '')}
-            key={id}
-            aria-hidden="true"
-          >
-            <Pic name={image} priority={index === 0} alt="" />
+        {film ? (
+          <div aria-hidden="true" className="fr-film">
+            <img fetchPriority="high" alt="" src="/images/elcomware-film.webp" />
+            {!failed && (
+              <video
+                ref={video}
+                aria-hidden="true"
+                muted
+                playsInline
+                loop
+                poster="/images/elcomware-film.webp"
+                preload="none"
+                onError={() => setFailed(true)}
+              >
+                <source src="/images/elcomware.mp4" type="video/mp4" />
+                <source src="/images/elcomware.webm" type="video/webm" />
+              </video>
+            )}
           </div>
-        ))}
+        ) : (
+          scenes.map(({ id, image }, index) => (
+            <div
+              className={'fr-art art-' + image + (index === slide ? ' is-current' : '')}
+              key={id}
+              aria-hidden="true"
+            >
+              <Pic name={image} priority={index === 0} alt="" />
+            </div>
+          ))
+        )}
         <div className="fr-inner wrap">
           <div className="fr-lead" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
             <p className="eyebrow">{current.eyebrow}</p>
@@ -315,7 +374,7 @@ function Home({ lang, content }: PageProps) {
               </a>
             </div>
           </div>
-          <div className="fr-controls" hidden={scenes.length < 2}>
+          <div className="fr-controls" hidden={style === 'cover' || (!film && scenes.length < 2)}>
             <div
               className="fr-pager"
               onKeyDown={(event) => {
@@ -346,15 +405,20 @@ function Home({ lang, content }: PageProps) {
                 <Glyph name={current.icon} size={17} />
                 {current.label}
               </span>
-              <button
-                type="button"
-                className="fr-play"
-                title={playLabel}
-                aria-label={playLabel}
-                onClick={() => setPlaying(!playing)}
-              >
-                {playing ? <Pause size={16} /> : <Play size={16} />}
-              </button>
+              {(!film || !failed) && (
+                <button
+                  type="button"
+                  className="fr-play"
+                  title={playLabel}
+                  aria-label={playLabel}
+                  onClick={() => {
+                    setPlaying(blocked || !playing)
+                    setBlocked(false)
+                  }}
+                >
+                  {playing && !blocked ? <Pause size={16} /> : <Play size={16} />}
+                </button>
+              )}
               <button
                 aria-label={t('Previous view', 'Vue précédente')}
                 onClick={() => choose(scenes[(slide + scenes.length - 1) % scenes.length].id)}
@@ -557,9 +621,14 @@ function Home({ lang, content }: PageProps) {
               <p>
                 <b>{opened.published[lang].summary}</b>
               </p>
-              {opened.published[lang].body.split('\n\n').map((x, i) => (
-                <p key={i}>{x}</p>
-              ))}
+              {opened.kind === 'article' && hasRichMarkup(opened.published[lang].body) ? (
+                <div
+                  className="ew-prose article-body"
+                  dangerouslySetInnerHTML={{ __html: bodyHTML(opened.published[lang].body) }}
+                />
+              ) : (
+                opened.published[lang].body.split('\n\n').map((x, i) => <p key={i}>{x}</p>)
+              )}
               <div className="fr-more">
                 <a className="btn" href={brief(opened.published.service)}>
                   {t('Discuss a project', 'Parler d’un projet')}

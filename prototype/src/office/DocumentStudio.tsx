@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BookOpen,
@@ -18,10 +18,11 @@ import {
   Stamp,
   Undo2,
 } from 'lucide-react'
+import { RichEditor, RichText } from './RichEditor'
+import { plainBody, escaped } from './documentMarkup'
 import { DataTable } from './DataTable'
 import { money, now, today, uid, type PanelProps, type State } from './model'
 import {
-  blocks,
   clearIncoming,
   formats,
   markURL,
@@ -141,21 +142,7 @@ function StudioPaper({ d }: { d: Draft }) {
       </div>
       {d.recipient && <div className="ds-recipient">{d.recipient}</div>}
       <h2 dir="auto">{d.title}</h2>
-      <div className="ds-copy" dir="auto">
-        {blocks(d.body).map((r, i) =>
-          r.kind === 'heading' ? (
-            <h3 key={i}>{r.text}</h3>
-          ) : r.kind === 'page' ? (
-            <div key={i} className="ds-break">
-              Page break
-            </div>
-          ) : r.kind === 'space' ? (
-            <div key={i} className="ds-space" />
-          ) : (
-            <p key={i}>{r.text}</p>
-          ),
-        )}
-      </div>
+      <RichText value={d.body} className="ds-copy" />
       <div className="ds-signature">
         {d.closing}
         <strong>{d.signer}</strong>
@@ -175,7 +162,7 @@ function Paper({ d, tools }: { d: Draft; tools?: ReactNode }) {
       <div className="suite-head">
         <b>Live preview</b>
         <small className="suite-muted">
-          {d.body.trim().split(/\s+/).filter(Boolean).length} words · A4
+          {plainBody(d.body).trim().split(/\s+/).filter(Boolean).length} words · A4
         </small>
       </div>
       <div className="ds-desk">
@@ -265,7 +252,7 @@ function StudioSession({ state, update, member, id }: PanelProps) {
       kind,
       imported: !!input,
       title: input?.title ?? t.title,
-      body: input?.body ?? t.body,
+      body: input ? escaped(input.body) : t.body,
       closing: input ? base.closing : t.closing,
       recipient: (input?.recipient ?? '').slice(0, 500),
       email: short(input?.email ?? '').replace(/[\r\n]/g, ''),
@@ -296,7 +283,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   )
   const [busy, lock] = useState(false)
   const [templating, editTemplate] = useState(false)
-  const text = useRef<HTMLTextAreaElement>(null)
   const record = storage.records.find((r) => r.id === recordId)
   const groups = mergeOptions(state)
   const options = groups.flatMap((g) => g.rows)
@@ -308,11 +294,15 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   }
   const newBrand = (changes: Partial<Brand>) => setBrand((b) => ({ ...b, ...changes }))
   const edit = (changes: Partial<Template>) => setTemplate((t) => ({ ...t, ...changes }))
-  const resolved = (s: string) =>
-    draft.recipient.trim() ? s.replaceAll('{{recipient}}', () => draft.recipient.trim()) : s
-  const readyDraft = { ...draft, title: resolved(draft.title), body: resolved(draft.body) }
+  const resolved = (s: string, body = false) =>
+    draft.recipient.trim()
+      ? s.replaceAll('{{recipient}}', () =>
+          body ? escaped(draft.recipient.trim()) : draft.recipient.trim(),
+        )
+      : s
+  const readyDraft = { ...draft, title: resolved(draft.title), body: resolved(draft.body, true) }
   const validation =
-    !draft.title.trim() || !draft.body.trim() || !draft.date || !brandingReady(draft.brand)
+    !draft.title.trim() || !plainBody(draft.body).trim() || !draft.date || !brandingReady(draft.brand)
       ? 'Enter a subject, body, date and organisation.'
       : readyDraft.title.length > 255 || readyDraft.body.length > 24000
         ? 'Limit the title to 255 characters and the text to 24,000 characters.'
@@ -346,13 +336,16 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   }
   function applySource() {
     if (!linked || draft.imported) return
-    const fill = (s: string) =>
-      s.replace(
-        /\{\{(\w+)\}\}/g,
-        (tag, k) => (Object.hasOwn(linked.fields, k) && linked.fields[k]) || tag,
+    const fill = (s: string, body = false) =>
+      s.replace(/\{\{(\w+)\}\}/g, (tag, k) =>
+        Object.hasOwn(linked.fields, k) && linked.fields[k]
+          ? body
+            ? escaped(linked.fields[k])
+            : linked.fields[k]
+          : tag,
       )
     const title = fill(draft.title),
-      body = fill(draft.body)
+      body = fill(draft.body, true)
     if (title.length > 255 || body.length > 24000)
       return notify('This record is too long. Shorten the document before inserting it.')
     pick({
@@ -364,19 +357,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     })
     notify('Recipient and available fields inserted. Review the result before saving.')
     setSource('')
-  }
-  function insert(target: 'body' | 'template', str: string) {
-    const node = text.current
-    if (!node) return
-    const start = node.selectionStart
-    const output = node.value.slice(0, start) + str + node.value.slice(node.selectionEnd)
-    if (output.length > 24000) return
-    if (target === 'body') pick({ body: output })
-    else edit({ body: output })
-    requestAnimationFrame(() => {
-      node.focus()
-      node.setSelectionRange(start + str.length, start + str.length)
-    })
   }
   async function save(ready: boolean) {
     if (validation) return notify(validation)
@@ -424,7 +404,12 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     )
   }
   async function saveTemplate() {
-    if (!publisher || !template.name.trim() || !template.title.trim() || !template.body.trim())
+    if (
+      !publisher ||
+      !template.name.trim() ||
+      !template.title.trim() ||
+      !plainBody(template.body).trim()
+    )
       return notify('Complete the template name, subject and content first.')
     const row = { ...template, id: template.id || uid() }
     lock(true)
@@ -497,56 +482,24 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   }
   const bodyEditor = (isTemplate = false) => (
     <div className="wide">
-      <div className="ds-toolbar">
-        {['Heading', 'List item', 'Page break'].map((label, i) => (
-          <button
-            key={label}
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => insert(isTemplate ? 'template' : 'body', ['\n## ', '\n- ', '\n---\n'][i])}
-          >
-            {label}
-          </button>
-        ))}
-        <select
-          aria-label="Insert a merge field"
-          value=""
-          onChange={(e) => {
-            if (e.target.value) insert(isTemplate ? 'template' : 'body', '{{' + e.target.value + '}}')
-          }}
-        >
-          <option value="">Insert field</option>
-          {[
-            'recipient',
-            'organisation',
-            'objective',
-            'items',
-            'terms',
-            'project',
-            'progress',
-            'completed',
-            'risks',
-            'next',
-          ].map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
-      </div>
-      <label>
-        Document text
-        <textarea
-          dir="auto"
-          maxLength={24000}
-          rows={12}
-          ref={text}
-          value={isTemplate ? template.body : draft.body}
-          onChange={(e) =>
-            isTemplate ? edit({ body: e.target.value }) : pick({ body: e.target.value })
-          }
-        />
-      </label>
+      <RichEditor
+        value={isTemplate ? template.body : draft.body}
+        onChange={(body) => (isTemplate ? edit({ body }) : pick({ body }))}
+        typeface={(isTemplate ? defaultBrand(template.brandId) : draft.brand).typeface}
+        pageBreaks
+        mergeFields={[
+          'recipient',
+          'organisation',
+          'objective',
+          'items',
+          'terms',
+          'project',
+          'progress',
+          'completed',
+          'risks',
+          'next',
+        ]}
+      />
     </div>
   )
   const exports = (

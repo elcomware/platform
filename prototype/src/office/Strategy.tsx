@@ -9,10 +9,17 @@ import {
   Target,
   ArrowRight,
 } from 'lucide-react'
-import { areas, choices, firstPlan, methods, portfolio } from '../../scripts/strategy.mjs'
+import { areas, choices, firstPlan, initialPlan, methods, portfolio } from '../../scripts/strategy.mjs'
 import { DataTable } from './DataTable'
 import { money, today, uid, type PanelProps, type State } from './model'
 import { prepareDocument } from './documentBrand'
+import {
+  Stakeholders,
+  StakeholderSummary,
+  stakeRows,
+  stakeholderReport,
+  type Register,
+} from './Stakeholders'
 import './strategy.css'
 
 type Plan = { id: string; name: string; start: number; end: number; approach: string; intent: string }
@@ -49,6 +56,7 @@ export type StrategyState = {
   updates: Update[]
   positions: Position[]
   checks: Check[]
+  stakeholders?: Register
 }
 export type StrategyMetrics = {
   lines: {
@@ -61,7 +69,8 @@ export type StrategyMetrics = {
   }[]
 }
 const number = (n: number) => new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(n)
-export const planning = (s: State): StrategyState => s.strategy ?? (firstPlan() as StrategyState)
+export const planning = (s: State, who?: string): StrategyState =>
+  s.strategy ?? ((who ? initialPlan(s.members.find((m) => m.id === who)) : firstPlan()) as StrategyState)
 const yearNow = () => +today().slice(0, 4)
 const annualYears = (p: Plan) => Array.from({ length: p.end - p.start + 1 }, (_, i) => p.start + i)
 const thisYear = (p: Plan) => Math.min(Math.max(p.start, yearNow()), p.end)
@@ -103,11 +112,18 @@ function Meter({ value }: { value: number | null }) {
     </div>
   )
 }
-function Indicators({ rows }: { rows: Result[] }) {
+function Indicators({
+  rows,
+  commitments,
+}: {
+  rows: Result[]
+  commitments: ReturnType<typeof stakeRows>
+}) {
   return (
     <div className="str-indicators">
       {areas.map((area, i) => {
         const group = rows.filter((r) => r.area === area)
+        const stakes = commitments.filter((r) => r.goal.area === area)
         const logged = group.filter((r) => r.progress !== null)
         const level = logged.length ? Math.round(avg(logged.map((r) => clamp(r.progress!)))) : null
         return (
@@ -120,14 +136,12 @@ function Indicators({ rows }: { rows: Result[] }) {
             </div>
             <Meter value={level} />
             <span className="suite-muted">
-              {
-                [
-                  'Capability and wellbeing',
-                  'Reliability and delivery',
-                  'Benefit to users',
-                  'Financial sustainability',
-                ][i]
-              }
+              {['Capability and wellbeing', 'Reliability and delivery', 'Outcomes for stakeholders'][i]}
+              {stakes.length > 0 && (
+                <span className="stake-count">
+                  {stakes.filter((r) => r.status === 'Met').length} of {stakes.length} commitments met
+                </span>
+              )}
             </span>
           </div>
         )
@@ -135,10 +149,11 @@ function Indicators({ rows }: { rows: Result[] }) {
     </div>
   )
 }
-export function StrategyPulse({ state, go }: PanelProps) {
-  const plan = planning(state),
+export function StrategyPulse({ state, go, member }: PanelProps) {
+  const plan = planning(state, member),
     p = viewPlan(plan),
     year = thisYear(p)
+  const commitments = stakeRows(plan, p.id, year)
   const rows = plan.goals.filter((g) => g.planId === p.id).map((g) => annualResult(g, plan, year))
   return (
     <section className="suite suite-card str-pulse">
@@ -148,7 +163,8 @@ export function StrategyPulse({ state, go }: PanelProps) {
           Annual scorecard <ArrowRight size={15} />
         </button>
       </div>
-      <Indicators rows={rows} />
+      <Indicators rows={rows} commitments={commitments} />
+      <StakeholderSummary rows={commitments} open={() => go('strategy', 'stakeholders')} />
     </section>
   )
 }
@@ -197,7 +213,7 @@ export function Strategy(props: PanelProps) {
   const me = state.members.find((m) => m.id === member)
   const admin = ['Strategy Officer', 'Executive Director'].includes(me?.role ?? '')
   const moneyAccess = admin || ['Sales Officer', 'Revenue Officer'].includes(me?.role ?? '')
-  const s = planning(state)
+  const s = planning(state, member)
   const [targetGoal, targetYear] = (props.id ?? '').split('~')
   const linkedGoal = s.goals.find((g) => g.id === targetGoal)
   const [planId, setPlan] = useState(linkedGoal?.planId ?? viewPlan(s).id)
@@ -205,7 +221,9 @@ export function Strategy(props: PanelProps) {
   const [year, setYear] = useState(
     linkedGoal?.annual.find((a) => a.year === +targetYear)?.year ?? thisYear(p),
   )
-  const [tab, setTab] = useState(linkedGoal ? 'Measurements' : 'Scorecard')
+  const [tab, setTab] = useState(
+    linkedGoal ? 'Measurements' : targetGoal === 'stakeholders' ? 'Stakeholders' : 'Scorecard',
+  )
   const [edit, setEdit] = useState('')
   const [unit, setUnit] = useState('')
   const [warning, setWarning] = useState('')
@@ -216,11 +234,12 @@ export function Strategy(props: PanelProps) {
   const rows = all.filter((g) => !unit || unit === g.unit)
   const row = rows.find((g) => g.id === selection) ?? rows.find((g) => g.owner === member) ?? rows[0]
   const actions = (state.unitWork ?? []).filter((w) => w.year === String(year) && w.goal === row?.id)
+  const commitments = stakeRows(s, p.id, year, unit)
   const goal = all.find((g) => g.id === edit)
   const person = (id: string) => state.members.find((m) => m.id === id)?.name ?? 'Unassigned'
   const note = (change: (a: StrategyState) => void, message: string) =>
     update((d) => {
-      const a = planning(d)
+      const a = planning(d, member)
       change(a)
       d.strategy = a
     }, message)
@@ -234,6 +253,7 @@ export function Strategy(props: PanelProps) {
     setWarning('')
   }
   const section = (name: string) => {
+    if (name === 'Stakeholders') setUnit('')
     setTab(name)
     setWarning('')
     setEdit('')
@@ -403,10 +423,12 @@ export function Strategy(props: PanelProps) {
             g.symbol,
           ...g.records.map((r) => r.date + ' · ' + number(r.value) + ' · ' + r.note),
         ]),
+        ...stakeholderReport(commitments),
       ].join('\n\n'),
     })
   const tabs = [
     'Scorecard',
+    'Stakeholders',
     'Annual plans',
     'Measurements',
     ...(moneyAccess ? ['Offer performance'] : []),
@@ -475,7 +497,7 @@ export function Strategy(props: PanelProps) {
               ))}
             </select>
           </label>
-          {tab !== 'Offer performance' && (
+          {tab !== 'Offer performance' && tab !== 'Stakeholders' && (
             <label>
               Business unit
               <select value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -664,9 +686,24 @@ export function Strategy(props: PanelProps) {
         </form>
       ) : (
         <>
+          {tab === 'Stakeholders' && (
+            <Stakeholders
+              key={p.id + '-' + year}
+              year={year}
+              rows={commitments}
+              admin={admin}
+              planId={p.id}
+              member={member}
+              note={note}
+              strategy={s}
+              person={person}
+              objective={(g) => see(g, 'Measurements')}
+            />
+          )}
           {tab === 'Scorecard' && (
             <>
-              <Indicators rows={rows} />
+              <Indicators rows={rows} commitments={commitments} />
+              <StakeholderSummary rows={commitments} open={() => section('Stakeholders')} />
               <div className="suite-head">
                 <h3>{year} progress</h3>
                 <button className="suite-btn" onClick={() => section('Measurements')}>

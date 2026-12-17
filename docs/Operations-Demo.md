@@ -1,6 +1,6 @@
 # Tour the Elcomware workspace
 
-Use fictional details in a private demo. Start at `/en/`, switch language and try the homepage slides. The public site, team workspace and client portal start in light mode on first use. The theme control saves your choice in this browser.
+Use fictional details in a private demo. Start at `/en/`, switch language and try the film controls. The silent animation pauses when hidden and starts on its poster for visitors who prefer reduced motion. The public site, team workspace and client portal start in light mode on first use. The theme control saves your choice in this browser.
 
 ## Test access
 
@@ -25,6 +25,16 @@ On tables with selection controls, filter and sort before selecting rows. Try a 
 - After signing a contract, open the new employee profile as Executive Director and use **Enable employee demo**. The new sign-in uses the same record as the contract, reviews, leave and payslips. It starts with self-service permissions.
 - Prepare a payroll voucher in **Payroll & slips**. Sign in as **Finance Officer** to review it. Check the approval status back in payroll.
 - In **Performance**, connect an objective to the plan, add evidence and compare self, peer and manager feedback before recording a decision.
+
+## Review the workspace
+
+- In **Website content** at `/office/#cms/home`, choose the film, full-width slideshow, still photograph or split layout. Adjust the text backdrop, preview, then publish. The studio film is bundled in MP4 and WebM. See [the rendering source](../prototype/artwork/studio-film/README.md).
+- Open an article or a document to try formatted headings, lists, emphasis, links, undo and focus mode. Paste inserts plain text. Check a Word export before distributing it.
+- On both the sales and sprint boards, expand just the cards you are working on. These preferences last for the session. Sort tables with the column names. Open row actions with the vertical dots.
+- Open **Team** or `/office/#people/organisation`. Search for a colleague, inspect their reporting line and change the grouping. Use the separate views in Settings, Team and Gantt to avoid scrolling through unrelated records.
+- At `/office/#strategy/stakeholders`, add a stakeholder group and define an interest, measurement, direction and target. Compare recorded results with the commitment. A percentage gap is measured in percentage points. Financial returns are one possible interest under Purpose. People, Process and Purpose are the three strategy pillars.
+- As Executive Director or Finance Officer, try `/office/#finance`. Check statements, ratios and project returns, record an example transaction, then reverse it. Compare the journal and the statement balances. Revenue officers have billing access only. Entries use FCFA. Legacy dates may be estimated. Project returns use recorded direct costs and exclude shared overheads and unallocated payroll.
+- At `/office/#reports`, filter the billing chart by project and period. Select a month for the exact totals. The two distribution charts show the current pipeline and task status across the workspace. Print charts, export project rows or open a branded draft. Finance is a demonstration of recorded activity, with no bank connection or statutory reporting.
 
 ## Practical limits
 

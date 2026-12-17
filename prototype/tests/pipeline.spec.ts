@@ -37,6 +37,21 @@ test('a sourced opportunity carries the need and deliverables into a proposal wi
   await expect(page.getByText('1 ready · 2 skipped')).toBeVisible()
   await expect(page.getByText('Duplicate contact', { exact: true })).toBeVisible()
   await persist(page, 'Import 1 prospect')
+  const card = page.locator('article.sales-card').filter({ hasText: account })
+  await expect(card.getByRole('button', { name: account, exact: true })).toBeVisible()
+  await expect(card.locator('.bc-details')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Expand ' + account, exact: true }).click()
+  await expect(card.getByText('Admissions, check-in and routing', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(card.getByRole('button', { name: 'Collapse ' + account, exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await card.getByRole('button', { name: 'Collapse ' + account, exact: true }).click()
+  await page.getByRole('button', { name: 'Expand all', exact: true }).click()
+  await expect(card.getByRole('button', { name: 'Open enquiry' })).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse all', exact: true }).click()
+  await expect(page.locator('article.sales-card[data-open=true]')).toHaveCount(0)
   await page.getByRole('button', { name: 'List view' }).click()
   const register = page.getByRole('table', { name: 'Opportunity register' })
   await page.getByLabel('Search Opportunity register').fill(account)

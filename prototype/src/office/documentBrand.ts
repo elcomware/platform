@@ -195,18 +195,5 @@ export const starters: Template[] = [
     brandId: 'brief',
   },
 ]
-export function blocks(body: string) {
-  return body.split(/\r?\n/).map((line) => ({
-    kind: line.startsWith('## ')
-      ? 'heading'
-      : line.startsWith('- ')
-        ? 'item'
-        : line.trim() === '---'
-          ? 'page'
-          : !line.trim()
-            ? 'space'
-            : 'line',
-    text: line.replace(/^## /, '').replace(/^- /, '• '),
-  }))
-}
+export { blocks } from './documentMarkup.ts'
 export const markURL = (brand: Brand) => (brand.logo === 'mark' ? '/brand/mark.svg' : brand.logo)

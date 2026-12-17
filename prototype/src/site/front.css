@@ -1166,12 +1166,12 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
     font-size: 0.94rem;
     line-height: 1.4;
     border: 0;
-    border-inline-start: 2px solid transparent;
+    border-radius: 6px;
     margin-bottom: 0;
   }
   .fr-pricing-nav button[aria-pressed='true'] {
     background: var(--paper);
-    border-inline-start-color: var(--accent);
+    box-shadow: var(--pressed);
   }
   .fr-pricing-nav button b {
     margin-inline-start: auto;
@@ -1647,5 +1647,161 @@ html:not(.js) :is(.fr-controls, .fr-pricing-nav, .fr-option button) {
   }
   [data-theme='light'] .fr-pager {
     color: #f6f1e9;
+  }
+}
+
+/* The film and the environmental photography share the entire stage.
+   The light, split editorial layout remains a separate publishing choice. */
+:root .front .fr-cover.fr-wide {
+  --film-angle: 90deg;
+  --film-tint: rgb(6 9 14 / var(--film-shade));
+  color: #fffcf8;
+  background: #101318;
+  isolation: isolate;
+}
+:root[dir='rtl'] .front .fr-cover.fr-wide {
+  --film-angle: 270deg;
+}
+:root .front .fr-cover.fr-wide::before,
+:root .front .fr-cover.fr-wide .fr-art::before,
+:root .front .fr-cover.fr-wide .fr-art::after {
+  content: none;
+}
+:root .front .fr-cover.fr-wide .fr-art,
+:root .front .fr-cover.fr-wide .fr-film,
+:root .front .fr-cover.fr-wide::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root .front .fr-cover.fr-wide .fr-art img,
+:root .front .fr-cover.fr-wide .fr-film :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 66% center;
+}
+:root .front .fr-cover.fr-wide .fr-film :is(img, video) {
+  object-position: 73% center;
+}
+:root .front .fr-cover.fr-wide::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(var(--film-angle), rgb(6 9 14/0.85), var(--film-tint) 31%, transparent 72%),
+    linear-gradient(0deg, #080a10d9, transparent 23%, transparent 76%, #060810a8);
+}
+:root .front .fr-cover.fr-wide .fr-inner {
+  min-height: clamp(600px, 78svh, 890px);
+  grid-template-rows: 1fr auto;
+}
+:root .front .fr-cover.fr-wide .fr-lead {
+  width: min(52%, 45rem);
+  max-width: none;
+  padding-block: clamp(3rem, 6vw, 6.6rem) 3rem;
+}
+:root .front .fr-cover.fr-wide .fr-lead h1 {
+  color: #fffdf9;
+  font-size: clamp(3.6rem, 6.7vw, 7.2rem);
+  max-width: 11.7ch;
+  text-shadow: 0 2px 14px #0003;
+}
+:root .front .fr-cover.fr-wide .fr-lead :is(em, .eyebrow) {
+  color: #f2cf8c;
+}
+:root .front .fr-cover.fr-wide .fr-intro {
+  color: #e9e6df;
+  max-width: 42ch;
+  text-shadow: 0 1px 6px #0006;
+}
+:root .front .fr-cover.fr-wide .fr-lead .fr-explore {
+  color: #fffaf4;
+  border-color: #dcbc7b;
+}
+:root .front .fr-cover.fr-wide .fr-lead .btn {
+  color: #201a10;
+  background: linear-gradient(180deg, #f6dba1, #dfb76e);
+  border-color: #30200f77;
+  box-shadow:
+    inset 0 1px 0 #fff9,
+    inset 0 -1px #5c411a70,
+    0 2px 0 #886732,
+    0 5px 14px #0005;
+}
+:root .front .fr-cover.fr-wide .fr-lead .btn:active {
+  box-shadow:
+    inset 0 2px 5px #5638089c,
+    0 1px 0 #fff5;
+  translate: 0 1px;
+}
+:root .front .fr-cover.fr-wide :is(.fr-pager, .fr-switch, .fr-pager span) {
+  color: #fffaf4;
+}
+:root .front .fr-cover.fr-wide .fr-pager button:after {
+  background: #ffffff6b;
+}
+:root .front .fr-cover.fr-wide .fr-pager button[aria-pressed='true']:after {
+  background: #edc77d;
+}
+:root .front .fr-cover.fr-wide .fr-switch button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 2px 4px #0008,
+    0 1px 0 #ffffff66;
+}
+@media (max-width: 960px) {
+  :root .front .fr-cover.fr-wide .fr-lead {
+    width: min(65%, 34rem);
+  }
+  :root .front .fr-cover.fr-wide .fr-lead .fr-links {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 720px) {
+  :root .front .fr-cover.fr-wide .fr-inner {
+    min-height: clamp(610px, 86svh, 810px);
+  }
+  :root .front .fr-cover.fr-wide .fr-lead {
+    width: 100%;
+    min-height: 0;
+    align-self: end;
+    padding: clamp(9rem, 26svh, 14rem) 0 1.6rem;
+  }
+  :root .front .fr-cover.fr-wide .fr-lead h1 {
+    font-size: clamp(2.8rem, 11.9vw, 4.4rem);
+    margin-block: 1rem;
+  }
+  :root .front .fr-cover.fr-wide .fr-intro {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  :root .front .fr-cover.fr-wide .fr-controls {
+    align-self: end;
+  }
+  :root .front .fr-cover.fr-wide::after {
+    background: linear-gradient(
+      0deg,
+      #090b10f5 6%,
+      #090b10d9 40%,
+      var(--film-tint) 56%,
+      #080a1005 78%,
+      #090c1073
+    );
+  }
+  :root .front .fr-cover.fr-wide .fr-film :is(img, video) {
+    height: 72%;
+    top: var(--bar);
+    mask-image: linear-gradient(black 55%, transparent 98%);
+  }
+  :root .front .fr-cover.fr-wide[data-presentation='film'] .fr-film :is(img, video) {
+    height: 59%;
+    object-position: 74% center;
   }
 }

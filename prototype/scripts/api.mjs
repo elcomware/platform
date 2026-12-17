@@ -5,6 +5,8 @@ import { validHR } from './hr.mjs'
 import { validStudio } from './studio.mjs'
 import { validStrategy } from './strategy.mjs'
 import { validUnits } from './units.mjs'
+import { upgradeStrategy } from './strategy.mjs'
+import { validFinance } from './finance.mjs'
 import { upgradeTeam, visibleState, authorisedState, allowed } from './roles.mjs'
 import { portalState, portalUpdate } from './portal.mjs'
 import { upgrade, validSite, publicSite } from './site.mjs'
@@ -51,6 +53,9 @@ const copy = (v) =>
   scopeKeys.every((key) => v[key] === undefined || (typeof v[key] === 'string' && v[key].length <= 500))
 const content = (v) =>
   strings(v, 'image') &&
+  (v.heroStyle === undefined || ['film', 'gallery', 'split', 'cover'].includes(v.heroStyle)) &&
+  (v.heroShade === undefined ||
+    (Number.isInteger(v.heroShade) && v.heroShade >= 30 && v.heroShade <= 85)) &&
   (v.icon === undefined || typeof v.icon === 'string') &&
   (v.category === undefined ||
     ['identity', 'website', 'technology', 'environment'].includes(v.category)) &&
@@ -73,6 +78,7 @@ function validState(s) {
     object(s) &&
     validSite(s) &&
     validHR(s) &&
+    validFinance(s) &&
     validStudio(s) &&
     validStrategy(s) &&
     validUnits(s) &&
@@ -151,6 +157,8 @@ function validState(s) {
         s.invoices,
         (i) =>
           strings(i, 'projectId due title') &&
+          (i.issuedOn === undefined ||
+            (/^\d{4}-\d{2}-\d{2}$/.test(i.issuedOn) && Number.isFinite(Date.parse(i.issuedOn)))) &&
           price(i.amount) &&
           (i.payments === undefined ||
             (records(
@@ -203,6 +211,9 @@ function publicEntries(entries) {
         en: language(published.en, kind),
         fr: language(published.fr, kind),
         image: published.image,
+        ...(kind === 'home' && (published.heroStyle || published.heroShade)
+          ? { heroStyle: published.heroStyle, heroShade: published.heroShade }
+          : {}),
         icon: published.icon,
         category: published.category,
         price: published.price,
@@ -290,10 +301,12 @@ async function load(store, seed) {
         )
     }
     upgradeTeam(s, seed)
+    upgradeStrategy(s)
     upgrade(s, seed)
     return current
   }
   const initial = structuredClone(seed)
+  upgradeStrategy(initial)
   if (seed.members.some((m) => m.id === 'm11')) seedPeople(initial)
   if (await store.write(0, initial)) return { rev: 1, state: initial }
   return store.read()
@@ -481,6 +494,7 @@ export async function api(request, store, seed) {
     if (reset && !allowed(member.role, 'settings')) return denied()
     const state = reset ? structuredClone(seed) : body.state
     if (reset && seed.members.some((m) => m.id === 'm11')) seedPeople(state)
+    if (reset) upgradeStrategy(state)
     if (!portal && !validState(state)) return error(400, 'Invalid workspace data.')
     const changed = portal
       ? portalUpdate(current.state, state, who.id)

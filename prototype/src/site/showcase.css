@@ -124,7 +124,9 @@
   line-height: 1.45;
   font-size: clamp(0.92rem, 1.1vw, 1.1rem);
   background: var(--soft);
-  border-inline-start: 2px solid var(--accent);
+  border: 1px solid var(--line);
+  box-shadow: var(--relief);
+  border-radius: 7px;
 }
 .sc-shelf svg,
 .sc-row .sc-arrow,

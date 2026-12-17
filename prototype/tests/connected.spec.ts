@@ -168,3 +168,18 @@ for (const viewport of [
     }
   })
 }
+
+test('report charts can be narrowed by project, period and month', async ({ page }) => {
+  await page.goto('/office/#reports')
+  const graph = page.getByRole('region', { name: 'Billing trends' })
+  await graph.getByLabel('Billing project').selectOption({ index: 1 })
+  await graph.getByLabel('Billing period').selectOption('12')
+  const points = graph.locator('.rep-plot button')
+  await expect(points).toHaveCount(12)
+  await points.last().click()
+  await expect(points.last()).toHaveAttribute('aria-pressed', 'true')
+  await graph.getByRole('button', { name: 'Show period' }).click()
+  await expect(points.last()).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.rep-mix li')).toHaveCount(5)
+  await expect(page.locator('.rep-task li')).toHaveCount(5)
+})

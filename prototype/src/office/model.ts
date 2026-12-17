@@ -111,7 +111,10 @@ export type Copy = {
   deliverables?: string
   after?: string
 }
+export type HeroStyle = 'film' | 'cover' | 'gallery' | 'split'
 export type Content = {
+  heroStyle?: HeroStyle
+  heroShade?: number
   icon?: string
   category?: 'identity' | 'website' | 'technology' | 'environment'
   en: Copy
@@ -138,6 +141,7 @@ export type Message = {
   read: boolean
 }
 export type Invoice = {
+  issuedOn?: string
   balance?: number
   payments?: { id: string; amount: number; date: string; reference: string; author: string }[]
   id: string
@@ -182,6 +186,7 @@ export type State = {
   menus?: Publication<import('../site/menus').MenuConfig>
   locales?: Publication<import('../site/localeConfig').LocaleConfig[]>
   invoices?: Invoice[]
+  finance?: import('./FinanceDesk').FinanceState
   tickets?: Ticket[]
   campaigns?: Campaign[]
   entries: Entry[]

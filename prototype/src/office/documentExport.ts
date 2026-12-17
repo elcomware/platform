@@ -1,4 +1,5 @@
-import { blocks, markURL, type Draft } from './documentBrand.ts'
+import { markURL, type Draft } from './documentBrand.ts'
+import { blocks, bodyHTML, plainBody, type Inline, type Line } from './documentMarkup.ts'
 
 const encoder = new TextEncoder()
 const xml = (s: string) =>
@@ -37,7 +38,7 @@ export function plainText(d: Draft) {
     d.recipient,
     d.title,
     '',
-    ...blocks(d.body).map((l) => (l.kind === 'page' ? '' : l.text)),
+    plainBody(d.body),
     '',
     d.closing,
     d.signer,
@@ -77,15 +78,7 @@ export function emailDraft(d: Draft, png: string) {
   const badge = png
     ? '<img height="42" src="cid:studio-logo@elcomware.example" alt="" style="vertical-align:middle"> '
     : ''
-  const rows = blocks(d.body)
-    .map((l) =>
-      l.kind === 'heading'
-        ? '<h2 style="font-size:19px">' + xml(l.text) + '</h2>'
-        : l.kind === 'page'
-          ? '<hr>'
-          : xml(l.text) + '<br>',
-    )
-    .join('')
+  const rows = bodyHTML(d.body, 'email')
   const band = b.layout === 'Band'
   const html = `<!doctype html><html><body><div style="max-width:660px;color:${b.ink};font:16px/1.6 ${b.typeface},sans-serif"><div style="padding:12px;border-bottom:3px solid ${b.accent};${band ? 'background:' + b.ink + ';color:white' : ''}">${badge}<strong>${xml(b.organisation)}</strong></div><p style="font-size:13px">${xml(d.reference)} &nbsp; ${xml(dateLabel(d.date))}</p>${rows}<p>${xml(d.closing)}<br><strong>${xml(d.signer)}</strong><br>${xml(d.role)}</p><div style="border-top:1px solid ${b.accent};padding-top:12px;font-size:13px">${[b.address, b.contact, b.footer].map(xml).join('<br>')}</div></div></body></html>`
   const outer = 'rel_' + crypto.randomUUID(),
@@ -236,6 +229,58 @@ export function wordFile(d: Draft, png: string) {
   }
   const para = (text: string, size = 22, bold = false, extra = '', pre = '', color = ink) =>
     `<w:p><w:pPr>${bold ? '<w:keepNext/>' : ''}${extra}<w:spacing w:after="105" w:line="298" w:lineRule="auto"/></w:pPr>${pre}<w:r><w:rPr><w:rFonts w:ascii="${b.typeface}" w:hAnsi="${b.typeface}"/>${bold ? '<w:b/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(text).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`
+  const links: string[] = []
+  const run = (r: Inline, l: Line) => {
+    const size = l.kind === 'heading' ? 27 : l.kind === 'subheading' ? 24 : 22
+    const flags = [
+      r.b || size > 22 ? '<w:b/>' : '',
+      r.i || l.kind === 'quote' ? '<w:i/>' : '',
+      r.s ? '<w:strike/>' : '',
+      '<w:color w:val="' + (r.href ? '23598C' : ink) + '"/>',
+      '<w:sz w:val="' + size + '"/>',
+      r.mark ? '<w:highlight w:val="yellow"/>' : '',
+      r.u || r.href ? '<w:u w:val="single"/>' : '',
+    ].join('')
+    const text = `<w:r><w:rPr><w:rFonts w:ascii="${b.typeface}" w:hAnsi="${b.typeface}"/>${flags}</w:rPr><w:t xml:space="preserve">${xml(r.text)}</w:t></w:r>`
+    if (!r.href) return text
+    const id = 'link' + links.length
+    links.push(
+      '<Relationship Id="' +
+        id +
+        '" Type="' +
+        rel +
+        '/hyperlink" Target="' +
+        xml(r.href) +
+        '" TargetMode="External"/>',
+    )
+    return '<w:hyperlink r:id="' + id + '">' + text + '</w:hyperlink>'
+  }
+  const paragraph = (l: Line) => {
+    if (l.kind === 'page') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+    const heading = l.kind === 'heading' || l.kind === 'subheading'
+    const bullet = l.kind === 'item' ? '•  ' : l.kind === 'number' ? l.index + '.  ' : ''
+    const indent = bullet
+      ? '<w:ind w:left="460" w:hanging="300"/>'
+      : l.kind === 'quote'
+        ? '<w:ind w:left="460" w:right="460"/>'
+        : ''
+    const align = l.align === 'justify' ? 'both' : l.align
+    const level = heading ? '<w:outlineLvl w:val="' + (l.kind === 'heading' ? 0 : 1) + '"/>' : ''
+    return (
+      '<w:p><w:pPr>' +
+      (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:after="105" w:line="298" w:lineRule="auto"/>' +
+      indent +
+      '<w:jc w:val="' +
+      align +
+      '"/>' +
+      level +
+      '</w:pPr>' +
+      (bullet ? run({ text: bullet }, l) : '') +
+      l.runs.map((r) => run(r, l)).join('') +
+      '</w:p>'
+    )
+  }
   const rule = (side: string) =>
     `<w:pBdr><w:${side} w:val="single" w:sz="12" w:space="6" w:color="${accent}"/></w:pBdr>`
   const band = b.layout === 'Band'
@@ -255,11 +300,7 @@ export function wordFile(d: Draft, png: string) {
         para([d.kind, d.reference, dateLabel(d.date)].filter(Boolean).join('   /   '), 19),
         d.recipient ? para(d.recipient) : '',
         para(d.title, b.layout === 'Editorial' ? 46 : 35, true),
-        ...blocks(d.body).map((l) =>
-          l.kind === 'page'
-            ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
-            : para(l.text, l.kind === 'heading' ? 27 : 22, l.kind === 'heading'),
-        ),
+        ...blocks(d.body).map(paragraph),
         para(d.closing),
         para(d.signer, 22, true),
         para(d.role, 20),
@@ -269,6 +310,12 @@ export function wordFile(d: Draft, png: string) {
       '</w:body>',
     `xmlns:w="${ns}/wordprocessingml/2006/main" xmlns:r="${rel}" xmlns:wp="${ns}/drawingml/2006/wordprocessingDrawing" xmlns:a="${ns}/drawingml/2006/main" xmlns:pic="${ns}/drawingml/2006/picture"`,
   )
+  if (links.length) {
+    const name = 'word/_rels/document.xml.rels'
+    const existing =
+      files[name] || root('Relationships', '', 'xmlns="' + ns + '/package/2006/relationships"')
+    files[name] = String(existing).replace('</Relationships>', links.join('') + '</Relationships>')
+  }
   return packageFiles(files)
 }
 

@@ -515,7 +515,6 @@
   justify-content: space-between;
   padding: 18px 22px;
   gap: 18px;
-  border-left: 4px solid var(--dl-gold);
   flex-wrap: wrap;
 }
 .dl-sprint > div {
@@ -873,8 +872,7 @@
   max-width: 100%;
 }
 .dl .dl-sprint {
-  padding: 14px 18px;
-  border-left-width: 2px;
+  padding: 10px 14px;
 }
 .dl-points {
   display: flex;
@@ -1156,5 +1154,125 @@
 @container (max-width:325px) {
   .dl .dl-assign-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dl[data-board='true'] {
+  gap: 11px;
+}
+.dl .dl-project-choice,
+.dl .dl-boardtools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.dl .dl-project-choice .dl-toolbar {
+  justify-content: flex-start;
+}
+.dl .dl-project-choice h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dl .dl-project-choice select {
+  max-width: min(280px, 100%);
+  font-weight: 600;
+  color: var(--ink);
+}
+.dl .dl-boardtools {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--cut-bottom);
+  padding-block-end: 5px;
+}
+.dl .dl-boardtools .dl-triage {
+  border: 0;
+  box-shadow: none;
+}
+.dl .dl-boardtools .dl-triage button {
+  min-height: 34px;
+  padding: 5px 9px;
+}
+.dl .dl-boardtools .bc-switcher {
+  margin-inline-start: auto;
+}
+.dl .dl-lane .dl-task {
+  gap: 6px;
+  padding: 10px;
+}
+.dl .dl-lane .dl-task .dl-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 0.69rem;
+}
+.dl .dl-task-facts {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.dl .dl-task-facts :is(small, .dl-meta) {
+  font-size: 0.763rem;
+}
+.dl .dl-task-facts .dl-inline {
+  gap: 4px;
+}
+.dl .dl-task-facts .dl-pip {
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 1px #0004,
+    0 1px 0 #fff3;
+  background: var(--ws-gold);
+  width: 8px;
+  height: 8px;
+}
+.dl .dl-task-facts .dl-pip[data-priority='High'] {
+  background: var(--danger);
+}
+.dl .dl-task-facts .dl-pip[data-priority='Low'] {
+  background: var(--success);
+}
+.dl .dl-lane .dl-task .dl-error {
+  font-weight: 550;
+}
+.dl .dl-sprint .dl-stack-sm {
+  gap: 2px;
+}
+.dl .dl-sprint p {
+  font-size: 0.84rem;
+}
+.dl .dl-views {
+  margin-inline-start: auto;
+}
+.dl .dl-nav {
+  gap: 6px;
+}
+.dl .dl-nav button {
+  padding-block: 7px;
+}
+@container (max-width:735px) {
+  .dl .dl-boardtools .dl-triage {
+    width: 100%;
+  }
+  .dl .dl-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .dl .dl-nav button {
+    flex: none;
+    min-height: 40px;
+  }
+  .dl .dl-sprint {
+    padding: 12px;
+    gap: 8px;
+  }
+  .dl .dl-sprint .dl-btn {
+    min-height: 40px;
   }
 }

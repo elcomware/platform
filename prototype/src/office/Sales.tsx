@@ -1,3 +1,4 @@
+import { useBoardCards } from './BoardCards'
 import { DocumentContact } from './ContactFields'
 import { DataTable } from './DataTable'
 import { prepareDocument } from './documentBrand'
@@ -25,6 +26,7 @@ import {
   Send,
   UsersRound,
   GripVertical,
+  ArrowUpRight,
   Inbox,
   Building2,
   ChartNoAxesCombined,
@@ -945,6 +947,11 @@ function Directory({ p }: { p: PanelProps }) {
   const records = contacts
     ? visible.filter((l, i) => visible.findIndex((item) => keyFor(l) === keyFor(item)) === i)
     : visible
+  const cards = useBoardCards(
+    'sales',
+    member,
+    records.filter((l) => l.stage !== 'Lost'),
+  )
   const active = records.filter(open)
   const lost = records.filter((l) => l.stage === 'Lost').length
   const quotes = active.map((l) => current(state, l))
@@ -1046,6 +1053,7 @@ function Directory({ p }: { p: PanelProps }) {
                 <CalendarDays />
                 Due now · {dueCount}
               </button>
+              {cards.switcher}
               <div className="sales-toggle">
                 <button
                   className="sales-icon"
@@ -1137,30 +1145,48 @@ function Directory({ p }: { p: PanelProps }) {
                   {group.map((l) => {
                     const quote = current(state, l)
                     return (
-                      <button
+                      <article
                         key={l.id}
                         className="sales-card"
+                        data-open={cards.isOpen(l.id)}
                         draggable={open(l)}
                         onDragStart={(e) => {
                           e.dataTransfer.setData('text/plain', l.id)
                           setMessage('')
                         }}
                         onDragEnd={() => setOver('')}
-                        onClick={() => go('crm', l.id)}
                       >
-                        <span className="sales-cardtop">
-                          <span data-service={l.service}>{serviceNames[l.service]}</span>
-                          {open(l) && <GripVertical />}
-                        </span>
-                        <strong>{title(l)}</strong>
-                        <span>
-                          {l.name}
-                          {l.name !== title(l) ? ' · ' + l.source : ''}
-                        </span>
-                        <span className="sales-snippet">{l.objective}</span>
-                        {l.nextAction && open(l) && <span className="sales-next">{l.nextAction}</span>}
-                        {(quote || l.budget) && (
-                          <b>{quote ? money(total(quote)) : 'Budget · ' + l.budget}</b>
+                        <div className="bc-heading">
+                          <button type="button" title={title(l)} onClick={() => go('crm', l.id)}>
+                            {title(l)}
+                          </button>
+                          {cards.toggle(l.id, title(l))}
+                        </div>
+                        {cards.isOpen(l.id) && (
+                          <div className="bc-details">
+                            <div className="sales-cardtop">
+                              <span data-service={l.service}>{serviceNames[l.service]}</span>
+                              {open(l) && <GripVertical aria-hidden="true" />}
+                            </div>
+                            <span>
+                              {l.name}
+                              {l.source ? ' · ' + l.source : ''}
+                            </span>
+                            {l.objective && <p>{l.objective}</p>}
+                            {l.nextAction && open(l) && (
+                              <div className="sales-next">
+                                <strong>Next step</strong>
+                                <p>{l.nextAction}</p>
+                              </div>
+                            )}
+                            {(quote || l.budget) && (
+                              <b>{quote ? money(total(quote)) : 'Budget · ' + l.budget}</b>
+                            )}
+                            <span>Owner · {person(state, l.owner)}</span>
+                            <button type="button" className="sales-link" onClick={() => go('crm', l.id)}>
+                              Open enquiry <ArrowUpRight aria-hidden="true" />
+                            </button>
+                          </div>
                         )}
                         <span className="sales-cardbottom">
                           <span
@@ -1182,7 +1208,7 @@ function Directory({ p }: { p: PanelProps }) {
                           </span>
                           <Avatar name={person(state, l.owner)} />
                         </span>
-                      </button>
+                      </article>
                     )
                   })}
                 </section>

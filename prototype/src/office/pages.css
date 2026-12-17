@@ -173,7 +173,7 @@
 .pg-row.pg-on {
   background: #273341;
   border-color: #425165;
-  box-shadow: inset 2px 0 var(--ws-gold);
+  box-shadow: var(--well-shadow);
 }
 .pg-row.pg-over {
   border-top-color: var(--ws-gold);

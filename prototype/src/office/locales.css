@@ -163,7 +163,7 @@
 .lc-rows button[aria-pressed='true'] {
   color: var(--ws-gold);
   background: #273242;
-  box-shadow: inset 2px 0 var(--ws-gold);
+  box-shadow: var(--well-shadow);
 }
 .lc-rows button:not([aria-pressed='true']) svg {
   color: var(--quiet);

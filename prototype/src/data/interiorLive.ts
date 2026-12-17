@@ -1,3 +1,5 @@
+import { bodyHTML, hasRichMarkup } from '../office/documentMarkup'
+import '../office/RichEditor.css'
 import { icons } from '../site/icons'
 import type { PublicEntry } from '../office/content'
 import type { Content, Lang, Service } from '../office/model'
@@ -122,9 +124,21 @@ function bindSearch(node: HTMLElement) {
 }
 
 // Clone a rendered section to keep Astro's scoped typography, including on newly added paragraphs.
+const templates = new WeakMap<HTMLElement, HTMLElement>()
 function renderSections(story: HTMLElement, body: string) {
   if (story.dataset.rendered === body) return
-  const template = story.querySelector('section')!
+  const template = templates.get(story) ?? story.querySelector('section')!
+  if (template && !templates.has(story)) templates.set(story, template.cloneNode(true) as HTMLElement)
+  if (hasRichMarkup(body)) {
+    const prose = document.createElement('div')
+    prose.className = 'ew-prose article-body'
+    // The parser reconstructs an allow-listed tree with escaped text and checked URLs.
+    prose.innerHTML = bodyHTML(body)
+    story.replaceChildren(prose)
+    story.hidden = false
+    story.dataset.rendered = body
+    return
+  }
   if (!body.trim()) {
     story.hidden = true
     story.dataset.rendered = ''

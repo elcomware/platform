@@ -81,6 +81,7 @@ import { type State, type View, type PanelProps, uid, now } from './model'
 
 import './suite.css'
 import './light.css'
+import './finish.css'
 type Snapshot = { rev: number; state: State }
 const items: [View, string, LucideIcon, string?][] = [
   ['overview', 'Dashboard', LayoutDashboard],
@@ -559,7 +560,7 @@ function Workspace({
             <div className="ws-crumb">
               <a href="#overview">Workspace</a>
               <span>/</span>
-              {title}
+              <strong>{title}</strong>
             </div>
             <div
               className="ws-search"
@@ -780,8 +781,16 @@ function Workspace({
   )
 }
 
-function Preferences({ state, member, update, reset }: PanelProps & { reset: () => void }) {
+function Preferences({ state, member, update, reset, id, go }: PanelProps & { reset: () => void }) {
   const [confirm, setConfirm] = useState(false)
+  const tabs = [
+    ['organisation', 'Organisation', Building2],
+    ['access', 'Team access', UsersRound],
+    ['permissions', 'Permissions', ListChecks],
+    ['reset', 'Restore demo', RefreshCw],
+  ] as const
+  const active = tabs.find((t) => t[0] === id)?.[0] ?? 'organisation'
+  const [term, filter] = useState('')
   async function add(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = e.currentTarget,
@@ -796,63 +805,110 @@ function Preferences({ state, member, update, reset }: PanelProps & { reset: () 
       f.reset()
   }
   return (
-    <div className="ws-box ws-prefs">
-      <ContactSettings state={state} member={member} update={update} />
-      <h2>Team access</h2>
-      <p>
-        Choose a role for each person. Use the team selector in the header to try their workspace.
-        Changes save immediately. All identities are simulated in this private demo.
-      </p>
-      {state.members.map((person) => (
-        <div key={person.id} className="ws-record">
-          <b>{person.name}</b>
-          {person.id === member || person.id === 'm1' ? (
-            <span>{person.role}</span>
-          ) : (
-            <select
-              aria-label={'Role for ' + person.name}
-              value={person.role}
-              onChange={(event) => {
-                const role = event.target.value
-                void update((draft) => {
-                  draft.members.find((m) => m.id === person.id)!.role = role
-                }, 'Updated role for ' + person.name)
-              }}
-            >
-              {roleNames.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          )}
+    <div className="ws-set">
+      <nav aria-label="Settings sections" className="suite-tabs">
+        {tabs.map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active === key}
+            onClick={() => {
+              setConfirm(false)
+              go('settings', key)
+            }}
+          >
+            <Icon size={16} />
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="ws-box ws-prefs">
+        <div hidden={active !== 'organisation'}>
+          <ContactSettings state={state} member={member} update={update} />
         </div>
-      ))}
-      <form onSubmit={add}>
-        <input aria-label="Member name" name="name" required maxLength={55} placeholder="Member name" />
-        <select aria-label="Role" name="role" required defaultValue="Volunteer">
-          {roleNames.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <button className="ws-action">Add member</button>
-      </form>
-      <Permissions roles={roleNames} links={items} />
-      <h2>Restore demo data</h2>
-      <p>
-        This clears changes to all content, enquiries, projects, messages and tasks in this demo. Use
-        fictional details only.
-      </p>
-      {confirm ? (
-        <div>
-          <button className="ws-action" onClick={reset}>
-            Confirm reset
-          </button>{' '}
-          <button onClick={() => setConfirm(false)}>Cancel</button>
-        </div>
-      ) : (
-        <button className="ws-action" onClick={() => setConfirm(true)}>
-          Reset workspace
-        </button>
-      )}
+        {active === 'access' && (
+          <section>
+            <div className="suite-head">
+              <h2>Team access</h2>
+              <input
+                type="search"
+                placeholder="Find name or role"
+                aria-label="Find name or role"
+                value={term}
+                onChange={(e) => filter(e.target.value)}
+              />
+            </div>
+            <p>
+              Choose a role for each person. Use the team selector in the header to try their workspace.
+              Changes save immediately. All identities are simulated in this private demo.
+            </p>
+            <div className="ws-seat-grid">
+              {state.members
+                .filter((m) => (m.name + ' ' + m.role).toLowerCase().includes(term.trim().toLowerCase()))
+                .map((person) => (
+                  <div key={person.id} className="ws-record">
+                    <b>{person.name}</b>
+                    {person.id === member || person.id === 'm1' ? (
+                      <span>{person.role}</span>
+                    ) : (
+                      <select
+                        aria-label={'Role for ' + person.name}
+                        value={person.role}
+                        onChange={(event) => {
+                          const role = event.target.value
+                          void update((draft) => {
+                            draft.members.find((m) => m.id === person.id)!.role = role
+                          }, 'Updated role for ' + person.name)
+                        }}
+                      >
+                        {roleNames.map((name) => (
+                          <option key={name}>{name}</option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                ))}
+            </div>
+            <form onSubmit={add}>
+              <input
+                aria-label="Member name"
+                name="name"
+                required
+                maxLength={55}
+                placeholder="Member name"
+              />
+              <select aria-label="Role" name="role" required defaultValue="Volunteer">
+                {roleNames.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+              <button className="ws-action">Add member</button>
+            </form>
+          </section>
+        )}
+        {active === 'permissions' && <Permissions roles={roleNames} links={items} />}
+        {active === 'reset' && (
+          <section>
+            <h2>Restore demo data</h2>
+            <p>
+              This clears changes to all content, enquiries, projects, messages and tasks in this demo.
+              Use fictional details only.
+            </p>
+            {confirm ? (
+              <div>
+                <button className="ws-action" onClick={reset}>
+                  Confirm reset
+                </button>{' '}
+                <button onClick={() => setConfirm(false)}>Cancel</button>
+              </div>
+            ) : (
+              <button className="ws-action" onClick={() => setConfirm(true)}>
+                Reset workspace
+              </button>
+            )}
+          </section>
+        )}
+      </div>
     </div>
   )
 }

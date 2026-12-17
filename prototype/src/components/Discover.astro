@@ -653,7 +653,9 @@ const questions = [
     margin-block: 2rem 1.5rem;
     padding-inline: clamp(1rem, 2.2vw, 2rem);
     background: var(--soft);
-    border-inline-start: 2px solid var(--accent);
+    border: 1px solid var(--line);
+    box-shadow: var(--relief);
+    border-radius: 7px;
   }
   .proposal summary {
     display: flex;
@@ -920,7 +922,9 @@ const questions = [
     padding: clamp(1rem, 2.5vw, 1.55rem);
     gap: 1.15rem;
     background: color-mix(in srgb, var(--gold) 10%, var(--paper));
-    border-inline-start: 3px solid var(--accent);
+    border: 1px solid var(--line);
+    box-shadow: var(--relief);
+    border-radius: 7px;
   }
   .start-here :global(svg),
   .next-tools :global(svg) {
@@ -1137,7 +1141,7 @@ const questions = [
       padding: 4mm;
       margin: 5mm 0 0;
       border: 1px solid var(--line);
-      border-inline-start: 2pt solid var(--accent);
+      border: 1pt solid currentColor;
     }
     .proposal p,
     #discovery-offers :global(small) {

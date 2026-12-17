@@ -1,3 +1,6 @@
+import { ReportCharts } from './ReportCharts'
+import { TeamDesk as Team } from './TeamDesk'
+import { FinanceDesk } from './FinanceDesk'
 import { DocumentContact } from './ContactFields'
 import { DataTable } from './DataTable'
 import { prepareDocument } from './documentBrand'
@@ -539,6 +542,7 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
           if (!target || target.status !== 'Draft' || JSON.stringify(target) !== JSON.stringify(row))
             throw Error('An invoice has changed. Review the latest values.')
           target.status = 'Issued'
+          target.issuedOn = today()
         }
       },
       'Issued ' + issuing.length + ' demo invoice(s)',
@@ -1273,143 +1277,6 @@ function Marketing({ state: s, go, update }: PanelProps) {
     </>
   )
 }
-function Meter({ count, max, caption }: { count: number; max: number; caption: string }) {
-  return (
-    <div className="op-meter">
-      <div>
-        <span>{caption}</span>
-        <strong>{count}</strong>
-      </div>
-      <div className="op-track">
-        <i style={{ width: (max ? (100 * count) / max : 0) + '%' }} />
-      </div>
-    </div>
-  )
-}
-function Team({ state: s, update, go, id }: PanelProps) {
-  const [person, setPerson] = useState(s.members.find((m) => m.id === id)?.id || '')
-  const [status, setStatus] = useState('Open')
-  const all = s.tasks.filter((t) => t.status !== 'Done')
-  const capacity = s.members.map((m) => {
-    const assigned = all.filter((t) => t.assignee === m.id)
-    return {
-      ...m,
-      count: assigned.length,
-      points: sum(assigned.map((t) => t.points)),
-      blocked: assigned.filter((t) => t.blocked).length,
-    }
-  })
-  const peak = Math.max(0, ...capacity.map((m) => m.points))
-  const shown = s.tasks
-    .filter(
-      (t) =>
-        (!person || t.assignee === person) &&
-        (status === 'All' ||
-          (status === 'Open' ? t.status !== 'Done' : !!t.blocked && t.status !== 'Done')),
-    )
-    .sort((a, b) => a.due.localeCompare(b.due))
-  return (
-    <>
-      <Strip caption="Compare open work across all sprints. Choose a team member to see and reassign tasks.">
-        <Action icon={Users} onClick={() => go('board')}>
-          Sprint board
-        </Action>
-      </Strip>
-      <div className="op-roster">
-        {capacity.map((m) => (
-          <button
-            key={m.id}
-            onClick={() => setPerson(person === m.id ? '' : m.id)}
-            aria-pressed={person === m.id}
-          >
-            <span className="op-avatar">
-              {m.name
-                .split(/\s+/)
-                .map((x) => x[0])
-                .join('')
-                .slice(0, 2)}
-            </span>
-            <strong>{m.name}</strong>
-            <small>{m.role}</small>
-            <Meter count={m.points} max={peak} caption="Open points" />
-            <small>
-              {m.count} open · {m.blocked} blocked
-            </small>
-          </button>
-        ))}
-      </div>
-      <Panel
-        title="Assignments"
-        tools={
-          <div className="op-actions">
-            <select
-              aria-label="Filter by member"
-              value={person}
-              onChange={(e) => setPerson(e.target.value)}
-            >
-              <option value="">Whole team</option>
-              {s.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter assignments"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option>Open</option>
-              <option>Blocked</option>
-              <option>All</option>
-            </select>
-          </div>
-        }
-      >
-        {shown.map((t) => (
-          <div key={t.id} className="op-row">
-            <div className="op-detail">
-              <div>
-                <button className="op-link" onClick={() => go('board', t.projectId)}>
-                  {t.title}
-                </button>
-                <small>
-                  {s.projects.find((p) => p.id === t.projectId)?.name} · {t.points} pts · {date(t.due)}
-                </small>
-                {t.blocked && <small className="op-error">Blocked · {t.blocked}</small>}
-              </div>
-            </div>
-            <Tag>{t.status}</Tag>
-            <select
-              aria-label={'Assign ' + t.title}
-              value={t.assignee}
-              onChange={(e) => {
-                const next = e.target.value
-                update(
-                  (d) => {
-                    d.tasks.find((x) => x.id === t.id)!.assignee = next
-                  },
-                  'Task assigned to ' + s.members.find((m) => m.id === next)?.name,
-                )
-              }}
-            >
-              {s.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        ))}
-        {!shown.length && (
-          <p className="op-empty">
-            There are no matching assignments. Choose another team member or status.
-          </p>
-        )}
-      </Panel>
-    </>
-  )
-}
 function exportCSV(rows: (string | number)[][]) {
   const csv = rows
     .map((row) =>
@@ -1494,42 +1361,7 @@ function Reports({ state: s, member, go }: PanelProps) {
           ['Payments recorded', money(sum(totals.map((t) => t.paid))), HandCoins],
         ]}
       />
-      <div className="op-grid">
-        <Panel
-          title="Sales pipeline"
-          tools={
-            <button className="op-link" onClick={() => go('crm')}>
-              CRM
-            </button>
-          }
-        >
-          {['New', 'Discovery', 'Proposal', 'Won', 'Lost'].map((stage) => (
-            <Meter
-              key={stage}
-              caption={stage}
-              count={s.leads.filter((l) => l.stage === stage).length}
-              max={s.leads.length}
-            />
-          ))}
-        </Panel>
-        <Panel
-          title="Delivery by task"
-          tools={
-            <button className="op-link" onClick={() => go(hasBoard ? 'board' : 'projects')}>
-              {hasBoard ? 'Sprint board' : 'Project progress'}
-            </button>
-          }
-        >
-          {['Backlog', 'To do', 'In progress', 'Review', 'Done'].map((stage) => (
-            <Meter
-              key={stage}
-              caption={stage}
-              count={s.tasks.filter((t) => t.status === stage).length}
-              max={s.tasks.length}
-            />
-          ))}
-        </Panel>
-      </div>
+      <ReportCharts state={s} go={go} hasBoard={hasBoard} />
       <h2>Project performance</h2>
       <DataTable
         title="Project results"
@@ -1585,10 +1417,17 @@ function Reports({ state: s, member, go }: PanelProps) {
     </>
   )
 }
+function Billing(props: PanelProps) {
+  return (
+    <FinanceDesk {...props}>
+      <Finance {...props} />
+    </FinanceDesk>
+  )
+}
 export function Operations(props: PanelProps) {
   const screens = {
     documents: Documents,
-    finance: Finance,
+    finance: Billing,
     marketing: Marketing,
     team: Team,
     reports: Reports,

@@ -1,3 +1,4 @@
+import { financeWrite } from './finance.mjs'
 import { visibleHR, applyHR, applyPayroll } from './hr.mjs'
 import { strategyView, strategyWrite } from './strategy.mjs'
 import { studioView, studioWrite } from './studio.mjs'
@@ -190,6 +191,7 @@ export function visibleState(state, member) {
     ...strategyView(state, member),
     ...studioView(state, member),
     ...unitView(state, member),
+    ...(role === finance && state.finance !== undefined ? { finance: state.finance } : {}),
     ...(has('control') && state.controls ? { controls: state.controls } : {}),
     members: state.members,
     entries,
@@ -295,6 +297,7 @@ function acceptedHandoff(next, before, submitted) {
 export function authorisedState(before, submitted, member, note) {
   const { role, id } = member
   const selected = visibleState(before, member)
+  if ([director, finance].includes(role) && !financeWrite(before, submitted, member)) return null
   if (role === director) {
     if (
       !submitted.members.some((m) => m.id === id && m.role === director) ||
@@ -350,6 +353,7 @@ export function authorisedState(before, submitted, member, note) {
     for (const key of siteFields) if (submitted[key]) next[key] = submitted[key]
   }
   if (role === revenue || role === finance) next.invoices = submitted.invoices
+  if (role === finance && submitted.finance !== undefined) next.finance = submitted.finance
   if (role === technology) {
     next.integrations = submitted.integrations
     // Allow a single simulated integration test, never rewriting the log.

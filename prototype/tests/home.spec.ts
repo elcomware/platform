@@ -125,9 +125,18 @@ test('a standalone training plan keeps all amounts private until explicitly requ
   }
 })
 
+async function gallery(page: import('@playwright/test').Page) {
+  await page.route('**/api/public', async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    data.entries.find((e: PublicEntry) => e.id === 'home').published.heroStyle = 'gallery'
+    await route.fulfill({ response, json: data })
+  })
+}
 test('the studio advances, pauses on request and keeps the chosen project action in sync', async ({
   page,
 }) => {
+  await gallery(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.clock.install()
   await page.goto('/en/')
@@ -149,6 +158,7 @@ test('the studio advances, pauses on request and keeps the chosen project action
 test('reduced motion keeps localized introductions still without disabling their controls', async ({
   page,
 }) => {
+  await gallery(page)
   await page.setViewportSize({ width: 320, height: 690 })
   for (const [url, label] of [
     ['/fr/', 'Lancer le diaporama'],
@@ -168,4 +178,24 @@ test('reduced motion keeps localized introductions still without disabling their
       true,
     )
   }
+})
+
+test('the full-width film respects reduced motion and can play and pause', async ({ page }) => {
+  await page.goto('/en/')
+  const film = page.locator('.fr-film video')
+  await expect(page.locator('#front[data-hydrated]')).toHaveCount(1)
+  await expect(film).toHaveJSProperty('paused', true)
+  await expect(film).toHaveJSProperty('loop', true)
+  await expect(film).toHaveAttribute('poster', '/images/elcomware-film.webp')
+  expect(
+    await film.evaluate((v) =>
+      Math.abs(v.getBoundingClientRect().width - document.documentElement.clientWidth),
+    ),
+  ).toBeLessThan(2)
+  await page.getByRole('button', { name: 'Play film' }).click()
+  await expect.poll(() => film.evaluate((v) => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Pause film' }).click()
+  await expect(film).toHaveJSProperty('paused', true)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(film).toHaveJSProperty('paused', false)
 })

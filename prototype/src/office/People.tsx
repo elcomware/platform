@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { OrgChart } from './OrgChart'
 import {
   UsersRound,
   FolderKanban,
@@ -40,7 +41,8 @@ const tabs = [
 ] as const
 export function People(p: PanelProps) {
   const { hr, staff } = context(p)
-  const [tab, setTab] = useState<Section>('Directory')
+  const [tab, setTab] = useState<Section>(p.id === 'organisation' ? 'Organisation' : 'Directory')
+  const [chartFocus, focus] = useState('')
   const [selected, setSelected] = useState(p.id)
   const select = (id: string) => {
     setSelected(id)
@@ -81,11 +83,20 @@ export function People(p: PanelProps) {
       {tab === 'Hiring' || tab === 'Open roles' ? (
         <Hiring key={tab} p={p} board={tab === 'Open roles'} openPerson={select} />
       ) : tab === 'Organisation' ? (
-        <Org p={p} select={select} />
+        <OrgChart p={p} select={select} initial={chartFocus} onFocus={focus} />
       ) : tab === 'Annual leave' ? (
         <Leave p={p} />
       ) : person ? (
-        <EmployeeCard key={person.id} p={p} e={person} select={select} />
+        <EmployeeCard
+          key={person.id}
+          p={p}
+          e={person}
+          select={select}
+          showChart={() => {
+            focus(person.id)
+            setTab('Organisation')
+          }}
+        />
       ) : (
         <Directory p={p} select={select} />
       )}
@@ -163,86 +174,7 @@ function Directory({ p, select }: Browse) {
     </>
   )
 }
-function Org({ p, select }: Browse) {
-  const { staff, person } = context(p)
-  const [key, setKey] = useState<'manager' | 'team' | 'unit' | 'branch' | 'location'>('manager')
-  const groups = new Map<string, Employee[]>()
-  for (const row of staff) {
-    const value = row[key] || 'Unassigned'
-    groups.set(value, [...(groups.get(value) ?? []), row])
-  }
-  function tree(row: Employee, depth = 0): ReactNode {
-    const children = groups.get(row.id) ?? []
-    return (
-      <li key={row.id}>
-        <button className="hr-node" onClick={() => select(row.id)}>
-          <span className="hr-monogram" aria-hidden="true">
-            {row.name
-              .split(' ')
-              .slice(0, 2)
-              .map((x) => x[0])
-              .join('')}
-          </span>
-          <span>
-            <strong>{row.name}</strong>
-            <small>
-              {row.role} · {row.location}
-            </small>
-          </span>
-          {children.length > 0 && <span className="suite-pill">{children.length} direct</span>}
-        </button>
-        {children.length > 0 && depth < staff.length && (
-          <ul>{children.map((e) => tree(e, depth + 1))}</ul>
-        )}
-      </li>
-    )
-  }
-  return (
-    <>
-      <div className="suite-head">
-        <h2>Organisation chart</h2>
-        <label>
-          Group by
-          <select value={key} onChange={(e) => setKey(e.target.value as typeof key)}>
-            <option value="manager">Reporting line</option>
-            <option value="unit">Department</option>
-            <option value="team">Team</option>
-            <option value="branch">Sub-organisation</option>
-            <option value="location">Location</option>
-          </select>
-        </label>
-      </div>
-      {key === 'manager' ? (
-        <div className="suite-card hr-org">
-          <ul>
-            {staff.filter((e) => !staff.some((manager) => manager.id === e.manager)).map((e) => tree(e))}
-          </ul>
-        </div>
-      ) : (
-        <div className="suite-grid">
-          {[...groups].map(([name, rows]) => (
-            <section className="suite-card" key={name}>
-              <div className="suite-head">
-                <h3>{name}</h3>
-                <span className="suite-pill">{rows.length}</span>
-              </div>
-              {rows.map((e) => (
-                <div className="hr-rule" key={e.id}>
-                  <button className="hr-link" onClick={() => select(e.id)}>
-                    {e.name}
-                  </button>
-                  <br />
-                  {e.role} · {e.manager ? 'Reports to ' + person(e.manager) : 'Executive team'}
-                </div>
-              ))}
-            </section>
-          ))}
-        </div>
-      )}
-    </>
-  )
-}
-function EmployeeCard({ p, e, select }: Browse & { e: Employee }) {
+function EmployeeCard({ p, e, select, showChart }: Browse & { e: Employee; showChart: () => void }) {
   const { hr, staff, person } = context(p)
   const [edit, setEdit] = useState(false)
   const [error, setError] = useState('')
@@ -261,9 +193,14 @@ function EmployeeCard({ p, e, select }: Browse & { e: Employee }) {
   return (
     <>
       <div className="suite-head">
-        <button className="suite-btn" onClick={() => select('')}>
-          Back to directory
-        </button>
+        <div className="suite-row">
+          <button className="suite-btn" onClick={() => select('')}>
+            Back to directory
+          </button>
+          <button className="suite-btn" onClick={showChart}>
+            <Network size={16} /> Reporting line
+          </button>
+        </div>
         {(hr || mine || e.manager === p.member) && (
           <button className="suite-btn" onClick={() => p.go('reviews', e.id)}>
             Performance reviews

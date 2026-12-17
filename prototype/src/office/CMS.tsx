@@ -1,3 +1,4 @@
+import { RichEditor, RichText } from './RichEditor'
 import { useRef, useState } from 'react'
 import {
   BookOpenText,
@@ -588,16 +589,67 @@ function Editor({
                 placeholder={lang === 'en' ? 'Introduce the subject' : 'Présenter le sujet'}
               />
             </label>
-            <label>
-              {bodyTitle}
-              <textarea
-                lang={lang}
-                name="body"
-                rows={kind === 'article' ? 9 : 5}
+            {kind === 'home' && (
+              <fieldset className="ew-hero-options">
+                <legend>Homepage hero</legend>
+                <label>
+                  Presentation
+                  <select
+                    value={draft.heroStyle ?? 'film'}
+                    onChange={(e) =>
+                      change({ ...draft, heroStyle: e.target.value as Content['heroStyle'] })
+                    }
+                  >
+                    <option value="film">Studio film · full width</option>
+                    <option value="gallery">Slideshow · full width</option>
+                    <option value="cover">Still image · full width</option>
+                    <option value="split">Editorial slideshow · split in light mode</option>
+                  </select>
+                </label>
+                {draft.heroStyle !== 'split' && (
+                  <label>
+                    Text backdrop · {draft.heroShade ?? 64}%
+                    <input
+                      type="range"
+                      min="30"
+                      max="85"
+                      value={draft.heroShade ?? 64}
+                      onChange={(e) => change({ ...draft, heroShade: +e.target.value })}
+                    />
+                  </label>
+                )}
+                {(draft.heroStyle ?? 'film') === 'film' ? (
+                  <p>
+                    The muted studio film loops automatically. Visitors can pause it. A still frame
+                    appears when reduced motion is enabled.
+                  </p>
+                ) : (
+                  <p>
+                    Choose the opening photograph under Cover image. The title and introduction appear
+                    over the full-width layouts.
+                  </p>
+                )}
+              </fieldset>
+            )}
+            {kind === 'article' ? (
+              <RichEditor
+                label="Article text"
                 value={copy.body}
-                onChange={(ev) => edit('body', ev.target.value)}
+                onChange={(body) => edit('body', body)}
+                maxLength={18000}
               />
-            </label>
+            ) : (
+              <label>
+                {kind === 'home' ? 'Story caption' : bodyTitle}
+                <textarea
+                  lang={lang}
+                  name="body"
+                  rows={5}
+                  value={copy.body}
+                  onChange={(ev) => edit('body', ev.target.value)}
+                />
+              </label>
+            )}
             {kind === 'offer' && (
               <fieldset className="cms-scope-fields">
                 <legend>Client experience</legend>
@@ -831,7 +883,33 @@ function Editor({
             )}
           </div>
           <div className={'cms-sheet' + (kind === 'offer' ? ' cms-offer-sheet' : '')}>
-            <img src={photo(selected.image)} alt="" />
+            {kind === 'home' ? (
+              <div
+                className="ew-hero-proof"
+                data-layout={selected.heroStyle ?? 'film'}
+                style={{ '--shade': (selected.heroShade ?? 64) / 100 } as React.CSSProperties}
+              >
+                {(selected.heroStyle ?? 'film') === 'film' ? (
+                  <video
+                    aria-label="Studio film preview"
+                    muted
+                    playsInline
+                    loop
+                    controls
+                    preload="none"
+                    poster="/images/elcomware-film.webp"
+                  >
+                    <source src="/images/elcomware.mp4" type="video/mp4" />
+                    <source src="/images/elcomware.webm" type="video/webm" />
+                  </video>
+                ) : (
+                  <img src={photo(selected.image)} alt="" />
+                )}
+                <strong>{text.title}</strong>
+              </div>
+            ) : (
+              <img src={photo(selected.image)} alt="" />
+            )}
             <article lang={lang}>
               <Glyph name={selected.icon} size={24} className="cms-sample-glyph" />
               <h3>{text.title || (lang === 'en' ? 'Untitled' : 'Sans titre')}</h3>
@@ -877,6 +955,10 @@ function Editor({
                     </strong>
                   )}
                 </>
+              ) : kind === 'article' ? (
+                <div className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>
+                  <RichText value={text.body} />
+                </div>
               ) : (
                 <p className={expanded || text.body.length <= 230 ? '' : 'cms-collapsed'}>{text.body}</p>
               )}

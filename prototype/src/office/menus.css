@@ -125,7 +125,7 @@
 .mn-builder .mn-tree button[aria-pressed='true'] {
   background: #2b3745;
   color: white;
-  box-shadow: inset 2px 0 0 var(--ws-gold);
+  box-shadow: var(--well-shadow);
 }
 .mn-tree button[aria-pressed='true'] svg:first-child,
 .mn-builder .mn-column,

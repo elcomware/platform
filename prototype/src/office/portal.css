@@ -503,9 +503,7 @@
   width: 100%;
 }
 .cp-choice[aria-pressed='true'] {
-  box-shadow:
-    inset 3px 0 0 var(--cpaccent),
-    var(--cut-top);
+  box-shadow: var(--well-shadow), var(--cut-top);
   background: #e6b96209;
 }
 .cp-choice:hover {

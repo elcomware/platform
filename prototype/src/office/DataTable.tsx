@@ -28,8 +28,8 @@ import { createPortal } from 'react-dom'
 import {
   ArrowDown,
   ArrowUp,
-  ArrowUpDown,
-  Ellipsis,
+  ChevronsUpDown,
+  EllipsisVertical,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -353,7 +353,7 @@ export function DataTable<T extends { id: string }>({
               )}
               {columns.map((c) => {
                 const active = sort?.key === c.key
-                const Icon = !active ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown
+                const Icon = !active ? ChevronsUpDown : sort.dir === 1 ? ArrowUp : ArrowDown
                 return (
                   <th
                     key={c.key}
@@ -417,7 +417,7 @@ export function DataTable<T extends { id: string }>({
                           aria-haspopup="dialog"
                           onClick={(e) => setMenu({ id: row.id, anchor: e.currentTarget })}
                         >
-                          <Ellipsis size={19} />
+                          <EllipsisVertical size={18} />
                         </button>
                       ) : (
                         <span aria-label="No permitted actions">—</span>

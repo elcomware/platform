@@ -51,7 +51,9 @@ test('staff selection scopes dashboards, navigation, search and direct links', a
 test('the director can inspect access and assign a role on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/office/#settings')
+  await page.getByRole('button', { name: 'Permissions', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Role permissions' })).toBeVisible()
+  await page.getByRole('button', { name: 'Team access', exact: true }).click()
   const role = page.getByLabel('Role for Sena Dovi')
   await role.selectOption('Marketing Officer')
   await expect(role).toHaveValue('Marketing Officer')
@@ -64,6 +66,7 @@ test('the director can inspect access and assign a role on mobile', async ({ pag
   await selector.selectOption('m1')
   await expect(page.getByRole('heading', { name: 'Active workflow pipelines' })).toBeVisible()
   await page.goto('/office/#settings')
+  await page.getByRole('button', { name: 'Team access', exact: true }).click()
   await role.selectOption('Volunteer')
   await expect(role).toHaveValue('Volunteer')
 })

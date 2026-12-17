@@ -263,7 +263,11 @@
 }
 .sales-notice {
   background: #2d2923;
-  border-left: 3px solid var(--sales-accent);
+  border: 1px solid var(--sales-line);
+  box-shadow:
+    var(--cut-frame),
+    0 2px 4px #0001;
+  border-radius: 7px;
   padding: 13px 16px;
   color: #f4d18e;
 }
@@ -307,7 +311,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 310px;
+  min-height: 154px;
 }
 .sales-lane[data-over='true'] {
   box-shadow:
@@ -536,32 +540,14 @@
   gap: 10px;
 }
 .sales-timeline {
-  padding-left: 12px;
-  margin-top: 22px;
+  margin-top: 14px;
 }
 .sales-timeline article {
-  position: relative;
-  padding: 0 0 18px 20px;
-  border-left: 1px solid #3b4859;
-  box-shadow: var(--cut-left);
+  padding: 12px 0;
 }
-.sales-timeline article:last-child {
-  border-color: transparent;
-  padding-bottom: 0;
-  box-shadow: none;
-}
-.sales-timeline article::before {
-  content: '';
-  position: absolute;
-  left: -5px;
-  top: 6px;
-  background: #6c819a;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.sales-timeline article:first-child::before {
-  background: #e6b962;
+.sales-timeline article + article {
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--cut-top);
 }
 .sales-root .sales-timeline p {
   margin-top: 4px;
@@ -758,7 +744,7 @@
 }
 .sales-root .sales-card {
   background: #1b2430;
-  padding: 14px;
+  padding: 11px 12px;
   border-color: #33404f;
   border-radius: 7px;
 }
@@ -779,8 +765,11 @@
 }
 .sales-card .sales-next {
   color: #d1dbe8;
-  border-left: 2px solid #a38046;
-  padding-left: 9px;
+  border: 1px solid var(--rule);
+  box-shadow: var(--cut-frame);
+  background: var(--chip);
+  border-radius: 5px;
+  padding: 8px;
   font-size: 0.81rem;
   line-height: 1.4;
 }
@@ -1102,4 +1091,41 @@
   .sales-scope details label small {
     grid-column: 2;
   }
+}
+
+.sales-root:has(.sales-board) {
+  gap: 12px;
+}
+.sales-board .sales-card[draggable='true'] {
+  cursor: grab;
+}
+.sales-board .sales-card[draggable='true']:active {
+  cursor: grabbing;
+}
+.sales-board .sales-card .sales-next strong {
+  font-size: 0.8rem;
+}
+.sales-board .sales-card .sales-cardbottom {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+}
+.sales-board .sales-card .sales-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 0.72rem;
+}
+.sales-board .sales-card .sales-link {
+  justify-self: start;
+  font-size: 0.83rem;
+}
+.sales-board .sales-card .sales-cardtop {
+  margin-bottom: 0;
+}
+.sales-board .sales-card .sales-cardtop [data-service] {
+  min-width: 0;
+}
+.sales-root .sales-toolbar .bc-switcher {
+  margin-inline-start: auto;
 }

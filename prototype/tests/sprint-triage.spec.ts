@@ -75,6 +75,15 @@ test('operations can triage, assign and move work from a narrow phone', async ({
       page.locator('.dl-lane').filter({ hasText: late.title }).getByRole('heading'),
     ).toContainText('Review')
     await expect(title(blocked)).toHaveCount(0)
+    const card = page.locator('.dl-task').filter({ hasText: late.title })
+    const inlineStatus = card.getByLabel('Status of ' + late.title)
+    await expect(inlineStatus).toHaveCount(0)
+    await card.getByRole('button', { name: 'Expand ' + late.title, exact: true }).press('Enter')
+    await expect(inlineStatus).toHaveValue('Review')
+    await page.getByRole('button', { name: 'Collapse all', exact: true }).click()
+    await expect(inlineStatus).toHaveCount(0)
+    await page.getByRole('button', { name: 'Expand all', exact: true }).click()
+    await expect(inlineStatus).toHaveValue('Review')
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1)

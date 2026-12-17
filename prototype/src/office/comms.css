@@ -207,9 +207,7 @@
   color: var(--comm-ink);
 }
 .comm-root .comm-choice[aria-current] {
-  box-shadow:
-    inset 3px 0 0 var(--comm-gold),
-    var(--cut-bottom);
+  box-shadow: var(--well-shadow), var(--cut-bottom);
   background: #2a2c30;
 }
 .comm-title {

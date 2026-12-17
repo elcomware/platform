@@ -100,3 +100,62 @@ test('export templates escape text in both XML and HTML and preserve internation
   assert.ok(part)
   assert.ok(Buffer.from(part[1], 'base64').toString('utf8').includes('&lt;reader&gt;'))
 })
+
+import { bodyHTML, blocks, hasRichMarkup, plainBody, validLink } from '../src/office/documentMarkup.ts'
+
+test('rich content renders only approved marks, neutralises arbitrary tags and strips unsafe links', () => {
+  const source =
+    '<span onclick="alert(1)">literal text</span>\n<a href="javascript:alert(1)">unsafe</a>\n<svg onload=alert(1)>\n<a href="https://example.org/?a=1&amp;b=2"><b>Guidance</b></a>'
+  const html = bodyHTML(source)
+  assert.ok(!html.includes('<span') && !html.includes('<svg') && !html.includes('href="javascript'))
+  assert.match(html, /&lt;span onclick=/)
+  assert.match(html, /<p>unsafe<\/p>/)
+  assert.ok(
+    html.includes(
+      '<a href="https://example.org/?a=1&amp;b=2" target="_blank" rel="noopener noreferrer"><b>Guidance</b></a>',
+    ),
+  )
+  for (const invalid of [
+    'data:text/html,hi',
+    '//example.org',
+    'https://name:secret@example.org',
+    'mailto:one@example.org?bcc=other@example.org',
+    'https://example.org/" onerror="test',
+  ])
+    assert.equal(validLink(invalid), '')
+  assert.ok(validLink('mailto:hello@example.org'))
+  assert.equal(hasRichMarkup('A simple paragraph'), false)
+  assert.equal(hasRichMarkup('Another\n## Example'), true)
+})
+
+test('paper, Word and email preserve headings, alignment, styles, numbered lists and links', async () => {
+  const body =
+    ':center: ## <b>Field notes</b>\n1. Test <i>contrast</i>\n1. Test <u>alignment</u>\n> Check <mark>the time</mark>\n---\n<a href="https://example.org/kit?a=1&amp;b=2">Get the kit</a>'
+  const content = blocks(body)
+  assert.equal(content[0].align, 'center')
+  assert.equal(content[2].text, '2. Test alignment')
+  assert.ok(plainBody(body).includes('Field notes\n1. Test contrast\n2. Test alignment'))
+  assert.ok(
+    bodyHTML(body).includes('<ol><li>Test <i>contrast</i></li><li>Test <u>alignment</u></li></ol>'),
+  )
+  const word = await wordFile({ ...draft, body }, '').text()
+  for (const part of [
+    '<w:jc w:val="center"/>',
+    '<w:outlineLvl w:val="0"/>',
+    '<w:highlight w:val="yellow"/>',
+    '<w:i/>',
+    '<w:u w:val="single"/>',
+    '<w:br w:type="page"/>',
+    '<w:hyperlink r:id="link0">',
+    'Target="https://example.org/kit?a=1&amp;b=2" TargetMode="External"',
+  ])
+    assert.ok(word.includes(part), part)
+  const eml = emailDraft({ ...draft, body }, '')
+  const part = eml.match(
+    /text\/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([a-zA-Z0-9/+\r\n=]+)/,
+  )
+  assert.ok(part)
+  const html = Buffer.from(part[1], 'base64').toString('utf8')
+  assert.ok(html.includes('<h3 style="text-align:center"><b>Field notes</b></h3>'))
+  assert.ok(html.includes('href="https://example.org/kit?a=1&amp;b=2"'))
+})

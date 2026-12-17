@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react'
+import { useState, useRef, useLayoutEffect, type ReactNode, type SubmitEvent } from 'react'
 import {
   Activity,
   Archive,
@@ -220,118 +220,169 @@ function Charter(c: Context) {
     project.leadId && state.quotes.find((q) => q.status === 'Accepted' && q.leadId === project.leadId)
   return (
     <>
-      <div className="suite-grid">
-        <Box title="Project charter">
-          <p>{project.description || 'Add the project brief in the overview.'}</p>
-          <div className="suite-head">
-            <span>Accountable lead</span>
-            <b>{person(state, project.owner)}</b>
-          </div>
-          <div className="suite-head">
-            <span>Project due date</span>
-            <b>{project.due || 'Unscheduled'}</b>
-          </div>
-          {quote && (
-            <div>
-              <p>Approved proposal · {money(quote.items.reduce((n, i) => n + i.qty * i.price, 0))}</p>
-              {quote.items.map((item, i) => (
-                <small key={i}>
-                  {item.qty} × {item.label}
-                </small>
-              ))}
+      <div className="pc-charter">
+        <div className="pc-log">
+          <Box title="Project charter">
+            <p>{project.description || 'Add the project brief in the overview.'}</p>
+            <div className="suite-head">
+              <span>Accountable lead</span>
+              <b>{person(state, project.owner)}</b>
             </div>
-          )}
-          <small>
-            {plan.baseline
-              ? 'Baseline signed on ' + base.approved.slice(0, 10)
-              : 'Planning assumptions are editable. The suggested cost uses task points and a sample labour rate. Set your own internal ceiling before saving.'}
-          </small>
-        </Box>
-        <Box title="Delivery sequence">
-          {[
-            ['Plan & charter', base.approved ? 'Baseline recorded' : 'Agree the scope and target'],
-            ['Gantt', c.tasks.length + ' tasks · ' + plan.milestones.length + ' milestones'],
-            ['Forecast', plan.checks.length + ' delivery logs'],
-            [
-              'Risks & changes',
-              plan.risks.filter((r) => r.status === 'Open').length + ' open risks or issues',
-            ],
-            [
-              'Handover',
-              plan.closure
-                ? 'Signed by ' + plan.closure.recipient
-                : project.versions.filter((v) => v.status === 'Approved').length + ' approved versions',
-            ],
-          ].map(([t, detail]) => (
-            <button key={t} className="pc-link" onClick={() => c.tab(t as Tab)}>
-              <b>{t}</b>
-              <small>{detail}</small>
-              <ArrowRight size={15} />
-            </button>
-          ))}
+            <div className="suite-head">
+              <span>Project due date</span>
+              <b>{project.due || 'Unscheduled'}</b>
+            </div>
+            {quote && (
+              <div>
+                <p>Approved proposal · {money(quote.items.reduce((n, i) => n + i.qty * i.price, 0))}</p>
+                {quote.items.map((item, i) => (
+                  <small key={i}>
+                    {item.qty} × {item.label}
+                  </small>
+                ))}
+              </div>
+            )}
+            <small>
+              {plan.baseline
+                ? 'Baseline signed on ' + base.approved.slice(0, 10)
+                : 'Planning assumptions are editable. The suggested cost uses task points and a sample labour rate. Set your own internal ceiling before saving.'}
+            </small>
+          </Box>
+          <details className="pc-sequence suite-card">
+            <summary>Delivery sequence</summary>
+            {[
+              ['Plan & charter', base.approved ? 'Baseline recorded' : 'Agree the scope and target'],
+              ['Gantt', c.tasks.length + ' tasks · ' + plan.milestones.length + ' milestones'],
+              ['Forecast', plan.checks.length + ' delivery logs'],
+              [
+                'Risks & changes',
+                plan.risks.filter((r) => r.status === 'Open').length + ' open risks or issues',
+              ],
+              [
+                'Handover',
+                plan.closure
+                  ? 'Signed by ' + plan.closure.recipient
+                  : project.versions.filter((v) => v.status === 'Approved').length +
+                    ' approved versions',
+              ],
+            ].map(([t, detail]) => (
+              <button key={t} className="pc-link" onClick={() => c.tab(t as Tab)}>
+                <b>{t}</b>
+                <small>{detail}</small>
+                <ArrowRight size={15} />
+              </button>
+            ))}
+          </details>
+        </div>
+        <Box title={base.approved ? 'Original baseline' : 'Set the delivery baseline'}>
+          <SaveForm
+            key={base.approved}
+            readOnly={!can || !!base.approved}
+            button="Save baseline"
+            submit={async (f) => {
+              if (txt(f, 'start') > txt(f, 'finish')) return 'Delivery must be on or after the start.'
+              if (!txt(f, 'acceptance') || !txt(f, 'outcome') || !txt(f, 'sponsor'))
+                return 'Enter a sponsor, outcome and acceptance criteria.'
+              return write('Baseline recorded and project date aligned', (p, _s, project) => {
+                p.baseline = {
+                  start: txt(f, 'start'),
+                  finish: txt(f, 'finish'),
+                  budget: num(f, 'budget'),
+                  rate: num(f, 'rate'),
+                  hours: num(f, 'hours'),
+                  daily: num(f, 'daily'),
+                  review: num(f, 'review'),
+                  quality: num(f, 'quality'),
+                  sponsor: txt(f, 'sponsor'),
+                  outcome: txt(f, 'outcome'),
+                  acceptance: txt(f, 'acceptance'),
+                  approved: now(),
+                }
+                project.due = p.baseline.finish
+              })
+            }}
+          >
+            <label className="wide">
+              Sponsor or decision maker
+              <input required name="sponsor" maxLength={150} defaultValue={base.sponsor} />
+            </label>
+            <label>
+              Outcome
+              <textarea required name="outcome" maxLength={3000} defaultValue={base.outcome} rows={3} />
+            </label>
+            <label>
+              Acceptance criteria
+              <textarea
+                name="acceptance"
+                required
+                maxLength={1600}
+                defaultValue={base.acceptance}
+                rows={3}
+                placeholder="What will the client test before signing off?"
+              />
+            </label>
+            <BaseFields base={base} locked={!!base.approved} />
+          </SaveForm>
         </Box>
       </div>
-      <Box title={base.approved ? 'Original baseline' : 'Set the delivery baseline'}>
-        <SaveForm
-          key={base.approved}
-          readOnly={!can || !!base.approved}
-          button="Save baseline"
-          submit={async (f) => {
-            if (txt(f, 'start') > txt(f, 'finish')) return 'Delivery must be on or after the start.'
-            if (!txt(f, 'acceptance') || !txt(f, 'outcome') || !txt(f, 'sponsor'))
-              return 'Enter a sponsor, outcome and acceptance criteria.'
-            return write('Baseline recorded and project date aligned', (p, _s, project) => {
-              p.baseline = {
-                start: txt(f, 'start'),
-                finish: txt(f, 'finish'),
-                budget: num(f, 'budget'),
-                rate: num(f, 'rate'),
-                hours: num(f, 'hours'),
-                daily: num(f, 'daily'),
-                review: num(f, 'review'),
-                quality: num(f, 'quality'),
-                sponsor: txt(f, 'sponsor'),
-                outcome: txt(f, 'outcome'),
-                acceptance: txt(f, 'acceptance'),
-                approved: now(),
-              }
-              project.due = p.baseline.finish
-            })
-          }}
-        >
-          <label className="wide">
-            Sponsor or decision maker
-            <input required name="sponsor" maxLength={150} defaultValue={base.sponsor} />
-          </label>
-          <label>
-            Outcome
-            <textarea required name="outcome" maxLength={3000} defaultValue={base.outcome} rows={3} />
-          </label>
-          <label>
-            Acceptance criteria
-            <textarea
-              name="acceptance"
-              required
-              maxLength={1600}
-              defaultValue={base.acceptance}
-              rows={3}
-              placeholder="What will the client test before signing off?"
-            />
-          </label>
-          <BaseFields base={base} locked={!!base.approved} />
-        </SaveForm>
-      </Box>
     </>
   )
 }
+function ViewOptions({
+  current,
+  items,
+  choose,
+  label,
+}: {
+  current: string
+  items: string[]
+  choose: (name: string) => void
+  label: string
+}) {
+  return (
+    <div className="pc-options" role="group" aria-label={label}>
+      {items.map((item) => (
+        <button type="button" key={item} aria-pressed={current === item} onClick={() => choose(item)}>
+          {item}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Gantt(c: Context) {
   const { tasks, project, plan, baseline: base, can, write, go, state } = c
   const [selected, setSelected] = useState('')
   const [sprint, setSprint] = useState('*')
+  const [view, setView] = useState('Timeline')
+  const [zoom, setZoom] = useState('Fit')
+  const scroll = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const [available, setAvailable] = useState(700)
   const work = scheduling(tasks, plan, base, today())
-  const active =
-    work.find((t) => t.id === selected) ?? work.find((t) => sprint === '*' || t.sprint === sprint)
   const subset = work.filter((t) => sprint === '*' || t.sprint === sprint)
+  const active = subset.find((t) => t.id === selected)
+  useLayoutEffect(() => {
+    const node = scroll.current
+    if (!node) return
+    const update = () => setAvailable(node.clientWidth)
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    update()
+    return () => observer.disconnect()
+  }, [view])
+  useLayoutEffect(() => {
+    if (!selected || view !== 'Timeline') return
+    const bar = scroll.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (bar && scroll.current) {
+      const top = bar.offsetTop,
+        scroller = scroll.current
+      if (top - 40 < scroller.scrollTop || top + 40 > scroller.scrollTop + scroller.clientHeight)
+        scroller.scrollTop = Math.max(0, top - 80)
+    }
+    if (panel.current && panel.current.getBoundingClientRect().top > window.innerHeight - 210)
+      panel.current.scrollIntoView({ block: 'nearest' })
+  }, [selected, view])
   const all = [
     base.start,
     base.finish,
@@ -355,8 +406,14 @@ function Gantt(c: Context) {
       milestone: true,
     })),
   ]
-  const chartWidth = Math.max(640, Math.min(2200, span * 27))
-  const ticks = Math.min(span, Math.floor(chartWidth / 100))
+  const labelWidth = available < 430 ? 112 : available < 680 ? 152 : 194
+  const chartWidth = Math.max(
+    248,
+    available - labelWidth,
+    zoom === 'Fit' ? 0 : Math.min(3800, span * (zoom === 'Days' ? 88 : 18)),
+  )
+  const ticks = Math.max(1, Math.min(span, Math.floor(chartWidth / 84)))
+  const height = 38
   const links = rows.flatMap((r, i) => {
     const p = rows.findIndex((t) => r.predecessor === t.id)
     if (p === -1) return []
@@ -371,11 +428,25 @@ function Gantt(c: Context) {
   })
   return (
     <>
-      <Box title="Gantt schedule">
-        <div className="suite-head">
-          <label>
-            Schedule scope
+      <div className="suite-head pc-bar-tools">
+        <ViewOptions
+          label="Schedule view"
+          items={['Timeline', 'Register', 'Milestones']}
+          current={view}
+          choose={setView}
+        />
+        {view !== 'Milestones' && (
+          <div className="suite-row">
+            {view === 'Timeline' && (
+              <ViewOptions
+                label="Timeline scale"
+                items={['Fit', 'Weeks', 'Days']}
+                current={zoom}
+                choose={setZoom}
+              />
+            )}
             <select
+              aria-label="Schedule scope"
               value={sprint}
               onChange={(e) => {
                 setSprint(e.target.value)
@@ -389,240 +460,297 @@ function Gantt(c: Context) {
                 </option>
               ))}
             </select>
-          </label>
-          <small>
-            {min} – {max} · {span} calendar days · {subset.filter((t) => t.warnings.length).length} to
-            review
-          </small>
-        </div>
-        <div className="pc-scroll" role="region" aria-label="Project Gantt" tabIndex={0}>
-          <div className="pc-sheet" style={{ width: chartWidth + 210 }}>
-            <div className="pc-ticks">
-              <b>Task or milestone</b>
-              <div>
-                {Array.from({ length: ticks }, (_, i) => (
-                  <span key={i} style={{ left: (100 * i) / ticks + '%' }}>
-                    {fmt(shift(min, Math.floor((span * i) / ticks)))}
-                  </span>
+          </div>
+        )}
+      </div>
+      {view === 'Timeline' && (
+        <div className="pc-gantt" data-inspect={!!active}>
+          <div className="suite-card pc-schedule">
+            <div className="suite-head">
+              <h3>Gantt schedule</h3>
+              <small>
+                {fmt(min)} – {fmt(max)} · {span} days · {subset.filter((t) => t.warnings.length).length}{' '}
+                to review
+              </small>
+            </div>
+            <div
+              className="pc-scroll"
+              ref={scroll}
+              role="region"
+              aria-label="Project Gantt"
+              tabIndex={0}
+            >
+              <div
+                className="pc-sheet"
+                style={
+                  {
+                    width: chartWidth + labelWidth,
+                    '--label-width': labelWidth + 'px',
+                    '--track-height': height + 'px',
+                  } as React.CSSProperties
+                }
+              >
+                <div className="pc-ticks">
+                  <b>Task or milestone</b>
+                  <div>
+                    {Array.from({ length: ticks }, (_, i) => (
+                      <span key={i} style={{ left: (100 * i) / ticks + '%' }}>
+                        {fmt(shift(min, Math.floor((span * i) / ticks)))}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="pc-axis" style={{ width: chartWidth }}>
+                  {Array.from({ length: ticks }, (_, i) => (
+                    <i key={i} style={{ left: (100 * i) / ticks + '%' }} />
+                  ))}
+                  {today() >= min && today() <= max && (
+                    <i className="pc-today" style={{ left: x(today()) + '%' }} title="Today" />
+                  )}
+                  <svg aria-hidden="true" width={chartWidth} height={rows.length * height}>
+                    {links.map(({ i, p, from, to }) => (
+                      <path
+                        key={i}
+                        d={`M${from} ${p * height + height / 2}h5V${i * height + 5}H${to + 2}v14`}
+                        fill="none"
+                        stroke={to < from ? '#c57458' : 'var(--quiet)'}
+                        strokeWidth="1.5"
+                      />
+                    ))}
+                  </svg>
+                </div>
+                {rows.map((t) => (
+                  <button
+                    type="button"
+                    key={t.id}
+                    className="pc-track"
+                    aria-pressed={t.id === active?.id}
+                    aria-label={t.milestone ? 'Review milestone ' + t.title : t.title}
+                    onClick={() => (t.milestone ? setView('Milestones') : setSelected(t.id))}
+                    title={t.title + ' · ' + t.start + ' to ' + t.end}
+                  >
+                    <span>
+                      {t.milestone ? '◆ ' : ''}
+                      {t.title}
+                    </span>
+                    <span>
+                      <i
+                        data-state={t.status}
+                        className={
+                          t.milestone ? 'pc-diamond' : t.warnings.length ? 'pc-bar pc-warn' : 'pc-bar'
+                        }
+                        style={{
+                          left: x(t.start) + '%',
+                          width: t.milestone
+                            ? undefined
+                            : Math.max(0.6, ((days(t.start, t.end) + 1) / span) * 100) + '%',
+                        }}
+                      />
+                    </span>
+                  </button>
                 ))}
               </div>
             </div>
-            <div className="pc-axis" style={{ width: chartWidth }}>
-              {Array.from({ length: ticks }, (_, i) => (
-                <i key={i} style={{ left: (100 * i) / ticks + '%' }} />
-              ))}
-              {today() >= min && today() <= max && (
-                <i className="pc-today" style={{ left: x(today()) + '%' }} title="Today" />
-              )}
-              <svg aria-hidden="true" width={chartWidth} height={rows.length * 46}>
-                {links.map(({ i, p, from, to }) => (
-                  <path
-                    key={i}
-                    d={`M${from} ${p * 46 + 23}h5V${i * 46 + 7}H${to + 2}v16`}
-                    fill="none"
-                    stroke={to < from ? '#c57458' : 'var(--quiet)'}
-                    strokeWidth="1.5"
-                  />
-                ))}
-              </svg>
-            </div>
-            {rows.map((t) => (
-              <button
-                type="button"
-                key={t.id}
-                className="pc-track"
-                aria-pressed={t.id === active?.id}
-                disabled={t.milestone}
-                onClick={() => setSelected(t.id)}
-                title={t.title + ' · ' + t.start + ' to ' + t.end}
-              >
-                <span>
-                  {t.milestone ? '◆ ' : ''}
-                  {t.title}
-                </span>
-                <span>
-                  <i
-                    data-state={t.status}
-                    className={
-                      t.milestone ? 'pc-diamond' : t.warnings.length ? 'pc-bar pc-warn' : 'pc-bar'
-                    }
-                    style={{
-                      left: x(t.start) + '%',
-                      width: t.milestone
-                        ? undefined
-                        : Math.max(0.6, ((days(t.start, t.end) + 1) / span) * 100) + '%',
-                    }}
-                  />
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="suite-row">
-          <small>◆ Milestone</small>
-          <small>Green · Complete</small>
-          <small>Amber · Review schedule</small>
-          <small>Dashed line · Today</small>
-          <small>Elbows · Finish-to-start links</small>
-        </div>
-        <small>
-          Choose a bar to change its dates. Until scheduled, start dates use points and daily capacity.
-          Tasks without a due date use the project target for display.
-        </small>
-      </Box>
-      {active && (
-        <Box title={active.title}>
-          <SaveForm
-            key={active.id + active.start + active.end + active.predecessor}
-            readOnly={!can}
-            button="Save schedule"
-            submit={async (f) => {
-              const start = txt(f, 'start'),
-                end = txt(f, 'end'),
-                pred = txt(f, 'pred')
-              if (start > end) return 'Choose a finish on or after the start.'
-              if (cyclic(plan.schedule, active.id, pred))
-                return 'These tasks would depend on each other. Choose another predecessor.'
-              return write('Task schedule and dependency saved', (p, d) => {
-                p.schedule = p.schedule
-                  .filter((x) => x.id !== active.id)
-                  .concat({ id: active.id, start, predecessor: pred })
-                d.tasks.find((t) => t.id === active.id)!.due = end
-              })
-            }}
-          >
-            <label>
-              Task start
-              <input type="date" name="start" defaultValue={active.start} required />
-            </label>
-            <label>
-              Task finish
-              <input type="date" name="end" defaultValue={active.end} required />
-            </label>
-            <label>
-              Predecessor
-              <select name="pred" defaultValue={active.predecessor}>
-                <option value="">None</option>
-                {work
-                  .filter((t) => t.id !== active.id)
-                  .map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <div>
+
+            {!rows.length && <p>Add a task on the sprint board or create your first milestone.</p>}
+            <div className="pc-keys">
               <small>
-                {active.span} days estimated · {person(state, active.assignee)}
+                <i />
+                Scheduled
               </small>
-              <p className="pc-alert">{active.warnings.join(' · ')}</p>
+              <small>
+                <i />
+                Complete
+              </small>
+              <small>
+                <i />
+                Check dates
+              </small>
+              <small>◆ Milestone</small>
+              <small>┄ Today</small>
             </div>
-          </SaveForm>
-          {can && (
-            <button className="suite-btn" onClick={() => go('board', 'task-' + active.id)}>
-              Edit task on board
-            </button>
-          )}
-        </Box>
-      )}
-      <DataTable
-        title="Schedule register"
-        rows={subset}
-        columns={[
-          { key: 'task', label: 'Task', value: (t) => t.title },
-          { key: 'person', label: 'Owner', value: (t) => person(state, t.assignee), filter: true },
-          { key: 'status', label: 'Status', value: (t) => t.status, filter: true },
-          { key: 'start', label: 'Start', value: (t) => t.start },
-          { key: 'due', label: 'Due', value: (t) => t.due || 'Unset' },
-          { key: 'expected', label: 'Projected finish', value: (t) => t.expected },
-          { key: 'after', label: 'After', value: (t) => t.previous || '—' },
-          { key: 'warning', label: 'Checks', value: (t) => t.warnings.join(' · ') || 'Clear' },
-        ]}
-        actions={(row) => [
-          {
-            label: 'Show on chart',
-            run: () => {
-              setSelected(row.id)
-              document.querySelector('.pc-scroll')?.scrollIntoView({ block: 'center' })
-            },
-          },
-          ...(can ? [{ label: 'Edit task', run: () => go('board', 'task-' + row.id) }] : []),
-        ]}
-        bulk={
-          can
-            ? [
-                {
-                  label: 'Assign to me',
-                  run: (rows) => {
-                    void write('Task owners updated', (_, d) => {
-                      for (const task of d.tasks)
-                        if (rows.some((r) => r.id === task.id)) task.assignee = c.member
-                    })
-                  },
-                },
-                {
-                  label: 'Move into current sprint',
-                  run: (rows) => {
-                    void write('Tasks added to sprint', (_, d) => {
-                      for (const task of d.tasks)
-                        if (rows.some((r) => r.id === task.id)) task.sprint = project.sprint
-                    })
-                  },
-                },
-              ]
-            : []
-        }
-      />
-      <Box title="Milestones">
-        {can && (
-          <SaveForm
-            button="Add milestone"
-            submit={async (f) =>
-              txt(f, 'name')
-                ? write('Milestone added', (p) => {
-                    p.milestones.push({
-                      id: uid(),
-                      name: txt(f, 'name'),
-                      owner: txt(f, 'owner'),
-                      due: txt(f, 'due'),
-                      done: false,
-                    })
+            <details>
+              <summary>Reading this schedule</summary>
+              <p>
+                Choose a row to view or adjust its dates. Connectors show finish-to-start dependencies.
+                Estimates use task points and daily capacity. Missing due dates default to the project
+                target.
+              </p>
+            </details>
+          </div>
+          {active && (
+            <div ref={panel} className="suite-card pc-inspector">
+              <div className="suite-head">
+                <small>Task schedule</small>
+                <button
+                  className="suite-btn"
+                  type="button"
+                  onClick={() => {
+                    setSelected('')
+                    scroll.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <h3>{active.title}</h3>
+              <SaveForm
+                key={active.id + active.start + active.end + active.predecessor}
+                readOnly={!can}
+                button="Save schedule"
+                submit={async (f) => {
+                  const start = txt(f, 'start'),
+                    end = txt(f, 'end'),
+                    pred = txt(f, 'pred')
+                  if (start > end) return 'Choose a finish on or after the start.'
+                  if (cyclic(plan.schedule, active.id, pred))
+                    return 'These tasks would depend on each other. Choose another predecessor.'
+                  return write('Task schedule and dependency saved', (p, d) => {
+                    p.schedule = p.schedule
+                      .filter((x) => x.id !== active.id)
+                      .concat({ id: active.id, start, predecessor: pred })
+                    d.tasks.find((t) => t.id === active.id)!.due = end
                   })
-                : 'Enter a milestone.'
-            }
-          >
-            <label>
-              Milestone name
-              <input required name="name" maxLength={150} />
-            </label>
-            <label>
-              Milestone date
-              <input required type="date" name="due" defaultValue={base.finish} />
-            </label>
-            <Owner state={state} id={project.owner} />
-          </SaveForm>
-        )}
-        {plan.milestones.map((m) => (
-          <div key={m.id} className="pc-line suite-head">
-            <span>
-              {m.name} · {m.due} · {person(state, m.owner)}
-            </span>
-            <button
-              className="suite-btn"
-              disabled={!can}
-              aria-pressed={m.done}
-              onClick={() =>
-                void write('Milestone updated', (p) => {
-                  p.milestones.find((k) => k.id === m.id)!.done = !m.done
-                })
+                }}
+              >
+                <label>
+                  Task start
+                  <input type="date" name="start" defaultValue={active.start} required />
+                </label>
+                <label>
+                  Task finish
+                  <input type="date" name="end" defaultValue={active.end} required />
+                </label>
+                <label>
+                  Predecessor
+                  <select name="pred" defaultValue={active.predecessor}>
+                    <option value="">None</option>
+                    {work
+                      .filter((t) => t.id !== active.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.title}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <div>
+                  <small>
+                    {active.span} days estimated · {person(state, active.assignee)}
+                  </small>
+                  <p className="pc-alert">{active.warnings.join(' · ')}</p>
+                </div>
+              </SaveForm>
+              {can && (
+                <button className="suite-btn" onClick={() => go('board', 'task-' + active.id)}>
+                  Edit task on board
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {view === 'Register' && (
+        <DataTable
+          title="Schedule register"
+          rows={subset}
+          columns={[
+            { key: 'task', label: 'Task', value: (t) => t.title },
+            { key: 'person', label: 'Owner', value: (t) => person(state, t.assignee), filter: true },
+            { key: 'status', label: 'Status', value: (t) => t.status, filter: true },
+            { key: 'start', label: 'Start', value: (t) => t.start },
+            { key: 'due', label: 'Due', value: (t) => t.due || 'Unset' },
+            { key: 'expected', label: 'Projected finish', value: (t) => t.expected },
+            { key: 'after', label: 'After', value: (t) => t.previous || '—' },
+            { key: 'warning', label: 'Checks', value: (t) => t.warnings.join(' · ') || 'Clear' },
+          ]}
+          actions={(row) => [
+            {
+              label: 'Show on chart',
+              run: () => {
+                setSelected(row.id)
+                setView('Timeline')
+              },
+            },
+            ...(can ? [{ label: 'Edit task', run: () => go('board', 'task-' + row.id) }] : []),
+          ]}
+          bulk={
+            can
+              ? [
+                  {
+                    label: 'Assign to me',
+                    run: (rows) => {
+                      void write('Task owners updated', (_, d) => {
+                        for (const task of d.tasks)
+                          if (rows.some((r) => r.id === task.id)) task.assignee = c.member
+                      })
+                    },
+                  },
+                  {
+                    label: 'Move into current sprint',
+                    run: (rows) => {
+                      void write('Tasks added to sprint', (_, d) => {
+                        for (const task of d.tasks)
+                          if (rows.some((r) => r.id === task.id)) task.sprint = project.sprint
+                      })
+                    },
+                  },
+                ]
+              : []
+          }
+        />
+      )}
+      <div hidden={view !== 'Milestones'}>
+        <Box title="Milestones">
+          {can && (
+            <SaveForm
+              button="Add milestone"
+              submit={async (f) =>
+                txt(f, 'name')
+                  ? write('Milestone added', (p) => {
+                      p.milestones.push({
+                        id: uid(),
+                        name: txt(f, 'name'),
+                        owner: txt(f, 'owner'),
+                        due: txt(f, 'due'),
+                        done: false,
+                      })
+                    })
+                  : 'Enter a milestone.'
               }
             >
-              {m.done ? 'Completed' : 'Mark complete'}
-            </button>
-          </div>
-        ))}
-      </Box>
+              <label>
+                Milestone name
+                <input required name="name" maxLength={150} />
+              </label>
+              <label>
+                Milestone date
+                <input required type="date" name="due" defaultValue={base.finish} />
+              </label>
+              <Owner state={state} id={project.owner} />
+            </SaveForm>
+          )}
+          {plan.milestones.map((m) => (
+            <div key={m.id} className="pc-line suite-head">
+              <span>
+                {m.name} · {m.due} · {person(state, m.owner)}
+              </span>
+              <button
+                className="suite-btn"
+                disabled={!can}
+                aria-pressed={m.done}
+                onClick={() =>
+                  void write('Milestone updated', (p) => {
+                    p.milestones.find((k) => k.id === m.id)!.done = !m.done
+                  })
+                }
+              >
+                {m.done ? 'Completed' : 'Mark complete'}
+              </button>
+            </div>
+          ))}
+        </Box>
+      </div>
     </>
   )
 }
@@ -657,6 +785,7 @@ function ValueBar({
 }
 function Forecast(c: Context) {
   const { baseline: base, tasks, plan, write, can, state, member } = c
+  const [page, setPage] = useState('Scenario')
   const [trial, setTrial] = useState(base)
   const initial = measures(tasks, plan, base, today()),
     sim = measures(tasks, plan, trial, today())
@@ -711,260 +840,274 @@ function Forecast(c: Context) {
   }
   return (
     <>
-      <div className="suite-grid">
-        <Box title="Time, cost and quality">
-          <small>Explore trade-offs without changing the approved plan.</small>
-          {slider('budget', 'Cost ceiling', 0, maxBudget, 1, 'FCFA')}
-          {slider('daily', 'Team capacity', 1, Math.max(40, base.daily), 1, 'h / day')}
-          {slider('hours', 'Build time per point', 0.25, Math.max(10, base.hours), 0.25, 'hours')}
-          {slider('review', 'Review allowance', 0, 100, 1, '%')}
-          <label>
-            Target finish
-            <input
-              type="date"
-              value={trial.finish}
-              min={base.start}
-              max="2300-12-31"
-              onChange={(e) => {
-                if (e.target.validity.valid && e.target.value)
-                  setTrial({ ...trial, finish: e.target.value })
-              }}
-            />
-          </label>
-          <button className="suite-btn" onClick={() => setTrial(base)}>
-            Reset scenario
-          </button>
-        </Box>
-        <Box title="Scenario impact">
-          <div role="status" className="pc-box">
-            <ValueBar
-              title="Forecast cost"
-              total={trial.budget}
-              value={sim.estimatedCost}
-              unit="FCFA"
-              caption={
-                money(Math.abs(sim.remainingCost)) +
-                (sim.remainingCost < 0 ? ' over' : ' remaining') +
-                ' · ' +
-                diff(net) +
-                ' FCFA vs plan forecast'
-              }
-            />
-            <ValueBar
-              title="Delivery effort"
-              total={sim.capacity}
-              value={sim.required}
-              unit="h"
-              caption={
-                daysAvailable +
-                ' days available · forecast ' +
-                sim.forecast +
-                ' (' +
-                diff(delta) +
-                ' days vs plan forecast)'
-              }
-            />
-            <ValueBar
-              title="Review hours"
-              total={Math.max(0, Math.floor(Math.min(sim.affordable, sim.capacity) - sim.effort))}
-              value={sim.required - sim.effort}
-              unit="h"
-              caption={
-                sim.effort
-                  ? 'Maximum review allowance within both limits is ' + sim.maxReview + '%.'
-                  : 'Estimate outstanding work in points to test a review allowance.'
-              }
-            />
-            <p className={sim.remainingCost < 0 || sim.dayDelta > 0 ? 'pc-alert' : 'suite-muted'}>
-              {sim.dayDelta > 0
-                ? sim.dayDelta + ' days late. '
-                : Math.abs(sim.dayDelta) + ' days of schedule margin. '}
-              {sim.remainingCost < 0 ? 'Revise the cost ceiling or scope. ' : ''}
-              {sim.maxReview < trial.review && sim.effort > 0
-                ? 'Review time is constrained. Revisit the deadline or resources before reducing checks.'
-                : ''}
-            </p>
-          </div>
-          {can && plan.baseline && (
-            <button
-              className="suite-btn"
-              onClick={() =>
-                setChange(
-                  'Review ' +
-                    trial.review +
-                    '% of build hours at ' +
-                    trial.daily +
-                    ' team hours/day and ' +
-                    trial.hours +
-                    ' h/point. Estimated cost ' +
-                    money(sim.estimatedCost) +
-                    '. Finish ' +
+      <ViewOptions
+        label="Forecast view"
+        items={['Scenario', 'Performance', 'Delivery log']}
+        current={page}
+        choose={setPage}
+      />
+      {page === 'Scenario' && (
+        <>
+          <div className="suite-grid">
+            <Box title="Time, cost and quality">
+              <small>Explore trade-offs without changing the approved plan.</small>
+              {slider('budget', 'Cost ceiling', 0, maxBudget, 1, 'FCFA')}
+              {slider('daily', 'Team capacity', 1, Math.max(40, base.daily), 1, 'h / day')}
+              {slider('hours', 'Build time per point', 0.25, Math.max(10, base.hours), 0.25, 'hours')}
+              {slider('review', 'Review allowance', 0, 100, 1, '%')}
+              <label>
+                Target finish
+                <input
+                  type="date"
+                  value={trial.finish}
+                  min={base.start}
+                  max="2300-12-31"
+                  onChange={(e) => {
+                    if (e.target.validity.valid && e.target.value)
+                      setTrial({ ...trial, finish: e.target.value })
+                  }}
+                />
+              </label>
+              <button className="suite-btn" onClick={() => setTrial(base)}>
+                Reset scenario
+              </button>
+            </Box>
+            <Box title="Scenario impact">
+              <div role="status" className="pc-box">
+                <ValueBar
+                  title="Forecast cost"
+                  total={trial.budget}
+                  value={sim.estimatedCost}
+                  unit="FCFA"
+                  caption={
+                    money(Math.abs(sim.remainingCost)) +
+                    (sim.remainingCost < 0 ? ' over' : ' remaining') +
+                    ' · ' +
+                    diff(net) +
+                    ' FCFA vs plan forecast'
+                  }
+                />
+                <ValueBar
+                  title="Delivery effort"
+                  total={sim.capacity}
+                  value={sim.required}
+                  unit="h"
+                  caption={
+                    daysAvailable +
+                    ' days available · forecast ' +
                     sim.forecast +
-                    '.',
-                )
-              }
-            >
-              Prepare change request
-            </button>
+                    ' (' +
+                    diff(delta) +
+                    ' days vs plan forecast)'
+                  }
+                />
+                <ValueBar
+                  title="Review hours"
+                  total={Math.max(0, Math.floor(Math.min(sim.affordable, sim.capacity) - sim.effort))}
+                  value={sim.required - sim.effort}
+                  unit="h"
+                  caption={
+                    sim.effort
+                      ? 'Maximum review allowance within both limits is ' + sim.maxReview + '%.'
+                      : 'Estimate outstanding work in points to test a review allowance.'
+                  }
+                />
+                <p className={sim.remainingCost < 0 || sim.dayDelta > 0 ? 'pc-alert' : 'suite-muted'}>
+                  {sim.dayDelta > 0
+                    ? sim.dayDelta + ' days late. '
+                    : Math.abs(sim.dayDelta) + ' days of schedule margin. '}
+                  {sim.remainingCost < 0 ? 'Revise the cost ceiling or scope. ' : ''}
+                  {sim.maxReview < trial.review && sim.effort > 0
+                    ? 'Review time is constrained. Revisit the deadline or resources before reducing checks.'
+                    : ''}
+                </p>
+              </div>
+              {can && plan.baseline && (
+                <button
+                  className="suite-btn"
+                  onClick={() =>
+                    setChange(
+                      'Review ' +
+                        trial.review +
+                        '% of build hours at ' +
+                        trial.daily +
+                        ' team hours/day and ' +
+                        trial.hours +
+                        ' h/point. Estimated cost ' +
+                        money(sim.estimatedCost) +
+                        '. Finish ' +
+                        sim.forecast +
+                        '.',
+                    )
+                  }
+                >
+                  Prepare change request
+                </button>
+              )}
+            </Box>
+          </div>
+          {can && change && (
+            <Box title="Propose a revised ceiling or deadline">
+              <ChangeForm
+                c={c}
+                defaults={{
+                  reason: change,
+                  budget: trial.budget - base.budget,
+                  days: days(base.finish, trial.finish),
+                }}
+                saved={() => {
+                  setChange('')
+                  c.tab('Risks & changes')
+                }}
+              />
+              <small>
+                Resource assumptions stay local. Approval updates the cost ceiling and target date only.
+              </small>
+            </Box>
           )}
-        </Box>
-      </div>
-      {can && change && (
-        <Box title="Propose a revised ceiling or deadline">
-          <ChangeForm
-            c={c}
-            defaults={{
-              reason: change,
-              budget: trial.budget - base.budget,
-              days: days(base.finish, trial.finish),
-            }}
-            saved={() => {
-              setChange('')
-              c.tab('Risks & changes')
-            }}
-          />
-          <small>
-            Resource assumptions stay local. Approval updates the cost ceiling and target date only.
-          </small>
+        </>
+      )}
+      {page === 'Performance' && (
+        <Box title="Delivery performance">
+          <div className="suite-stats">
+            <Stat
+              label="Earned value"
+              value={money(initial.earned)}
+              hint={initial.delivered + '% of task points complete'}
+            />
+            <Stat
+              label="Cost index"
+              value={ratio(initial.cpi)}
+              hint={'Spend · ' + (logged ? money(initial.actual) : 'No records')}
+            />
+            <Stat
+              label="Schedule index"
+              value={ratio(initial.spi)}
+              hint={'Planned value · ' + money(initial.planned)}
+            />
+            <Stat
+              label="Quality"
+              value={initial.quality === null ? 'Untested' : initial.quality.toFixed(1) + '%'}
+              hint={
+                initial.passed + ' / ' + initial.tested + ' checks passed · target ' + base.quality + '%'
+              }
+            />
+          </div>
+          <details>
+            <summary>How the estimates work</summary>
+            <p>
+              Forecast cost adds logged costs to remaining points × hours per point × (1 + review
+              allowance) × hourly rate. Unpointed work adds no labour. The finish is the later of
+              scheduled open work and the date when available team hours cover the effort. Calendar days
+              include weekends. A late predecessor pushes its successor to the next day. Inspect overlaps
+              and blockers on the Gantt chart.
+            </p>
+            <p>
+              Earned value uses completed points, falling back to task count. Planned value accrues
+              evenly across the approved calendar. The indices divide earned value by actual cost or
+              planned value. A value below 1 flags a variance. Before baseline approval, figures use
+              suggested assumptions. Quality is measured from logged checks. Changing review effort
+              cannot guarantee a pass rate.
+            </p>
+          </details>
         </Box>
       )}
-      <Box title="Delivery performance">
-        <div className="suite-stats">
-          <Stat
-            label="Earned value"
-            value={money(initial.earned)}
-            hint={initial.delivered + '% of task points complete'}
-          />
-          <Stat
-            label="Cost index"
-            value={ratio(initial.cpi)}
-            hint={'Spend · ' + (logged ? money(initial.actual) : 'No records')}
-          />
-          <Stat
-            label="Schedule index"
-            value={ratio(initial.spi)}
-            hint={'Planned value · ' + money(initial.planned)}
-          />
-          <Stat
-            label="Quality"
-            value={initial.quality === null ? 'Untested' : initial.quality.toFixed(1) + '%'}
-            hint={
-              initial.passed + ' / ' + initial.tested + ' checks passed · target ' + base.quality + '%'
-            }
-          />
-        </div>
-        <details>
-          <summary>How the estimates work</summary>
-          <p>
-            Forecast cost adds logged costs to remaining points × hours per point × (1 + review
-            allowance) × hourly rate. Unpointed work adds no labour. The finish is the later of scheduled
-            open work and the date when available team hours cover the effort. Calendar days include
-            weekends. A late predecessor pushes its successor to the next day. Inspect overlaps and
-            blockers on the Gantt chart.
-          </p>
-          <p>
-            Earned value uses completed points, falling back to task count. Planned value accrues evenly
-            across the approved calendar. The indices divide earned value by actual cost or planned
-            value. A value below 1 flags a variance. Before baseline approval, figures use suggested
-            assumptions. Quality is measured from logged checks. Changing review effort cannot guarantee
-            a pass rate.
-          </p>
-        </details>
-      </Box>
-      <Box title="Delivery log">
-        {can && (
-          <SaveForm
-            button="Record delivery log"
-            submit={async (f) => {
-              if (!txt(f, 'title')) return 'Enter an activity.'
-              if (num(f, 'passed') > num(f, 'tested')) return 'Passed checks cannot exceed checks run.'
-              if (!num(f, 'actual') && !num(f, 'tested')) return 'Enter a cost or checks run.'
-              return write('Delivery log recorded', (p) => {
-                p.checks.unshift({
-                  id: uid(),
-                  member,
-                  title: txt(f, 'title'),
-                  day: txt(f, 'day'),
-                  actual: num(f, 'actual'),
-                  tested: num(f, 'tested'),
-                  passed: num(f, 'passed'),
+      <div className="pc-log" hidden={page !== 'Delivery log'}>
+        <Box title="Delivery log">
+          {can && (
+            <SaveForm
+              button="Record delivery log"
+              submit={async (f) => {
+                if (!txt(f, 'title')) return 'Enter an activity.'
+                if (num(f, 'passed') > num(f, 'tested')) return 'Passed checks cannot exceed checks run.'
+                if (!num(f, 'actual') && !num(f, 'tested')) return 'Enter a cost or checks run.'
+                return write('Delivery log recorded', (p) => {
+                  p.checks.unshift({
+                    id: uid(),
+                    member,
+                    title: txt(f, 'title'),
+                    day: txt(f, 'day'),
+                    actual: num(f, 'actual'),
+                    tested: num(f, 'tested'),
+                    passed: num(f, 'passed'),
+                  })
                 })
-              })
-            }}
-          >
-            <label>
-              Work or test run
-              <input required name="title" maxLength={250} />
-            </label>
-            <label>
-              Log date
-              <input type="date" required name="day" max={today()} defaultValue={today()} />
-            </label>
-            <label>
-              New cost · FCFA
-              <input name="actual" type="number" min={0} max={1e12} defaultValue="0" required />
-            </label>
-            <div className="suite-grid">
+              }}
+            >
               <label>
-                Checks run
-                <input type="number" name="tested" min="0" max="100000" defaultValue="0" required />
+                Work or test run
+                <input required name="title" maxLength={250} />
               </label>
               <label>
-                Checks passed
-                <input type="number" name="passed" min="0" max="100000" defaultValue="0" required />
+                Log date
+                <input type="date" required name="day" max={today()} defaultValue={today()} />
               </label>
-            </div>
-          </SaveForm>
-        )}
-        {logged && (
-          <>
-            <div className="suite-head">
-              <b>Cumulative results</b>
-              <div className="suite-tabs">
-                {(['Cost', 'Quality'] as const).map((n) => (
-                  <button key={n} aria-pressed={n === period} onClick={() => setPeriod(n)}>
-                    {n}
-                  </button>
+              <label>
+                New cost · FCFA
+                <input name="actual" type="number" min={0} max={1e12} defaultValue="0" required />
+              </label>
+              <div className="suite-grid">
+                <label>
+                  Checks run
+                  <input type="number" name="tested" min="0" max="100000" defaultValue="0" required />
+                </label>
+                <label>
+                  Checks passed
+                  <input type="number" name="passed" min="0" max="100000" defaultValue="0" required />
+                </label>
+              </div>
+            </SaveForm>
+          )}
+          {logged && (
+            <>
+              <div className="suite-head">
+                <b>Cumulative results</b>
+                <div className="suite-tabs">
+                  {(['Cost', 'Quality'] as const).map((n) => (
+                    <button key={n} aria-pressed={n === period} onClick={() => setPeriod(n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div
+                className="pc-history"
+                role="img"
+                aria-label={period + ' by date with dashed target marker'}
+              >
+                {historic.map((item) => (
+                  <div key={item.day}>
+                    <b>
+                      {item.metric === null
+                        ? '—'
+                        : period === 'Quality'
+                          ? item.metric.toFixed(1) + '%'
+                          : money(item.metric)}
+                    </b>
+                    <span>
+                      <i style={{ height: (100 * (item.metric ?? 0)) / max + '%' }} />
+                      <em style={{ bottom: (100 * target) / max + '%' }} />
+                    </span>
+                    <small>{fmt(item.day)}</small>
+                  </div>
                 ))}
               </div>
-            </div>
-            <div
-              className="pc-history"
-              role="img"
-              aria-label={period + ' by date with dashed target marker'}
-            >
-              {historic.map((item) => (
-                <div key={item.day}>
-                  <b>
-                    {item.metric === null
-                      ? '—'
-                      : period === 'Quality'
-                        ? item.metric.toFixed(1) + '%'
-                        : money(item.metric)}
-                  </b>
-                  <span>
-                    <i style={{ height: (100 * (item.metric ?? 0)) / max + '%' }} />
-                    <em style={{ bottom: (100 * target) / max + '%' }} />
-                  </span>
-                  <small>{fmt(item.day)}</small>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </Box>
-      <DataTable
-        title="Actuals"
-        rows={plan.checks}
-        columns={[
-          { key: 'day', label: 'Day', value: (r) => r.day },
-          { key: 'title', label: 'Activity', value: (r) => r.title },
-          { key: 'author', label: 'Recorded by', value: (r) => person(state, r.member), filter: true },
-          { key: 'cost', label: 'Cost', value: (r) => r.actual, render: (r) => money(r.actual) },
-          { key: 'tested', label: 'Checks', value: (r) => r.tested },
-          { key: 'passed', label: 'Passed', value: (r) => r.passed },
-        ]}
-      />
+            </>
+          )}
+        </Box>
+        <DataTable
+          title="Actuals"
+          rows={plan.checks}
+          columns={[
+            { key: 'day', label: 'Day', value: (r) => r.day },
+            { key: 'title', label: 'Activity', value: (r) => r.title },
+            { key: 'author', label: 'Recorded by', value: (r) => person(state, r.member), filter: true },
+            { key: 'cost', label: 'Cost', value: (r) => r.actual, render: (r) => money(r.actual) },
+            { key: 'tested', label: 'Checks', value: (r) => r.tested },
+            { key: 'passed', label: 'Passed', value: (r) => r.passed },
+          ]}
+        />
+      </div>
     </>
   )
 }
@@ -1037,6 +1180,9 @@ function ChangeForm({
 function Register(c: Context) {
   const { plan, can, write, state, member, baseline, project } = c
   const [selected, setSelected] = useState('')
+  const [page, setPage] = useState(
+    plan.changes.some((r) => r.decision === 'Pending') ? 'Change requests' : 'Risk register',
+  )
   const editing = plan.risks.find((r) => r.id === selected)
   function decide(change: Change, approve: boolean) {
     const date = shift(baseline.finish, change.days)
@@ -1052,167 +1198,177 @@ function Register(c: Context) {
   }
   return (
     <>
-      {can && (
-        <Box title={editing ? 'Update response' : 'New risk or issue'}>
-          <SaveForm
-            key={selected}
-            button={editing ? 'Save response' : 'Log risk or issue'}
-            submit={async (f) => {
-              if (!txt(f, 'title') || !txt(f, 'response')) return 'Give the risk and a response.'
-              const issue = txt(f, 'type') === 'Issue'
-              const risk: Risk = {
-                id: editing?.id ?? uid(),
-                issue,
-                title: txt(f, 'title'),
-                owner: txt(f, 'owner'),
-                chance: issue ? 5 : num(f, 'chance'),
-                impact: num(f, 'impact'),
-                response: txt(f, 'response'),
-                due: txt(f, 'due'),
-                status: txt(f, 'status') as Risk['status'],
-              }
-              const ok = await write('Risk register updated', (p) => {
-                p.risks = [risk, ...p.risks.filter((r) => r.id !== risk.id)]
-              })
-              if (ok) setSelected('')
-              return ok
-            }}
-          >
-            <label>
-              Risk or issue
-              <input name="title" required maxLength={220} defaultValue={editing?.title} />
-            </label>
-            <label>
-              Type
-              <select name="type" defaultValue={editing?.issue ? 'Issue' : 'Risk'}>
-                <option>Risk</option>
-                <option>Issue</option>
-              </select>
-            </label>
-            <Owner state={state} id={editing?.owner || project.owner} />
-            <label>
-              Review date
-              <input type="date" name="due" required defaultValue={editing?.due || today()} />
-            </label>
-            <label>
-              Likelihood · 1–5
-              <input
-                type="number"
-                name="chance"
-                min={1}
-                max={5}
-                required
-                defaultValue={editing?.chance ?? 3}
-              />
-            </label>
-            <label>
-              Impact · 1–5
-              <input
-                type="number"
-                name="impact"
-                min={1}
-                max={5}
-                required
-                defaultValue={editing?.impact ?? 3}
-              />
-            </label>
-            <label>
-              Response and next step
-              <textarea required name="response" maxLength={800} defaultValue={editing?.response} />
-            </label>
-            <label>
-              Response status
-              <select name="status" defaultValue={editing?.status ?? 'Open'}>
-                <option>Open</option>
-                <option>Mitigated</option>
-                <option>Closed</option>
-              </select>
-            </label>
-          </SaveForm>
-          {editing && (
-            <button className="suite-btn" onClick={() => setSelected('')}>
-              Cancel edit
-            </button>
-          )}
-        </Box>
-      )}
-      <DataTable
-        title="Risk & issue register"
-        rows={plan.risks}
-        columns={[
-          { key: 'title', label: 'Item', value: (t) => (t.issue ? 'Issue · ' : 'Risk · ') + t.title },
-          { key: 'owner', label: 'Owner', value: (t) => person(state, t.owner), filter: true },
-          { key: 'due', label: 'Review', value: (t) => t.due },
-          { key: 'score', label: 'Exposure / 25', value: (t) => t.chance * t.impact },
-          { key: 'status', label: 'Status', value: (t) => t.status, filter: true },
-          { key: 'response', label: 'Response', value: (t) => t.response },
-        ]}
-        actions={
-          can
-            ? (r) => [
-                {
-                  label: 'Edit response',
-                  run: () => {
-                    setSelected(r.id)
-                    document.querySelector('.pc-tabs')?.scrollIntoView({ block: 'center' })
-                  },
-                },
-              ]
-            : undefined
-        }
+      <ViewOptions
+        label="Risk and change view"
+        items={['Risk register', 'Change requests']}
+        current={page}
+        choose={setPage}
       />
-      <small>
-        Exposure multiplies likelihood and impact. Issues count as certain. Unresolved issues and open
-        risks scoring 15 or higher prevent formal handover.
-      </small>
-      <Box title="Change control">
+      <div className="pc-log" hidden={page !== 'Risk register'}>
+        {can && (
+          <Box title={editing ? 'Update response' : 'New risk or issue'}>
+            <SaveForm
+              key={selected}
+              button={editing ? 'Save response' : 'Log risk or issue'}
+              submit={async (f) => {
+                if (!txt(f, 'title') || !txt(f, 'response')) return 'Give the risk and a response.'
+                const issue = txt(f, 'type') === 'Issue'
+                const risk: Risk = {
+                  id: editing?.id ?? uid(),
+                  issue,
+                  title: txt(f, 'title'),
+                  owner: txt(f, 'owner'),
+                  chance: issue ? 5 : num(f, 'chance'),
+                  impact: num(f, 'impact'),
+                  response: txt(f, 'response'),
+                  due: txt(f, 'due'),
+                  status: txt(f, 'status') as Risk['status'],
+                }
+                const ok = await write('Risk register updated', (p) => {
+                  p.risks = [risk, ...p.risks.filter((r) => r.id !== risk.id)]
+                })
+                if (ok) setSelected('')
+                return ok
+              }}
+            >
+              <label>
+                Risk or issue
+                <input name="title" required maxLength={220} defaultValue={editing?.title} />
+              </label>
+              <label>
+                Type
+                <select name="type" defaultValue={editing?.issue ? 'Issue' : 'Risk'}>
+                  <option>Risk</option>
+                  <option>Issue</option>
+                </select>
+              </label>
+              <Owner state={state} id={editing?.owner || project.owner} />
+              <label>
+                Review date
+                <input type="date" name="due" required defaultValue={editing?.due || today()} />
+              </label>
+              <label>
+                Likelihood · 1–5
+                <input
+                  type="number"
+                  name="chance"
+                  min={1}
+                  max={5}
+                  required
+                  defaultValue={editing?.chance ?? 3}
+                />
+              </label>
+              <label>
+                Impact · 1–5
+                <input
+                  type="number"
+                  name="impact"
+                  min={1}
+                  max={5}
+                  required
+                  defaultValue={editing?.impact ?? 3}
+                />
+              </label>
+              <label>
+                Response and next step
+                <textarea required name="response" maxLength={800} defaultValue={editing?.response} />
+              </label>
+              <label>
+                Response status
+                <select name="status" defaultValue={editing?.status ?? 'Open'}>
+                  <option>Open</option>
+                  <option>Mitigated</option>
+                  <option>Closed</option>
+                </select>
+              </label>
+            </SaveForm>
+            {editing && (
+              <button className="suite-btn" onClick={() => setSelected('')}>
+                Cancel edit
+              </button>
+            )}
+          </Box>
+        )}
+        <DataTable
+          title="Risk & issue register"
+          rows={plan.risks}
+          columns={[
+            { key: 'title', label: 'Item', value: (t) => (t.issue ? 'Issue · ' : 'Risk · ') + t.title },
+            { key: 'owner', label: 'Owner', value: (t) => person(state, t.owner), filter: true },
+            { key: 'due', label: 'Review', value: (t) => t.due },
+            { key: 'score', label: 'Exposure / 25', value: (t) => t.chance * t.impact },
+            { key: 'status', label: 'Status', value: (t) => t.status, filter: true },
+            { key: 'response', label: 'Response', value: (t) => t.response },
+          ]}
+          actions={
+            can
+              ? (r) => [
+                  {
+                    label: 'Edit response',
+                    run: () => {
+                      setSelected(r.id)
+                      document.querySelector('.pc-tabs')?.scrollIntoView({ block: 'center' })
+                    },
+                  },
+                ]
+              : undefined
+          }
+        />
         <small>
-          {plan.baseline
-            ? 'Approved changes adjust the cost ceiling and project due date. Negative numbers reduce the allowance.'
-            : 'Record the original baseline in Plan & charter before requesting a change.'}
+          Exposure multiplies likelihood and impact. Issues count as certain. Unresolved issues and open
+          risks scoring 15 or higher prevent formal handover.
         </small>
-        {plan.baseline && can && <ChangeForm c={c} />}
-      </Box>
-      {plan.changes.map((change) => (
-        <Box key={change.id} title={change.decision + ' · ' + change.created.slice(0, 10)}>
-          <p>{change.reason}</p>
-          <div className="suite-head">
-            <small>Requested by {person(state, change.author)}</small>
-            <b>
-              {money(change.budget)} · {change.days} days
-            </b>
-          </div>
-          {change.decision === 'Pending' ? (
-            can && (
-              <>
-                <small>
-                  After approval · {money(baseline.budget + change.budget)} ·{' '}
-                  {shift(baseline.finish, change.days)}
-                </small>
-                <div className="suite-row">
-                  <button
-                    className="suite-btn primary"
-                    disabled={
-                      days(baseline.start, baseline.finish) + change.days < 0 ||
-                      baseline.budget + change.budget < 0
-                    }
-                    onClick={() => decide(change, true)}
-                  >
-                    Approve change
-                  </button>
-                  <button className="suite-btn" onClick={() => decide(change, false)}>
-                    Decline change
-                  </button>
-                </div>
-              </>
-            )
-          ) : (
-            <small>
-              {person(state, change.by)} · {change.decided.slice(0, 10)}
-            </small>
-          )}
+      </div>
+      <div className="pc-log" hidden={page !== 'Change requests'}>
+        <Box title="Change control">
+          <small>
+            {plan.baseline
+              ? 'Approved changes adjust the cost ceiling and project due date. Negative numbers reduce the allowance.'
+              : 'Record the original baseline in Plan & charter before requesting a change.'}
+          </small>
+          {plan.baseline && can && <ChangeForm c={c} />}
         </Box>
-      ))}
+        {plan.changes.map((change) => (
+          <Box key={change.id} title={change.decision + ' · ' + change.created.slice(0, 10)}>
+            <p>{change.reason}</p>
+            <div className="suite-head">
+              <small>Requested by {person(state, change.author)}</small>
+              <b>
+                {money(change.budget)} · {change.days} days
+              </b>
+            </div>
+            {change.decision === 'Pending' ? (
+              can && (
+                <>
+                  <small>
+                    After approval · {money(baseline.budget + change.budget)} ·{' '}
+                    {shift(baseline.finish, change.days)}
+                  </small>
+                  <div className="suite-row">
+                    <button
+                      className="suite-btn primary"
+                      disabled={
+                        days(baseline.start, baseline.finish) + change.days < 0 ||
+                        baseline.budget + change.budget < 0
+                      }
+                      onClick={() => decide(change, true)}
+                    >
+                      Approve change
+                    </button>
+                    <button className="suite-btn" onClick={() => decide(change, false)}>
+                      Decline change
+                    </button>
+                  </div>
+                </>
+              )
+            ) : (
+              <small>
+                {person(state, change.by)} · {change.decided.slice(0, 10)}
+              </small>
+            )}
+          </Box>
+        ))}
+      </div>
     </>
   )
 }
@@ -1610,6 +1766,7 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
   const { state, go, update, project } = props
   const plan = planFor(state, project.id)
   const [active, tab] = useState<Tab>('Plan & charter')
+  const [summary, setSummary] = useState(false)
   const tasks = state.tasks.filter((t) => t.projectId === project.id)
   const baseline = approvedBase(plan, initialBase(project, tasks, today()))
   const manager = ['Executive Director', 'Technology Officer', 'Operations Officer'].includes(
@@ -1636,24 +1793,26 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
         <div>
           <small>
             {project.client} · {project.stage}
+            {!can ? ' · Read only' : ''} · {metric.delivered}% delivered
           </small>
           <h2>{project.name}</h2>
         </div>
         <div className="suite-row">
-          <label>
-            Project
-            <select
-              aria-label="Control project"
-              value={project.id}
-              onChange={(e) => go('control', e.target.value)}
-            >
-              {state.projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <select
+            aria-label="Control project"
+            value={project.id}
+            onChange={(e) => go('control', e.target.value)}
+          >
+            {state.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <button className="suite-btn" aria-expanded={summary} onClick={() => setSummary(!summary)}>
+            <Activity size={16} />
+            Metrics
+          </button>
           <button className="suite-btn" onClick={() => go('projects', project.id)}>
             Overview
           </button>
@@ -1664,51 +1823,57 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
           )}
         </div>
       </div>
-      <div className="suite-stats">
-        <Stat
-          label="Work delivered"
-          value={metric.delivered + '%'}
-          hint={
-            tasks.filter((t) => t.status === 'Done').length + ' of ' + tasks.length + ' tasks complete'
-          }
-        />
-        <Stat
-          label="Forecast finish"
-          value={metric.forecast}
-          hint={
-            metric.dayDelta > 0
-              ? metric.dayDelta + ' days late'
-              : Math.abs(metric.dayDelta) + ' days of margin'
-          }
-        />
-        <Stat
-          label="Forecast cost"
-          value={money(metric.estimatedCost)}
-          hint={
-            plan.baseline
-              ? money(Math.abs(metric.remainingCost)) +
-                (metric.remainingCost < 0 ? ' over' : ' remaining')
-              : 'Assumptions pending approval'
-          }
-        />
-        <Stat
-          label="Checks passed"
-          value={metric.quality === null ? 'Untested' : metric.quality.toFixed(1) + '%'}
-          hint={metric.passed + ' / ' + metric.tested + ' · target ' + baseline.quality + '%'}
-        />
-      </div>
-      <div className="suite-head">
-        <span className="suite-row">
-          <Activity size={16} />
-          {!plan.baseline
-            ? 'Provisional estimates'
-            : project.due !== baseline.finish
-              ? 'Delivery date differs from baseline'
-              : 'Baseline active'}{' '}
-          · {plan.risks.filter((r) => r.status === 'Open').length} open risks or issues
-        </span>
-        {!can && <span className="suite-pill">Read only</span>}
-      </div>
+      {summary && (
+        <>
+          <div className="suite-stats">
+            <Stat
+              label="Work delivered"
+              value={metric.delivered + '%'}
+              hint={
+                tasks.filter((t) => t.status === 'Done').length +
+                ' of ' +
+                tasks.length +
+                ' tasks complete'
+              }
+            />
+            <Stat
+              label="Forecast finish"
+              value={metric.forecast}
+              hint={
+                metric.dayDelta > 0
+                  ? metric.dayDelta + ' days late'
+                  : Math.abs(metric.dayDelta) + ' days of margin'
+              }
+            />
+            <Stat
+              label="Forecast cost"
+              value={money(metric.estimatedCost)}
+              hint={
+                plan.baseline
+                  ? money(Math.abs(metric.remainingCost)) +
+                    (metric.remainingCost < 0 ? ' over' : ' remaining')
+                  : 'Assumptions pending approval'
+              }
+            />
+            <Stat
+              label="Checks passed"
+              value={metric.quality === null ? 'Untested' : metric.quality.toFixed(1) + '%'}
+              hint={metric.passed + ' / ' + metric.tested + ' · target ' + baseline.quality + '%'}
+            />
+          </div>
+          <div className="suite-head">
+            <span className="suite-row">
+              <Activity size={16} />
+              {!plan.baseline
+                ? 'Provisional estimates'
+                : project.due !== baseline.finish
+                  ? 'Delivery date differs from baseline'
+                  : 'Baseline active'}{' '}
+              · {plan.risks.filter((r) => r.status === 'Open').length} open risks or issues
+            </span>
+          </div>
+        </>
+      )}
       <div className="suite-tabs pc-tabs">
         {tabs.map((t, i) => {
           const Icon = icons[i]

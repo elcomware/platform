@@ -78,6 +78,8 @@ export const arabicFront: Record<string, string> = {
   'Start a project': 'ابدأ مشروعًا',
   'Explore service': 'تعرّف على الخدمة',
   'Explore our work': 'استكشف أعمالنا',
+  'Play film': 'تشغيل الفيلم',
+  'Pause film': 'إيقاف الفيلم مؤقتاً',
   'Play slideshow': 'تشغيل عرض الشرائح',
   'Pause slideshow': 'إيقاف عرض الشرائح مؤقتًا',
   'Previous view': 'المشهد السابق',

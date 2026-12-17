@@ -1,3 +1,4 @@
+import { useBoardCards } from './BoardCards'
 import { useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react'
 import {
   BadgeCheck,
@@ -1036,13 +1037,15 @@ function ProjectNav(props: Selected) {
   const { project, go, show, view } = props
   return (
     <>
-      <SelectProject {...props} />
-      <div className="dl-head">
-        <div className="dl-stack-sm">
-          <h2>{project.name}</h2>
-          <div className="dl-inline">
-            <span className="dl-meta">{project.client}</span>
-            <Phase stage={project.stage} />
+      <div className="dl-head dl-project-head">
+        <div className="dl-project-choice">
+          <SelectProject {...props} />
+          <div className="dl-stack-sm">
+            <h2>{project.name}</h2>
+            <div className="dl-inline">
+              <span className="dl-meta">{project.client}</span>
+              <Phase stage={project.stage} />
+            </div>
           </div>
         </div>
         <div className="dl-actions">
@@ -1103,6 +1106,7 @@ function Board(props: Selected) {
     { name: 'Review', tasks: open.filter((t) => t.status === 'Review') },
   ]
   const matches = (groups.find((g) => g.name === focus)?.tasks ?? inScope).sort(byUrgency)
+  const cards = useBoardCards('sprint-' + project.id, props.member, matches)
   const filtered = sprint !== '*' || assignee !== '*' || focus !== 'All' || !!query
   const current = state.tasks.filter((t) => t.projectId === project.id && t.sprint === project.sprint)
   const points = current.reduce((n, t) => n + t.points, 0)
@@ -1185,17 +1189,20 @@ function Board(props: Selected) {
           </button>
         </div>
       </div>
-      <div className="dl-triage" role="group" aria-label="Task filters">
-        {groups.map((g) => (
-          <button
-            key={g.name}
-            aria-pressed={focus === g.name}
-            onClick={() => setFocus(focus === g.name ? 'All' : g.name)}
-          >
-            {g.name}
-            <span>{g.tasks.length}</span>
-          </button>
-        ))}
+      <div className="dl-boardtools">
+        <div className="dl-triage" role="group" aria-label="Task filters">
+          {groups.map((g) => (
+            <button
+              key={g.name}
+              aria-pressed={focus === g.name}
+              onClick={() => setFocus(focus === g.name ? 'All' : g.name)}
+            >
+              {g.name}
+              <span>{g.tasks.length}</span>
+            </button>
+          ))}
+        </div>
+        {!list && cards.switcher}
       </div>
       {!matches.length && filtered ? (
         <div className="dl-panel">
@@ -1241,10 +1248,12 @@ function Board(props: Selected) {
                 </h3>
                 {items.map((t) => {
                   const owner = state.members.find((m) => m.id === t.assignee)
+                  const waiting = waitsFor(state, t)
                   return (
                     <article
                       key={t.id}
                       className="dl-task"
+                      data-open={cards.isOpen(t.id)}
                       draggable
                       onDragStart={(e) => {
                         e.dataTransfer.setData('text/plain', t.id)
@@ -1255,40 +1264,38 @@ function Board(props: Selected) {
                         setTarget('')
                       }}
                     >
-                      <div className="dl-row">
-                        <span
-                          className={
-                            'dl-badge ' +
-                            (t.priority === 'High'
-                              ? 'dl-red'
-                              : t.priority === 'Low'
-                                ? 'dl-green'
-                                : 'dl-warm')
-                          }
+                      <div className="bc-heading">
+                        <button
+                          className="dl-task-link"
+                          title={t.title}
+                          onClick={() => show({ mode: 'task', project, task: t })}
                         >
-                          {t.priority}
-                        </span>
-                        <small>{t.points} pts</small>
+                          {t.title}
+                        </button>
+                        {cards.toggle(t.id, t.title)}
                       </div>
-                      <button
-                        className="dl-task-link"
-                        onClick={() => show({ mode: 'task', project, task: t })}
-                      >
-                        {t.title}
-                      </button>
-                      {waitsFor(state, t) && (
+                      {(waiting || t.blocked) && (
                         <small className="dl-inline dl-error">
-                          Waiting for {waitsFor(state, t)?.title}
+                          <TriangleAlert size={14} />
+                          {cards.isOpen(t.id)
+                            ? [waiting && 'Waiting for ' + waiting.title, t.blocked]
+                                .filter(Boolean)
+                                .join(' · ')
+                            : 'Blocked'}
                         </small>
                       )}
-                      {t.blocked && (
-                        <p className="dl-error">
-                          <TriangleAlert size={14} /> {t.blocked}
-                        </p>
-                      )}
-                      <small>{t.sprint || 'Unscheduled'}</small>
                       <div className="dl-row">
-                        <TaskDate task={t} />
+                        <span className="dl-task-facts">
+                          <span
+                            className="dl-pip"
+                            data-priority={t.priority}
+                            role="img"
+                            aria-label={t.priority + ' priority'}
+                            title={t.priority + ' priority'}
+                          />
+                          <small>{t.points} pts</small>
+                          <TaskDate task={t} />
+                        </span>
                         <span
                           className="dl-avatar"
                           aria-label={owner?.name ?? 'Unassigned'}
@@ -1297,11 +1304,28 @@ function Board(props: Selected) {
                           {owner ? initials(owner.name) : <UserRound size={15} />}
                         </span>
                       </div>
-                      <StatusControl
-                        task={t}
-                        waiting={waitsFor(state, t)}
-                        change={(t, s) => move(props, t, s)}
-                      />
+                      {cards.isOpen(t.id) && (
+                        <div className="bc-details">
+                          <span>
+                            {t.priority} priority · {t.sprint || 'Unscheduled'}
+                          </span>
+                          {t.description && <p>{t.description}</p>}
+                          <span>{owner?.name ?? 'Unassigned'}</span>
+                          <StatusControl
+                            task={t}
+                            waiting={waiting}
+                            change={(t, s) => move(props, t, s)}
+                          />
+                          <button
+                            type="button"
+                            className="dl-link"
+                            onClick={() => show({ mode: 'task', project, task: t })}
+                          >
+                            <Pencil size={14} />
+                            Edit task
+                          </button>
+                        </div>
+                      )}
                     </article>
                   )
                 })}
@@ -1784,7 +1808,7 @@ function DeskPanel(props: PanelProps) {
   const controls = { ...props, show: setModal }
   const current = selected ? { ...controls, project: selected } : null
   return (
-    <div className="dl">
+    <div className="dl" data-board={view === 'board'}>
       {view === 'mine' ? (
         <MyWork {...controls} />
       ) : view === 'projects' && !id ? (

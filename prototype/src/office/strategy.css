@@ -37,7 +37,11 @@
     var(--surface) 60%,
     color-mix(in srgb, var(--accent) 10%, var(--surface))
   );
-  border-inline-start: 3px solid var(--accent);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 6px #14120d0c;
 }
 .str-banner p {
   max-width: 82ch;
@@ -146,7 +150,11 @@
 }
 .str-warning {
   padding: 12px;
-  border-inline-start: 3px solid var(--accent);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 6px #14120d0c;
   background: var(--chip);
 }
 .rev-heading {
@@ -189,7 +197,11 @@
 .rev-outcome {
   padding: 18px;
   background: var(--canvas);
-  border-inline-start: 3px solid var(--accent);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow:
+    var(--cut-frame),
+    0 2px 6px #14120d0c;
   white-space: pre-wrap;
 }
 .rev-grid {
@@ -207,8 +219,11 @@
 }
 .str-review blockquote {
   margin: 10px 0;
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--rule);
+
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: var(--cut-frame);
 }
 @media (max-width: 630px) {
   .str-year {
@@ -223,4 +238,113 @@
   .str-indicators .str-meter strong {
     font-size: 1rem;
   }
+}
+.stake-pulse,
+.stake-label,
+.stake-legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.stake-pulse {
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  box-shadow:
+    var(--cut-frame),
+    0 2px 5px #15120e0d;
+  border-radius: 7px;
+  background: var(--surface);
+}
+.stake-label {
+  font-weight: 590;
+  font-size: 0.88rem;
+}
+.stake-legend {
+  font-size: 0.8rem;
+  color: var(--quiet);
+  gap: 14px;
+}
+.stake-legend span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.stake-legend b {
+  color: var(--ink);
+  font-weight: 670;
+}
+.stake-band {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 8px;
+  flex: 1 1 110px;
+  margin: 0 8px;
+  background: var(--chip);
+}
+.stake-band i,
+.stake-legend span:before {
+  background: var(--success);
+}
+.stake-band i:nth-child(2),
+.stake-legend span:nth-child(2):before {
+  background: var(--danger);
+}
+.stake-band i:nth-child(3),
+.stake-legend span:nth-child(3):before {
+  background: var(--rule);
+}
+.stake-legend span:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.stake-kpis,
+.stake-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
+  gap: 12px;
+}
+.stake-kpis span {
+  display: grid;
+  gap: 3px;
+}
+.stake-kpis b {
+  font-size: 1rem;
+  font-weight: 630;
+}
+.stake-trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0;
+}
+[data-outcome='Met'] {
+  color: var(--success);
+}
+[data-outcome='Shortfall'] {
+  color: var(--danger);
+}
+@container (max-width:760px) {
+  .stake-pulse .stake-band {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+  .stake-pulse {
+    gap: 8px;
+  }
+  .stake-pulse .stake-legend {
+    flex: 1 0 100%;
+  }
+}
+
+.stake-count {
+  display: block;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 570;
+  margin-block-start: 3px;
 }

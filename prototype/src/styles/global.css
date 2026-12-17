@@ -247,3 +247,52 @@ svg.icon {
     animation: none !important;
   }
 }
+
+:root {
+  --relief: inset 0 1px 0 #ffffff21, 0 1px 0 #0009, 0 5px 15px #0002;
+  --pressed: inset 0 1px 0 #000c, inset 0 2px 5px #0008, 0 1px 0 #ffffff38;
+}
+:root[data-theme='light'] {
+  --relief: inset 0 1px 0 #fffe, 0 1px 0 #503e1f33, 0 3px 6px #3827120d, 0 8px 17px #3827120d;
+  --pressed: inset 0 0 0 1px #61431938, inset 0 2px 4px #54401b55, 0 1px 0 #fffef7;
+}
+html body :is(.access .nav-title, .btn, .pbx-action, .sc-shelf, .fr-card, .fr-offer) {
+  box-shadow: var(--relief);
+}
+html body :is(.btn, .nav-title, .pbx-action, .ew-rail a, .sc-shelf):active,
+html
+  body
+  :is(
+    .fr-pricing-nav button[aria-pressed='true'],
+    .primary details[open] summary,
+    .access details[open] summary,
+    .ew-rail a[aria-current],
+    .fr-line button[aria-pressed='true']
+  ) {
+  box-shadow: var(--pressed);
+  border-radius: 5px;
+}
+.article-body {
+  font-size: 1.075rem;
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+  grid-column: 1/-1;
+}
+.article-body :is(h3, h4) {
+  line-height: 1.2;
+  letter-spacing: -0.026em;
+  font-weight: 590;
+  margin: 1.4em 0 0.5em;
+}
+.article-body h3 {
+  font-size: 1.8rem;
+}
+.article-body h4 {
+  font-size: 1.4rem;
+}
+.article-body blockquote {
+  border: 1px solid var(--line);
+  padding: 1.2em;
+  border-radius: 6px;
+  box-shadow: var(--relief);
+}

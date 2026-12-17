@@ -71,7 +71,7 @@
   margin-block: 16px;
   padding: 10px 14px;
   background: #e6b9620a;
-  border-left: 2px solid #e6b962ad;
+  border: 1px solid var(--rule);
   color: #e7ce9e;
   font-size: 0.83rem;
 }

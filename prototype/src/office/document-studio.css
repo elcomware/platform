@@ -37,8 +37,9 @@
 }
 .ds-note {
   padding: 14px 18px;
-  border-inline-start: 3px solid var(--accent);
-  box-shadow: var(--cut-start);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: var(--cut-frame);
   background: var(--surface);
   color: var(--ink);
 }
@@ -86,20 +87,12 @@
   border-color: var(--accent);
   background: var(--chip);
 }
-.ds-toolbar,
 .ds-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-.ds-controls .ds-toolbar {
-  border-block: 1px solid var(--rule);
-  box-shadow: var(--cut-block);
-  padding-block: 8px;
-  margin-bottom: 12px;
-}
-.ds-toolbar button,
 .ds-studio .ds-link-title {
   color: var(--accent);
   font-size: 0.82rem;
@@ -108,17 +101,9 @@
   min-height: 32px;
   padding-inline: 4px;
 }
-.ds-toolbar button:is(:hover, :focus-visible),
 .ds-link-title:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.ds-controls .ds-toolbar select {
-  width: auto;
-  max-width: 100%;
-  flex: 1 1 122px;
-  font-size: 0.82rem;
-  padding: 6px;
 }
 .ds-link {
   display: flex;
@@ -215,7 +200,7 @@
   border-bottom-width: 5px;
 }
 .ds-paper.ds-Editorial {
-  border-inline-start: 6px solid var(--d-accent);
+  border-top: 4px solid var(--d-accent);
 }
 .ds-paper.ds-Editorial header {
   border-bottom-style: double;
@@ -364,9 +349,6 @@
   .ds-print .ds-paper.ds-Band header {
     margin: 0 0 1.5em;
     padding: 5%;
-  }
-  .ds-print .ds-paper.ds-Editorial {
-    padding-inline-start: 5mm;
   }
   .ds-print .ds-break {
     break-before: page;
