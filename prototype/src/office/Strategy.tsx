@@ -450,11 +450,15 @@ export function Strategy(props: PanelProps) {
     <div className="suite str-desk">
       <section className="suite-card str-banner">
         <div className="suite-head">
-          <div>
-            <p className="suite-muted">
-              {p.start}–{p.end} · {p.approach}
-            </p>
+          <div className="suite-row str-identity">
             <h2>{p.name}</h2>
+            <span className="suite-muted">
+              {p.start}–{p.end} · {p.approach}
+            </span>
+            <details key={p.id} className="str-intent">
+              <summary>Strategic intent</summary>
+              <p>{p.intent}</p>
+            </details>
           </div>
           <div className="suite-row">
             {admin && (
@@ -484,8 +488,7 @@ export function Strategy(props: PanelProps) {
             </button>
           </div>
         </div>
-        <p>{p.intent}</p>
-        <div className="suite-row">
+        <div className="str-filters">
           <label>
             Strategic plan
             <select value={p.id} onChange={(e) => choose(e.target.value)}>
@@ -523,7 +526,7 @@ export function Strategy(props: PanelProps) {
           )}
         </div>
       </section>
-      <nav className="suite-tabs" aria-label="Strategy sections">
+      <nav className="suite-tabs ws-view-strip" aria-label="Strategy sections">
         {tabs.map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => section(t)}>
             {t}

@@ -235,7 +235,7 @@ export function DataTable<T extends { id: string }>({
   return (
     <section className="ew-table" aria-label={title}>
       <div className="et-tools">
-        <div>
+        <div className="et-heading">
           <strong>{title}</strong>
           <span aria-live="polite">
             {filtered.length}
@@ -243,7 +243,7 @@ export function DataTable<T extends { id: string }>({
           </span>
           {help && <HelpTip label={title}>{help}</HelpTip>}
         </div>
-        <label className="et-search">
+        <div className="et-search">
           <Search size={16} />
           <input
             type="search"
@@ -255,7 +255,12 @@ export function DataTable<T extends { id: string }>({
               reset()
             }}
           />
-        </label>
+          {query && !count && (
+            <button type="button" aria-label="Clear filters" onClick={clear}>
+              <X size={15} />
+            </button>
+          )}
+        </div>
         {fields.length > 0 && (
           <button
             type="button"
@@ -267,6 +272,11 @@ export function DataTable<T extends { id: string }>({
             Filters{count > 0 ? ' · ' + count : ''}
           </button>
         )}
+        {count > 0 && !expanded && (
+          <button type="button" aria-label="Clear filters" onClick={clear}>
+            <X size={15} />
+          </button>
+        )}
         <button
           type="button"
           aria-label={'Export ' + title + ' as CSV'}
@@ -275,35 +285,33 @@ export function DataTable<T extends { id: string }>({
           onClick={() => exportRows(chosen.length ? chosen : filtered, columns, title)}
         >
           <Download size={16} />
-          CSV
+          <span className="et-export-label">CSV</span>
         </button>
       </div>
-      {(expanded || count > 0 || query) && (
+      {expanded && (
         <div className="et-filters" id={identity}>
-          {expanded &&
-            fields.map((col) => (
-              <label key={col.key}>
-                {col.label}
-                <select
-                  value={filters[col.key] || ''}
-                  onChange={(e) => {
-                    setFilters({ ...filters, [col.key]: e.target.value })
-                    reset()
-                  }}
-                >
-                  <option value="">All</option>
-                  {[...new Set(rows.map((r) => String(col.value(r) ?? '')).filter(Boolean))]
-                    .sort(collator.compare)
-                    .map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                </select>
-              </label>
-            ))}
-          {(count > 0 || query) && (
+          {fields.map((col) => (
+            <label key={col.key}>
+              {col.label}
+              <select
+                value={filters[col.key] || ''}
+                onChange={(e) => {
+                  setFilters({ ...filters, [col.key]: e.target.value })
+                  reset()
+                }}
+              >
+                <option value="">All</option>
+                {[...new Set(rows.map((r) => String(col.value(r) ?? '')).filter(Boolean))]
+                  .sort(collator.compare)
+                  .map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+              </select>
+            </label>
+          ))}
+          {count > 0 && (
             <button type="button" onClick={clear}>
-              <X size={14} />
-              Clear filters
+              <X size={15} /> Clear filters
             </button>
           )}
         </div>
@@ -466,62 +474,64 @@ export function DataTable<T extends { id: string }>({
               ))}
           </select>
         </label>
-        <div>
-          <button type="button" disabled={page === 1} aria-label="First page" onClick={() => go(1)}>
-            <ChevronsLeft />
-          </button>
-          <button
-            type="button"
-            disabled={page === 1}
-            aria-label="Previous page"
-            onClick={() => go(page - 1)}
-          >
-            <ChevronLeft />
-          </button>
-          <label>
-            Page
-            <input
-              key={page}
-              inputMode="numeric"
-              type="number"
-              min={1}
-              max={pages}
-              aria-label="Go to page"
-              placeholder={String(page)}
-              value={jump ?? String(page)}
-              onChange={(e) => enter(e.target.value)}
-              onFocus={(e) => e.target.select()}
-              onBlur={() => {
-                if (jump) go(Number(jump))
-                else enter(null)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') enter(null)
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  go(Math.floor(Number(jump) || page))
-                }
-              }}
-            />
-            of {pages}
-          </label>
-          <button
-            type="button"
-            disabled={page === pages}
-            aria-label="Next page"
-            onClick={() => go(page + 1)}
-          >
-            <ChevronRight />
-          </button>
-          <button
-            type="button"
-            disabled={page === pages}
-            aria-label="Last page"
-            onClick={() => go(pages)}
-          >
-            <ChevronsRight />
-          </button>
-        </div>
+        {pages > 1 && (
+          <div>
+            <button type="button" disabled={page === 1} aria-label="First page" onClick={() => go(1)}>
+              <ChevronsLeft />
+            </button>
+            <button
+              type="button"
+              disabled={page === 1}
+              aria-label="Previous page"
+              onClick={() => go(page - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            <label>
+              <span className="et-page-label">Page</span>
+              <input
+                key={page}
+                inputMode="numeric"
+                type="number"
+                min={1}
+                max={pages}
+                aria-label="Go to page"
+                placeholder={String(page)}
+                value={jump ?? String(page)}
+                onChange={(e) => enter(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                onBlur={() => {
+                  if (jump) go(Number(jump))
+                  else enter(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') enter(null)
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    go(Math.floor(Number(jump) || page))
+                  }
+                }}
+              />
+              of {pages}
+            </label>
+            <button
+              type="button"
+              disabled={page === pages}
+              aria-label="Next page"
+              onClick={() => go(page + 1)}
+            >
+              <ChevronRight />
+            </button>
+            <button
+              type="button"
+              disabled={page === pages}
+              aria-label="Last page"
+              onClick={() => go(pages)}
+            >
+              <ChevronsRight />
+            </button>
+          </div>
+        )}
       </footer>
     </section>
   )

@@ -118,7 +118,7 @@ export function TeamDesk(p: PanelProps) {
     <div className="suite team-desk">
       <div className="suite-head">
         {assign ? (
-          <div className="suite-tabs" aria-label="Team view">
+          <div className="suite-tabs ws-view-strip" aria-label="Team view">
             {views.map(([label, Icon]) => (
               <button key={label} aria-pressed={view === label} onClick={() => setView(label)}>
                 <Icon size={15} />

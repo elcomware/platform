@@ -1,32 +1,32 @@
 html .ws-root .ew-editor-tabs {
   display: flex;
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
   max-width: 100%;
   width: fit-content;
   border-radius: 8px;
   border: 1px solid var(--rule);
   background: var(--surface);
   box-shadow: var(--lift);
-  padding: 4px;
+  padding: 2px;
 }
 html .ws-root .ws-main .ew-editor-tabs button[role='tab'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 1 1 auto;
-  gap: 8px;
+  gap: 6px;
   background: none;
   border: 0;
   box-shadow: none;
   border-radius: 5px;
   color: var(--quiet);
   font:
-    560 0.9rem/1.25 Inter,
+    560 0.875rem/1.25 Inter,
     system-ui,
     sans-serif;
-  padding: 9px 18px;
-  min-height: 38px;
+  padding: 5px 12px;
+  min-height: 30px;
   min-width: 0;
 }
 html .ws-root .ws-main .ew-editor-tabs button[role='tab']:hover {
@@ -51,7 +51,7 @@ html .ws-root .ws-main [role='tabpanel'][hidden] {
     gap: 2px;
   }
   html .ws-root .ws-main .ew-editor-tabs button[role='tab'] {
-    font-size: 0.83rem;
+    font-size: 0.875rem;
     padding: 8px 4px;
     gap: 5px;
     min-height: 40px;
@@ -65,5 +65,11 @@ html .ws-root .ws-main [role='tabpanel'][hidden] {
 @media print {
   .ew-editor-tabs {
     display: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  html .ws-root .ws-main .ew-editor-tabs button[role='tab'] {
+    min-height: 40px;
   }
 }

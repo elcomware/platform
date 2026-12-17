@@ -64,7 +64,9 @@ a {
   display: grid;
   grid-template-columns: 212px minmax(0, 1fr);
   min-height: 100dvh;
-  --ws-header: 65px;
+  --ws-header: 52px;
+  --ws-control: 34px;
+  --ws-gap: 10px;
 }
 .ws-nav {
   position: sticky;
@@ -83,7 +85,7 @@ a {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #45505b transparent;
-  padding: 14px 12px;
+  padding: 9px 12px;
   flex: 1;
 }
 .ws-nav nav a,
@@ -540,8 +542,28 @@ a {
     box-shadow: var(--cut-top);
   }
 }
+@media (min-width: 761px) and (max-width: 1200px) {
+  .ws-crumb > :is(a, span) {
+    display: none;
+  }
+  .ws-header {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .ws-header .ws-search {
+    min-width: 110px;
+  }
+  .ws-header .ws-demo,
+  .ws-header .ws-me {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ws-crumb {
+    display: none;
+  }
+}
 @media (max-width: 1200px) {
-  .ws-crumb,
   .ws-search kbd {
     display: none;
   }
@@ -552,7 +574,8 @@ a {
 @media (max-width: 960px) {
   .ws-root {
     grid-template-columns: minmax(0, 1fr);
-    --ws-header: 57px;
+    --ws-header: 52px;
+    --ws-control: 40px;
   }
   .ws-nav {
     display: none;

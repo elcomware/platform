@@ -50,6 +50,7 @@ export function useBoardCards(board: string, member: string, rows: { id: string 
       <button
         type="button"
         className="bc-switcher"
+        aria-label={all ? 'Collapse all' : 'Expand all'}
         disabled={!rows.length}
         onClick={() =>
           change(
@@ -63,7 +64,7 @@ export function useBoardCards(board: string, member: string, rows: { id: string 
         ) : (
           <ListChevronsUpDown size={15} aria-hidden="true" />
         )}
-        {all ? 'Collapse all' : 'Expand all'}
+        <span>{all ? 'Collapse all' : 'Expand all'}</span>
       </button>
     ),
   }

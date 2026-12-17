@@ -16,23 +16,24 @@
   text-align: start;
 }
 .ew-table.ew-table :is(.et-tools, .et-filters, .et-pager, .et-bulk),
-.ew-table .et-tools > div,
+.ew-table .et-heading,
 .ew-table .et-pager > div,
 .ew-table.ew-table label,
 .ew-table.ew-table .et-bulk span {
   display: flex;
   align-items: center;
   flex-direction: row;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
   flex-wrap: wrap;
   margin: 0;
 }
 .ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
-  padding: 12px 15px;
+  --et-control-height: 32px;
+  padding: 7px 15px;
   color: var(--quiet);
 }
-.ew-table .et-tools > div {
+.ew-table .et-heading {
   margin-inline-end: auto;
 }
 .ew-table .et-tools strong {
@@ -41,7 +42,7 @@
   font-size: 0.99rem;
   letter-spacing: -0.015em;
 }
-.ew-table .et-tools span {
+.ew-table .et-heading span {
   font-size: 0.76rem;
   background: var(--chip);
   padding: 2px 7px;
@@ -51,16 +52,16 @@
 .ew-menu button {
   border: 1px solid var(--rule);
   border-radius: 5px;
-  padding: 7px 10px;
+  padding: 5px 10px;
   background: var(--field);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 34px;
+  min-height: var(--et-control-height, 34px);
   color: var(--ink);
   font:
-    530 0.81rem/1.35 Inter,
+    530 0.875rem/1.35 Inter,
     system-ui,
     sans-serif;
   box-shadow: none;
@@ -68,7 +69,7 @@
   cursor: pointer;
 }
 .ew-table.ew-table label {
-  font-size: 0.805rem;
+  font-size: 0.875rem;
   font-weight: 460;
   color: var(--quiet);
 }
@@ -77,21 +78,24 @@
   width: auto;
   max-width: 100%;
   border: 1px solid var(--rule);
-  min-height: 35px;
-  height: 35px;
+  min-height: var(--et-control-height);
+  height: var(--et-control-height);
   border-radius: 5px;
   background: var(--field);
   color: var(--ink);
   box-shadow: none;
-  padding: 6px 9px;
+  padding: 4px 8px;
   font:
-    430 0.835rem/1.35 Inter,
+    430 0.875rem/1.35 Inter,
     system-ui,
     sans-serif;
 }
 .ew-table .et-tools .et-search {
   position: relative;
-  width: min(210px, 100%);
+  display: flex;
+  align-items: center;
+  width: min(225px, 100%);
+  min-width: 0;
 }
 .ew-table .et-search > svg {
   position: absolute;
@@ -101,6 +105,23 @@
 .ew-table.ew-table .et-tools .et-search input {
   padding-inline-start: 32px;
   width: 100%;
+}
+.ew-table.ew-table .et-tools .et-search input:has(+ button) {
+  padding-inline-end: calc(var(--et-control-height) + 2px);
+}
+.ew-table .et-search input:has(+ button)::-webkit-search-cancel-button {
+  appearance: none;
+}
+.ew-table.ew-table .et-tools .et-search button {
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--et-control-height);
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.ew-table.ew-table .et-tools .et-search button:hover {
+  color: var(--accent);
 }
 .ew-table.ew-table .et-filters {
   padding-top: 0;
@@ -207,7 +228,7 @@
 .ew-table.ew-table .et-pager {
   border-top: 1px solid var(--rule);
   box-shadow: var(--cut-top);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
 }
 .ew-table.ew-table .et-pager > span {
   margin-inline-end: auto;
@@ -308,30 +329,51 @@
   cursor: not-allowed;
 }
 @container (max-width:615px) {
-  .ew-table.ew-table .et-tools > div {
+  .ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .ew-table.ew-table .et-tools .et-search {
+    width: clamp(145px, 29cqi, 180px);
+  }
+  .ew-table.ew-table .et-pager > div label {
+    margin: 0;
+  }
+  .ew-table.ew-table .et-pager button {
+    padding: 4px;
+  }
+}
+@container (max-width:540px) {
+  .ew-table.ew-table .et-heading {
     width: 100%;
   }
   .ew-table.ew-table .et-tools .et-search {
-    flex: 1 0 115px;
-  }
-  .ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
-    padding: 10px;
-    gap: 7px;
+    flex: 1 0 105px;
   }
   .ew-table.ew-table .et-pager > div {
     width: 100%;
     justify-content: center;
   }
-  .ew-table.ew-table .et-pager > div label {
-    font-size: 0.78rem;
-    margin: 0;
+}
+@container (max-width:360px) {
+  .ew-table .et-page-label,
+  .ew-table .et-export-label {
+    display: none;
   }
-  .ew-table.ew-table .et-pager button {
-    min-width: 28px;
-    padding: 4px;
-  }
-  .ew-table.ew-table table .et-action {
+  .ew-table.ew-table .et-tools > button {
+    min-width: var(--et-control-height);
     padding-inline: 6px;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  .ew-table.ew-table :is(.et-tools, .et-pager, .et-bulk, .et-filters) {
+    --et-control-height: 40px;
+  }
+  .ew-table.ew-table .et-pager button,
+  .ew-table.ew-table .et-bulk button,
+  .ew-menu button {
+    min-width: 40px;
+    min-height: 40px;
   }
 }
 
@@ -339,13 +381,13 @@
    surface only on interaction, retaining the full keyboard target. */
 html .ws-canvas .ew-table.ew-table table th[aria-sort] {
   padding-block: 0;
-  font-size: 0.83rem;
+  font-size: 0.875rem;
   font-weight: 590;
 }
 html .ws-canvas .ew-table.ew-table table th[aria-sort] button {
-  padding: 8px 0;
+  padding: 5px 0;
   width: 100%;
-  min-height: 40px;
+  min-height: 34px;
   font: inherit;
   display: flex;
   justify-content: flex-start;
@@ -402,7 +444,10 @@ html
 .ew-table .et-action svg {
   stroke-width: 2.5;
 }
-@media (pointer: coarse) {
+@media (max-width: 600px), (pointer: coarse) {
+  html .ws-canvas .ew-table.ew-table table th[aria-sort] button {
+    min-height: 40px;
+  }
   html .ws-canvas .ew-table.ew-table table th[aria-sort='none'] button svg {
     opacity: 0.58;
   }

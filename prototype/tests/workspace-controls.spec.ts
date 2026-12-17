@@ -96,3 +96,57 @@ test('preview grips resize with a pointer and keyboard, retain size and reset wi
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Expand preview' })).toBeVisible()
 })
+
+test('the story preview uses two compact toolbars and keeps every command reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 900 })
+  await page.goto('/office/#cms/story')
+  await page.getByRole('tab', { name: 'Preview', exact: true }).click()
+  const proof = page.locator('iframe[title="Homepage canvas"]')
+  await expect(proof).toHaveAttribute('data-ready', 'true')
+  const top = () => proof.evaluate((n) => n.getBoundingClientRect().top)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const width of [1680, 1366, 1024, 768, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(top).toBeLessThan(width >= 1366 ? 190 : width >= 768 ? 252 : 335)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1)
+    for (const name of [
+      'Desktop',
+      'Phone',
+      'Hero',
+      'Our story',
+      'Draft',
+      'Live',
+      'Expand preview',
+      'French',
+    ]) {
+      await expect(button(name)).toBeInViewport()
+    }
+  }
+  await button('Phone').click()
+  await button('Hero').click()
+  await expect
+    .poll(() =>
+      page
+        .frameLocator('iframe[title="Homepage canvas"]')
+        .locator('html')
+        .evaluate((n) => n.scrollTop),
+    )
+    .toBeLessThan(90)
+  await button('Our story').click()
+  await expect
+    .poll(() =>
+      page
+        .frameLocator('iframe[title="Homepage canvas"]')
+        .locator('html')
+        .evaluate((n) => n.scrollTop),
+    )
+    .toBeGreaterThan(200)
+  await button('Expand preview').click()
+  await button('Desktop').click()
+  await button('Restore preview').click()
+  await expect(button('Desktop')).toHaveAttribute('aria-pressed', 'true')
+})

@@ -665,7 +665,7 @@ function Finance({ state: s, update, go, id, member }: PanelProps) {
           ['Received', money(sum(scoped.map(received))), HandCoins],
         ]}
       />
-      <nav aria-label="Financial records" className="suite-tabs op-actions">
+      <nav aria-label="Financial records" className="suite-tabs op-actions ws-view-strip">
         {['Invoices', 'Project balances', 'Receipts'].map((v) => (
           <button aria-pressed={page === v} key={v} onClick={() => setPage(v)}>
             {v}

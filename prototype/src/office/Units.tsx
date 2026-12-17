@@ -157,7 +157,7 @@ export function Units(p: PanelProps) {
     remark('')
   }
   return (
-    <div className="suite">
+    <div className="suite unit-desk">
       <div className="suite-head">
         <div className="suite-row">
           <label>

@@ -184,24 +184,28 @@ function Paper({ d, tools, active = true }: { d: Draft; tools?: ReactNode; activ
   return (
     <div className="ds-proof">
       {active && (
-        <>
-          <div className="ds-output">
-            <div className="ds-label">
-              {templateIcons(d.kind)}
-              <span>
-                {d.kind} · A4 · {words.toLocaleString()} {words === 1 ? 'word' : 'words'}
-              </span>
-              <HelpTip label="About the document proof">
-                The preview uses your letterhead and shows manual page breaks. Long text flows onto
-                additional sheets when printed. Check the final page breaks in Print / PDF.
-              </HelpTip>
+        <PreviewFrame
+          label="Document preview"
+          storageKey="studio"
+          pageWidth={794}
+          toolbar={
+            <div className="ds-output">
+              <div className="ds-label">
+                {templateIcons(d.kind)}
+                <span>
+                  {d.kind} · A4 · {words.toLocaleString()} {words === 1 ? 'word' : 'words'}
+                </span>
+                <HelpTip label="About the document proof">
+                  The preview uses your letterhead and shows manual page breaks. Long text flows onto
+                  additional sheets when printed. Check the final page breaks in Print / PDF.
+                </HelpTip>
+              </div>
+              {tools}
             </div>
-            {tools}
-          </div>
-          <PreviewFrame label="Document preview" storageKey="studio" pageWidth={794}>
-            <StudioPaper d={d} />
-          </PreviewFrame>
-        </>
+          }
+        >
+          <StudioPaper d={d} />
+        </PreviewFrame>
       )}
       {createPortal(
         <div className="ds-print">
@@ -534,6 +538,19 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   const bodyEditor = (isTemplate = false) => (
     <div className="wide">
       <RichEditor
+        heading={
+          isTemplate ? undefined : (
+            <div className="ds-writing-title">
+              {templateIcons(draft.kind)}
+              <strong dir="auto">{readyDraft.title || 'Untitled ' + draft.kind.toLowerCase()}</strong>
+              <span>{draft.brand.name}</span>
+              <HelpTip label="Writing with merge fields">
+                Choose Insert field in the toolbar to add a placeholder. In Details, insert a contact,
+                project or proposal to complete matching fields. You can also replace fields by hand.
+              </HelpTip>
+            </div>
+          )
+        }
         value={isTemplate ? template.body : draft.body}
         onChange={(body) => (isTemplate ? edit({ body }) : pick({ body }))}
         typeface={(isTemplate ? defaultBrand(template.brandId) : draft.brand).typeface}
@@ -555,21 +572,21 @@ function StudioSession({ state, update, member, id }: PanelProps) {
   )
   const exports = (
     <div className="ds-actions">
-      <button className="suite-btn" onClick={() => output('print')}>
+      <button aria-label="Print / PDF" className="suite-btn" onClick={() => output('print')}>
         <Printer size={15} />
-        Print / PDF
+        <span>Print / PDF</span>
       </button>
-      <button className="suite-btn" onClick={() => output('docx')}>
+      <button aria-label="Word" className="suite-btn" onClick={() => output('docx')}>
         <Download size={15} />
-        Word
+        <span>Word</span>
       </button>
-      <button className="suite-btn" onClick={() => output('eml')}>
+      <button aria-label="Email draft" className="suite-btn" onClick={() => output('eml')}>
         <Mail size={15} />
-        Email draft
+        <span>Email draft</span>
       </button>
-      <button className="suite-btn" onClick={() => output('copy')}>
+      <button aria-label="Copy" className="suite-btn" onClick={() => output('copy')}>
         <Copy size={15} />
-        Copy
+        <span>Copy</span>
       </button>
     </div>
   )
@@ -578,34 +595,105 @@ function StudioSession({ state, update, member, id }: PanelProps) {
     tab === 'Templates' ? defaultBrand(template.brandId) : tab === 'Letterheads' ? brand : draft.brand
   return (
     <div className="suite ds-studio">
-      <div className="suite-head ds-studio-head">
-        <nav className="suite-tabs" aria-label="Document studio">
-          {tabs.map((t, i) => {
-            const Icon = icons[i]
-            return (
-              <button
-                key={t}
-                aria-pressed={tab === t}
-                onClick={() => {
-                  setTab(t)
-                  notify('')
-                  setReplacement(null)
-                }}
-              >
-                <Icon size={16} />
-                {t}
-              </button>
-            )
-          })}
-        </nav>
-        <button
-          className="suite-btn ds-blank"
-          aria-label="Blank document"
-          onClick={() => replace({ ...create(starters[0]), title: '', body: '', brand: draft.brand })}
-        >
-          <Plus size={16} />
-          <span>Blank document</span>
-        </button>
+      <div className="ds-studio-head">
+        <div className="ds-nav">
+          <nav className="suite-tabs" aria-label="Document studio">
+            {tabs.map((t, i) => {
+              const Icon = icons[i]
+              return (
+                <button
+                  key={t}
+                  aria-label={t}
+                  aria-pressed={tab === t}
+                  onClick={() => {
+                    setTab(t)
+                    notify('')
+                    setReplacement(null)
+                  }}
+                >
+                  <Icon size={16} />
+                  <span>{t}</span>
+                </button>
+              )
+            })}
+          </nav>
+          <button
+            className="suite-btn ds-blank"
+            aria-label="Blank document"
+            onClick={() => replace({ ...create(starters[0]), title: '', body: '', brand: draft.brand })}
+          >
+            <Plus size={16} />
+            <span>Blank document</span>
+          </button>
+        </div>
+        {tab === 'Compose' && (
+          <>
+            <div className="ds-draft-status">
+              <span className="ds-state">
+                {record ? 'Version ' + revision + ' · ' + record.status : 'New document'}
+              </span>
+              {dirty && <span className="ds-unsaved">Unsaved</span>}
+              <HelpTip label="Saving and sharing documents">
+                Only the author and the executive director can read saved correspondence. Save draft
+                keeps a version in the library. Mark ready records your review. Email export creates a
+                draft for you to send.
+              </HelpTip>
+            </div>
+            <div className="ds-compose-tools">
+              <EditorTabs
+                id="studio"
+                tabs={['Details', 'Write', 'Preview']}
+                active={section}
+                onChange={setSection}
+              />
+              <div className="ds-save-actions">
+                {record && (
+                  <button
+                    aria-label="Versions"
+                    className="suite-btn"
+                    aria-expanded={history}
+                    onClick={() => toggleHistory(!history)}
+                  >
+                    <History size={15} />
+                    <span>Versions</span>
+                  </button>
+                )}
+                {record && (
+                  <button
+                    aria-label="Make a copy"
+                    className="suite-btn"
+                    onClick={() => {
+                      selectRecord('')
+                      setRevision(0)
+                      pick({ reference: stamp() })
+                    }}
+                  >
+                    <Copy size={15} />
+                    <span>Make a copy</span>
+                  </button>
+                )}
+                <button
+                  aria-label="Save draft"
+                  className="suite-btn"
+                  disabled={busy}
+                  onClick={() => save(false)}
+                >
+                  <Save size={15} />
+                  <span>Save draft</span>
+                </button>
+                <button
+                  aria-label="Mark ready"
+                  className="suite-btn primary"
+                  disabled={busy}
+                  onClick={() => save(true)}
+                >
+                  <Check size={15} />
+                  <span>Mark ready</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
       {note && (
         <div role="status" className="ds-note">
@@ -636,57 +724,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
       )}
       {tab === 'Compose' && (
         <>
-          <div className="ds-compose-tools">
-            <EditorTabs
-              id="studio"
-              tabs={['Details', 'Write', 'Preview']}
-              active={section}
-              onChange={setSection}
-            />
-            <div className="ds-draft-status">
-              <span>
-                {record ? 'Version ' + revision + ' · ' + record.status : 'New document'}
-                {dirty && ' · Unsaved'}
-              </span>
-              <HelpTip label="Saving and sharing documents">
-                Only the author and the executive director can read saved correspondence. Save draft
-                keeps a version in the library. Mark ready records your review. Email export creates a
-                draft for you to send.
-              </HelpTip>
-            </div>
-            <div className="ds-save-actions">
-              {record && (
-                <button
-                  className="suite-btn"
-                  aria-expanded={history}
-                  onClick={() => toggleHistory(!history)}
-                >
-                  <History size={15} />
-                  Versions
-                </button>
-              )}
-              {record && (
-                <button
-                  className="suite-btn"
-                  onClick={() => {
-                    selectRecord('')
-                    setRevision(0)
-                    pick({ reference: stamp() })
-                  }}
-                >
-                  Make a copy
-                </button>
-              )}
-              <button className="suite-btn" disabled={busy} onClick={() => save(false)}>
-                <Save size={15} />
-                Save draft
-              </button>
-              <button className="suite-btn primary" disabled={busy} onClick={() => save(true)}>
-                <Check size={15} />
-                Mark ready
-              </button>
-            </div>
-          </div>
           {record && history && (
             <div className="suite-card ds-history">
               <h3>Six most recent versions</h3>
@@ -884,15 +921,6 @@ function StudioSession({ state, update, member, id }: PanelProps) {
             hidden={section !== 1}
             className="ds-writing"
           >
-            <div className="ds-writing-title">
-              {templateIcons(draft.kind)}
-              <strong dir="auto">{readyDraft.title || 'Untitled ' + draft.kind.toLowerCase()}</strong>
-              <span>{draft.brand.name}</span>
-              <HelpTip label="Writing with merge fields">
-                Choose Insert field in the toolbar to add a placeholder. In Details, insert a contact,
-                project or proposal to complete matching fields. You can also replace fields by hand.
-              </HelpTip>
-            </div>
             {bodyEditor()}
           </div>
           <div id="studio-panel-2" role="tabpanel" aria-labelledby="studio-tab-2" hidden={section !== 2}>
@@ -902,9 +930,9 @@ function StudioSession({ state, update, member, id }: PanelProps) {
               tools={
                 <>
                   {incomplete && (
-                    <div className="ds-label ds-review">
+                    <div className="ds-label ds-review" role="group" aria-label="Fields to review">
                       <FileCheck2 size={16} />
-                      Fields to review
+                      <span>Fields to review</span>
                       <HelpTip label="Review unfinished fields">
                         Replace the bracketed text in the document or letterhead before you mark it
                         ready.

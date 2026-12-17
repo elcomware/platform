@@ -26,9 +26,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 10px;
+  padding: 3px 10px;
+}
+.ew-editor .re-bar > .re-set {
+  flex-shrink: 0;
 }
 .ew-editor .re-bar {
+  font-size: 0.875rem;
   font-weight: 620;
 }
 .ew-editor .re-count {
@@ -37,7 +41,7 @@
   color: var(--quiet);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
-  padding-block: 8px;
+  padding-block: 5px;
 }
 .ew-editor .re-tools,
 .ew-editor .re-set {
@@ -48,8 +52,12 @@
   min-width: 0;
 }
 .ew-editor .re-tools {
-  padding: 6px;
-  gap: 5px;
+  padding: 4px 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
   border-block: 1px solid var(--rule);
   box-shadow: var(--cut-block);
   background: color-mix(in srgb, var(--chip) 75%, var(--surface));
@@ -57,14 +65,16 @@
 }
 .ew-editor .re-tools .re-set {
   gap: 0;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
 }
 .ew-editor .re-tools select {
   width: auto;
   min-height: 32px;
   max-width: 100%;
-  flex: 1 1 110px;
+  flex: 0 0 135px;
   padding: 4px 6px;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   border-radius: 4px;
 }
 .ew-editor :is(.re-set, .re-link) button {
@@ -273,13 +283,11 @@
   .ew-editor .re-pad {
     padding: 14px;
   }
-  .ew-editor .re-tools select {
-    flex-basis: 96px;
-  }
 }
 @media (pointer: coarse) {
-  .ew-editor .re-set button {
-    min-height: 37px;
-    min-width: 37px;
+  .ew-editor .re-set button,
+  .ew-editor .re-tools select {
+    min-height: 40px;
+    min-width: 40px;
   }
 }

@@ -629,7 +629,7 @@ function Accounts(p: Props) {
   return (
     <>
       <div className="suite fin-nav">
-        <nav className="suite-tabs" aria-label="Finance views">
+        <nav className="suite-tabs ws-view-strip" aria-label="Finance views">
           {tabs.map(([label, Icon]) => (
             <button type="button" key={label} aria-pressed={tab === label} onClick={() => jump(label)}>
               <Icon size={15} />
@@ -637,11 +637,7 @@ function Accounts(p: Props) {
             </button>
           ))}
         </nav>
-      </div>
-      {tab === 'Billing' ? (
-        p.children
-      ) : (
-        <div className="suite fin-desk">
+        {tab !== 'Billing' && (
           <div className="suite-head fin-scope">
             <div className="suite-row">
               <CalendarDays size={16} />
@@ -693,6 +689,12 @@ function Accounts(p: Props) {
               </button>
             </div>
           </div>
+        )}
+      </div>
+      {tab === 'Billing' ? (
+        p.children
+      ) : (
+        <div className="suite fin-desk">
           {editing && (
             <EntryForm
               key={typeof editing === 'string' ? 'new' : editing.id}
@@ -715,7 +717,7 @@ function Accounts(p: Props) {
               {tab === 'Financial health' && <Health s={s} jump={jump} />}
               {tab === 'Statements' && (
                 <>
-                  <div className="suite-tabs">
+                  <div className="suite-tabs ws-view-strip">
                     {statementTabs.map((v) => (
                       <button
                         type="button"

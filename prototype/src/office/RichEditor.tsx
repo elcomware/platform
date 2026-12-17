@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import {
   AlignCenter,
   AlignJustify,
@@ -147,6 +147,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 interface EditorProps {
   value: string
   onChange: (value: string) => void
+  heading?: ReactNode
   label?: string
   maxLength?: number
   mergeFields?: string[]
@@ -156,6 +157,7 @@ interface EditorProps {
 export function RichEditor({
   value,
   onChange,
+  heading,
   label = 'Document text',
   maxLength = 24000,
   mergeFields = [],
@@ -379,7 +381,7 @@ export function RichEditor({
       }}
     >
       <div className="re-bar">
-        <span id={id}>{label}</span>
+        {heading ?? <span id={id}>{label}</span>}
         <div className="re-set">
           {control(
             'Source mode',
@@ -485,7 +487,8 @@ export function RichEditor({
             contentEditable
             role="textbox"
             aria-multiline="true"
-            aria-labelledby={id}
+            aria-labelledby={heading ? undefined : id}
+            aria-label={heading ? label : undefined}
             spellCheck
             style={{ '--re-type': typeface } as CSSProperties}
             onInput={sync}

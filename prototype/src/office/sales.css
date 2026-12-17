@@ -13,7 +13,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 0;
   display: grid;
-  gap: 20px;
+  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
 }
 .sales-root *,
@@ -117,8 +117,47 @@
 .sales-amount {
   justify-content: space-between;
 }
-.sales-head {
-  gap: 16px;
+.sales-head,
+.sales-head .sales-actions,
+.sales-toolbar {
+  gap: 7px;
+}
+.sales-head .sales-record-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.sales-record-title > div {
+  flex: 1 1 190px;
+}
+.sales-pipeline-head .sales-actions {
+  margin-inline-start: auto;
+}
+.sales-pipeline-head .sales-actions .sales-toggle {
+  margin-inline-start: 0;
+}
+.sales-root .sales-toolbar .sales-select {
+  max-width: min(30%, 210px);
+}
+@media (pointer: fine) {
+  .sales-root :is(.sales-toolbar, .sales-head) :is(.sales-btn, select, input) {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+  .sales-root .sales-head .sales-btn,
+  .sales-root .sales-toolbar .sales-btn {
+    padding-inline: 10px;
+  }
+  .sales-root .sales-head .sales-toggle {
+    min-height: 34px;
+    padding: 2px;
+  }
+  .sales-root .sales-toggle .sales-icon {
+    min-height: 28px;
+    min-width: 32px;
+    padding: 4px;
+  }
 }
 .sales-head > div:first-child {
   flex: 1 1 220px;
@@ -240,7 +279,8 @@
 .sales-search svg {
   position: absolute;
   left: 14px;
-  top: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   color: #97a9be;
 }
 .sales-root .sales-search input {
@@ -680,7 +720,7 @@
   gap: 7px;
 }
 .sales-summary {
-  gap: 10px 22px;
+  gap: 4px 14px;
   color: var(--sales-muted);
 }
 .sales-summary svg,
@@ -792,9 +832,9 @@
 }
 .sales-root .sales-breakdown button {
   display: grid;
-  gap: 11px;
+  gap: 5px;
   justify-content: stretch;
-  padding: 16px;
+  padding: 8px 12px;
   background: #18202b;
   border-right: 1px solid var(--sales-line);
   --sales-column-edge: var(--cut-right);
@@ -861,7 +901,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sales-root .sales-breakdown button {
-    padding: 12px;
+    padding: 7px 9px;
   }
   .sales-root .sales-breakdown button:nth-child(even) {
     border-right: none;
@@ -931,10 +971,36 @@
     min-height: 0;
   }
   .sales-root .sales-toolbar {
-    gap: 8px;
+    gap: 6px;
   }
-  .sales-root .sales-select {
-    flex: 1 1 130px;
+  .sales-root .sales-head .sales-import-btn > span {
+    display: none;
+  }
+  .sales-root .sales-head .sales-import-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .sales-root .sales-pipeline-head .sales-actions {
+    width: 100%;
+  }
+  .sales-root .sales-pipeline-head .sales-actions .sales-toggle {
+    margin-inline-end: auto;
+  }
+  .sales-root .sales-pipeline-head .sales-btn {
+    padding-inline: 8px;
+  }
+  .sales-root .sales-summary {
+    gap: 4px 9px;
+  }
+  .sales-root .sales-summary > span {
+    gap: 4px;
+  }
+  .sales-root .sales-toolbar .sales-btn {
+    padding-inline: 7px;
+  }
+
+  .sales-root .sales-toolbar .sales-select {
+    flex: 1 1 96px;
     max-width: 100%;
   }
   .sales-root .sales-btn {
@@ -1128,4 +1194,11 @@
 }
 .sales-root .sales-toolbar .bc-switcher {
   margin-inline-start: auto;
+}
+@media (pointer: coarse) {
+  .sales-root .sales-head button.sales-icon,
+  .sales-root .sales-head .sales-btn,
+  .sales-root .sales-toolbar :is(.sales-btn, input, select) {
+    min-height: 40px;
+  }
 }

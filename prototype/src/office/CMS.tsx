@@ -6,6 +6,7 @@ import { RichEditor, RichText } from './RichEditor'
 import { useEffect, useRef, useState } from 'react'
 import {
   BookOpenText,
+  Files,
   Check,
   ChevronDown,
   Clock3,
@@ -369,6 +370,16 @@ export function CMS(props: PanelProps) {
   )
 }
 
+function jumpToSection(frame: HTMLIFrameElement | null, section: 'hero' | 'story') {
+  const doc = frame?.contentDocument
+  const viewport = doc?.defaultView
+  const target = doc?.querySelector(section === 'story' ? '#story' : '.fr-cover')
+  if (!doc || !viewport || !target) return
+  // Keep the preview toolbar in place while moving inside the public page.
+  const inset = parseFloat(viewport.getComputedStyle(doc.documentElement).scrollPaddingTop) || 0
+  viewport.scrollTo({ top: target.getBoundingClientRect().top + viewport.scrollY - inset })
+}
+
 // Use the same public page as visitors. A one-use preview token scopes the
 // in-memory handoff to our own iframe. Draft copy never enters a URL or storage here.
 function HomepageProof({
@@ -393,41 +404,10 @@ function HomepageProof({
     const timeout = window.setTimeout(() => setFailed(true), 12000)
     return () => window.clearTimeout(timeout)
   }, [loaded])
-  const jump = (section: 'hero' | 'story') => {
-    const doc = frame.current?.contentDocument
-    const viewport = doc?.defaultView
-    const target = doc?.querySelector(section === 'story' ? '#story' : '.fr-cover')
-    if (!doc || !viewport || !target) return
-    // Keep the preview toolbar in place while moving inside the public page.
-    const inset = parseFloat(viewport.getComputedStyle(doc.documentElement).scrollPaddingTop) || 0
-    viewport.scrollTo({ top: target.getBoundingClientRect().top + viewport.scrollY - inset })
-  }
   const layout = layouts(publishedPages).find((p) => p.id === 'home')
   const url = '/' + lang + '/?layout-preview=' + token
   return (
     <div className="cms-proof-site">
-      <div className="cms-proof-strip">
-        <span>{lang === 'en' ? 'Homepage' : 'Accueil'}</span>
-        <div className="cms-actions">
-          {(['hero', 'story'] as const).map((section) => {
-            const block = layout?.blocks.find((b) => b.id === section)
-            const label = section === 'hero' ? 'Hero' : 'Our story'
-            if (block?.visible === false)
-              return <span key={section}>{label} hidden in Page builder</span>
-            return (
-              <button
-                type="button"
-                className="cms-link"
-                key={section}
-                disabled={!loaded}
-                onClick={() => jump(section)}
-              >
-                {label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
       {!loaded && (
         <div className="cms-proof-load" role="status">
           {failed ? 'Unable to load this preview. Reopen the preview to retry.' : 'Preparing preview…'}
@@ -458,7 +438,7 @@ function HomepageProof({
               'ew:content-ready',
               () => {
                 setLoaded(true)
-                if (kind === 'story') requestAnimationFrame(() => jump('story'))
+                if (kind === 'story') requestAnimationFrame(() => jumpToSection(el, 'story'))
               },
               { once: true },
             )
@@ -664,12 +644,65 @@ function Editor({
         <button
           type="button"
           key={locale}
+          aria-label={languageNames[locale]}
           aria-pressed={lang === locale}
           onClick={() => setLang(locale)}
         >
-          {languageNames[locale]}
+          <span className="cms-long">{languageNames[locale]}</span>
+          <span className="cms-short" aria-hidden="true">
+            {locale.toUpperCase()}
+          </span>
         </button>
       ))}
+    </div>
+  )
+  const previewSource = live && (
+    <div className="cms-versions" role="group" aria-label="Preview source">
+      <button type="button" aria-pressed={!compare} onClick={() => setCompare(false)}>
+        Draft
+      </button>
+      <button type="button" aria-pressed={compare} onClick={() => setCompare(true)}>
+        Live
+      </button>
+    </div>
+  )
+  const previewControls = tabbed && tab === 2 && (
+    <div className="cms-proof-controls">
+      <div className="cms-versions" role="group" aria-label="Preview device">
+        <button
+          type="button"
+          aria-label="Desktop"
+          aria-pressed={!narrow}
+          onClick={() => setNarrow(false)}
+        >
+          <Monitor size={16} />
+          <span>Desktop</span>
+        </button>
+        <button type="button" aria-label="Phone" aria-pressed={narrow} onClick={() => setNarrow(true)}>
+          <Smartphone size={16} />
+          <span>Phone</span>
+        </button>
+      </div>
+      {previewSource}
+      {kind !== 'article' && (
+        <div className="cms-jumps" role="group" aria-label="Jump to section">
+          {(['hero', 'story'] as const).map((section) => {
+            const home = layouts(state.pages?.published).find((p) => p.id === 'home')
+            const hidden = home?.blocks.find((b) => b.id === section)?.visible === false
+            return (
+              <button
+                type="button"
+                key={section}
+                disabled={hidden}
+                title={hidden ? 'Section hidden in Page builder' : undefined}
+                onClick={() => jumpToSection(preview.current?.querySelector('iframe') ?? null, section)}
+              >
+                {section === 'hero' ? 'Hero' : 'Our story'}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
   return (
@@ -677,8 +710,17 @@ function Editor({
       <div className="cms-head">
         <div className="cms-title">
           <div className="cms-breadcrumb">
-            <button type="button" className="cms-link" disabled={saving} onClick={() => go(view)}>
-              {view === 'offers' ? 'Offers & pricing' : 'Website content'}
+            <button
+              type="button"
+              className="cms-link"
+              disabled={saving}
+              onClick={() => go(view)}
+              aria-label={view === 'offers' ? 'Offers & pricing' : 'Website content'}
+            >
+              <Files size={16} className="cms-short" aria-hidden="true" />
+              <span className="cms-long">
+                {view === 'offers' ? 'Offers & pricing' : 'Website content'}
+              </span>
             </button>
             <span aria-hidden="true">/</span>
             <h2>{title}</h2>
@@ -689,19 +731,37 @@ function Editor({
                 {status(item)}
               </span>
             )}
-            <span className="cms-note">
+            <span className={'cms-note ' + (changed ? 'cms-unsaved' : 'cms-saved')}>
               {changed ? 'Unsaved changes' : item ? 'Saved ' + timestamp(item.updated) : 'Unpublished'}
             </span>
             <HelpTip label="Draft and publication help">
-              Edits stay in this tab until you save a shared draft. Publishing updates both languages and
-              archives the previous version.
+              {item && <>Last saved {timestamp(item.updated)}. </>}Edits stay in this tab until you save
+              a shared draft. Publishing updates both languages and archives the previous version.
             </HelpTip>
           </div>
         </div>
+        {tabbed && (
+          <div className="cms-workbar">
+            <EditorTabs
+              id="cms"
+              tabs={['Content', 'Design', 'Preview']}
+              active={tab}
+              onChange={setTab}
+            />
+            {languageTabs}
+          </div>
+        )}
         <div className="cms-actions">
           {live && item && (
-            <a href={urlFor(item, lang)} target="_blank" rel="noreferrer" className="cms-button">
-              <ExternalLink size={16} /> View live
+            <a
+              href={urlFor(item, lang)}
+              target="_blank"
+              rel="noreferrer"
+              className="cms-button"
+              aria-label="View live"
+            >
+              <ExternalLink size={16} />
+              <span className="cms-long">View live</span>
             </a>
           )}
           {!tabbed && (
@@ -715,12 +775,6 @@ function Editor({
           )}
         </div>
       </div>
-      {tabbed && (
-        <div className="cms-workbar">
-          <EditorTabs id="cms" tabs={['Content', 'Design', 'Preview']} active={tab} onChange={setTab} />
-          {languageTabs}
-        </div>
-      )}
       <div className="cms-editor-grid">
         <div className="cms-edit-body" ref={form} hidden={tabbed && tab === 2}>
           <fieldset {...tabPanel(0)} disabled={saving} className="cms-panel cms-section">
@@ -1061,35 +1115,18 @@ function Editor({
           ref={preview}
           aria-label={tabbed ? undefined : 'Content preview'}
         >
-          <div className="cms-preview-heading">
-            {tabbed ? (
-              <div className="cms-versions" role="group" aria-label="Preview device">
-                <button type="button" aria-pressed={!narrow} onClick={() => setNarrow(false)}>
-                  <Monitor size={16} /> Desktop
-                </button>
-                <button type="button" aria-pressed={narrow} onClick={() => setNarrow(true)}>
-                  <Smartphone size={16} /> Phone
-                </button>
-              </div>
-            ) : (
+          {!tabbed && (
+            <div className="cms-preview-heading">
               <strong>
                 <Eye size={17} /> Preview · {lang.toUpperCase()}
               </strong>
-            )}
-            {live && (
-              <div className="cms-versions" role="group" aria-label="Preview source">
-                <button type="button" aria-pressed={!compare} onClick={() => setCompare(false)}>
-                  Draft
-                </button>
-                <button type="button" aria-pressed={compare} onClick={() => setCompare(true)}>
-                  Live
-                </button>
-              </div>
-            )}
-          </div>
+              {previewSource}
+            </div>
+          )}
           {tabbed ? (
             tab === 2 && (
               <PreviewFrame
+                toolbar={previewControls}
                 label={kind === 'article' ? 'Article preview' : 'Homepage preview'}
                 storageKey={kind === 'article' ? 'cms-article' : 'cms-home'}
                 pageWidth={narrow ? 390 : kind === 'article' ? 850 : 1366}

@@ -363,33 +363,33 @@ function PlanDetail({ p, plan }: { p: PanelProps; plan: Plan }) {
   if (edit === 'plan') return <PlanForm p={p} plan={plan} employee={plan.employee} cancel={close} />
   return (
     <>
-      <div className="suite-head">
-        <button className="suite-btn" onClick={() => open(p)}>
-          <ArrowLeft size={16} />
-          All plans
-        </button>
-        <div className="suite-row">
-          <button className="suite-btn" onClick={() => p.go('people', plan.employee)}>
-            <UserRound size={16} />
-            Employee profile
-          </button>
-          {hr && (
-            <button className="suite-btn" onClick={() => setEdit('plan')}>
-              <Pencil size={15} />
-              Edit plan
-            </button>
-          )}
-        </div>
-      </div>
       <section className="suite-card ob-info">
         <div className="suite-head">
           <div>
-            <h2>{colleague.name}</h2>
+            <div className="suite-row">
+              <h2>{colleague.name}</h2>
+              <span className="suite-pill">{partial ? 'Your assignments' : stateName(plan)}</span>
+            </div>
             <p className="suite-muted">
               {colleague.role} · {colleague.location}
             </p>
           </div>
-          <span className="suite-pill">{partial ? 'Your assignments' : stateName(plan)}</span>
+          <div className="suite-row hr-actions">
+            <button className="suite-btn" onClick={() => open(p)}>
+              <ArrowLeft size={16} />
+              All plans
+            </button>
+            <button className="suite-btn" onClick={() => p.go('people', plan.employee)}>
+              <UserRound size={16} />
+              Employee profile
+            </button>
+            {hr && (
+              <button className="suite-btn" onClick={() => setEdit('plan')}>
+                <Pencil size={15} />
+                Edit plan
+              </button>
+            )}
+          </div>
         </div>
         <div className="ob-details">
           <div>
@@ -551,7 +551,7 @@ export function Onboarding({ p, employee }: Props) {
         )}
       </div>
       {plans.length > 0 && (
-        <div className="suite-stats ob-stats">
+        <div className="suite-stats">
           <div>
             <small>Plans you own</small>
             <strong>

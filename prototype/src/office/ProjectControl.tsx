@@ -1798,16 +1798,11 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
   return (
     <div className="suite pc">
       <div className="suite-head pc-heading">
-        <div>
-          <small>
-            {project.client} · {project.stage}
-            {!can ? ' · Read only' : ''} · {metric.delivered}% delivered
-          </small>
+        <div className="pc-title">
           <h2>{project.name}</h2>
-        </div>
-        <div className="suite-row">
           <select
             aria-label="Control project"
+            title={project.name}
             value={project.id}
             onChange={(e) => go('control', e.target.value)}
           >
@@ -1817,6 +1812,12 @@ function ProjectDesk(props: PanelProps & { project: Project }) {
               </option>
             ))}
           </select>
+          <small>
+            {project.client} · {project.stage}
+            {!can ? ' · Read only' : ''} · {metric.delivered}% delivered
+          </small>
+        </div>
+        <div className="suite-row">
           <button className="suite-btn" aria-expanded={summary} onClick={() => setSummary(!summary)}>
             <Activity size={16} />
             Metrics

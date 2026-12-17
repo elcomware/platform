@@ -1,21 +1,36 @@
 .fin-desk,
 .fin-nav {
-  gap: 14px;
+  gap: 10px;
   font-variant-numeric: tabular-nums;
 }
-.fin-nav .suite-tabs {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scroll-padding: 8px;
-  padding: 3px 3px 7px;
-  max-width: 100%;
+.op .fin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
 }
-.fin-nav .suite-tabs button {
-  flex-shrink: 0;
+.fin-nav .fin-scope {
+  flex: 1 1 max-content;
 }
-.fin-desk .fin-scope .suite-row {
+.fin-nav .fin-scope,
+.fin-nav .fin-scope .suite-row {
+  gap: 6px 8px;
+}
+.fin-nav .fin-scope small {
+  margin: 0;
+}
+.fin-desk .fin-stats {
   gap: 8px;
+}
+.fin-desk .suite-card > .suite-head:not(:last-child) {
+  margin-bottom: 9px;
+}
+@container (min-width:651px) {
+  .fin-nav .fin-scope :is(input[type='date'], select) {
+    min-height: 34px;
+    padding-block: 5px;
+    font-size: 0.875rem;
+  }
 }
 .fin-desk .suite-card > p:not(:last-child) {
   margin-bottom: 12px;
@@ -24,6 +39,7 @@
   align-items: start;
 }
 .fin-desk .fin-stat {
+  padding: 10px 14px;
   text-align: start;
   box-shadow: var(--cut-frame);
 }
@@ -47,7 +63,7 @@
 .fin-desk .fin-stat > strong {
   font-size: clamp(1.1rem, 2cqw, 1.55rem);
   line-height: 1.2;
-  margin: 10px 0;
+  margin: 4px 0;
 }
 .fin-desk .fin-link {
   color: var(--accent);
@@ -60,7 +76,7 @@
   color: var(--danger);
 }
 .fin-desk .suite-card {
-  padding: clamp(14px, 1.6cqw, 20px);
+  padding: 12px 15px;
 }
 .fin-desk .fin-statement dl,
 .fin-desk .fin-statement dd {
@@ -201,11 +217,26 @@
   .op .fin-desk .fin-form {
     grid-template-columns: minmax(0, 1fr);
   }
+  .fin-nav .fin-scope .suite-row:first-child {
+    display: flex;
+    flex: 1 1 auto;
+  }
+  .fin-nav .fin-scope .suite-row:first-child select {
+    width: auto;
+    flex-grow: 1;
+  }
+  .fin-nav .fin-scope .suite-row input[type='date'] {
+    flex: 1 1 8rem;
+  }
   .fin-scope .suite-row:first-child > svg {
     display: none;
   }
-  .fin-scope .suite-row:last-child {
-    gap: 5px;
+  .fin-nav .fin-scope .suite-row:last-child {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+  .fin-scope .suite-row:last-child .suite-btn {
+    flex: 1 1 auto;
   }
   .fin-scope .suite-row .suite-btn {
     padding-inline: 9px;

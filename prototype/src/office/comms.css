@@ -89,7 +89,7 @@
 }
 .comm-toolbar,
 .comm-note {
-  margin-bottom: 16px;
+  margin-bottom: var(--ws-gap, 10px);
 }
 .comm-root .comm-button {
   min-height: 39px;
@@ -132,9 +132,9 @@
   box-shadow: var(--cut-right);
 }
 .comm-root .comm-tools {
-  padding: 18px;
+  padding: 10px 12px;
   display: grid;
-  gap: 14px;
+  gap: 8px;
   border-bottom: 1px solid var(--comm-stroke);
   box-shadow: var(--cut-bottom);
 }

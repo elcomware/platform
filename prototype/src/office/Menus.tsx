@@ -100,7 +100,7 @@ function MenuPreview({
     <div className="cms-panel mn-preview" aria-label="Menu preview" role="region">
       <div className="mn-caption">
         <Eye size={17} /> Draft preview · {languages[lang]}
-        <span>Choose a link to edit it.</span>
+        <HelpTip label="Menu preview">Choose a link to edit it.</HelpTip>
       </div>
       <div className="mn-sample" lang={lang}>
         {footer ? (
@@ -376,7 +376,7 @@ function Builder({ state, member, update, go }: PanelProps) {
     <section className="cms-area mn-builder" aria-label="Menu builder">
       <fieldset disabled={saving} className="mn-wrap">
         <div className="cms-head">
-          <div className="cms-actions">
+          <div className="cms-actions mn-targets">
             <div role="group" aria-label="Menu location" className="cms-versions">
               {(['header', 'footer'] as const).map((value) => (
                 <button
@@ -401,14 +401,16 @@ function Builder({ state, member, update, go }: PanelProps) {
                   type="button"
                   key={value}
                   aria-pressed={lang === value}
+                  aria-label={languages[value]}
                   onClick={() => setLang(value)}
                 >
-                  {languages[value]}
+                  <span>{languages[value]}</span>
+                  <span className="mn-language-code">{value.toUpperCase()}</span>
                 </button>
               ))}
             </div>
           </div>
-          <div className="cms-actions">
+          <div className="cms-actions mn-review">
             <button
               type="button"
               className="cms-button"
@@ -426,23 +428,27 @@ function Builder({ state, member, update, go }: PanelProps) {
               View site
             </a>
           </div>
+          {!preview && (
+            <details className="mn-contact cms-panel">
+              <summary
+                aria-label="Contact details &amp; social links"
+                title="Contact details &amp; social links"
+              >
+                <Mark name="map" size={17} /> <span>Contact details &amp; social links</span>
+                <span className="mn-short">Contact</span>
+              </summary>
+              <p>These details are shared with Settings, the website, proposals and invoices.</p>
+              <ContactFields
+                value={{ ...publicContact, ...draft.contact }}
+                onChange={(contact) =>
+                  edit((copy) => {
+                    copy.contact = contact
+                  })
+                }
+              />
+            </details>
+          )}
         </div>
-        {!preview && (
-          <details className="mn-contact cms-panel">
-            <summary>
-              <Mark name="map" size={17} /> Contact details &amp; social links
-            </summary>
-            <p>These details are shared with Settings, the website, proposals and invoices.</p>
-            <ContactFields
-              value={{ ...publicContact, ...draft.contact }}
-              onChange={(contact) =>
-                edit((copy) => {
-                  copy.contact = contact
-                })
-              }
-            />
-          </details>
-        )}
         {preview ? (
           <MenuPreview lang={lang} zone={zone} draft={draft} select={choose} />
         ) : (

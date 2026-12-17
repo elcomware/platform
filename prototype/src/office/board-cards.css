@@ -15,13 +15,13 @@
   flex-shrink: 0;
 }
 :is(.sales-root, .dl) button.bc-switcher {
-  font-size: 0.81rem;
+  font-size: 0.875rem;
   font-weight: 550;
   gap: 6px;
   background: var(--surface);
   border-color: var(--rule);
-  padding: 7px 10px;
-  min-height: 36px;
+  padding: 5px 9px;
+  min-height: 34px;
   box-shadow:
     var(--cut-frame),
     0 1px 2px #0001;
@@ -89,5 +89,15 @@
   :is(.sales-root, .dl) button.bc-fold {
     min-height: 40px;
     min-width: 40px;
+  }
+}
+
+@container (max-width:545px) {
+  :is(.sales-root, .dl) button.bc-switcher {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  :is(.sales-root, .dl) button.bc-switcher > span {
+    display: none;
   }
 }

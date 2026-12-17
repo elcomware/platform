@@ -24,9 +24,46 @@
 .pc .pc-heading {
   align-items: center;
 }
-.pc .pc-heading h2 {
-  font-size: clamp(1.08rem, 1.8vw, 1.36rem);
-  margin-top: 4px;
+.pc .pc-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.pc .pc-title small {
+  overflow-wrap: anywhere;
+}
+.pc .pc-title select {
+  width: auto;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media screen {
+  .pc .pc-title h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+  html .ws-root .pc .pc-tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
+    gap: 3px;
+    padding-bottom: 4px;
+  }
+  html .ws-root .pc .pc-tabs button {
+    flex: none;
+    padding: 5px 9px;
+    min-height: 34px;
+    outline-offset: -2px;
+  }
+}
+@media print {
+  .pc .pc-title select {
+    display: none;
+  }
 }
 .pc-heading .suite-row {
   align-items: flex-end;
@@ -352,15 +389,19 @@
   .pc .pc-heading label {
     width: 100%;
   }
-  .pc .pc-tabs {
-    flex-wrap: nowrap;
-    overflow: auto;
-    padding-inline: 1px;
-    scrollbar-width: thin;
+  .pc .pc-heading .suite-row button {
+    padding-inline: 6px;
+    gap: 5px;
   }
-  .pc .pc-tabs button {
-    flex: none;
-    min-height: 42px;
+  .pc .pc-bar-tools .suite-row {
+    flex: 1 1 100%;
+  }
+  .pc .pc-bar-tools .suite-row .pc-options {
+    width: fit-content;
+  }
+  .pc .pc-bar-tools .suite-row select {
+    flex: 1 1 96px;
+    width: 0;
   }
   .pc .pc-matrix th:first-child {
     width: 114px;
@@ -409,8 +450,8 @@
     break-inside: avoid;
   }
 }
-.pc.suite {
-  gap: 12px;
+html .ws-canvas > .pc.suite {
+  gap: 8px;
 }
 .pc .pc-box,
 .pc .suite-form,
@@ -445,9 +486,9 @@
 .pc .pc-heading button,
 .pc .pc-heading select,
 .pc .pc-bar-tools select {
-  padding-block: 6px;
-  min-height: 35px;
-  font-size: 0.83rem;
+  padding-block: 5px;
+  min-height: 34px;
+  font-size: 0.875rem;
 }
 .pc .pc-bar-tools,
 .pc .pc-heading {
@@ -467,13 +508,14 @@
   width: fit-content;
   max-width: 100%;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
 }
 .pc .pc-options button {
   color: var(--quiet);
   font-weight: 550;
-  font-size: 0.81rem;
-  padding: 6px 10px;
+  font-size: 0.875rem;
+  padding: 4px 9px;
+  line-height: 1.3;
   text-align: center;
   border-radius: 4px;
   border: 1px solid transparent;
@@ -599,18 +641,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pc .pc-heading select,
+  .pc .pc-title,
   .pc .pc-bar-tools select {
     width: 100%;
     max-width: 100%;
   }
-  .pc .pc-bar-tools .suite-row {
-    width: 100%;
-  }
+
   .pc .pc-options button {
     padding: 7px 6px;
     flex: 1 0 auto;
   }
   .pc .pc-options {
     width: 100%;
+  }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  html .ws-root .pc .pc-tabs button,
+  .pc .pc-heading :is(select, button),
+  .pc .pc-bar-tools :is(select, button) {
+    min-height: 40px;
   }
 }

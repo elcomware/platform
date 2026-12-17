@@ -230,6 +230,38 @@ function Workspace({
   const burgerRef = useRef<HTMLButtonElement>(null)
   const closeNavRef = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLElement>(null)
+  // Reveal the selected tab on narrow screens without moving the page or the focus.
+  useEffect(() => {
+    const region = canvas.current
+    if (!region) return
+    const reveal = () => {
+      for (const strip of region.querySelectorAll<HTMLElement>('.ws-view-strip')) {
+        if (strip.scrollWidth <= strip.clientWidth) continue
+        const active = strip.querySelector<HTMLElement>(
+          ':scope > :is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], .active)',
+        )
+        if (!active) continue
+        const box = strip.getBoundingClientRect()
+        const tab = active.getBoundingClientRect()
+        if (tab.left < box.left + 4) strip.scrollLeft += tab.left - box.left - 5
+        else if (tab.right > box.right - 4) strip.scrollLeft += tab.right - box.right + 5
+      }
+    }
+    reveal()
+    const observer = new MutationObserver(reveal)
+    region.querySelectorAll('.ws-view-strip').forEach((strip) =>
+      observer.observe(strip, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current'],
+      }),
+    )
+    window.addEventListener('resize', reveal)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', reveal)
+    }
+  }, [path, compact, !!snapshot])
   const lock = useRef(false)
   useEffect(() => {
     if (!open) return
@@ -831,7 +863,7 @@ function Preferences({ state, member, update, reset, id, go }: PanelProps & { re
   }
   return (
     <div className="ws-set">
-      <nav aria-label="Settings sections" className="suite-tabs">
+      <nav aria-label="Settings sections" className="suite-tabs ws-view-strip">
         {tabs.map(([key, label, Icon]) => (
           <button
             key={key}

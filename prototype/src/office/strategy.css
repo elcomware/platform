@@ -12,7 +12,8 @@
 .str-desk .suite-card:not(.suite):not(.suite-form),
 .str-review .suite-card:not(.suite):not(.suite-form) {
   display: grid;
-  gap: 14px;
+  gap: 10px;
+  padding: 14px 16px;
   align-content: start;
 }
 .str-desk :where(input, textarea, select),
@@ -43,8 +44,82 @@
     var(--cut-frame),
     0 2px 6px #14120d0c;
 }
-.str-banner p {
+.str-desk .suite-card > .suite-head:not(:last-child),
+.str-review .suite-card > .suite-head:not(:last-child) {
+  margin-bottom: 0;
+}
+.str-desk .suite-card.str-banner:not(.suite-form) {
+  gap: 8px;
+  padding: 10px 14px;
+}
+.str-banner .suite-head,
+.str-banner .suite-row {
+  gap: 6px 9px;
+}
+.str-intent {
+  font-size: 0.875rem;
+}
+.str-intent summary {
+  color: var(--accent);
+  font-weight: 560;
+  cursor: pointer;
+  padding-block: 5px;
+}
+.str-intent[open] {
+  flex-basis: 100%;
+}
+.str-intent p {
   max-width: 82ch;
+  white-space: pre-wrap;
+}
+.str-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(10rem, 0.8fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.str-filters label {
+  font-size: 0.875rem;
+  gap: 4px;
+}
+@container (min-width:860px) {
+  .str-filters label {
+    flex-direction: row;
+    align-items: center;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .str-filters label select {
+    flex: 1;
+  }
+}
+@container (min-width:651px) {
+  .str-filters select {
+    min-height: 34px;
+    padding-block: 5px;
+    font-size: 0.875rem;
+  }
+}
+@container (max-width:650px) {
+  .str-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  .str-filters label:first-child,
+  .str-filters label:nth-child(2):last-child {
+    grid-column: 1 / -1;
+  }
+  .str-filters label:nth-child(2):last-child {
+    flex-direction: row;
+    align-items: center;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .str-banner .str-identity {
+    gap: 2px 6px;
+  }
+  .str-identity h2 {
+    width: 100%;
+  }
 }
 .str-indicators {
   display: grid;
@@ -60,6 +135,23 @@
   display: grid;
   gap: 12px;
   background: var(--surface);
+}
+.str-desk .str-indicators {
+  gap: 9px;
+}
+.str-desk .str-indicators > div {
+  gap: 6px;
+  padding: 10px 13px;
+}
+.str-desk .str-indicators .suite-muted {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.str-desk .str-indicators .stake-count {
+  margin: 0;
 }
 .str-indicators .suite-head small,
 .str-indicators .suite-muted {

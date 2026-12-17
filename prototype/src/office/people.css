@@ -3,9 +3,86 @@
 }
 .people-desk .suite-card {
   display: grid;
-  gap: 16px;
+  gap: 10px;
+  padding: 14px 16px;
   align-content: start;
   min-width: 0;
+}
+/* Grid spacing already separates panel headings from the fields below. */
+.people-desk .suite-card > :is(.suite-head, h2, h3):not(:last-child) {
+  margin-bottom: 0;
+}
+.people-desk .suite-head,
+.people-desk .suite-head .suite-row,
+.people-desk > .suite-row {
+  gap: 6px 9px;
+}
+.people-desk .hr-nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.hr-nav > .suite-btn {
+  flex: none;
+}
+.people-desk > .suite-stats {
+  gap: 8px;
+}
+.people-desk > .suite-stats > div {
+  display: flex;
+  gap: 3px 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+}
+.people-desk > .suite-stats > div strong {
+  font-size: 1.125rem;
+  margin: 0;
+}
+.people-desk:not(.hr-pay) > .suite-stats > div {
+  flex-wrap: nowrap;
+}
+.people-desk .hr-leave-scope input[type='number'] {
+  width: 6.5rem;
+}
+@container (min-width:721px) {
+  .people-desk .hr-leave-scope label,
+  .hr-pay > .suite-head > label {
+    flex-direction: row;
+    align-items: center;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .people-desk .hr-leave-scope select,
+  .hr-pay > .suite-head > label input {
+    width: auto;
+    max-width: 17rem;
+  }
+  .people-desk .suite-head :is(input, select),
+  .team-desk .td-filters select {
+    min-height: 34px;
+    padding-block: 5px;
+    font-size: 0.875rem;
+  }
+  .people-desk .org-tools .org-search {
+    min-height: 34px;
+  }
+}
+@container (max-width:650px) {
+  .people-desk > .suite-stats > div {
+    padding: 8px 10px;
+  }
+  .people-desk .suite-card {
+    padding: 12px;
+  }
+  .people-desk .hr-actions .suite-btn {
+    flex: 1 1 auto;
+  }
+  .people-desk .hr-leave-scope {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+  }
 }
 .people-desk .suite-card p {
   line-height: 1.65;
@@ -33,11 +110,11 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-  gap: 12px;
+  gap: 8px;
   margin: 0;
 }
 .hr-flow li {
-  padding: 14px;
+  padding: 10px;
   background: var(--chip);
   display: grid;
   gap: 3px;
@@ -168,11 +245,6 @@
 }
 .org-heading .org-tools {
   gap: 8px;
-}
-.org-tools .suite-btn,
-.org-tools select,
-.org-search {
-  min-height: 40px;
 }
 .org-tools select {
   padding-inline-end: 28px;

@@ -3,8 +3,8 @@
   --db-sub: #a9b5c6;
   --db-fg: #eff3f9;
   --db-accent: #e6b962;
-  --db-gap: clamp(12px, 1.25cqw, 18px);
-  --db-pad: 16px;
+  --db-gap: clamp(9px, 0.85cqw, 14px);
+  --db-pad: 14px;
   --db-fine: 0.8125rem;
   color: var(--db-fg);
   container: db / inline-size;
@@ -44,9 +44,9 @@
 }
 .db-title {
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem;
   border-bottom: 1px solid var(--db-line);
-  padding-bottom: 0.62rem;
+  padding-bottom: 0.42rem;
   margin-bottom: var(--db-gap);
   box-shadow: var(--cut-bottom);
 }
@@ -58,7 +58,7 @@
   line-height: 1.2;
   font-weight: 540;
   padding: 0 0.875rem;
-  min-height: 2.4rem;
+  min-height: var(--ws-control, 2.4rem);
   border-radius: 6px;
   border: 1px solid #425063;
   background: #1c2532;
@@ -116,7 +116,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.6rem;
   align-items: center;
-  padding: 0.78rem var(--db-pad);
+  padding: 0.58rem var(--db-pad);
   transition: border-color 0.18s;
 }
 .db-totals > a:hover {

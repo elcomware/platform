@@ -104,12 +104,12 @@ function Modal({
   name,
   close,
   children,
-  wide = false,
+  toolbar,
 }: {
   name: string
   close: () => void
   children: ReactNode
-  wide?: boolean
+  toolbar?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -120,12 +120,13 @@ function Modal({
   return (
     <dialog
       ref={dialog}
-      className={'pg-modal' + (wide ? ' pg-full' : '')}
+      className={'pg-modal' + (toolbar ? ' pg-full' : '')}
       aria-label={name}
       onCancel={close}
     >
       <div className="pg-modal-title">
         <h2>{name}</h2>
+        {toolbar}
         <button aria-label="Close dialog" type="button" className="pg-tool" onClick={close}>
           <X size={19} />
         </button>
@@ -141,22 +142,27 @@ function Preview({ page, lang, close }: { page: Layout; lang: Lang; close: () =>
   const url = new URL(pageURL(page, lang), location.origin)
   url.searchParams.set('layout-preview', token)
   return (
-    <Modal wide close={close} name="Draft preview">
-      <div className="pg-framebar">
-        <span>
-          {lang.toUpperCase()} · {page.title[lang] || page.title.en}
-        </span>
-        <div className="pg-tabs">
-          <button aria-pressed={!small} onClick={() => setSmall(false)}>
-            <Monitor size={15} />
-            Desktop
-          </button>
-          <button aria-pressed={small} onClick={() => setSmall(true)}>
-            <Smartphone size={15} />
-            Mobile
-          </button>
+    <Modal
+      close={close}
+      name="Draft preview"
+      toolbar={
+        <div className="pg-framebar">
+          <span>
+            {lang.toUpperCase()} · {page.title[lang] || page.title.en}
+          </span>
+          <div className="pg-tabs" role="group" aria-label="Preview device">
+            <button aria-pressed={!small} onClick={() => setSmall(false)}>
+              <Monitor size={15} />
+              Desktop
+            </button>
+            <button aria-pressed={small} onClick={() => setSmall(true)}>
+              <Smartphone size={15} />
+              Mobile
+            </button>
+          </div>
         </div>
-      </div>
+      }
+    >
       <iframe
         className={small ? 'pg-narrow' : ''}
         title="Website draft"
@@ -490,14 +496,26 @@ function Editor({
           </select>
           <ChevronDown size={16} />
         </div>
-        <button type="button" className="pg-button" disabled={busy} onClick={() => setDialog('create')}>
+        <button
+          type="button"
+          className="pg-button pg-create"
+          aria-label="New page"
+          disabled={busy}
+          onClick={() => setDialog('create')}
+        >
           <Plus size={17} />
-          New page
+          <span>New page</span>
         </button>
         <div className="pg-spacer" />
         {live && (
-          <a className="pg-action" href={pageURL(live, lang)} target="_blank" rel="noreferrer">
-            View live
+          <a
+            className="pg-action"
+            aria-label="View live"
+            href={pageURL(live, lang)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>View live</span>
             <ExternalLink size={14} />
           </a>
         )}
@@ -672,6 +690,14 @@ function Editor({
                 </h3>
                 {!native && (
                   <>
+                    <div className="pg-tabs pg-mode" role="group" aria-label="Section options">
+                      <button aria-pressed={tab === 'copy'} onClick={() => setTab('copy')}>
+                        Content
+                      </button>
+                      <button aria-pressed={tab === 'style'} onClick={() => setTab('style')}>
+                        Design &amp; icons
+                      </button>
+                    </div>
                     <button
                       className="pg-tool"
                       title="Duplicate section"
@@ -744,14 +770,6 @@ function Editor({
                 </div>
               ) : (
                 <>
-                  <div className="pg-tabs pg-mode">
-                    <button aria-pressed={tab === 'copy'} onClick={() => setTab('copy')}>
-                      Content
-                    </button>
-                    <button aria-pressed={tab === 'style'} onClick={() => setTab('style')}>
-                      Design &amp; icons
-                    </button>
-                  </div>
                   {tab === 'copy' ? (
                     <div className="pg-form pg-flush">
                       {chosen.kind === 'download' && (

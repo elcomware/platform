@@ -10,7 +10,7 @@
     system-ui,
     sans-serif;
   display: grid;
-  gap: 16px;
+  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
@@ -495,9 +495,6 @@
   color: var(--dl-fg);
   border-color: var(--dl-gold);
 }
-.dl .dl-nav button:last-child {
-  margin-left: auto;
-}
 .dl-task-row {
   grid-template-columns: minmax(0, 1fr) 110px 140px;
 }
@@ -779,8 +776,8 @@
 .dl .dl-path button {
   display: grid;
   background: #18202b;
-  gap: 14px;
-  padding: 16px;
+  gap: 6px;
+  padding: 9px 12px;
   border-right: 1px solid var(--dl-line);
   --dl-column-edge: var(--cut-right);
   --dl-row-edge: 0 0 transparent;
@@ -795,12 +792,10 @@
   font-weight: 550;
 }
 .dl-path .dl-progress {
-  flex-direction: column;
-  align-items: stretch;
+  gap: 5px;
 }
 .dl-path .dl-progress > div {
-  flex: none;
-  width: 100%;
+  min-width: 22px;
 }
 .dl .dl-path button:last-child {
   border-right: 0;
@@ -837,7 +832,7 @@
 .dl .dl-actions button[aria-pressed='true'] {
   border-color: #816d47;
 }
-.dl .dl-switch button span {
+.dl .dl-switch:not(.dl-views) button span {
   font-size: 0.8rem;
   font-weight: 450;
   line-height: 1;
@@ -872,7 +867,8 @@
   max-width: 100%;
 }
 .dl .dl-sprint {
-  padding: 10px 14px;
+  padding: 6px 10px;
+  gap: 8px;
 }
 .dl-points {
   display: flex;
@@ -941,8 +937,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dl .dl-path button {
-    padding: 12px;
-    gap: 10px;
+    padding: 7px 9px;
+    gap: 4px;
   }
   .dl .dl-path button:nth-child(even) {
     border-right: 0;
@@ -1033,9 +1029,6 @@
   .dl .dl-toolbar > select {
     width: 100%;
   }
-  .dl .dl-sprint {
-    padding: 16px;
-  }
   .dl-folder {
     display: none;
   }
@@ -1047,9 +1040,6 @@
   }
   .dl .dl-timeline li {
     font-size: 0.76rem;
-  }
-  .dl .dl-nav button:last-child {
-    margin-left: 0;
   }
   .dl .dl-switch button {
     padding: 8px;
@@ -1158,8 +1148,58 @@
 }
 
 .dl[data-board='true'] {
-  gap: 11px;
+  gap: 8px;
 }
+.dl .dl-project-head,
+.dl .dl-work-head,
+.dl .dl-controls {
+  gap: 6px 10px;
+}
+.dl .dl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.dl .dl-controls > .dl-toolbar {
+  flex: 1 1 640px;
+  gap: 6px;
+}
+.dl .dl-controls .dl-actions {
+  flex: 1 1 440px;
+  gap: 6px;
+}
+.dl .dl-controls .dl-actions select {
+  flex: 1 1 105px;
+  max-width: 185px;
+}
+.dl .dl-work-head .dl-toolbar {
+  max-width: 100%;
+  justify-content: flex-start;
+}
+.dl .dl-work-head select {
+  max-width: min(240px, 100%);
+}
+.dl .dl-work-head > .dl-btn,
+.dl .dl-project-head > .dl-actions {
+  margin-inline-start: auto;
+}
+.dl .dl-project-head > .dl-nav {
+  margin-inline: auto;
+  max-width: 100%;
+}
+@container (max-width:1039px) {
+  .dl .dl-project-head > .dl-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@container (max-width:1070px) {
+  .dl .dl-work-head .dl-toolbar {
+    order: 1;
+    width: 100%;
+  }
+}
+
 .dl .dl-project-choice,
 .dl .dl-boardtools {
   display: flex;
@@ -1184,18 +1224,24 @@
   color: var(--ink);
 }
 .dl .dl-boardtools {
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
-  box-shadow: var(--cut-bottom);
-  padding-block-end: 5px;
+  flex: 1 1 645px;
+  gap: 6px;
 }
 .dl .dl-boardtools .dl-triage {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
   border: 0;
   box-shadow: none;
 }
 .dl .dl-boardtools .dl-triage button {
+  flex: none;
+  white-space: nowrap;
   min-height: 34px;
-  padding: 5px 9px;
+  padding: 4px 8px;
+  outline-offset: -2px;
 }
 .dl .dl-boardtools .bc-switcher {
   margin-inline-start: auto;
@@ -1240,8 +1286,17 @@
 .dl .dl-lane .dl-task .dl-error {
   font-weight: 550;
 }
-.dl .dl-sprint .dl-stack-sm {
-  gap: 2px;
+.dl .dl-sprint-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+}
+.dl .dl-sprint-copy > p {
+  flex: 1 1 255px;
+}
+.dl .dl-sprint-copy .dl-inline {
+  max-width: 100%;
 }
 .dl .dl-sprint p {
   font-size: 0.84rem;
@@ -1253,12 +1308,80 @@
   gap: 6px;
 }
 .dl .dl-nav button {
-  padding-block: 7px;
+  padding-block: 5px;
+  min-height: 34px;
+}
+@media (pointer: fine) {
+  .dl :is(.dl-toolbar, .dl-head, .dl-sprint) :is(select, input[type='search'], .dl-btn) {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+  .dl :is(.dl-toolbar, .dl-head, .dl-sprint) .dl-btn {
+    padding-inline: 10px;
+  }
+  .dl .dl-toolbar .dl-switch {
+    padding: 2px;
+    gap: 2px;
+  }
+  .dl .dl-toolbar .dl-switch button {
+    padding: 4px 9px;
+  }
 }
 @container (max-width:735px) {
-  .dl .dl-boardtools .dl-triage {
+  .dl .dl-views button span,
+  .dl .dl-project-choice .dl-toolbar .dl-link > span,
+  .dl .dl-project-head .dl-actions .dl-btn > span {
+    display: none;
+  }
+  .dl .dl-project-choice .dl-link,
+  .dl .dl-project-head .dl-actions .dl-btn,
+  .dl .dl-views button,
+  .dl .dl-boardtools .dl-triage button {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px;
+  }
+  .dl .dl-views {
+    flex: none;
+    gap: 2px;
+    padding: 2px;
+  }
+  .dl .dl-project-choice .dl-toolbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: 100%;
+    flex: 1;
+  }
+  .dl .dl-project-choice {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+  .dl .dl-project-choice select {
     width: 100%;
   }
+  .dl .dl-project-head > .dl-actions {
+    margin-inline-start: 0;
+  }
+  .dl .dl-project-head > .dl-nav {
+    flex: 1 1 105px;
+  }
+  .dl .dl-controls .dl-actions {
+    flex: 1 1 315px;
+  }
+  .dl .dl-controls .dl-actions select {
+    max-width: none;
+  }
+  .dl .dl-work-head .dl-switch {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    max-width: 100%;
+  }
+  .dl .dl-work-head .dl-switch button {
+    flex: none;
+  }
+
   .dl .dl-nav {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1269,10 +1392,108 @@
     min-height: 40px;
   }
   .dl .dl-sprint {
-    padding: 12px;
-    gap: 8px;
+    padding: 8px 10px;
+    gap: 6px;
   }
   .dl .dl-sprint .dl-btn {
     min-height: 40px;
+  }
+}
+
+@container (max-width:520px) {
+  .dl .dl-project-choice .dl-stack-sm {
+    max-width: 40%;
+  }
+  .dl .dl-project-choice .dl-meta {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .dl .dl-project-choice .dl-inline {
+    gap: 2px;
+  }
+  .dl .dl-controls > .dl-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dl .dl-controls .dl-actions {
+    display: contents;
+  }
+  .dl .dl-controls .dl-views {
+    grid-area: 1 / 2;
+    margin-inline-start: 0;
+    flex-wrap: nowrap;
+  }
+  .dl .dl-controls .dl-actions select {
+    width: 100%;
+  }
+  .dl .dl-controls .dl-actions .dl-link {
+    grid-column: 1/-1;
+    min-height: 34px;
+  }
+  .dl .dl-sprint {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px;
+  }
+  .dl .dl-sprint .dl-sprint-copy {
+    display: contents;
+  }
+  .dl .dl-sprint-copy > p {
+    grid-column: 1/-1;
+  }
+  .dl .dl-sprint .dl-btn {
+    grid-area: 1 / 2;
+    padding-inline: 8px;
+  }
+  .dl .dl-sprint .dl-points span {
+    display: none;
+  }
+  .dl .dl-sprint .dl-inline {
+    gap: 2px 5px;
+  }
+  .dl .dl-sprint .dl-inline > b {
+    max-width: 100%;
+  }
+}
+
+@container (1040px <= width <= 1370px) {
+  .dl .dl-project-head .dl-actions .dl-btn[aria-label='Edit project'] span {
+    display: none;
+  }
+  .dl .dl-project-head .dl-project-choice .dl-meta {
+    max-width: clamp(84px, calc(100cqw - 960px), 200px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dl .dl-project-head .dl-nav button {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .dl .dl-project-head .dl-project-choice select {
+    max-width: min(18cqw, 220px);
+  }
+}
+@container (1060px <= width <= 1299px) {
+  .dl .dl-controls:not(:has(.dl-actions .dl-link)) > .dl-toolbar {
+    flex: 1 1 460px;
+  }
+  .dl .dl-controls:not(:has(.dl-actions .dl-link)) .dl-actions {
+    flex: 1 1 366px;
+  }
+  .dl .dl-controls .dl-toolbar .dl-search {
+    flex: 1 1 136px;
+    min-width: 130px;
+  }
+  .dl .dl-controls .dl-boardtools {
+    flex: 1 1 586px;
+  }
+  .dl .dl-controls .dl-boardtools .dl-triage button {
+    padding-inline: 5px;
+  }
+  .dl .dl-controls .dl-views button span {
+    display: none;
   }
 }

@@ -976,12 +976,30 @@ function MyWork(props: Desk) {
   const current = projects.find((p) => p.id === projectId)
   return (
     <>
-      <div className="dl-head">
+      <div className="dl-head dl-work-head">
         <div className="dl-stack-sm">
           <div className="dl-owner">
             <Person user={user} />
             <Progress tasks={owned} />
           </div>
+        </div>
+        <div className="dl-toolbar">
+          <div className="dl-switch" role="group" aria-label="Assignment filters">
+            {queues.map((q) => (
+              <button aria-pressed={scope === q.name} key={q.name} onClick={() => setScope(q.name)}>
+                {q.name}
+                <span>{q.tasks.length}</span>
+              </button>
+            ))}
+          </div>
+          <select aria-label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+            <option value="">All projects</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
         </div>
         {current ? (
           <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project: current })}>
@@ -995,24 +1013,6 @@ function MyWork(props: Desk) {
           </button>
         )}
       </div>
-      <div className="dl-toolbar">
-        <div className="dl-switch" role="group" aria-label="Assignment filters">
-          {queues.map((q) => (
-            <button aria-pressed={scope === q.name} key={q.name} onClick={() => setScope(q.name)}>
-              {q.name}
-              <span>{q.tasks.length}</span>
-            </button>
-          ))}
-        </div>
-        <select aria-label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">All projects</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
       <TaskList tasks={tasks} props={props} />
     </>
   )
@@ -1021,11 +1021,16 @@ function MyWork(props: Desk) {
 function SelectProject({ state, go, project, view }: Selected) {
   return (
     <div className="dl-toolbar">
-      <button className="dl-link" onClick={() => go('projects')}>
+      <button className="dl-link" aria-label="All projects" onClick={() => go('projects')}>
         <Folder size={16} />
-        All projects
+        <span>All projects</span>
       </button>
-      <select value={project.id} onChange={(e) => go(view, e.target.value)} aria-label="Switch project">
+      <select
+        value={project.id}
+        title={project.name}
+        onChange={(e) => go(view, e.target.value)}
+        aria-label="Switch project"
+      >
         {state.projects.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
@@ -1038,27 +1043,17 @@ function SelectProject({ state, go, project, view }: Selected) {
 function ProjectNav(props: Selected) {
   const { project, go, show, view } = props
   return (
-    <>
-      <div className="dl-head dl-project-head">
-        <div className="dl-project-choice">
-          <SelectProject {...props} />
-          <div className="dl-stack-sm">
-            <h2>{project.name}</h2>
-            <div className="dl-inline">
-              <span className="dl-meta">{project.client}</span>
-              <Phase stage={project.stage} />
-            </div>
+    <div className="dl-head dl-project-head">
+      <div className="dl-project-choice">
+        <SelectProject {...props} />
+        <div className="dl-stack-sm">
+          <h2>{project.name}</h2>
+          <div className="dl-inline">
+            <span className="dl-meta" title={project.client}>
+              {project.client}
+            </span>
+            <Phase stage={project.stage} />
           </div>
-        </div>
-        <div className="dl-actions">
-          <button className="dl-btn" onClick={() => show({ mode: 'project', project })}>
-            <Pencil size={15} />
-            Edit project
-          </button>
-          <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project })}>
-            <Plus size={17} />
-            New task
-          </button>
         </div>
       </div>
       <div className="dl-nav">
@@ -1077,7 +1072,22 @@ function ProjectNav(props: Selected) {
           Client preview
         </button>
       </div>
-    </>
+
+      <div className="dl-actions">
+        <button
+          className="dl-btn"
+          aria-label="Edit project"
+          onClick={() => show({ mode: 'project', project })}
+        >
+          <Pencil size={15} />
+          <span>Edit project</span>
+        </button>
+        <button className="dl-btn dl-main" onClick={() => show({ mode: 'task', project })}>
+          <Plus size={17} />
+          New task
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -1123,7 +1133,7 @@ function Board(props: Selected) {
     <>
       <ProjectNav {...props} />
       <div className="dl-panel dl-sprint">
-        <div className="dl-stack-sm">
+        <div className="dl-sprint-copy">
           <div className="dl-inline">
             <Flag size={17} />
             <b>{project.sprint || 'Plan your first sprint'}</b>
@@ -1151,64 +1161,66 @@ function Board(props: Selected) {
           Plan sprint
         </button>
       </div>
-      <div className="dl-toolbar">
-        <div className="dl-actions">
-          <SearchInput text={query} setText={setQuery} label="Find a task" />
-          <select
-            aria-label="Filter by sprint"
-            value={sprint}
-            onChange={(e) => setSprint(e.target.value)}
-          >
-            <option value="*">All sprints</option>
-            <option value="">Unscheduled</option>
-            {sprintNames(project, state.tasks).map((s) => (
-              <option key={s} value={s}>
-                {s}
-                {s === project.sprint ? ' · active' : ''}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by assignee"
-            value={assignee}
-            onChange={(e) => setAssignee(e.target.value)}
-          >
-            <option value="*">Everyone</option>
-            <option value="">Unassigned</option>
-            <PeopleOptions members={state.members} />
-          </select>
-          {filtered && (
-            <button className="dl-link" onClick={clear}>
-              <X size={15} />
-              Clear filters
-            </button>
-          )}
-        </div>
-        <div className="dl-switch dl-views" role="group" aria-label="Task view">
-          <button aria-pressed={!list} onClick={() => setList(false)}>
-            <Kanban size={16} />
-            Board
-          </button>
-          <button aria-pressed={list} onClick={() => setList(true)}>
-            <List size={16} />
-            List
-          </button>
-        </div>
-      </div>
-      <div className="dl-boardtools">
-        <div className="dl-triage" role="group" aria-label="Task filters">
-          {groups.map((g) => (
-            <button
-              key={g.name}
-              aria-pressed={focus === g.name}
-              onClick={() => setFocus(focus === g.name ? 'All' : g.name)}
+      <div className="dl-controls">
+        <div className="dl-toolbar">
+          <div className="dl-actions">
+            <SearchInput text={query} setText={setQuery} label="Find a task" />
+            <select
+              aria-label="Filter by sprint"
+              value={sprint}
+              onChange={(e) => setSprint(e.target.value)}
             >
-              {g.name}
-              <span>{g.tasks.length}</span>
+              <option value="*">All sprints</option>
+              <option value="">Unscheduled</option>
+              {sprintNames(project, state.tasks).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                  {s === project.sprint ? ' · active' : ''}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter by assignee"
+              value={assignee}
+              onChange={(e) => setAssignee(e.target.value)}
+            >
+              <option value="*">Everyone</option>
+              <option value="">Unassigned</option>
+              <PeopleOptions members={state.members} />
+            </select>
+            {filtered && (
+              <button className="dl-link" onClick={clear}>
+                <X size={15} />
+                Clear filters
+              </button>
+            )}
+          </div>
+          <div className="dl-switch dl-views" role="group" aria-label="Task view">
+            <button aria-label="Board" aria-pressed={!list} onClick={() => setList(false)}>
+              <Kanban size={16} />
+              <span>Board</span>
             </button>
-          ))}
+            <button aria-label="List" aria-pressed={list} onClick={() => setList(true)}>
+              <List size={16} />
+              <span>List</span>
+            </button>
+          </div>
         </div>
-        {!list && cards.switcher}
+        <div className="dl-boardtools">
+          <div className="dl-triage" role="group" aria-label="Task filters">
+            {groups.map((g) => (
+              <button
+                key={g.name}
+                aria-pressed={focus === g.name}
+                onClick={() => setFocus(focus === g.name ? 'All' : g.name)}
+              >
+                {g.name}
+                <span>{g.tasks.length}</span>
+              </button>
+            ))}
+          </div>
+          {!list && cards.switcher}
+        </div>
       </div>
       {!matches.length && filtered ? (
         <div className="dl-panel">

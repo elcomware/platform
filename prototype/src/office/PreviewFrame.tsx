@@ -39,11 +39,13 @@ function restore(key: string): Preferences {
 
 export function PreviewFrame({
   children,
+  toolbar,
   label,
   storageKey,
   pageWidth,
 }: {
   children: ReactNode
+  toolbar?: ReactNode
   label: string
   storageKey: string
   pageWidth: number
@@ -58,6 +60,7 @@ export function PreviewFrame({
   const [bounds, setBounds] = useState({ width: 0, canvas: 0, canvasHeight: 0, pageHeight: 0 })
   const [drag, setDrag] = useState<Drag>()
   const host = useRef<HTMLDivElement>(null)
+  const tools = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const expand = useRef<HTMLButtonElement>(null)
@@ -82,12 +85,17 @@ export function PreviewFrame({
   useLayoutEffect(() => {
     if (full) return
     const resize = () => {
-      const top = Math.max(0, host.current!.getBoundingClientRect().top)
-      setInitialHeight(clamp(Math.floor(window.innerHeight - top - 100), 320, 600))
+      const top = Math.max(0, tools.current!.getBoundingClientRect().bottom)
+      setInitialHeight(clamp(Math.floor(window.innerHeight - top - 40), 300, 1440))
     }
     resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(tools.current!)
     window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', resize)
+    }
   }, [full])
   useLayoutEffect(() => {
     function measure() {
@@ -230,50 +238,58 @@ export function PreviewFrame({
       aria-label={label}
       popover={full ? 'manual' : undefined}
     >
-      <div className="pf-tools" role="group" aria-label="Preview size">
-        <div className="pf-set">
-          <button type="button" aria-label="Zoom out" disabled={percent <= 10} onClick={() => zoom(-1)}>
-            <ZoomOut size={17} />
-          </button>
-          <span className="pf-percent" aria-live="polite">
-            {percent}%
-          </span>
-          <button type="button" aria-label="Zoom in" disabled={percent >= 200} onClick={() => zoom(1)}>
-            <ZoomIn size={17} />
-          </button>
-          <button
-            type="button"
-            aria-label="Fit width"
-            aria-pressed={prefs.zoom === undefined}
-            onClick={() => setPrefs((p) => ({ ...p, zoom: undefined }))}
-          >
-            <MoveHorizontal size={17} />
-            <span>Fit width</span>
-          </button>
-        </div>
-        <div className="pf-set">
-          <button type="button" aria-label="Reset preview size" onClick={() => setPrefs({})}>
-            <RotateCcw size={16} />
-          </button>
-          <HelpTip label="preview size">
-            {full
-              ? 'Drag the right grip to change width. Restore returns to your saved size.'
-              : 'Drag the right or bottom grip to resize.'}{' '}
-            Use the arrow keys on a grip for smaller changes. Double-click a grip to reset it. Fit width
-            keeps the entire page in view horizontally.
-          </HelpTip>
-          <button
-            type="button"
-            ref={expand}
-            aria-label={full ? 'Restore preview' : 'Expand preview'}
-            onClick={() => {
-              if (!full) setExpanded({})
-              setFull((v) => !v)
-            }}
-          >
-            {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-            <span>{full ? 'Restore' : 'Expand'}</span>
-          </button>
+      <div className="pf-tools" ref={tools}>
+        {toolbar}
+        <div className="pf-common" role="group" aria-label="Preview size">
+          <div className="pf-set">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              disabled={percent <= 10}
+              onClick={() => zoom(-1)}
+            >
+              <ZoomOut size={17} />
+            </button>
+            <span className="pf-percent" aria-live="polite">
+              {percent}%
+            </span>
+            <button type="button" aria-label="Zoom in" disabled={percent >= 200} onClick={() => zoom(1)}>
+              <ZoomIn size={17} />
+            </button>
+            <button
+              type="button"
+              aria-label="Fit width"
+              aria-pressed={prefs.zoom === undefined}
+              onClick={() => setPrefs((p) => ({ ...p, zoom: undefined }))}
+            >
+              <MoveHorizontal size={17} />
+              <span>Fit width</span>
+            </button>
+          </div>
+          <div className="pf-set">
+            <button type="button" aria-label="Reset preview size" onClick={() => setPrefs({})}>
+              <RotateCcw size={16} />
+            </button>
+            <HelpTip label="preview size">
+              {full
+                ? 'Drag the right grip to change width. Restore returns to your saved size.'
+                : 'Drag the right or bottom grip to resize.'}{' '}
+              Use the arrow keys on a grip for smaller changes. Double-click a grip to reset it. Fit
+              width keeps the entire page in view horizontally.
+            </HelpTip>
+            <button
+              type="button"
+              ref={expand}
+              aria-label={full ? 'Restore preview' : 'Expand preview'}
+              onClick={() => {
+                if (!full) setExpanded({})
+                setFull((v) => !v)
+              }}
+            >
+              {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+              <span>{full ? 'Restore' : 'Expand'}</span>
+            </button>
+          </div>
         </div>
       </div>
       <div className="pf-stage">

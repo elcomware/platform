@@ -26,16 +26,16 @@
 }
 .mn-builder .cms-versions button {
   white-space: nowrap;
-  min-height: 35px;
+  min-height: 30px;
   justify-content: center;
   flex: auto;
-  padding: 6px 13px;
+  padding: 4px 10px;
 }
 .mn-columns {
   display: grid;
   grid-template-columns: minmax(275px, 37%) minmax(0, 1fr);
   align-items: start;
-  gap: 18px;
+  gap: 12px;
 }
 .mn-top,
 .mn-edit-commands {
@@ -48,7 +48,7 @@
   letter-spacing: -0.018em;
 }
 .mn-structure .mn-top {
-  padding: 17px 18px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
   box-shadow: var(--cut-bottom);
 }
@@ -67,8 +67,8 @@
   width: 100%;
   text-align: start;
   font-weight: 540;
-  min-height: 41px;
-  padding: 9px 10px;
+  min-height: 35px;
+  padding: 6px 10px;
   border-radius: 5px;
   margin-block: 2px;
   gap: 11px;
@@ -77,16 +77,16 @@
   margin-inline-start: 14px;
   width: calc(100% - 14px);
   position: relative;
-  font-size: 0.845rem;
+  font-size: 0.875rem;
   min-height: 35px;
 }
 .mn-tree button[data-depth='2'] {
   margin-inline-start: 39px;
   width: calc(100% - 39px);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 440;
   min-height: 33px;
-  padding-block: 7px;
+  padding-block: 6px;
   position: relative;
   color: #c6d0df;
 }
@@ -135,11 +135,11 @@
 .mn-builder .mn-inspect {
   scroll-margin-top: calc(var(--ws-header) + 16px);
   align-content: start;
-  gap: 15px;
-  padding: clamp(16px, 2cqw, 24px);
+  gap: 11px;
+  padding: clamp(10px, 1.2cqw, 16px);
 }
 .mn-inspect .mn-top {
-  padding-bottom: 15px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--rule);
   gap: 12px;
   box-shadow: var(--cut-bottom);
@@ -147,9 +147,9 @@
 .mn-builder .mn-show {
   border: 1px solid #49596a;
   border-radius: 6px;
-  padding: 9px 12px;
+  padding: 5px 10px;
   font-size: 0.84rem;
-  min-height: 39px;
+  min-height: 34px;
   color: #c5cfde;
   box-shadow: var(--cut-frame);
 }
@@ -208,7 +208,7 @@
   box-shadow: inset 0 0 0 1px #e6b96266;
 }
 .mn-edit-commands {
-  padding-top: 15px;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
   box-shadow: var(--cut-top);
 }
@@ -216,17 +216,14 @@
   color: #f4a993;
 }
 .mn-caption {
-  padding: 17px 20px;
+  padding: 8px 12px;
   color: var(--quiet);
   flex-wrap: wrap;
   font-size: 0.84rem;
 }
-.mn-caption span {
-  margin-inline-start: auto;
-}
 .mn-sample {
-  margin: 0 18px 18px;
-  padding: clamp(14px, 3cqw, 36px);
+  margin: 0 10px 10px;
+  padding: clamp(12px, 1.5cqw, 22px);
   border: 1px solid #344354;
   border-radius: 7px;
   background: linear-gradient(120deg, #18212b, #111920);
@@ -297,7 +294,7 @@
   font-weight: 610;
 }
 .mn-builder .cms-help {
-  margin-top: 18px;
+  margin-top: 8px;
   color: var(--quiet);
   font-size: 0.84rem;
 }
@@ -312,9 +309,6 @@
   .mn-tree {
     max-height: 280px;
   }
-  .mn-caption span {
-    margin: 0;
-  }
   .mn-builder .mn-icons {
     max-height: 176px;
   }
@@ -324,24 +318,11 @@
   .mn-builder .mn-structure .mn-top {
     gap: 12px;
   }
-  .mn-builder .mn-wrap .cms-head {
-    gap: 10px;
-  }
-  .mn-builder .mn-wrap .cms-head .cms-actions {
-    flex: 1 0 100%;
-  }
-  .mn-builder .cms-versions,
-  .mn-builder .cms-head .cms-button {
-    flex: 1;
-  }
-  .mn-builder .cms-versions button {
-    padding-inline: 9px;
+  .mn-builder .mn-wrap :is(.cms-versions button, .cms-button, .mn-tree button, .mn-show) {
+    min-height: 40px;
   }
 }
 @container cms (max-width:495px) {
-  .mn-builder .cms-versions {
-    flex-basis: 100%;
-  }
   .mn-builder .mn-inspect .mn-top h2 {
     width: 100%;
   }
@@ -362,12 +343,94 @@
     flex-wrap: wrap;
   }
 }
-.mn-builder .mn-contact {
-  margin: 0 0 1rem;
-  padding: 0.95rem 1.2rem;
+.mn-builder .mn-wrap .cms-head {
+  margin-bottom: 10px;
+  gap: 8px;
+  justify-content: flex-start;
 }
+.mn-builder .mn-targets {
+  margin-inline-end: auto;
+}
+.mn-builder .mn-wrap .cms-versions {
+  padding: 2px;
+  gap: 2px;
+}
+.mn-builder .mn-wrap .cms-button {
+  padding: 5px 10px;
+  min-height: 34px;
+}
+.mn-builder .mn-wrap .cms-savebar {
+  margin-top: 10px;
+  padding: 7px 10px;
+  bottom: 6px;
+}
+.mn-builder .mn-contact {
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+}
+.mn-builder .mn-contact[open] {
+  flex-basis: 100%;
+  padding: 4px 12px 12px;
+}
+.mn-short,
+.mn-language-code {
+  display: none;
+}
+@container cms (max-width: 900px) {
+  .mn-contact:not([open]) summary span:not(.mn-short) {
+    display: none;
+  }
+  .mn-contact:not([open]) .mn-short {
+    display: inline;
+  }
+}
+@container cms (max-width: 760px) {
+  .mn-builder .mn-wrap .cms-button,
+  .mn-builder .mn-contact summary {
+    min-height: 40px;
+  }
+  .mn-builder .mn-targets {
+    flex-basis: 100%;
+  }
+  .mn-builder .mn-targets .cms-versions:first-child,
+  .mn-builder .mn-review {
+    flex: 1;
+  }
+  .mn-builder .mn-review .cms-button {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+@container cms (max-width: 400px) {
+  .mn-targets .cms-versions button span:not(.mn-language-code) {
+    display: none;
+  }
+  .mn-targets .cms-versions button .mn-language-code {
+    display: inline;
+  }
+  .mn-builder .mn-targets .cms-versions button {
+    padding-inline: 8px;
+    min-width: 40px;
+  }
+  .mn-builder .mn-wrap .mn-review .cms-button {
+    padding-inline: 6px;
+  }
+  .mn-builder .mn-review .cms-button svg {
+    display: none;
+  }
+}
+@container cms (max-width: 310px) {
+  .mn-targets .cms-versions button svg,
+  .mn-contact:not([open]) .mn-short {
+    display: none;
+  }
+}
+
 .mn-contact summary {
   display: flex;
+  padding: 4px 10px;
+  min-height: 32px;
   gap: 10px;
   align-items: center;
   cursor: pointer;

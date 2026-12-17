@@ -608,6 +608,7 @@ export function Locales({ state, update }: PanelProps) {
         <div>
           <button
             className="lc-outline"
+            aria-expanded={adding}
             onClick={() => {
               show(!adding)
               warn('')
@@ -692,7 +693,7 @@ export function Locales({ state, update }: PanelProps) {
             <h2>Languages</h2>
             <span>{list.length}</span>
           </div>
-          <div className="lc-rows">
+          <div className="lc-rows" role="group" aria-label="Languages">
             {list.map((l) => (
               <button
                 key={l.id}
@@ -715,35 +716,37 @@ export function Locales({ state, update }: PanelProps) {
           </div>
         </aside>
         <section className="lc-card lc-fields">
-          <div className="lc-cardtop">
-            <h2>
-              <Globe2 size={17} />
-              <bdi>{c.label || c.id}</bdi>
-            </h2>
-            <span>
-              {c.tag}{' '}
-              <HelpTip label={tabs[tab][0] + ' settings'}>
-                {
-                  [
-                    'The language tag sets regional formatting. Use Translations to customise wording. Your link stays the same when you update regional preferences.',
-                    'Separators apply to numbers, percentages and currency. Set the number of decimal places for each format independently.',
-                    'Calculations use West African CFA francs (XOF). Other currencies show an estimate alongside the original amount.',
-                    'Changing the time zone affects timestamps. Delivery dates stay on the same calendar day.',
-                    'Use the exact wording from the ' +
-                      (c.source === 'en' ? 'English' : 'French') +
-                      ' site. Changes apply wherever that phrase occurs. Untranslated text uses the source language.',
-                  ][tab]
-                }
-              </HelpTip>
-            </span>
-          </div>
-          <div className="lc-tabs">
-            {tabs.map(([name, Icon], i) => (
-              <button key={name} aria-pressed={tab === i} onClick={() => switchTab(i)}>
-                <Icon size={15} />
-                {name}
-              </button>
-            ))}
+          <div className="lc-options">
+            <div className="lc-cardtop">
+              <h2>
+                <Globe2 size={17} />
+                <bdi>{c.label || c.id}</bdi>
+              </h2>
+              <span>
+                {c.tag}{' '}
+                <HelpTip label={tabs[tab][0] + ' settings'}>
+                  {
+                    [
+                      'The language tag sets regional formatting. Use Translations to customise wording. Your link stays the same when you update regional preferences.',
+                      'Separators apply to numbers, percentages and currency. Set the number of decimal places for each format independently.',
+                      'Calculations use West African CFA francs (XOF). Other currencies show an estimate alongside the original amount.',
+                      'Changing the time zone affects timestamps. Delivery dates stay on the same calendar day.',
+                      'Use the exact wording from the ' +
+                        (c.source === 'en' ? 'English' : 'French') +
+                        ' site. Changes apply wherever that phrase occurs. Untranslated text uses the source language.',
+                    ][tab]
+                  }
+                </HelpTip>
+              </span>
+            </div>
+            <div className="lc-tabs" role="group" aria-label="Locale settings">
+              {tabs.map(([name, Icon], i) => (
+                <button key={name} aria-pressed={tab === i} onClick={() => switchTab(i)}>
+                  <Icon size={15} />
+                  {name}
+                </button>
+              ))}
+            </div>
           </div>
           <Settings key={c.id} c={c} state={state} tab={tab} patch={patch} />
         </section>

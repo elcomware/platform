@@ -55,21 +55,21 @@ export function People(p: PanelProps) {
   const person = staff.find((m) => m.id === p.id)
   if (p.view === 'payroll')
     return (
-      <div className="suite people-desk">
+      <div className="suite people-desk hr-pay">
         <PayDesk p={p} />
       </div>
     )
   return (
     <div className="suite people-desk">
-      <div className="suite-head">
-        <div className="suite-tabs" aria-label="People views">
+      <div className="suite-head hr-nav">
+        <nav className="suite-tabs ws-view-strip" aria-label="People views">
           {available.map(([key, Icon, route]) => (
             <button key={key} aria-pressed={tab === key} onClick={() => select(route)}>
               <Icon size={15} />
               {key}
             </button>
           ))}
-        </div>
+        </nav>
         <button className="suite-btn" onClick={() => p.go('payroll')}>
           <ReceiptText size={16} />
           {hr ? 'Payroll' : 'My payslips'}
@@ -184,21 +184,6 @@ function EmployeeCard({ p, e, select, showChart }: Browse & { e: Employee; showC
   ] as const
   return (
     <>
-      <div className="suite-head">
-        <div className="suite-row">
-          <button className="suite-btn" onClick={() => select('')}>
-            Back to directory
-          </button>
-          <button className="suite-btn" onClick={showChart}>
-            <Network size={16} /> Reporting line
-          </button>
-        </div>
-        {(hr || mine || e.manager === p.member) && (
-          <button className="suite-btn" onClick={() => p.go('reviews', e.id)}>
-            Performance reviews
-          </button>
-        )}
-      </div>
       <section className="suite-card">
         <div className="suite-head">
           <div>
@@ -207,11 +192,24 @@ function EmployeeCard({ p, e, select, showChart }: Browse & { e: Employee; showC
               {e.role} · {e.unit} · {e.location}
             </p>
           </div>
-          {hr && (
-            <button className="suite-btn" onClick={() => setEdit(!edit)}>
-              {edit ? 'Cancel' : 'Edit assignment'}
+          <div className="suite-row hr-actions">
+            <button className="suite-btn" onClick={() => select('')}>
+              Back to directory
             </button>
-          )}
+            <button className="suite-btn" onClick={showChart}>
+              <Network size={16} /> Reporting line
+            </button>
+            {(hr || mine || e.manager === p.member) && (
+              <button className="suite-btn" onClick={() => p.go('reviews', e.id)}>
+                Performance reviews
+              </button>
+            )}
+            {hr && (
+              <button className="suite-btn" onClick={() => setEdit(!edit)}>
+                {edit ? 'Cancel' : 'Edit assignment'}
+              </button>
+            )}
+          </div>
         </div>
         {edit && hr ? (
           <form
@@ -550,7 +548,7 @@ function Leave({ p }: { p: PanelProps }) {
     <>
       <div className="suite-head">
         <h2>Annual leave</h2>
-        <div className="suite-row">
+        <div className="suite-row hr-leave-scope">
           {hr && (
             <label>
               Employee

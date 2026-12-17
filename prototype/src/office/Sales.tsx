@@ -983,7 +983,7 @@ function Directory({ p }: { p: PanelProps }) {
   }
   return (
     <>
-      <div className="sales-head">
+      <div className="sales-head sales-pipeline-head">
         <div>
           <div className="sales-summary" aria-live="polite">
             {contacts ? (
@@ -1022,9 +1022,42 @@ function Directory({ p }: { p: PanelProps }) {
           </div>
         </div>
         <div className="sales-actions">
-          <button className="sales-btn" onClick={() => setImporting(true)}>
+          {list && !contacts && (find || stage || owner || due) && (
+            <button className="sales-link" onClick={reset}>
+              Clear board filters
+            </button>
+          )}
+          {!contacts && (
+            <div className="sales-toggle" role="group" aria-label="Pipeline view">
+              <button
+                className="sales-icon"
+                aria-label="Board view"
+                aria-pressed={!list}
+                onClick={() => {
+                  setList(false)
+                  if (list) reset()
+                  else setStage('')
+                }}
+              >
+                <Columns3 />
+              </button>
+              <button
+                className="sales-icon"
+                aria-label="List view"
+                aria-pressed={list}
+                onClick={() => setList(true)}
+              >
+                <List />
+              </button>
+            </div>
+          )}
+          <button
+            className="sales-btn sales-import-btn"
+            aria-label="Import prospects"
+            onClick={() => setImporting(true)}
+          >
             <Upload />
-            Import prospects
+            <span>Import prospects</span>
           </button>
           <button className="sales-btn sales-primary" onClick={() => setAdded(true)}>
             <Plus />
@@ -1053,56 +1086,11 @@ function Directory({ p }: { p: PanelProps }) {
             <option value="">All owners</option>
             <OwnerOptions state={state} />
           </select>
-          {!contacts && (
-            <>
-              <button className="sales-btn" aria-pressed={due} onClick={() => setDue(!due)}>
-                <CalendarDays />
-                Due now · {dueCount}
-              </button>
-              {cards.switcher}
-              <div className="sales-toggle">
-                <button
-                  className="sales-icon"
-                  aria-label="Board view"
-                  aria-pressed={!list}
-                  onClick={() => {
-                    setList(false)
-                    setStage('')
-                  }}
-                >
-                  <Columns3 />
-                </button>
-                <button
-                  className="sales-icon"
-                  aria-label="List view"
-                  aria-pressed={list}
-                  onClick={() => setList(true)}
-                >
-                  <List />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-      {list && !contacts && (
-        <div className="sales-between">
-          <button
-            className="sales-btn"
-            aria-label="Board view"
-            onClick={() => {
-              setList(false)
-              reset()
-            }}
-          >
-            <Columns3 />
-            Board view
+          <button className="sales-btn" aria-pressed={due} onClick={() => setDue(!due)}>
+            <CalendarDays />
+            Due now · {dueCount}
           </button>
-          {(find || stage || owner || due) && (
-            <button className="sales-link" onClick={reset}>
-              Clear board filters
-            </button>
-          )}
+          {cards.switcher}
         </div>
       )}
       {message && (
@@ -1391,16 +1379,18 @@ function LeadDetail({ p, l }: { p: PanelProps; l: Lead }) {
   }
   return (
     <>
-      <button className="sales-link" onClick={() => go(view)}>
-        <ChevronLeft />
-        {view === 'contacts' ? 'Contacts' : 'Sales pipeline'}
-      </button>
       <div className="sales-head">
-        <div>
-          <h2>{title(l)}</h2>
-          <p className="sales-help">
-            {l.source} · Received {stamp(l.created)}
-          </p>
+        <div className="sales-record-title">
+          <button className="sales-link" onClick={() => go(view)}>
+            <ChevronLeft />
+            {view === 'contacts' ? 'Contacts' : 'Sales pipeline'}
+          </button>
+          <div>
+            <h2>{title(l)}</h2>
+            <p className="sales-help">
+              {l.source} · Received {stamp(l.created)}
+            </p>
+          </div>
         </div>
         <div className="sales-actions">
           <button className="sales-btn" onClick={() => setModal('edit')}>
@@ -1962,24 +1952,26 @@ function Proposal({ p, l, quote }: { p: PanelProps; l: Lead; quote?: Quote }) {
   )
   return (
     <>
-      <button className="sales-link" onClick={() => go('proposals')}>
-        <ChevronLeft />
-        Proposals
-      </button>
       <div className="sales-head">
-        <div>
-          <h2>
-            {readOnly
-              ? review
-                ? 'Client preview'
-                : 'Proposal details'
-              : quote
-                ? 'Edit proposal'
-                : 'New proposal'}
-          </h2>
-          <button className="sales-link" onClick={() => go('crm', l.id)}>
-            {title(l)} · View enquiry
+        <div className="sales-record-title">
+          <button className="sales-link" onClick={() => go('proposals')}>
+            <ChevronLeft />
+            Proposals
           </button>
+          <div>
+            <h2>
+              {readOnly
+                ? review
+                  ? 'Client preview'
+                  : 'Proposal details'
+                : quote
+                  ? 'Edit proposal'
+                  : 'New proposal'}
+            </h2>
+            <button className="sales-link" onClick={() => go('crm', l.id)}>
+              {title(l)} · View enquiry
+            </button>
+          </div>
         </div>
         <div className="sales-actions">
           {readOnly && !review && (
